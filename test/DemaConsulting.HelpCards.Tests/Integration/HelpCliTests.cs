@@ -11,6 +11,7 @@ namespace DemaConsulting.HelpCards.Tests.Integration;
 ///     Unit tests for <see cref="HelpCli"/>: creation, the verb gate, the footer, and the factory that is never called
 ///     for anything that is not a help command.
 /// </summary>
+[Collection("Sequential")]
 public partial class HelpCliTests
 {
     /// <summary>
