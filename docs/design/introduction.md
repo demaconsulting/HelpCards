@@ -46,19 +46,25 @@ software items, specifically:
   command examples through the adopter's own delegate, and the readers for the structure of a card body; its units are
   HelpCardValidator, HelpExamples, ExampleCommandLine, HelpExampleRunner, and HelpCardMarkdown
 
-The following OTS items are also covered:
+HelpCards has no runtime OTS items. The following OTS tools, which never ship, are also covered:
 
+- **ApiMark** — API reference generation tool
 - **BuildMark** — build-notes documentation tool
+- **CanvasNet** — diagram and image rendering tool
 - **FileAssert** — document assertion tool
+- **LintMark** — Markdown lint and auto-fix tool
 - **Pandoc** — Markdown-to-HTML conversion tool
 - **ReqStream** — requirements traceability tool
 - **ReviewMark** — file review enforcement tool
 - **SarifMark** — SARIF report conversion tool
 - **SonarMark** — SonarCloud quality report tool
+- **SonarScanner** — SonarCloud static analysis scanner
 - **SysML2Tools** — architecture model lint and diagram rendering tool
+- **TextLint** — spell-checking tool
 - **VersionMark** — tool-version documentation tool
 - **WeasyPrint** — HTML-to-PDF conversion tool
 - **xUnit** — unit-testing framework
+- **YamlLint** — YAML lint and auto-fix tool
 
 Version applicability: This design applies to all versions of HelpCards.
 

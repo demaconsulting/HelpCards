@@ -33,4 +33,4 @@ sections:
               - SysML2Tools_PresentationViewSvg
               - SysML2Tools_IntegrationViewSvg
               - SysML2Tools_TestingViewSvg
-              - SysML2Tools_OtsViewSvg
+              - SysML2Tools_ToolchainViewSvg

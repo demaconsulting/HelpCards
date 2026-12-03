@@ -49,6 +49,7 @@ sections:
           - HelpCards-OTS-SarifMark
           - HelpCards-OTS-SarifMark-Enforcement
           - HelpCards-OTS-SonarMark
+          - HelpCards-OTS-SonarScanner-Analysis
 
       - id: Quality-PeerReview
         title: The repository shall track peer review of its files and report review coverage.
@@ -82,6 +83,8 @@ sections:
           - HelpCards-OTS-Pandoc
           - HelpCards-OTS-WeasyPrint
           - HelpCards-OTS-ApiMark
+          - HelpCards-OTS-CanvasNet-PandocFilter
+          - HelpCards-OTS-CanvasNet-Render
 
       - id: Quality-RequirementsTraceability
         title: >-
@@ -111,3 +114,21 @@ sections:
         children:
           - HelpCards-OTS-SysML2Tools-Lint
           - HelpCards-OTS-SysML2Tools-Render
+
+      - id: Quality-Linting
+        title: >-
+          The repository's CI shall lint its YAML, Markdown, and spelling and fail on any finding.
+        tags: [quality]
+        justification: |
+          Lint outcomes (well-formed YAML, consistent Markdown, and correct spelling) keep the
+          configuration and the compliance documents trustworthy. CI only lints and fails on
+          findings; it repairs nothing. Fixing is a local step: developers run fix.ps1 before
+          committing. This grouping requirement links the lint and auto-fix OTS requirements to
+          the quality root so they participate in orphan detection without being falsely
+          reported as disconnected from library functionality.
+        children:
+          - HelpCards-OTS-YamlLint-Lint
+          - HelpCards-OTS-YamlLint-Fix
+          - HelpCards-OTS-LintMark-Lint
+          - HelpCards-OTS-LintMark-Fix
+          - HelpCards-OTS-TextLint-SpellCheck

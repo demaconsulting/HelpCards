@@ -73,24 +73,10 @@ platform separator, so the loader converts `\` to `/` when it lists resources.
 
 ## Dependencies
 
-HelpCards has zero runtime NuGet dependencies — it is implemented exclusively
-against the .NET Base Class Library (JSON output uses `System.Text.Json`, which ships with every
-supported runtime). The following OTS items are used for building and verifying
-this system (not consumed at runtime); see *OTS Integration Design* (`docs/design/ots.md`) and
-each item's dedicated design document for details:
-
-- **BuildMark** — generates build-notes documentation; see *BuildMark Design*
-- **FileAssert** — validates generated documents and the packed build files against acceptance
-  criteria; see *FileAssert Design*
-- **Pandoc** — converts Markdown documentation to HTML; see *Pandoc Design*
-- **ReqStream** — enforces requirements-to-test traceability; see *ReqStream Design*
-- **ReviewMark** — enforces file review coverage and currency; see *ReviewMark Design*
-- **SarifMark** — converts CodeQL SARIF results to markdown; see *SarifMark Design*
-- **SonarMark** — generates SonarCloud quality reports; see *SonarMark Design*
-- **SysML2Tools** — lints the SysML2 architecture model and renders its views; see *SysML2Tools Design*
-- **VersionMark** — captures and publishes tool-version information; see *VersionMark Design*
-- **WeasyPrint** — converts HTML documentation to PDF; see *WeasyPrint Design*
-- **xUnit** — executes unit and integration tests; see *xUnit Design*
+HelpCards has no runtime OTS items and no Shared Packages: it is implemented exclusively against the .NET Base
+Class Library (JSON output uses `System.Text.Json`, which ships with every supported runtime). The OTS tools that
+build, test, and document it never ship, so they are not dependencies of the system: they are the parts of the
+`Toolchain` in `docs/sysml2/model/tools.sysml` (see *OTS Integration Design*).
 
 ## Risk Control Measures
 

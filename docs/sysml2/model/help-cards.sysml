@@ -1,6 +1,5 @@
 package HelpCards {
     private import SoftwareItemMetadata::*;
-    private import OtsDependencies::*;
     public import HelpCards_LoadingSubsystem::*;
     public import HelpCards_CompositionSubsystem::*;
     public import HelpCards_CatalogSubsystem::*;
@@ -34,18 +33,6 @@ package HelpCards {
         part integration : IntegrationSubsystem;
         part testing : TestingSubsystem;
 
-        // Off-the-shelf tools of the build, test, and compliance pipeline; there are no runtime dependencies.
-        ref part xUnit : XUnit;
-        ref part reqStream : ReqStream;
-        ref part apiMark : ApiMark;
-        ref part buildMark : BuildMark;
-        ref part versionMark : VersionMark;
-        ref part sarifMark : SarifMark;
-        ref part sonarMark : SonarMark;
-        ref part sysml2Tools : SysML2Tools;
-        ref part reviewMark : ReviewMark;
-        ref part pandoc : Pandoc;
-        ref part weasyPrint : WeasyPrint;
-        ref part fileAssert : FileAssert;
+        // No runtime OTS items: the OTS tools never ship and are parts of OtsTools::Toolchain.
     }
 }
