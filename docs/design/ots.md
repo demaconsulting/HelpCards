@@ -12,28 +12,40 @@ stage of the documentation, requirements-traceability, testing, and quality-repo
 invoked by `build.ps1`, `lint.ps1`, and the `.github/workflows/build.yaml` CI workflow. None of
 these tools are linked into, or shipped with, the compiled NuGet package.
 
-## OTS Items
+## OTS Categories
 
-The OTS items are modeled in SysML2 (docs/sysml2/model/ots.sysml) and rendered by SysML2Tools as the OTS view below.
+OTS items fall into two categories:
 
-![OTS Items](OtsView.svg)
+- **Runtime OTS items** are linked into the library and ship with it. HelpCards has none: its package
+  references (analyzers, SourceLink, SBOM generation, and ApiMark) are private build-time assets that do not
+  flow to consumers.
+- **OTS tools** build, test, document, and check the library but never ship. They are the parts of the
+  `Toolchain` in `docs/sysml2/model/tools.sysml`, rendered by SysML2Tools as the view below, and their
+  design documents are in `docs/design/ots/tools/`.
 
-| OTS Item | Purpose |
+![OTS Tools](ToolchainView.svg)
+
+| OTS Tool | Purpose |
 | --- | --- |
 | ApiMark | Generates the Markdown API reference shipped in the `api/` folder of the NuGet package |
 | BuildMark | Generates build-notes documentation from GitHub Actions metadata |
-| FileAssert | Validates generated documents (HTML/PDF) against acceptance criteria |
+| CanvasNet | Draws the diagrams of the documents through its Pandoc filter and the README hero image |
+| FileAssert | Validates generated documents (HTML/PDF) and the NuGet package against acceptance criteria |
+| LintMark | Lints Markdown files (CI) and auto-fixes them (local `fix.ps1`) |
 | Pandoc | Converts Markdown documentation to HTML |
 | ReqStream | Enforces requirements-to-test traceability |
 | ReviewMark | Enforces file review coverage and currency |
 | SarifMark | Converts CodeQL SARIF results into a markdown report |
 | SonarMark | Generates a SonarCloud quality report |
+| SonarScanner | Submits the static analysis and coverage of the build to SonarCloud |
 | SysML2Tools | Validates the SysML2 architecture model and renders its views to SVG |
+| TextLint | Spell-checks documentation, configuration, and source files |
 | VersionMark | Captures and publishes tool-version information |
 | WeasyPrint | Converts HTML documentation to PDF |
 | xUnit | Discovers and executes unit and integration tests |
+| YamlLint | Lints YAML files (CI) and auto-fixes them (local `fix.ps1`) |
 
-Each item's individual design document (`docs/design/ots/{ots-name}.md`) records its Purpose,
-Features Used, and Integration Pattern. Each item's requirements and verification evidence are
-recorded in `docs/reqstream/ots/{ots-name}.yaml` and `docs/verification/ots/{ots-name}.md`
+Each tool's individual design document (`docs/design/ots/tools/{tool-name}.md`) records its Purpose,
+Features Used, and Integration Pattern. Each tool's requirements and verification evidence are
+recorded in `docs/reqstream/ots/tools/{tool-name}.yaml` and `docs/verification/ots/tools/{tool-name}.md`
 respectively.

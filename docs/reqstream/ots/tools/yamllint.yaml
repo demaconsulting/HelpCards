@@ -1,0 +1,32 @@
+---
+# YamlLint OTS Software Requirements
+#
+# Requirements for the YamlLint YAML lint and auto-fix tool functionality.
+
+sections:
+  - title: OTS Software Requirements
+    sections:
+      - title: YamlLint Requirements
+        requirements:
+          - id: HelpCards-OTS-YamlLint-Lint
+            title: YamlLint shall report YAML files that violate the rules configured in .yamllint.yaml.
+            justification: |
+              DemaConsulting.YamlLint.Tool checks every YAML file of the repository (workflows,
+              requirements, review and tool configuration) in lint.ps1, the CI merge gate, so
+              malformed or inconsistently formatted YAML fails the build before it is consumed.
+              CI fails on any finding and repairs nothing.
+            tags: [ots]
+            tests:
+              - YamlLintTool_LintDetectsProblems
+              - YamlLintTool_LintAcceptsCleanFile
+              - YamlLintTool_LintHonorsConfiguration
+
+          - id: HelpCards-OTS-YamlLint-Fix
+            title: YamlLint shall repair fixable YAML formatting problems in place.
+            justification: |
+              Developers run fix.ps1 locally, which runs 'dotnet yamllint --fix', so formatting
+              problems are repaired before they are committed and only problems that need a
+              human decision reach the lint gate.
+            tags: [ots]
+            tests:
+              - YamlLintTool_FixRepairsProblems

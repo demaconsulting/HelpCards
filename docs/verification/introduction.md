@@ -45,20 +45,25 @@ constituent software items, specifically:
   command examples through the adopter's own delegate, and the readers for the structure of a card body; its units are
   HelpCardValidator, HelpExamples, ExampleCommandLine, HelpExampleRunner, and HelpCardMarkdown
 
-The following OTS items are also covered:
+HelpCards has no runtime OTS items. The following OTS tools, which never ship, are also covered:
 
 - **ApiMark** — API reference generation tool
 - **BuildMark** — build-notes documentation tool
+- **CanvasNet** — diagram and image rendering tool
 - **FileAssert** — document assertion tool
+- **LintMark** — Markdown lint and auto-fix tool
 - **Pandoc** — Markdown-to-HTML conversion tool
 - **ReqStream** — requirements traceability tool
 - **ReviewMark** — file review enforcement tool
 - **SarifMark** — SARIF report conversion tool
 - **SonarMark** — SonarCloud quality report tool
+- **SonarScanner** — SonarCloud static analysis scanner
 - **SysML2Tools** — architecture model lint and diagram rendering tool
+- **TextLint** — spell-checking tool
 - **VersionMark** — tool-version documentation tool
 - **WeasyPrint** — HTML-to-PDF conversion tool
 - **xUnit** — unit-testing framework
+- **YamlLint** — YAML lint and auto-fix tool
 
 This verification documentation covers the same software items as the design documentation.
 
@@ -82,10 +87,10 @@ trees. In-house items have artifacts in these parallel locations:
 - Source code: `src/{System}/.../{Item}.cs` (PascalCase for C#)
 - Tests: `test/{System}.Tests/.../{Item}Tests.cs` (PascalCase for C#)
 
-OTS items have parallel artifacts in:
+OTS tools have parallel artifacts in:
 
-- Requirements: `docs/reqstream/ots/{ots-name}.yaml` (kebab-case)
-- Verification: `docs/verification/ots/{ots-name}.md` (kebab-case)
+- Requirements: `docs/reqstream/ots/tools/{tool-name}.yaml` (kebab-case)
+- Verification: `docs/verification/ots/tools/{tool-name}.md` (kebab-case)
 
 Review-sets: defined in `.reviewmark.yaml`
 

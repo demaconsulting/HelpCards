@@ -38,8 +38,8 @@ package HelpCardsDesignViews {
         expose TestingSubsystem;
     }
 
-    view OtsView : GeneralView {
-        expose OtsDependencies::*;
+    view ToolchainView : InterconnectionView {
+        expose OtsTools::Toolchain;
         filter not (@SysML::Documentation);
     }
 }
