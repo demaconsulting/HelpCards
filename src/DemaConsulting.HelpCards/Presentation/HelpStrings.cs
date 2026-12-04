@@ -11,9 +11,9 @@ namespace DemaConsulting.HelpCards.Presentation;
 internal static class HelpStrings
 {
     /// <summary>
-    ///     The heading text of the section that lists the children of a card.
+    ///     The heading text of the section that lists the children of a card, its subtopics.
     /// </summary>
-    public const string CardsHeading = "Cards";
+    public const string SubtopicsHeading = "Subtopics";
 
     /// <summary>
     ///     The heading text of the section that lists the examples of a card.
@@ -26,9 +26,9 @@ internal static class HelpStrings
     public const string SeeAlsoHeading = "See also";
 
     /// <summary>
-    ///     The heading text of the section of an examples document that lists the cards below with examples.
+    ///     The heading text of the section of an examples document that lists the subtopics with examples.
     /// </summary>
-    public const string ExamplesBelowHeading = "Cards below with examples";
+    public const string ExamplesBelowHeading = "Subtopics with examples";
 
     /// <summary>
     ///     The label before the aliases of a card.
@@ -56,7 +56,7 @@ internal static class HelpStrings
     public const string NoCards = "There are no help cards.";
 
     /// <summary>
-    ///     Gets the second-level heading line of a section, such as <c>## Cards</c>.
+    ///     Gets the second-level heading line of a section, such as <c>## Subtopics</c>.
     /// </summary>
     /// <param name="title">The heading text.</param>
     /// <returns>The heading line without a line break.</returns>

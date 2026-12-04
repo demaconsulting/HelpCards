@@ -61,12 +61,13 @@ sections:
               - id: HelpCards-Testing-HelpCardValidator-HeadingReserved
                 title: >-
                   The validator shall report a "heading-reserved" warning at the line of a level-one heading and of
-                  the headings Cards, Examples, and See also at level two outside fenced blocks, and shall not
-                  report the same text inside a fence.
+                  the headings Subtopics, Examples, and See also at level two outside fenced blocks, and shall not
+                  report the same text inside a fence or any other level-two heading, such as Cards.
                 justification: |
                   The renderer writes these headings itself; a body that contains them produces ambiguous output.
                 tests:
                   - HelpCardValidator_Validate_ReservedHeadings_ReportHeadingReservedWithLine
+                  - HelpCardValidator_Validate_CardsHeading_IsAllowed
 
               - id: HelpCards-Testing-HelpCardValidator-Fences
                 title: >-

@@ -66,7 +66,7 @@ internal static partial class TextRenderer
         }
 
         // The generated sections follow in a fixed order and are left out when empty
-        AppendCardList(context, builder, HelpStrings.CardsHeading, context.Catalog.GetChildren(card));
+        AppendCardList(context, builder, HelpStrings.SubtopicsHeading, context.Catalog.GetChildren(card));
         AppendExamplesSection(context, builder, card);
         AppendCardList(context, builder, HelpStrings.SeeAlsoHeading, context.Catalog.GetSeeAlso(card));
         return Finish(builder);

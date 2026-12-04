@@ -122,7 +122,7 @@ public partial class HelpCardValidatorTests
     public void HelpCardValidator_Validate_ReservedHeadings_ReportHeadingReservedWithLine()
     {
         // Arrange
-        var body = "Intro.\n# Title\n## Cards\n## Examples\n## See also\n## Other\n```text\n# In a fence\n## Cards\n```";
+        var body = "Intro.\n# Title\n## Subtopics\n## Examples\n## See also\n## Other\n```text\n# In a fence\n## Subtopics\n```";
 
         // Act
         var problems = ValidateFiles(null, ("a.md", SourceReading.Card(body: body)));
@@ -134,7 +134,24 @@ public partial class HelpCardValidatorTests
             problems.Select(problem => problem.Line));
         Assert.All(problems, problem => Assert.Equal("a.md", problem.File));
         Assert.Contains("level-one", problems[0].Message);
-        Assert.Contains("'## Cards'", problems[1].Message);
+        Assert.Contains("'## Subtopics'", problems[1].Message);
+    }
+
+    /// <summary>
+    ///     Proves that a level-two heading named Cards, which the library no longer generates, is an ordinary
+    ///     subheading of the body and is not reported.
+    /// </summary>
+    [Fact]
+    public void HelpCardValidator_Validate_CardsHeading_IsAllowed()
+    {
+        // Arrange
+        const string body = "Intro.\n\n## Cards\n\nText about cards.";
+
+        // Act
+        var problems = ValidateFiles(null, ("a.md", SourceReading.Card(body: body)));
+
+        // Assert
+        Assert.DoesNotContain(problems, problem => problem.RuleId == RuleIds.HeadingReserved);
     }
 
     /// <summary>

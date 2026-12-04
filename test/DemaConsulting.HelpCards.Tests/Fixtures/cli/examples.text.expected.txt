@@ -29,7 +29,7 @@ mode: fast
 
 Print one alone with: tool help guide --example <name>
 
-## Cards below with examples
+## Subtopics with examples
 
 - tool help guide setup --examples
   Examples: check

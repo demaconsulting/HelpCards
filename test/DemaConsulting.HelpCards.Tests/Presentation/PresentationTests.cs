@@ -291,7 +291,7 @@ public class PresentationTests
         var jsonUnwrapped = catalog.Render(card, new HelpRenderOptions { Format = HelpFormat.Json, LinkStyle = HelpLinkStyle.Command, Width = 0 });
 
         // Assert: Markdown holds the formatted body as it is, and the JSON body is the formatted body at every width
-        Assert.StartsWith($"# A\n\nSummary.\n\n{catalog.FormatBody(card, markdownOptions)}\n\n## Cards\n", markdown, StringComparison.Ordinal);
+        Assert.StartsWith($"# A\n\nSummary.\n\n{catalog.FormatBody(card, markdownOptions)}\n\n## Subtopics\n", markdown, StringComparison.Ordinal);
         using var document = JsonDocument.Parse(json);
         Assert.Equal(catalog.FormatBody(card, jsonOptions), document.RootElement.GetProperty("body").GetString());
         Assert.Equal(json, jsonWide);

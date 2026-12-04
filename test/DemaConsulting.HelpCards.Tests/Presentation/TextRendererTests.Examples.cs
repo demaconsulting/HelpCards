@@ -68,7 +68,7 @@ public partial class TextRendererTests
         Assert.Equal(
             "# Parent: examples\n\n## own [command]\n\nThe own example.\n\n```shell\ntool own\n```\n\n"
             + "Print one alone with: test help parent --example <name>\n\n"
-            + "## Cards below with examples\n\n- test help parent child --examples\n  Examples: one, two",
+            + "## Subtopics with examples\n\n- test help parent child --examples\n  Examples: one, two",
             text);
         Assert.DoesNotContain("key: value", text, StringComparison.Ordinal);
     }
@@ -89,7 +89,7 @@ public partial class TextRendererTests
         // Assert
         Assert.Equal(
             "# Parent: examples\n\n## own [command]\n\nThe own example.\n\n```shell\ntool own\n```\n\n"
-            + "## Cards below with examples\n\n- parent/child\n  Examples: one, two",
+            + "## Subtopics with examples\n\n- parent/child\n  Examples: one, two",
             text);
     }
 

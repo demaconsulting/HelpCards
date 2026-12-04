@@ -91,7 +91,7 @@ Tags: tutorial
 
 Install the package first, see the card `getting-started/install`, then run the example `load`.
 
-## Cards
+## Subtopics
 
 - getting-started/install
   Install the package.

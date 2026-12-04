@@ -117,7 +117,7 @@ namespace DemaConsulting.HelpCards.Integration;
 ///
 /// Install the package, then run `tool help getting-started --example load`. Next, see `tool help getting-started install` and `tool help reports`.
 ///
-/// ## Cards
+/// ## Subtopics
 ///
 /// - tool help getting-started install
 ///   Install the tool with the dotnet CLI.

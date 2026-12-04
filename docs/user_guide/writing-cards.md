@@ -124,8 +124,8 @@ block anywhere else is the error `block-scalar-not-allowed`.
 
 ### The Body
 
-The body is Markdown. It must not contain a line that starts with `# ` outside a fenced block, because the title is
-the first-level heading, and it must not contain the generated headings `## Cards`, `## Examples`, and `## See also`.
+The body is Markdown. It must not contain a line that starts with `# ` outside a fenced block, because the title is the
+first-level heading, and it must not contain the generated headings `## Subtopics`, `## Examples`, and `## See also`.
 The test helpers report both as the warning `heading-reserved`. Only those four headings are reserved: you may use `##`
 subheadings of your own, and deeper levels, to structure a long card. Give every fenced block a language so that readers
 and tools can format it.

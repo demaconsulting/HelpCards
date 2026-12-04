@@ -153,7 +153,7 @@ public partial class TextRendererTests
         // Assert
         Assert.Equal(
             "# A\n\nThe first card.\nAlso known as: alpha, first\nTags: t1, t2\n\nBody of A. See the card `a/b`.\n\n"
-            + "## Cards\n\n- a/b\n  The child.\n\n## Examples\n\n- run [command]: Runs it.",
+            + "## Subtopics\n\n- a/b\n  The child.\n\n## Examples\n\n- run [command]: Runs it.",
             text);
     }
 
@@ -300,7 +300,7 @@ public partial class TextRendererTests
         Assert.StartsWith(
             "# A\n\nSummary.\n\n"
             + "Run `test help a --example run` or read\n`test help a b` and then\n`test help a b --example more` for the\n"
-            + "details of the settings file.\n\n## Cards\n",
+            + "details of the settings file.\n\n## Subtopics\n",
             text,
             StringComparison.Ordinal);
         Assert.All(text.Split('\n'), line => Assert.True(line.Length <= 40, line));
@@ -355,7 +355,7 @@ public partial class TextRendererTests
 
         // Assert
         Assert.StartsWith(
-            $"# A\n\nSummary.\n\n{LinkFormatter.FormatBody(context, card)}\n\n## Cards\n",
+            $"# A\n\nSummary.\n\n{LinkFormatter.FormatBody(context, card)}\n\n## Subtopics\n",
             text,
             StringComparison.Ordinal);
     }
@@ -376,7 +376,7 @@ public partial class TextRendererTests
 
         // Assert
         Assert.StartsWith(
-            $"# A\n\nSummary.\n\n{LinkFormatter.FormatBody(context, card)}\n\n## Cards\n",
+            $"# A\n\nSummary.\n\n{LinkFormatter.FormatBody(context, card)}\n\n## Subtopics\n",
             text,
             StringComparison.Ordinal);
     }

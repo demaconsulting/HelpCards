@@ -87,7 +87,7 @@ namespace DemaConsulting.HelpCards.Catalog;
 ///         <item><term><c>overlay-optional-skipped</c></term><description>Info. An <c>optional</c> overlay was skipped because its target source is absent.</description></item>
 ///         <item><term><c>summary-length</c></term><description>Warning. A summary is longer than <c>MaxSummaryChars</c> (100) or, for a root card, <c>MaxRootSummaryChars</c> (80, so that the summary fits two lines of the topic index).</description></item>
 ///         <item><term><c>card-size</c></term><description>Warning. A card renders as more than <c>MaxCardChars</c> (6000) characters, or <c>MaxRootIndexChars</c> (3500) for a root card with children.</description></item>
-///         <item><term><c>heading-reserved</c></term><description>Warning. A body has a level-one heading or one of the generated headings <c>## Cards</c>, <c>## Examples</c>, <c>## See also</c>.</description></item>
+///         <item><term><c>heading-reserved</c></term><description>Warning. A body has a level-one heading or one of the generated headings <c>## Subtopics</c>, <c>## Examples</c>, <c>## See also</c>.</description></item>
 ///         <item><term><c>fence-language</c></term><description>Warning. A fenced code block names no language.</description></item>
 ///         <item><term><c>fence-unclosed</c></term><description>Warning. A fenced code block is never closed.</description></item>
 ///         <item><term><c>unused-token</c></term><description>Warning. A token set with <c>WithTokens</c> is used by no file.</description></item>

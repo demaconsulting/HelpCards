@@ -17,10 +17,10 @@ feed; the last line feed is removed when the document is finished.
 #### Key Methods
 
 - **`RenderCard`** writes `# {Title}`, the wrapped summary, the aliases and tags lines, the body with its links
-  formatted, and the sections `## Cards`, `## Examples`, and `## See also`, each only when it has entries. Examples are
-  one bullet each, `- name [kind] file: description`, or `### name [kind] file` sections with the description and the
-  fenced content when the options ask for it. With the command style, the hint sentence follows the examples. When the
-  effective wrapping width of the context is greater than zero (text only; Markdown has width 0), the formatted body
+  formatted, and the sections `## Subtopics`, `## Examples`, and `## See also`, each only when it has entries. Examples
+  are one bullet each, `- name [kind] file: description`, or `### name [kind] file` sections with the description and
+  the fenced content when the options ask for it. With the command style, the hint sentence follows the examples. When
+  the effective wrapping width of the context is greater than zero (text only; Markdown has width 0), the formatted body
   is passed to `BodyReflower.Reflow` at that width, so the body and the generated lines share one width; otherwise the
   body is copied as the link formatter writes it.
 - **Expected results.** After the fence of a command example, in `RenderExamples` and in the example sections of
@@ -28,7 +28,7 @@ feed; the last line feed is removed when the document is finished.
   `Expected output contains: fragment` per fragment, from `HelpStrings`, wrapped like other generated lines. An example
   that states no result gets nothing, so existing documents do not change.
 - **`RenderExamples`** writes `# {Title}: examples`, each own example in full under `## name [kind] file`, the hint for
-  printing one alone for commands, and `## Cards below with examples` with a bullet and the example names for each
+  printing one alone for commands, and `## Subtopics with examples` with a bullet and the example names for each
   descendant that has examples; the content of those examples is not printed.
 - **`RenderExample`** returns exactly the content of the example; the expected result is never part of it.
 - **Hints** (command style only) are written as generated text: `PrintExamplesHint` names the command of the card with

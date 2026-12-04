@@ -20,7 +20,7 @@ library. A code span such as
 2.5 of simple accepts at most
 42 items.
 
-## Cards
+## Subtopics
 
 - guide/setup
   Prepare the tool before the
