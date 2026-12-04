@@ -19,7 +19,11 @@ All tests in the three files pass; every golden comparison is exact.
 
 - **Card**: the text, Markdown, command, Markdown-link, example-content, and narrow-width golden files; the exact layout
   of a full card; a plain card, an empty body, see-also entries, and tags switched off.
-- **Markdown and wrapping**: bold labels, no wrapping, and wrapping of generated lines only with a hanging indent.
+- **Markdown and wrapping**: bold labels, no wrapping, and wrapping of generated lines with a hanging indent and of
+  the body at the same width.
+- **Body reflow**: a body whose links expand to long commands, which used to overflow, fits the width with no command
+  split; list items are re-filled with their markers while a fence, an indented code block, and a table are kept; the
+  Markdown format and a width of zero copy the body exactly as the link formatter writes it.
 - **Hints and fences**: the command hint only for cards with examples; a fence that is longer than a run of backticks.
 - **Output rules**: LF only, no trailing line feed, no trailing spaces, tabs, or escape characters for every card.
 - **Examples document**: the golden, the exact layout with descendants, the plain style without hint, a source example

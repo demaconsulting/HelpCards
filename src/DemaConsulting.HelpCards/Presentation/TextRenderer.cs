@@ -52,8 +52,14 @@ internal static partial class TextRenderer
             AppendLabeledLine(context, builder, HelpStrings.TagsLabel, card.Tags);
         }
 
-        // The authored body is copied as it is, with its links written in the chosen style
+        // The authored body is written with its links in the chosen style; in text it is then re-flowed at the
+        // width of the generated lines, so that every line of the card shares one width (Markdown has width 0)
         var body = LinkFormatter.FormatBody(context, card).Trim('\n', '\r');
+        if (context.WrapWidth > 0)
+        {
+            body = BodyReflower.Reflow(body, context.WrapWidth);
+        }
+
         if (body.Length > 0)
         {
             builder.Append('\n').Append(body).Append('\n');

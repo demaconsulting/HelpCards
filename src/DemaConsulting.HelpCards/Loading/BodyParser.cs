@@ -197,11 +197,13 @@ internal static partial class BodyParser
     ///     A fence is a line that starts (after spaces) with three or more backticks or tildes and ends at a
     ///     line made of at least as many of the same character; an unclosed fence runs to the end of the body.
     ///     A code span opens with a run of backticks and closes with the next run of the same length in the
-    ///     same paragraph (a span may cross a line break); a run without a match is literal text.
+    ///     same paragraph (a span may cross a line break); a run without a match is literal text. The method is
+    ///     internal so that <c>BodyReflower</c> of the Presentation subsystem finds code spans, including the
+    ///     expanded commands of links, with exactly the rule the loader used to decide what is not a link.
     /// </remarks>
     /// <param name="body">The body.</param>
     /// <returns>One flag per character, set for code.</returns>
-    private static bool[] FindCode(string body)
+    internal static bool[] FindCode(string body)
     {
         var code = new bool[body.Length];
         var fenceChar = '\0';

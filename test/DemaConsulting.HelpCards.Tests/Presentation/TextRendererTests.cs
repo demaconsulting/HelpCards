@@ -121,7 +121,7 @@ public partial class TextRendererTests
     }
 
     /// <summary>
-    ///     Proves that a narrow width wraps the generated lines and leaves the authored body as it is.
+    ///     Proves that a narrow width wraps the generated lines and re-flows the body at the same width.
     /// </summary>
     [Fact]
     public void TextRenderer_RenderCard_SimpleGuide_NarrowWidth_EqualsGolden()
@@ -231,10 +231,11 @@ public partial class TextRendererTests
     }
 
     /// <summary>
-    ///     Proves that generated lines wrap at the width with a hanging indent and the body is never reflowed.
+    ///     Proves that generated lines wrap at the width with a hanging indent and that the body is re-flowed at the
+    ///     same width.
     /// </summary>
     [Fact]
-    public void TextRenderer_RenderCard_Width_WrapsGeneratedLinesOnly()
+    public void TextRenderer_RenderCard_Width_WrapsGeneratedLinesAndBodyText()
     {
         // Arrange
         var body = "An authored line that is deliberately much longer than the width of twenty characters.";
@@ -251,8 +252,133 @@ public partial class TextRendererTests
 
         // Assert
         Assert.Equal(
-            $"# A\n\nA summary that needs\ntwo lines.\nAlso known as:\n  alpha, beta, gamma\n\n{body}",
+            "# A\n\nA summary that needs\ntwo lines.\nAlso known as:\n  alpha, beta, gamma\n\n"
+            + "An authored line\nthat is deliberately\nmuch longer than the\nwidth of twenty\ncharacters.",
             text);
+    }
+
+    /// <summary>
+    ///     Creates a card whose body has links that are much longer once they are written in the command style: card
+    ///     <c>a</c> with the command example <c>run</c> and the child <c>a/b</c> with the command example <c>more</c>.
+    /// </summary>
+    /// <returns>The catalog; its source and tool are named <c>test</c>.</returns>
+    private static HelpCatalog LongLinks()
+    {
+        var a = SourceReading.Card(
+            title: "A",
+            summary: "Summary.",
+            extraFrontMatter: "examples:\n  - name: run\n    kind: command\n    language: shell\n    content: tool run\n"
+                + "    description: Runs it.\n",
+            body: "Run [[#run]] or read [[a/b]] and then [[a/b#more]] for the details of the settings file.");
+        var b = SourceReading.Card(
+            title: "B",
+            summary: "The child.",
+            extraFrontMatter: "examples:\n  - name: more\n    kind: command\n    language: shell\n    content: tool more\n"
+                + "    description: More.\n");
+        return CatalogBuilding.FromFiles(("a.md", a), ("a/b.md", b));
+    }
+
+    /// <summary>
+    ///     Proves that a body whose links expand to long commands, which used to overflow the width, is re-flowed within
+    ///     the width and that no expanded command is split.
+    /// </summary>
+    [Fact]
+    public void TextRenderer_RenderCard_CommandStyleLongLink_WrapsBodyWithinWidth()
+    {
+        // Arrange
+        var catalog = LongLinks();
+        var card = catalog.Find("a")!;
+        var context = RenderContext.Create(catalog, new HelpRenderOptions { LinkStyle = HelpLinkStyle.Command, Width = 40 });
+        var formatted = LinkFormatter.FormatBody(context, card);
+
+        // Act
+        var text = TextRenderer.RenderCard(context, card);
+
+        // Assert: the expanded body is one line much wider than 40, and the card is re-flowed within 40 columns
+        Assert.DoesNotContain('\n', formatted);
+        Assert.True(formatted.Length > 40);
+        Assert.StartsWith(
+            "# A\n\nSummary.\n\n"
+            + "Run `test help a --example run` or read\n`test help a b` and then\n`test help a b --example more` for the\n"
+            + "details of the settings file.\n\n## Cards\n",
+            text,
+            StringComparison.Ordinal);
+        Assert.All(text.Split('\n'), line => Assert.True(line.Length <= 40, line));
+    }
+
+    /// <summary>
+    ///     Proves that list items are re-flowed with their markers and aligned continuation lines, while fenced code,
+    ///     indented code, and tables are kept as written.
+    /// </summary>
+    [Fact]
+    public void TextRenderer_RenderCard_ListsAndBlocks_AreReflowedOrKept()
+    {
+        // Arrange
+        const string blocks = "```shell\ntool run --a-very-long-option-that-is-not-wrapped\n```\n\n"
+            + "    indented code that is longer than thirty characters\n\n"
+            + "| Option | Meaning of the option in a long cell |\n| --- | --- |";
+        var body = "Intro text that is long enough to be wrapped at thirty.\n\n"
+            + "- A bullet item that is long enough to wrap\n  with a continuation line.\n"
+            + "1. A numbered item that wraps as well.\n\n"
+            + blocks;
+        var catalog = CatalogBuilding.FromFiles(("a.md", SourceReading.Card(title: "A", summary: "Summary.", body: body)));
+        var context = RenderContext.Create(catalog, new HelpRenderOptions { Width = 30 });
+
+        // Act
+        var text = TextRenderer.RenderCard(context, catalog.Find("a")!);
+
+        // Assert
+        Assert.Equal(
+            "# A\n\nSummary.\n\n"
+            + "Intro text that is long enough\nto be wrapped at thirty.\n\n"
+            + "- A bullet item that is long\n  enough to wrap with a\n  continuation line.\n"
+            + "1. A numbered item that wraps\n   as well.\n\n"
+            + blocks,
+            text);
+    }
+
+    /// <summary>
+    ///     Proves that the Markdown format copies the body exactly as the link formatter writes it, whatever the width.
+    /// </summary>
+    [Fact]
+    public void TextRenderer_RenderCard_Markdown_CopiesBodyUnchanged()
+    {
+        // Arrange
+        var catalog = LongLinks();
+        var card = catalog.Find("a")!;
+        var context = RenderContext.Create(
+            catalog,
+            new HelpRenderOptions { Format = HelpFormat.Markdown, LinkStyle = HelpLinkStyle.Command, Width = 20 });
+
+        // Act
+        var text = TextRenderer.RenderCard(context, card);
+
+        // Assert
+        Assert.StartsWith(
+            $"# A\n\nSummary.\n\n{LinkFormatter.FormatBody(context, card)}\n\n## Cards\n",
+            text,
+            StringComparison.Ordinal);
+    }
+
+    /// <summary>
+    ///     Proves that a width of zero copies the body of a text card exactly as the link formatter writes it.
+    /// </summary>
+    [Fact]
+    public void TextRenderer_RenderCard_WidthZero_CopiesBodyUnchanged()
+    {
+        // Arrange
+        var catalog = LongLinks();
+        var card = catalog.Find("a")!;
+        var context = RenderContext.Create(catalog, new HelpRenderOptions { LinkStyle = HelpLinkStyle.Command, Width = 0 });
+
+        // Act
+        var text = TextRenderer.RenderCard(context, card);
+
+        // Assert
+        Assert.StartsWith(
+            $"# A\n\nSummary.\n\n{LinkFormatter.FormatBody(context, card)}\n\n## Cards\n",
+            text,
+            StringComparison.Ordinal);
     }
 
     /// <summary>

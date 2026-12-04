@@ -336,5 +336,6 @@ string index = catalog.RenderIndex(options, maxDepth: 1);
 | `IncludeExampleContent` | List examples with their content, `false` by default |
 | `JsonEnvelope` | Replaces the top-level object of JSON documents |
 
-The output has LF line endings, no final newline, and no color codes, and it is the same on every machine. Only
-generated lines are wrapped; the authored body is never re-flowed.
+The output has LF line endings, no final newline, and no color codes, and it is the same on every machine. In text,
+the generated lines and the paragraphs and list items of the body (after its links are expanded) are wrapped at one
+width; code, tables, and headings keep their lines. Markdown and JSON are never wrapped and keep the body as written.

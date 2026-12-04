@@ -40,6 +40,7 @@ input-files:
   - docs/design/help-cards/presentation/text-renderer.md
   - docs/design/help-cards/presentation/json-document-writer.md
   - docs/design/help-cards/presentation/text-wrapper.md
+  - docs/design/help-cards/presentation/body-reflower.md
   - docs/design/help-cards/presentation/help-strings.md
   - docs/design/help-cards/integration.md
   - docs/design/help-cards/integration/help-cli.md

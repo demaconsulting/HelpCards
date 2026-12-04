@@ -124,6 +124,23 @@ public class TextWrapperTests
     }
 
     /// <summary>
+    ///     Proves that words given by the caller are kept whole, even when they contain spaces, and that a word longer
+    ///     than the width stands on a line of its own.
+    /// </summary>
+    [Fact]
+    public void TextWrapper_AppendWords_WordsWithSpaces_AreNeverSplit()
+    {
+        // Arrange
+        var builder = new StringBuilder();
+
+        // Act
+        TextWrapper.AppendWords(builder, ["Run", "`tool help a`", "now", "and", "then"], 14, "- ", "  ");
+
+        // Assert
+        Assert.Equal("- Run\n  `tool help a`\n  now and then\n", builder.ToString());
+    }
+
+    /// <summary>
     ///     Proves that null arguments are rejected.
     /// </summary>
     [Fact]
@@ -138,5 +155,9 @@ public class TextWrapperTests
         Assert.Throws<ArgumentNullException>(() => TextWrapper.Append(builder, "a", 0, null!, string.Empty));
         Assert.Throws<ArgumentNullException>(() => TextWrapper.Append(builder, "a", 0, string.Empty, null!));
         Assert.Throws<ArgumentNullException>(() => TextWrapper.AppendHanging(builder, "a", 0, null!));
+        Assert.Throws<ArgumentNullException>(() => TextWrapper.AppendWords(null!, ["a"], 0, string.Empty, string.Empty));
+        Assert.Throws<ArgumentNullException>(() => TextWrapper.AppendWords(builder, null!, 0, string.Empty, string.Empty));
+        Assert.Throws<ArgumentNullException>(() => TextWrapper.AppendWords(builder, ["a"], 0, null!, string.Empty));
+        Assert.Throws<ArgumentNullException>(() => TextWrapper.AppendWords(builder, ["a"], 0, string.Empty, null!));
     }
 }

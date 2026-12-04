@@ -130,6 +130,24 @@ The test helpers report both as the warning `heading-reserved`. Only those four 
 subheadings of your own, and deeper levels, to structure a long card. Give every fenced block a language so that readers
 and tools can format it.
 
+### Write for the Terminal
+
+Most readers see a card as plain text in a terminal, and agents read it too, so write the body for that first:
+
+- Tables: do not use them. Write a list of options, each with a short description, instead.
+- Markup: keep it light. Use backticks only where code must be told apart from prose, and do not start items with
+  bold lead-ins.
+- Commands: show the real command in a short fenced `shell` block.
+- Links: use links to examples and cards only as parenthetical references, such as "(full file: `[[guide#run]]`)" or
+  "(more in `[[build/compile]]`)", never as the subject of a sentence. Write the links without the backticks shown here,
+  because a link inside a code span is not expanded.
+- Order: say what the topic does first, then the common usage, then the details.
+- Placeholders: write them in upper case, such as `FILE` or `N`. A placeholder like `<file>` disappears when the
+  Markdown is rendered.
+- Wrapping: do not wrap text by hand around links. Text output re-flows paragraphs and list items after links are
+  expanded, at the width of the rest of the card, and never splits a code span. Code, tables, headings, and a line
+  that ends with two spaces or a backslash keep their line breaks. Markdown and JSON output keep the body as written.
+
 ## Names, Aliases, and Tags
 
 The name of a card is its file name. An alias is another name for the same card, so `tool help start` can print the

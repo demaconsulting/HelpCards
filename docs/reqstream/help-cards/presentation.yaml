@@ -2,8 +2,9 @@
 # Presentation Subsystem Requirements
 #
 # Requirements for the Presentation subsystem: the options of a rendering, the three link styles, the text and Markdown
-# renderer, the JSON writer of contract version 1, wrapping, and the English chrome. Each requirement decomposes a
-# system requirement and is decomposed further by the requirements of the units of the subsystem.
+# renderer, the JSON writer of contract version 1, wrapping, re-flowing card bodies, and the English chrome. Each
+# requirement decomposes a system requirement and is decomposed further by the requirements of the units of the
+# subsystem.
 
 sections:
   - title: HelpCards Requirements
@@ -121,10 +122,10 @@ sections:
 
           - id: HelpCards-Presentation-Wrapping
             title: >-
-              The subsystem shall wrap only the lines it generates at the configured width with a hanging indent,
-              never split a word, and never reflow an authored body.
+              The subsystem shall wrap the lines it generates at the configured width with a hanging indent and
+              never split a word.
             justification: |
-              Authors control their text; the library controls only the chrome around it.
+              Generated lines must fit a terminal and keep ids, paths, and commands copyable.
             children:
               - HelpCards-Presentation-TextWrapper-Wrap
               - HelpCards-Presentation-TextWrapper-LongWords
@@ -132,7 +133,30 @@ sections:
               - HelpCards-Presentation-TextWrapper-Arguments
               - HelpCards-Presentation-TextRenderer-Wrapping
             tests:
-              - Presentation_Wrapping_Width_WrapsGeneratedLinesOnly
+              - Presentation_Wrapping_Width_WrapsGeneratedLinesAndBodyAtOneWidth
+
+          - id: HelpCards-Presentation-BodyReflow
+            title: >-
+              The subsystem shall, in the text format, re-flow the paragraphs and list items of a card body after
+              its links are written, at the width of the lines it generates, without splitting a code span and
+              without changing code, tables, headings, blank lines, and list markers, and shall leave the body of
+              Markdown and JSON documents exactly as the links are written.
+            justification: |
+              Links and tokens change the length of the lines an author wrote; every line of a text card must share
+              one width, while documents and tools must keep the body they already rely on.
+            children:
+              - HelpCards-Presentation-BodyReflower-Paragraphs
+              - HelpCards-Presentation-BodyReflower-ListItems
+              - HelpCards-Presentation-BodyReflower-Unbreakable
+              - HelpCards-Presentation-BodyReflower-Verbatim
+              - HelpCards-Presentation-BodyReflower-HardBreaks
+              - HelpCards-Presentation-BodyReflower-NoWrapping
+              - HelpCards-Presentation-BodyReflower-Arguments
+              - HelpCards-Presentation-TextRenderer-BodyReflow
+              - HelpCards-Presentation-TextWrapper-Words
+            tests:
+              - Presentation_BodyReflow_CommandStyleCard_WrapsBodyWithinWidth
+              - Presentation_BodyReflow_MarkdownAndJson_LeaveBodyUnchanged
 
           - id: HelpCards-Presentation-Options
             title: >-
