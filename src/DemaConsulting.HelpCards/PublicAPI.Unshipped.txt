@@ -56,12 +56,8 @@ DemaConsulting.HelpCards.Catalog.HelpExample.SourceName.get -> string!
 DemaConsulting.HelpCards.Catalog.HelpExampleReference
 DemaConsulting.HelpCards.Catalog.HelpExampleReference.<Clone>$() -> DemaConsulting.HelpCards.Catalog.HelpExampleReference!
 DemaConsulting.HelpCards.Catalog.HelpExampleReference.CardId.get -> string!
-DemaConsulting.HelpCards.Catalog.HelpExampleReference.CardId.init -> void
-DemaConsulting.HelpCards.Catalog.HelpExampleReference.Deconstruct(out string! CardId, out DemaConsulting.HelpCards.Catalog.HelpExample! Example) -> void
 DemaConsulting.HelpCards.Catalog.HelpExampleReference.Equals(DemaConsulting.HelpCards.Catalog.HelpExampleReference? other) -> bool
 DemaConsulting.HelpCards.Catalog.HelpExampleReference.Example.get -> DemaConsulting.HelpCards.Catalog.HelpExample!
-DemaConsulting.HelpCards.Catalog.HelpExampleReference.Example.init -> void
-DemaConsulting.HelpCards.Catalog.HelpExampleReference.HelpExampleReference(string! CardId, DemaConsulting.HelpCards.Catalog.HelpExample! Example) -> void
 DemaConsulting.HelpCards.Catalog.HelpLink
 DemaConsulting.HelpCards.Catalog.HelpLink.CardId.get -> string?
 DemaConsulting.HelpCards.Catalog.HelpLink.ExampleCardId.get -> string?
@@ -102,42 +98,26 @@ DemaConsulting.HelpCards.Catalog.HelpSearchOptions.Tags.get -> System.Collection
 DemaConsulting.HelpCards.Catalog.HelpSearchOptions.Tags.init -> void
 DemaConsulting.HelpCards.Catalog.HelpSearchResult
 DemaConsulting.HelpCards.Catalog.HelpSearchResult.<Clone>$() -> DemaConsulting.HelpCards.Catalog.HelpSearchResult!
-DemaConsulting.HelpCards.Catalog.HelpSearchResult.Deconstruct(out string! Id, out string! Title, out string! Summary, out string! SourceName, out int Score, out System.Collections.Generic.IReadOnlyList<string!>! MatchedOn) -> void
 DemaConsulting.HelpCards.Catalog.HelpSearchResult.Equals(DemaConsulting.HelpCards.Catalog.HelpSearchResult? other) -> bool
-DemaConsulting.HelpCards.Catalog.HelpSearchResult.HelpSearchResult(string! Id, string! Title, string! Summary, string! SourceName, int Score, System.Collections.Generic.IReadOnlyList<string!>! MatchedOn) -> void
 DemaConsulting.HelpCards.Catalog.HelpSearchResult.Id.get -> string!
-DemaConsulting.HelpCards.Catalog.HelpSearchResult.Id.init -> void
 DemaConsulting.HelpCards.Catalog.HelpSearchResult.MatchedOn.get -> System.Collections.Generic.IReadOnlyList<string!>!
-DemaConsulting.HelpCards.Catalog.HelpSearchResult.MatchedOn.init -> void
 DemaConsulting.HelpCards.Catalog.HelpSearchResult.Score.get -> int
-DemaConsulting.HelpCards.Catalog.HelpSearchResult.Score.init -> void
 DemaConsulting.HelpCards.Catalog.HelpSearchResult.SourceName.get -> string!
-DemaConsulting.HelpCards.Catalog.HelpSearchResult.SourceName.init -> void
 DemaConsulting.HelpCards.Catalog.HelpSearchResult.Summary.get -> string!
-DemaConsulting.HelpCards.Catalog.HelpSearchResult.Summary.init -> void
 DemaConsulting.HelpCards.Catalog.HelpSearchResult.Title.get -> string!
-DemaConsulting.HelpCards.Catalog.HelpSearchResult.Title.init -> void
 DemaConsulting.HelpCards.Catalog.HelpSeverity
 DemaConsulting.HelpCards.Catalog.HelpSeverity.Error = 2 -> DemaConsulting.HelpCards.Catalog.HelpSeverity
 DemaConsulting.HelpCards.Catalog.HelpSeverity.Info = 0 -> DemaConsulting.HelpCards.Catalog.HelpSeverity
 DemaConsulting.HelpCards.Catalog.HelpSeverity.Warning = 1 -> DemaConsulting.HelpCards.Catalog.HelpSeverity
 DemaConsulting.HelpCards.Catalog.HelpSourceInfo
 DemaConsulting.HelpCards.Catalog.HelpSourceInfo.<Clone>$() -> DemaConsulting.HelpCards.Catalog.HelpSourceInfo!
-DemaConsulting.HelpCards.Catalog.HelpSourceInfo.Deconstruct(out string! Name, out string? Mount, out string! Title, out string! Summary, out string! Language, out int Schema) -> void
 DemaConsulting.HelpCards.Catalog.HelpSourceInfo.Equals(DemaConsulting.HelpCards.Catalog.HelpSourceInfo? other) -> bool
-DemaConsulting.HelpCards.Catalog.HelpSourceInfo.HelpSourceInfo(string! Name, string? Mount, string! Title, string! Summary, string! Language, int Schema) -> void
 DemaConsulting.HelpCards.Catalog.HelpSourceInfo.Language.get -> string!
-DemaConsulting.HelpCards.Catalog.HelpSourceInfo.Language.init -> void
 DemaConsulting.HelpCards.Catalog.HelpSourceInfo.Mount.get -> string?
-DemaConsulting.HelpCards.Catalog.HelpSourceInfo.Mount.init -> void
 DemaConsulting.HelpCards.Catalog.HelpSourceInfo.Name.get -> string!
-DemaConsulting.HelpCards.Catalog.HelpSourceInfo.Name.init -> void
 DemaConsulting.HelpCards.Catalog.HelpSourceInfo.Schema.get -> int
-DemaConsulting.HelpCards.Catalog.HelpSourceInfo.Schema.init -> void
 DemaConsulting.HelpCards.Catalog.HelpSourceInfo.Summary.get -> string!
-DemaConsulting.HelpCards.Catalog.HelpSourceInfo.Summary.init -> void
 DemaConsulting.HelpCards.Catalog.HelpSourceInfo.Title.get -> string!
-DemaConsulting.HelpCards.Catalog.HelpSourceInfo.Title.init -> void
 DemaConsulting.HelpCards.Composition.HelpCatalogBuilder
 DemaConsulting.HelpCards.Composition.HelpCatalogBuilder.AddMountedSource(DemaConsulting.HelpCards.Loading.HelpSource! source, string? mount = null) -> DemaConsulting.HelpCards.Composition.HelpCatalogBuilder!
 DemaConsulting.HelpCards.Composition.HelpCatalogBuilder.AddSource(DemaConsulting.HelpCards.Loading.HelpSource! source) -> DemaConsulting.HelpCards.Composition.HelpCatalogBuilder!
@@ -181,16 +161,10 @@ DemaConsulting.HelpCards.Integration.HelpCliAnswer.Text.init -> void
 DemaConsulting.HelpCards.Integration.HelpCliError
 DemaConsulting.HelpCards.Integration.HelpCliError.<Clone>$() -> DemaConsulting.HelpCards.Integration.HelpCliError!
 DemaConsulting.HelpCards.Integration.HelpCliError.Candidates.get -> System.Collections.Generic.IReadOnlyList<string!>!
-DemaConsulting.HelpCards.Integration.HelpCliError.Candidates.init -> void
 DemaConsulting.HelpCards.Integration.HelpCliError.Code.get -> string!
-DemaConsulting.HelpCards.Integration.HelpCliError.Code.init -> void
-DemaConsulting.HelpCards.Integration.HelpCliError.Deconstruct(out string! Code, out string! Message, out string? Hint, out System.Collections.Generic.IReadOnlyList<string!>! Candidates) -> void
 DemaConsulting.HelpCards.Integration.HelpCliError.Equals(DemaConsulting.HelpCards.Integration.HelpCliError? other) -> bool
-DemaConsulting.HelpCards.Integration.HelpCliError.HelpCliError(string! Code, string! Message, string? Hint, System.Collections.Generic.IReadOnlyList<string!>! Candidates) -> void
 DemaConsulting.HelpCards.Integration.HelpCliError.Hint.get -> string?
-DemaConsulting.HelpCards.Integration.HelpCliError.Hint.init -> void
 DemaConsulting.HelpCards.Integration.HelpCliError.Message.get -> string!
-DemaConsulting.HelpCards.Integration.HelpCliError.Message.init -> void
 DemaConsulting.HelpCards.Integration.HelpCliExitCodes
 DemaConsulting.HelpCards.Integration.HelpCliExitCodes.HelpCliExitCodes() -> void
 DemaConsulting.HelpCards.Integration.HelpCliExitCodes.InternalError.get -> int

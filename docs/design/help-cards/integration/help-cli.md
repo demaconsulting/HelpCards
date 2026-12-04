@@ -15,12 +15,12 @@ are `HelpCliOptions` (tool name and version, verb, the catalog configuration act
 factory, usage lines, preamble, index sections, fallback resolver, output and error writers or the providers that return
 them when a command writes, command template, default width, language option, and width provider), `HelpCliSection` (a
 heading and lines), `HelpCliAnswer` (text and exit code), `HelpCliError` (the code, message, hint, and candidates of a
-failure, handed to `JsonError`), and `HelpCliExitCodes` (the exit codes of success, usage errors, and internal errors,
-each from 0 to 255, default 0, 2, and 70). `HelpCliOptions` also holds the contract settings of a tool with a JSON
-contract of its own: `JsonEnvelope` (the callback of `HelpRenderOptions.JsonEnvelope`), `JsonError` (writes the members
-of a JSON error inside the envelope), and `ExitCodes`. The helper keeps the options object by reference; the
-checks are made at `Create`, and the writers, usage lines, sections, fallback, and other settings are read from the
-object each time a command runs.
+failure, handed to `JsonError`; created only by the helper, its constructor is internal), and `HelpCliExitCodes` (the
+exit codes of success, usage errors, and internal errors, each from 0 to 255, default 0, 2, and 70). `HelpCliOptions`
+also holds the contract settings of a tool with a JSON contract of its own: `JsonEnvelope` (the callback of
+`HelpRenderOptions.JsonEnvelope`), `JsonError` (writes the members of a JSON error inside the envelope), and
+`ExitCodes`. The helper keeps the options object by reference; the checks are made at `Create`, and the writers, usage
+lines, sections, fallback, and other settings are read from the object each time a command runs.
 
 `HelpCliOptions.ConfigureCatalog` is the single place where a tool describes how its catalog is built. The helper sets
 `ToolName`, `ToolVersion` (when `Version` is set), and `Culture` (when the `--lang` option gave one) on the builder and
