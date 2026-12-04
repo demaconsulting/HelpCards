@@ -1,0 +1,97 @@
+---
+# BodyReflower Unit Requirements
+#
+# Requirements for the BodyReflower unit of the Presentation subsystem, which re-flows the paragraphs and list items
+# of a formatted card body to a width in the text format.
+
+sections:
+  - title: HelpCards Requirements
+    sections:
+      - title: Presentation Requirements
+        sections:
+          - title: BodyReflower Requirements
+            requirements:
+              - id: HelpCards-Presentation-BodyReflower-Paragraphs
+                title: >-
+                  The reflower shall re-fill every paragraph of a body to the width, breaking only between words,
+                  joining short lines, and keeping the leading indentation of the paragraph, so that re-flowing a
+                  re-flowed body gives the same body unless a line of the result starts with a word that reads as a
+                  list marker, such as "-" or "1.".
+                justification: |
+                  Links and tokens change the length of the lines an author wrote, so a body only fits the width of
+                  the card when its paragraphs are filled again after they are expanded.
+                tests:
+                  - BodyReflower_Reflow_LongParagraph_WrapsWithinWidth
+                  - BodyReflower_Reflow_ShortLines_AreJoinedUpToTheWidth
+                  - BodyReflower_Reflow_ReflowedBodyWithoutWrappedMarkers_IsUnchangedByASecondReflow
+                  - BodyReflower_Reflow_LazyIndentedLine_ContinuesTheParagraph
+
+              - id: HelpCards-Presentation-BodyReflower-ListItems
+                title: >-
+                  The reflower shall re-fill every list item, keeping its marker (-, *, +, 1., or 1)) and its
+                  indentation exactly, aligning its continuation lines under the item text, keeping nested items and
+                  the paragraphs of an item at their own indent, and starting a new item inside a paragraph or item
+                  only where Markdown does: at the next item of an open list, or at a bullet or the number 1 followed
+                  by text.
+                justification: |
+                  Lists must keep their structure when their text is wrapped, as the lists the library generates do.
+                  A wrapped line that happens to start with a number, such as a year, is text and must not become a
+                  list item.
+                tests:
+                  - BodyReflower_Reflow_BulletList_KeepsMarkersAndAlignsContinuation
+                  - BodyReflower_Reflow_NumberedList_KeepsMarkersAndAlignsContinuation
+                  - BodyReflower_Reflow_NestedList_KeepsTheIndentOfEachLevel
+                  - BodyReflower_Reflow_MarkerThatCannotInterruptAParagraph_ContinuesTheBlock
+                  - BodyReflower_Reflow_SiblingNumberedItems_StartTheirOwnItems
+
+              - id: HelpCards-Presentation-BodyReflower-Unbreakable
+                title: >-
+                  The reflower shall never break inside an inline code span, and shall put a span or a word that is
+                  longer than the width on a line of its own.
+                justification: |
+                  Expanded commands are written as code spans and must stay copyable as one line.
+                tests:
+                  - BodyReflower_Reflow_CodeSpanWithSpaces_IsNeverSplit
+                  - BodyReflower_Reflow_TokenLongerThanWidth_SitsOnItsOwnLine
+
+              - id: HelpCards-Presentation-BodyReflower-Verbatim
+                title: >-
+                  The reflower shall copy fenced code blocks, indented code blocks, pipe tables, headings, block
+                  quotes, thematic breaks, setext headings, and blank lines unchanged, even when their lines are
+                  longer than the width.
+                justification: |
+                  The lines of code and tables carry meaning, and headings and blank lines carry the structure of the
+                  card.
+                tests:
+                  - BodyReflower_Reflow_FencedCodeBlock_IsCopiedUnchanged
+                  - BodyReflower_Reflow_IndentedCodeBlock_IsCopiedUnchanged
+                  - BodyReflower_Reflow_IndentedCodeInListItem_IsCopiedUnchanged
+                  - BodyReflower_Reflow_PipeTable_IsCopiedUnchanged
+                  - BodyReflower_Reflow_HeadingsAndBlankLines_AreCopiedUnchanged
+                  - BodyReflower_Reflow_QuotesRulesAndSetextHeadings_AreCopiedUnchanged
+
+              - id: HelpCards-Presentation-BodyReflower-HardBreaks
+                title: >-
+                  The reflower shall keep the line break, and its marker, after a line that ends with two spaces or a
+                  backslash.
+                justification: |
+                  An author who asks for a line break must keep it.
+                tests:
+                  - BodyReflower_Reflow_HardLineBreaks_AreKept
+
+              - id: HelpCards-Presentation-BodyReflower-NoWrapping
+                title: >-
+                  The reflower shall return the body unchanged when the width is zero.
+                justification: |
+                  A width of zero switches wrapping off everywhere.
+                tests:
+                  - BodyReflower_Reflow_WidthZero_ReturnsTheBodyUnchanged
+
+              - id: HelpCards-Presentation-BodyReflower-Arguments
+                title: >-
+                  The reflower shall reject a null body with an argument null exception and a negative width with an
+                  argument out of range exception.
+                justification: |
+                  Programming mistakes must fail loudly.
+                tests:
+                  - BodyReflower_Reflow_InvalidArguments_Throw

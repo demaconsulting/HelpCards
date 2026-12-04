@@ -965,12 +965,12 @@ public class HelpCardsTests
     }
 
     /// <summary>
-    ///     Proves that a list of cards renders in text and in Markdown without a trailing line feed, that only the
-    ///     lines the library generates are wrapped at the width, that Markdown is never wrapped, and that authored
-    ///     bodies are never reflowed.
+    ///     Proves that a list of cards renders in text and in Markdown without a trailing line feed, that the lines the
+    ///     library generates and the body of a card are wrapped at one width in text, and that Markdown is never
+    ///     wrapped.
     /// </summary>
     [Fact]
-    public void HelpCards_Rendering_CardListsAndWrapping_WrapOnlyGeneratedLinesInText()
+    public void HelpCards_Rendering_CardListsAndWrapping_WrapTextToOneWidth()
     {
         // Arrange
         var catalog = CatalogBuilding.Simple();
@@ -1000,8 +1000,38 @@ public class HelpCardsTests
         Assert.All(wrappedIndex.Split('\n'), line => Assert.True(line.Length <= 30, line));
         Assert.Equal(catalog.RenderIndex(markdown), markdownIndex);
 
-        // Assert: the lines of the authored body keep their text however narrow the width is
-        Assert.All(catalog.FormatBody(guide).Split('\n'), line => Assert.Contains(line, wrappedCard, StringComparison.Ordinal));
+        // Assert: every line of the narrow card fits the width unless it is one unbreakable word, and the Markdown card
+        // keeps its body as written
+        Assert.All(wrappedCard.Split('\n'), line => Assert.True(line.Length <= 30 || !line.Trim().Contains(' '), line));
+        GoldenFiles.AssertEqual("guide.markdown.expected.txt", catalog.Render(guide, new HelpRenderOptions { Format = HelpFormat.Markdown, Width = 30 }));
+    }
+
+    /// <summary>
+    ///     Proves that the body of a card is re-flowed after its links are expanded in text only: a command-style card
+    ///     fits the default width, while the Markdown card and the JSON body keep the body exactly as written.
+    /// </summary>
+    [Fact]
+    public void HelpCards_Rendering_ExpandedLinks_ReflowInTextOnly()
+    {
+        // Arrange
+        var catalog = CatalogBuilding.Simple();
+        var guide = catalog.Find("guide")!;
+        var command = new HelpRenderOptions { LinkStyle = HelpLinkStyle.Command };
+
+        // Act
+        var text = catalog.Render(guide, command);
+        var markdown = catalog.Render(guide, new HelpRenderOptions { Format = HelpFormat.Markdown, LinkStyle = HelpLinkStyle.Markdown });
+        var json = catalog.Render(guide, new HelpRenderOptions { Format = HelpFormat.Json, LinkStyle = HelpLinkStyle.Command });
+
+        // Assert: the expanded commands made a source line wider than 78, and the text card now fits 78 columns
+        Assert.Contains(catalog.FormatBody(guide, command).Split('\n'), line => line.Length > 78);
+        Assert.All(text.Split('\n'), line => Assert.True(line.Length <= 78 || !line.Trim().Contains(' '), line));
+        Assert.Contains("`simple help guide --example settings`", text, StringComparison.Ordinal);
+
+        // Assert: Markdown and JSON are unchanged byte for byte
+        GoldenFiles.AssertEqual("guide.markdown-links.expected.txt", markdown);
+        using var document = System.Text.Json.JsonDocument.Parse(json);
+        Assert.Equal(catalog.FormatBody(guide, command), document.RootElement.GetProperty("body").GetString());
     }
 
     /// <summary>
@@ -1597,7 +1627,8 @@ public class HelpCardsTests
 
         // Assert: one setting is the token of the cards, the command of the links, and the version of the JSON
         Assert.Equal((0, 0), (card, json));
-        Assert.Contains("Version 3.1 of mytool accepts", output.ToString(), StringComparison.Ordinal);
+        // The text format re-flows the body, so the sentence is read with its line breaks as spaces
+        Assert.Contains("Version 3.1 of mytool accepts", output.ToString().Replace('\n', ' '), StringComparison.Ordinal);
         Assert.Contains("Start with `mytool help guide setup`", output.ToString(), StringComparison.Ordinal);
         Assert.Contains("\"version\":\"3.1\"", output.ToString(), StringComparison.Ordinal);
         Assert.DoesNotContain(problems, problem => problem.Severity == HelpSeverity.Error);

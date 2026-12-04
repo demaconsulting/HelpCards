@@ -130,11 +130,13 @@ public sealed class HelpRenderOptions
     public Func<HelpLink, string>? LinkFormatter { get; init; }
 
     /// <summary>
-    ///     Gets the width at which generated text lines are wrapped; 78 by default, 0 for no wrapping.
+    ///     Gets the width at which text lines are wrapped; 78 by default, 0 for no wrapping.
     /// </summary>
     /// <remarks>
-    ///     Wrapping applies only to lines the library generates and only to the text format. Authored bodies are
-    ///     never reflowed, and a word longer than the width sits on its own line.
+    ///     Wrapping applies only to the text format: to the lines the library generates and, after its links are
+    ///     written, to the paragraphs and list items of a card body, so that every line of a card shares one width.
+    ///     Code blocks, tables, and headings of a body are never re-flowed, and a word or code span that is longer
+    ///     than the width sits on its own line. Markdown and JSON are never wrapped.
     /// </remarks>
     /// <exception cref="ArgumentOutOfRangeException">Thrown on initialization with a value that is neither 0 nor 20 to 500.</exception>
     public int Width

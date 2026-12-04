@@ -655,6 +655,21 @@ reviews:
       - "src/DemaConsulting.HelpCards/Presentation/TextWrapper.cs"   # unit source
       - "test/DemaConsulting.HelpCards.Tests/Presentation/TextWrapperTests.cs"   # unit tests
 
+  # HelpCards-Presentation-BodyReflower Review (one per unit)
+  - id: HelpCards-Presentation-BodyReflower
+    title: Review that HelpCards Presentation BodyReflower Implementation is Correct
+    context:
+      - "docs/design/help-cards.md"
+      - "docs/reqstream/help-cards.yaml"
+      - "docs/design/help-cards/presentation.md"
+      - "docs/reqstream/help-cards/presentation.yaml"
+    paths:
+      - "docs/reqstream/help-cards/presentation/body-reflower.yaml"   # unit requirements
+      - "docs/design/help-cards/presentation/body-reflower.md"   # unit design
+      - "docs/verification/help-cards/presentation/body-reflower.md"   # unit verification
+      - "src/DemaConsulting.HelpCards/Presentation/BodyReflower.cs"   # unit source
+      - "test/DemaConsulting.HelpCards.Tests/Presentation/BodyReflowerTests.cs"   # unit tests
+
   # HelpCards-Presentation-HelpStrings Review (one per unit)
   - id: HelpCards-Presentation-HelpStrings
     title: Review that HelpCards Presentation HelpStrings Implementation is Correct

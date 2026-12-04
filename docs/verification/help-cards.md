@@ -261,11 +261,21 @@ an exit code of 300 and asserts the one `value-invalid` problem.
 
 ### Rendering: Card Lists and Wrapping
 
-**Test**: `HelpCards_Rendering_CardListsAndWrapping_WrapOnlyGeneratedLinesInText`
+**Test**: `HelpCards_Rendering_CardListsAndWrapping_WrapTextToOneWidth`
 
 Renders the list of all cards as text and as Markdown and asserts one aligned line per card, equal in both formats and
-without a trailing line feed. Renders the index at width 30 and asserts that text lines are wrapped to the width, that
-Markdown is not wrapped, and that every line of an authored body appears unchanged in the narrow card.
+without a trailing line feed. Renders the index at width 30 and asserts that text lines are wrapped to the width and
+that Markdown is not wrapped. Renders the guide card at width 30 and asserts that every line, body included, fits the
+width unless it is one unbreakable word, and that the Markdown card at width 30 equals its golden file.
+
+### Rendering: Expanded Links Reflow in Text Only
+
+**Test**: `HelpCards_Rendering_ExpandedLinks_ReflowInTextOnly`
+
+Formats the body of the guide card of the `simple` fixture in the command style and asserts that an expanded line is
+wider than 78 columns. Renders the card as text at the default width and asserts that every line fits 78 columns
+unless it is one unbreakable word, with the expanded commands whole. Renders the card as Markdown with Markdown links
+and asserts that it equals its golden file, and renders it as JSON and asserts that the body equals the formatted body.
 
 ### JSON Contract
 

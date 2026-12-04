@@ -1,7 +1,8 @@
 ---
 # TextWrapper Unit Requirements
 #
-# Requirements for the TextWrapper unit of the Presentation subsystem, which wraps generated text to a width.
+# Requirements for the TextWrapper unit of the Presentation subsystem, which wraps generated text and the words of
+# body paragraphs to a width.
 
 sections:
   - title: HelpCards Requirements
@@ -30,6 +31,16 @@ sections:
                   Ids, paths, and commands must stay copyable.
                 tests:
                   - TextWrapper_Append_WordLongerThanWidth_SitsOnItsOwnLine
+
+              - id: HelpCards-Presentation-TextWrapper-Words
+                title: >-
+                  The wrapper shall wrap words that the caller has already split, keeping each word whole even when
+                  it contains spaces, joining words with one space, and putting a word that is longer than the width
+                  on a line of its own.
+                justification: |
+                  A code span such as an expanded command holds spaces but must never be split across lines.
+                tests:
+                  - TextWrapper_AppendWords_WordsWithSpaces_AreNeverSplit
 
               - id: HelpCards-Presentation-TextWrapper-Lines
                 title: >-

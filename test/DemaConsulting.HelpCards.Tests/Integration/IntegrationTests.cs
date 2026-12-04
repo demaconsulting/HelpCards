@@ -164,7 +164,8 @@ public class IntegrationTests
         // Assert: the name and the version are in the cards, the commands, and the JSON documents, and in the catalog
         // of the tests
         Assert.Equal((0, 0), (card, json));
-        Assert.Contains("Version 3.1 of mytool accepts", output.ToString(), StringComparison.Ordinal);
+        // The text format re-flows the body, so the sentence is read with its line breaks as spaces
+        Assert.Contains("Version 3.1 of mytool accepts", output.ToString().Replace('\n', ' '), StringComparison.Ordinal);
         Assert.Contains("`mytool help guide setup`", output.ToString(), StringComparison.Ordinal);
         Assert.Contains("\"version\":\"3.1\"", output.ToString(), StringComparison.Ordinal);
         Assert.Contains("Version 3.1 of mytool accepts", validated.Find("guide")!.Body, StringComparison.Ordinal);

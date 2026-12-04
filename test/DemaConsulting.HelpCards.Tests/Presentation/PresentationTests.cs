@@ -207,10 +207,10 @@ public class PresentationTests
     }
 
     /// <summary>
-    ///     Proves that generated lines wrap at the width and that a width of zero switches wrapping off.
+    ///     Proves that generated lines and the body wrap at one width and that a width of zero switches wrapping off.
     /// </summary>
     [Fact]
-    public void Presentation_Wrapping_Width_WrapsGeneratedLinesOnly()
+    public void Presentation_Wrapping_Width_WrapsGeneratedLinesAndBodyAtOneWidth()
     {
         // Arrange
         var catalog = CatalogBuilding.Simple();
@@ -220,10 +220,82 @@ public class PresentationTests
         var narrow = catalog.Render(guide, new HelpRenderOptions { Width = 30 });
         var unwrapped = catalog.Render(guide, new HelpRenderOptions { Width = 0 });
 
-        // Assert: the body keeps its authored lines whatever the width
+        // Assert: every line of the narrow card, body included, fits the width unless it is one unbreakable word
         GoldenFiles.AssertEqual("guide.narrow.expected.txt", narrow);
         Assert.Contains("- fragment [snippet] fragment.yaml: A fragment of a settings file.", unwrapped, StringComparison.Ordinal);
-        Assert.Contains("Run it with the example `run` or see the example `settings` of the card `guide` for the settings file.", narrow, StringComparison.Ordinal);
+        Assert.Contains("Run it with the example `run` or see the example `settings` of the card `guide` for the settings file.", unwrapped, StringComparison.Ordinal);
+        Assert.All(narrow.Split('\n'), line => Assert.True(line.Length <= 30 || !line.Trim().Contains(' '), line));
+    }
+
+    /// <summary>
+    ///     Creates a catalog whose card <c>a</c> has links that become long commands in the command style.
+    /// </summary>
+    /// <returns>The catalog; its source and tool are named <c>test</c>.</returns>
+    private static HelpCatalog LongLinks()
+    {
+        var a = SourceReading.Card(
+            title: "A",
+            summary: "Summary.",
+            extraFrontMatter: "examples:\n  - name: run\n    kind: command\n    language: shell\n    content: tool run\n"
+                + "    description: Runs it.\n",
+            body: "Run [[#run]] or read [[a/b]] and then [[a/b#more]] for the details of the settings file.\n\n"
+                + "- An item that links to [[a/b#more]] and wraps.");
+        var b = SourceReading.Card(
+            title: "B",
+            summary: "The child.",
+            extraFrontMatter: "examples:\n  - name: more\n    kind: command\n    language: shell\n    content: tool more\n"
+                + "    description: More.\n");
+        return CatalogBuilding.FromFiles(("a.md", a), ("a/b.md", b));
+    }
+
+    /// <summary>
+    ///     Proves that a text card whose links expand to long commands is re-flowed within the width, with every command
+    ///     whole and the words of the body in their order.
+    /// </summary>
+    [Fact]
+    public void Presentation_BodyReflow_CommandStyleCard_WrapsBodyWithinWidth()
+    {
+        // Arrange
+        var catalog = LongLinks();
+        var card = catalog.Find("a")!;
+        var options = new HelpRenderOptions { LinkStyle = HelpLinkStyle.Command, Width = 40 };
+
+        // Act
+        var text = catalog.Render(card, options);
+        var formatted = catalog.FormatBody(card, options);
+
+        // Assert: every line fits, no command is split, and the paragraph keeps its words in order
+        Assert.All(text.Split('\n'), line => Assert.True(line.Length <= 40, line));
+        Assert.Contains("\n`test help a b --example more` for the\n", text, StringComparison.Ordinal);
+        Assert.Contains("\n- An item that links to\n  `test help a b --example more` and\n  wraps.\n", text, StringComparison.Ordinal);
+        Assert.Contains(formatted.Split("\n\n")[0], text.Replace('\n', ' '), StringComparison.Ordinal);
+    }
+
+    /// <summary>
+    ///     Proves that the Markdown and JSON formats keep the body exactly as the link formatter writes it, whatever the
+    ///     width.
+    /// </summary>
+    [Fact]
+    public void Presentation_BodyReflow_MarkdownAndJson_LeaveBodyUnchanged()
+    {
+        // Arrange
+        var catalog = LongLinks();
+        var card = catalog.Find("a")!;
+        var markdownOptions = new HelpRenderOptions { Format = HelpFormat.Markdown, LinkStyle = HelpLinkStyle.Command, Width = 20 };
+        var jsonOptions = new HelpRenderOptions { Format = HelpFormat.Json, LinkStyle = HelpLinkStyle.Command, Width = 20 };
+
+        // Act
+        var markdown = catalog.Render(card, markdownOptions);
+        var json = catalog.Render(card, jsonOptions);
+        var jsonWide = catalog.Render(card, new HelpRenderOptions { Format = HelpFormat.Json, LinkStyle = HelpLinkStyle.Command });
+        var jsonUnwrapped = catalog.Render(card, new HelpRenderOptions { Format = HelpFormat.Json, LinkStyle = HelpLinkStyle.Command, Width = 0 });
+
+        // Assert: Markdown holds the formatted body as it is, and the JSON body is the formatted body at every width
+        Assert.StartsWith($"# A\n\nSummary.\n\n{catalog.FormatBody(card, markdownOptions)}\n\n## Cards\n", markdown, StringComparison.Ordinal);
+        using var document = JsonDocument.Parse(json);
+        Assert.Equal(catalog.FormatBody(card, jsonOptions), document.RootElement.GetProperty("body").GetString());
+        Assert.Equal(json, jsonWide);
+        Assert.Equal(json, jsonUnwrapped);
     }
 
     /// <summary>

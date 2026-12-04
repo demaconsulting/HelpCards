@@ -3,11 +3,12 @@ package HelpCards_TextRenderer {
     private import HelpCards_HelpRenderOptions::*;
     private import HelpCards_LinkFormatter::*;
     private import HelpCards_TextWrapper::*;
+    private import HelpCards_BodyReflower::*;
     private import HelpCards_HelpStrings::*;
     private import HelpCards_HelpCard::*;
 
     part def TextRenderer {
-        doc /* Renders cards, indexes, example documents, search results, and card lists as text and Markdown: the card layout with sections that are left out when empty, the examples as bullets or fenced sections, the hint for printing examples in the command style, the examples document with the cards below listed by name, one example as exactly its content, the expected exit code and output after the fence of a command, and the two-column lists. Markdown is the same layout without wrapping and with bold labels. */
+        doc /* Renders cards, indexes, example documents, search results, and card lists as text and Markdown: the card layout with sections that are left out when empty, the examples as bullets or fenced sections, the hint for printing examples in the command style, the examples document with the cards below listed by name, one example as exactly its content, the expected exit code and output after the fence of a command, and the two-column lists. In text, the body is re-flowed after its links are written, at the width of the generated lines. Markdown is the same layout without wrapping and with bold labels, and keeps the body as the links are written. */
 
         metadata info : SoftwareInfo {
             sourceFiles = (
@@ -29,10 +30,11 @@ package HelpCards_TextRenderer {
         }
 
         // The renderer takes its settings from the context, writes links through the formatter, wraps with the wrapper,
-        // and takes its headings and hints from the strings.
+        // re-flows the body in text with the reflower, and takes its headings and hints from the strings.
         dependency readsContext from TextRenderer to HelpRenderOptions;
         dependency writesLinks from TextRenderer to LinkFormatter;
         dependency wrapsLines from TextRenderer to TextWrapper;
+        dependency reflowsBody from TextRenderer to BodyReflower;
         dependency writesChrome from TextRenderer to HelpStrings;
         dependency rendersCards from TextRenderer to HelpCard;
     }

@@ -6,9 +6,10 @@ This document describes how the Presentation subsystem is verified.
 
 The subsystem is verified by integration tests in `PresentationTests.cs` that create catalogs with the builder of the
 Composition subsystem from the embedded `simple` fixture and from in-memory sources, and then use only the public face
-of the Presentation subsystem: `HelpRenderOptions` and the `Render` members of `HelpCatalog`. Output is compared
-exactly with golden files of the `render` fixture; the golden files are the recorded output of the `simple` fixture in
-every format and link style, each followed by one line feed. Nothing is mocked. The contract documents of the
+of the Presentation subsystem: `HelpRenderOptions` and the `Render` members of `HelpCatalog`. Output is compared exactly
+with golden files of the `render` fixture; the golden files are the recorded output of the `simple` fixture in every
+format and link style, each followed by one line feed. The Markdown and JSON golden files are the byte-for-byte evidence
+that the body reflow of the text format leaves those formats unchanged. Nothing is mocked. The contract documents of the
 specification are checked verbatim at unit level.
 
 ### Test Environment
@@ -22,8 +23,9 @@ specification are checked verbatim at unit level.
 ### Acceptance Criteria
 
 The subsystem passes when every scenario below passes on every target framework. Every rendering must equal its golden
-file exactly, every JSON document must be one line of ASCII with the contract version and no null, wrapping must touch
-only generated lines, and the output must not depend on the culture of the machine.
+file exactly, every JSON document must be one line of ASCII with the contract version and no null, wrapping must keep
+every line of a text card within the width (except a single word or code span that is longer), Markdown and JSON must
+keep the body exactly as the links are written, and the output must not depend on the culture of the machine.
 
 ### Test Scenarios
 
@@ -39,7 +41,11 @@ only generated lines, and the output must not depend on the culture of the machi
   after the fence, one example alone is exactly its content, and the JSON examples document appends `exitCode` and
   `expect`.
 - **Lists**: the index down to the roots, a card list, search results, and the sentence for no results.
-- **Wrapping**: a narrow width wraps the generated lines and leaves the authored body unchanged.
+- **Wrapping**: a narrow width wraps the generated lines and the body to the same width, as the narrow golden file
+  records, and a width of zero switches wrapping off.
+- **Body reflow**: a text card whose links expand to long commands fits the width with every command whole, its list
+  item aligned, and its words in order; the Markdown card and the JSON body equal the formatted body, and the JSON
+  document is the same at the widths 20, 78, and 0.
 - **Options**: the defaults, and the argument errors for a width, a format, and a command template.
 - **JSON contract**: a card of the contract source with commands, a replaced top-level object, and the error document
   of every code on one line of ASCII.

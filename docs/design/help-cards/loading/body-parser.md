@@ -41,7 +41,9 @@ Adjacent text is merged and empty text is omitted.
 
 **`TryGetFenceOpen(line, ...)`** and **`IsFenceClose(line, ...)`** (internal) are the fence rule of step 1 as separate
 methods, so that the validator and the Markdown helpers of the Testing subsystem classify lines of a body exactly as
-the loader does.
+the loader does. **`FindCode(body)`** (internal) returns one flag per character, set for code. `BodyReflower` of the
+Presentation subsystem uses these three methods, so that it finds fences and inline code spans, including the expanded
+commands of links, with exactly the rule the loader used.
 
 #### Error Handling
 
@@ -55,3 +57,5 @@ with a match timeout).
 #### Callers
 
 `CardReader` parses the body of every card, overlay, translation, and source file after token replacement.
+`BodyReflower` of the Presentation subsystem uses the fence and code-span rules (`TryGetFenceOpen`, `IsFenceClose`, and
+`FindCode`); the Testing subsystem uses the fence rule.

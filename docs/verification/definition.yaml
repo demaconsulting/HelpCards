@@ -37,6 +37,7 @@ input-files:
   - docs/verification/help-cards/presentation/text-renderer.md
   - docs/verification/help-cards/presentation/json-document-writer.md
   - docs/verification/help-cards/presentation/text-wrapper.md
+  - docs/verification/help-cards/presentation/body-reflower.md
   - docs/verification/help-cards/presentation/help-strings.md
   - docs/verification/help-cards/integration.md
   - docs/verification/help-cards/integration/help-cli.md

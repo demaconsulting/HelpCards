@@ -19,7 +19,10 @@ feed; the last line feed is removed when the document is finished.
 - **`RenderCard`** writes `# {Title}`, the wrapped summary, the aliases and tags lines, the body with its links
   formatted, and the sections `## Cards`, `## Examples`, and `## See also`, each only when it has entries. Examples are
   one bullet each, `- name [kind] file: description`, or `### name [kind] file` sections with the description and the
-  fenced content when the options ask for it. With the command style, the hint sentence follows the examples.
+  fenced content when the options ask for it. With the command style, the hint sentence follows the examples. When the
+  effective wrapping width of the context is greater than zero (text only; Markdown has width 0), the formatted body
+  is passed to `BodyReflower.Reflow` at that width, so the body and the generated lines share one width; otherwise the
+  body is copied as the link formatter writes it.
 - **Expected results.** After the fence of a command example, in `RenderExamples` and in the example sections of
   `RenderCard`, `AppendExpectedResult` writes `Expected exit code: N` when the exit code is not 0 and one line
   `Expected output contains: fragment` per fragment, from `HelpStrings`, wrapped like other generated lines. An example
@@ -46,7 +49,8 @@ Rendering never fails for the content of a card.
 
 #### Dependencies
 
-`RenderContext`, `LinkFormatter`, `TextWrapper`, `HelpStrings`, `HelpCard`, `HelpExample`, and `HelpSearchResult`.
+`RenderContext`, `LinkFormatter`, `TextWrapper`, `BodyReflower`, `HelpStrings`, `HelpCard`, `HelpExample`, and
+`HelpSearchResult`.
 
 #### Callers
 

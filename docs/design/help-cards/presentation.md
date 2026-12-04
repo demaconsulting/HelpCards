@@ -21,7 +21,10 @@ The subsystem contains these units:
   one for the example documents, and one for the index, card lists, and search results.
 - **JsonDocumentWriter** (internal) writes the documents of JSON contract version 1 and the error document. It is a
   partial class with the same split as the text renderer.
-- **TextWrapper** (internal) wraps generated lines to a width with a hanging indent.
+- **TextWrapper** (internal) wraps generated lines to a width with a hanging indent, and fills the words of body
+  paragraphs for the body reflower.
+- **BodyReflower** (internal) re-flows the paragraphs and list items of a card body in the text format after its links
+  are written, at the width of the generated lines, and keeps code, tables, headings, and blank lines as written.
 - **HelpStrings** (internal) holds the English headings, labels, and hint sentences.
 
 ### Interfaces
@@ -34,9 +37,11 @@ The subsystem contains these units:
 | `JsonDocumentWriter.WriteError` | Inbound (`HelpCli`) | Write the error document; no public member exists |
 | Internal `Render*` overloads | Inbound (`HelpCli`) | Add usage lines and list filter |
 
-The Presentation subsystem depends only on the Catalog subsystem and the Base Class Library (`System.Text.Json` for
-JSON). The Catalog subsystem calls it only from the partial `HelpCatalog.Render.cs`; the plain-style body of a card
-(`HelpCard.Body`) is written by the card itself and the formatter reproduces it, which a test checks for every card.
+The Presentation subsystem depends on the Catalog subsystem and the Base Class Library (`System.Text.Json` for JSON).
+`BodyReflower` also uses the fence and code-span rules of `BodyParser` in the Loading subsystem (`TryGetFenceOpen`,
+`IsFenceClose`, and `FindCode`), so that the reflower and the link parser agree on what is code. The Catalog subsystem
+calls it only from the partial `HelpCatalog.Render.cs`; the plain-style body of a card (`HelpCard.Body`) is written by
+the card itself and the formatter reproduces it, which a test checks for every card.
 
 ### Design
 
@@ -61,8 +66,12 @@ Markdown link, or whatever the callback returns. A link to an example of the car
 short form only in the plain style; the command and Markdown styles name the card. Links to hidden targets were already
 turned into text by the catalog view, so the formatter and the callback see visible targets only.
 
-**Wrapping.** Only generated lines are wrapped, at the configured width, never inside a word, with the prefix counted
-and a hanging indent; the authored body is copied as it is.
+**Wrapping.** In the text format, generated lines are wrapped at the configured width, never inside a word, with the
+prefix counted and a hanging indent. The body of a card is written with its links first; then `BodyReflower` fills its
+paragraphs and list items again at the same width, so that a link that expands to a long command cannot make a line of
+the card wider than the others. List markers, indentation, code blocks, tables, headings, and blank lines are kept,
+and an inline code span (such as an expanded command) is never split. Markdown and JSON are never wrapped and keep the
+body exactly as the links are written; a width of 0 switches all wrapping off.
 
 **JSON.** The writer produces one document per call with `Utf8JsonWriter`, in the key order of the contract, with the
 envelope `helpSchemaVersion`, `ok`, and `kind` or the envelope of the caller. Optional values are left out, arrays are

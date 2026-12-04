@@ -37,13 +37,26 @@ sections:
 
               - id: HelpCards-Presentation-TextRenderer-Wrapping
                 title: >-
-                  The renderer shall wrap only the lines it generates, at the width of the options with a hanging
-                  indent, and never reflow the authored body.
+                  The renderer shall wrap the lines it generates at the width of the options with a hanging indent.
                 justification: |
-                  Authors control their text; the library controls only the chrome around it.
+                  Generated lines must fit a terminal and keep their list structure when they continue.
                 tests:
-                  - TextRenderer_RenderCard_Width_WrapsGeneratedLinesOnly
+                  - TextRenderer_RenderCard_Width_WrapsGeneratedLinesAndBodyText
                   - TextRenderer_RenderCard_SimpleGuide_NarrowWidth_EqualsGolden
+
+              - id: HelpCards-Presentation-TextRenderer-BodyReflow
+                title: >-
+                  The renderer shall, in the text format with a width that is not zero, re-flow the body of a card
+                  after its links are written, at the width of the lines it generates, and shall copy the body as
+                  the links are written in Markdown and when the width is zero.
+                justification: |
+                  Links expand to text of a different length, so only a body that is re-flowed after expansion
+                  shares one width with the rest of the card; Markdown is pasted into documents and must not change.
+                tests:
+                  - TextRenderer_RenderCard_CommandStyleLongLink_WrapsBodyWithinWidth
+                  - TextRenderer_RenderCard_ListsAndBlocks_AreReflowedOrKept
+                  - TextRenderer_RenderCard_Markdown_CopiesBodyUnchanged
+                  - TextRenderer_RenderCard_WidthZero_CopiesBodyUnchanged
 
               - id: HelpCards-Presentation-TextRenderer-LinkStyles
                 title: >-
@@ -86,8 +99,8 @@ sections:
                 title: >-
                   The renderer shall write LF line endings only, no trailing line feed, and no escape characters, for
                   every card and every format, and shall write no trailing spaces and no tab characters in the lines
-                  it generates, while copying the text of authors, such as a body or the content of an example,
-                  unchanged.
+                  it generates, while copying the text of authors that is not re-flowed, such as the content of an
+                  example and the code of a body, unchanged.
                 justification: |
                   Output must be byte-identical on every machine and safe to pipe anywhere.
                 tests:

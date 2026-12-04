@@ -325,7 +325,8 @@ sections:
       - id: HelpCards-Rendering-TextAndMarkdown
         title: >-
           A catalog shall render a card, the index, and a list of cards as plain text and as Markdown with a fixed
-          layout, wrapping only the lines it generates, with LF line endings and no trailing line feed.
+          layout, in text wrapping the lines it generates and re-flowing the paragraphs and list items of a card body
+          after its links are expanded at that one width, with LF line endings and no trailing line feed.
         tags: [system]
         justification: |
           People read help in a terminal and in documents; a fixed, byte-stable layout can be learned and tested.
@@ -334,12 +335,14 @@ sections:
           - HelpCards-Presentation-Markdown
           - HelpCards-Presentation-Lists
           - HelpCards-Presentation-Wrapping
+          - HelpCards-Presentation-BodyReflow
           - HelpCards-Presentation-Options
           - HelpCards-Catalog-Rendering
         tests:
           - HelpCards_Rendering_SimpleFixtureText_EqualsGolden
           - HelpCards_Rendering_SimpleFixtureMarkdown_EqualsGolden
-          - HelpCards_Rendering_CardListsAndWrapping_WrapOnlyGeneratedLinesInText
+          - HelpCards_Rendering_CardListsAndWrapping_WrapTextToOneWidth
+          - HelpCards_Rendering_ExpandedLinks_ReflowInTextOnly
 
       - id: HelpCards-Rendering-LinkStyles
         title: >-

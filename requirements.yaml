@@ -41,6 +41,7 @@ includes:
   - docs/reqstream/help-cards/presentation/text-renderer.yaml
   - docs/reqstream/help-cards/presentation/json-document-writer.yaml
   - docs/reqstream/help-cards/presentation/text-wrapper.yaml
+  - docs/reqstream/help-cards/presentation/body-reflower.yaml
   - docs/reqstream/help-cards/presentation/help-strings.yaml
   - docs/reqstream/help-cards/integration.yaml
   - docs/reqstream/help-cards/integration/help-cli.yaml

@@ -37,7 +37,7 @@ software items, specifically:
   CatalogScope, PathResolver, ExampleResolver, and SearchIndex
 - **Presentation (Subsystem)** — Renders cards, indexes, examples, search results, and card lists as text, Markdown,
   and JSON with three link styles; its units are HelpRenderOptions, LinkFormatter, TextRenderer, JsonDocumentWriter,
-  TextWrapper, and HelpStrings
+  TextWrapper, BodyReflower, and HelpStrings
 - **Integration (Subsystem)** — Connects the catalog to its readers: the command-line help helper for people and the
   knowledge tool for AI agents, both independent of any command-line or agent framework; its units are HelpCli,
   CliArgumentParser, CliDispatcher, HelpAgentTool, AgentArgumentReader, and AgentDispatcher

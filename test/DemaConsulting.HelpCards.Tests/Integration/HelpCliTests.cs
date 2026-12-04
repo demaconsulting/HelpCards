@@ -358,13 +358,14 @@ public partial class HelpCliTests
         var code = cli.Run(["guide", "--lang", "de-DE"]);
         overriding.Run(["guide"]);
 
-        // Assert: the tokens of the card come from the options, and the culture reaches the action
+        // Assert: the tokens of the card come from the options, and the culture reaches the action; the text format
+        // re-flows the body, so the sentence is read with its line breaks as spaces
         Assert.Equal(0, code);
-        Assert.Contains("Version 3.1 of mytool accepts", plain.ToString(), StringComparison.Ordinal);
+        Assert.Contains("Version 3.1 of mytool accepts", plain.ToString().Replace('\n', ' '), StringComparison.Ordinal);
         Assert.Contains("`mytool help guide setup`", plain.ToString(), StringComparison.Ordinal);
         Assert.Equal("de-DE", received?.Name);
         Assert.Equal(received, builderCulture);
-        Assert.Contains("Version 9.9 of mytool accepts", overridden.ToString(), StringComparison.Ordinal);
+        Assert.Contains("Version 9.9 of mytool accepts", overridden.ToString().Replace('\n', ' '), StringComparison.Ordinal);
     }
 
     /// <summary>
