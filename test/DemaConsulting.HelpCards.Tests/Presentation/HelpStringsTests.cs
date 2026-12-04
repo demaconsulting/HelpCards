@@ -49,7 +49,7 @@ public class HelpStringsTests
     ///     are given, one sentence each.
     /// </summary>
     [Fact]
-    public void HelpStrings_LookupHints_NameTheCommandsAndNames()
+    public void HelpStrings_LookupHints_IndexAndNotFound_NameTheCommandsAndNames()
     {
         // Act
         var search = HelpStrings.SearchCommand("tool help", HelpStrings.SearchWordsPlaceholder);

@@ -24,7 +24,7 @@ sections:
                   - HelpStrings_Chrome_HeadingsAndLabels_AreEnglish
                   - HelpStrings_Hints_NameTheCommand
                   - HelpStrings_ExpectedResult_Text
-                  - HelpStrings_LookupHints_NameTheCommandsAndNames
+                  - HelpStrings_LookupHints_IndexAndNotFound_NameTheCommandsAndNames
 
               - id: HelpCards-Presentation-HelpStrings-CultureIndependence
                 title: >-
