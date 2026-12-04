@@ -2,9 +2,9 @@ namespace DemaConsulting.HelpCards.Integration;
 
 /// <summary>
 ///     Ready-made front ends for a catalog: <c>HelpCli</c>, which adds a <c>help</c> command to a command-line tool
-///     for people, and <c>HelpAgentTool</c> (created with <c>HelpAgentTools.Create</c>), a provider-neutral knowledge
+///     for people, and <c>HelpAgentTool</c> (created with <c>HelpAgentTool.Create</c>), a provider-neutral knowledge
 ///     tool that lets an AI agent read the cards. Start at <c>HelpCli.Create</c> for a tool and at
-///     <c>HelpAgentTools.Create</c> for an agent host.
+///     <c>HelpAgentTool.Create</c> for an agent host.
 /// </summary>
 /// <remarks>
 ///     <para>
@@ -26,7 +26,7 @@ namespace DemaConsulting.HelpCards.Integration;
 ///             End the tool's usage text with <c>Footer</c>, a constant sentence that points to <c>tool help</c>.
 ///         </description></item>
 ///         <item><description>
-///             Give an agent the same cards: <c>HelpAgentTools.Create(catalog, options)</c> returns a
+///             Give an agent the same cards: <c>HelpAgentTool.Create(catalog, options)</c> returns a
 ///             <c>HelpAgentTool</c> with a <c>Name</c>, a <c>Description</c>, a JSON-schema
 ///             <c>ParametersSchema</c> and <c>Invoke(argumentsJson)</c>, which returns text. Register the first three
 ///             with your agent framework and answer each call with <c>Invoke</c>.
@@ -162,7 +162,7 @@ namespace DemaConsulting.HelpCards.Integration;
 /// HelpCatalog catalog = HelpCatalog.Create(builder => builder.AddSource(app).ToolName("myapp"));
 ///
 /// // One tool for the whole catalog: register Name, Description, and ParametersSchema with your agent framework.
-/// HelpAgentTool tool = HelpAgentTools.Create(catalog, new HelpAgentToolOptions { Name = "myapp_help" });
+/// HelpAgentTool tool = HelpAgentTool.Create(catalog, new HelpAgentToolOptions { Name = "myapp_help" });
 /// Console.WriteLine(tool.Name);
 ///
 /// // Answer each call with the text Invoke returns; it never throws for bad arguments.
@@ -191,7 +191,7 @@ namespace DemaConsulting.HelpCards.Integration;
 ///     .ToolName("myapp")
 ///     .ToolVersion("1.0.0"));
 ///
-/// HelpAgentTool tool = HelpAgentTools.Create(catalog, new HelpAgentToolOptions { Name = "myapp_help" });
+/// HelpAgentTool tool = HelpAgentTool.Create(catalog, new HelpAgentToolOptions { Name = "myapp_help" });
 ///
 /// string[] calls =
 /// [

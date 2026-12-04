@@ -9,7 +9,7 @@ JSON schema for its parameters, and a method that takes the arguments as JSON te
 ```csharp
 using DemaConsulting.HelpCards.Integration;
 
-HelpAgentTool tool = HelpAgentTools.Create(catalog, new HelpAgentToolOptions
+HelpAgentTool tool = HelpAgentTool.Create(catalog, new HelpAgentToolOptions
 {
     Name = "myapp_help",
     MaxResults = 8,

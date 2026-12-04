@@ -1134,9 +1134,8 @@ public class HelpCardsTests
             "DemaConsulting.HelpCards.Catalog.HelpSeverity: Error, Info, Warning",
             "DemaConsulting.HelpCards.Catalog.HelpSourceInfo: .ctor, Language, Mount, Name, Schema, Summary, Title",
             "DemaConsulting.HelpCards.Composition.HelpCatalogBuilder: AddMountedSource, AddSource, Culture, ExpectedRoots, TagVocabulary, ToolName, ToolVersion",
-            "DemaConsulting.HelpCards.Integration.HelpAgentTool: Description, Invoke, Name, ParametersSchema",
+            "DemaConsulting.HelpCards.Integration.HelpAgentTool: Create, Description, Invoke, Name, ParametersSchema",
             "DemaConsulting.HelpCards.Integration.HelpAgentToolOptions: .ctor, Description, IndexDepth, MaxOutputChars, MaxResults, Name, ToolName",
-            "DemaConsulting.HelpCards.Integration.HelpAgentTools: Create",
             "DemaConsulting.HelpCards.Integration.HelpCli: Create, Footer, Run, TryRun",
             "DemaConsulting.HelpCards.Integration.HelpCliAnswer: .ctor, ExitCode, Text",
             "DemaConsulting.HelpCards.Integration.HelpCliError: .ctor, Candidates, Code, Hint, Message",
@@ -1791,7 +1790,7 @@ public class HelpCardsTests
     public void HelpCards_AgentTool_Calls_AnswerIndexCardExampleAndSearch()
     {
         // Arrange
-        var tool = HelpAgentTools.Create(CatalogBuilding.Simple(), new HelpAgentToolOptions { Name = "canvasnet_help" });
+        var tool = HelpAgentTool.Create(CatalogBuilding.Simple(), new HelpAgentToolOptions { Name = "canvasnet_help" });
 
         // Act
         var index = tool.Invoke(null);
@@ -1814,7 +1813,7 @@ public class HelpCardsTests
     public void HelpCards_AgentTool_Schema_IsTheSpecifiedText()
     {
         // Arrange
-        var tool = HelpAgentTools.Create(CatalogBuilding.Simple());
+        var tool = HelpAgentTool.Create(CatalogBuilding.Simple());
 
         // Act
         var schema = tool.ParametersSchema;
@@ -1835,7 +1834,7 @@ public class HelpCardsTests
         // Arrange
         var body = string.Join("\n", Enumerable.Range(1, 300).Select(number => $"Line {number} of a long card body."));
         var catalog = CatalogBuilding.FromFiles(("long.md", SourceReading.Card(title: "Long", body: body)));
-        var tool = HelpAgentTools.Create(catalog, new HelpAgentToolOptions { MaxOutputChars = 1000 });
+        var tool = HelpAgentTool.Create(catalog, new HelpAgentToolOptions { MaxOutputChars = 1000 });
 
         // Act
         var cut = tool.Invoke("{\"topic\":\"long\"}");
@@ -1854,7 +1853,7 @@ public class HelpCardsTests
     public void HelpCards_AgentTool_SourceAndTag_RestrictIndexAndSearch()
     {
         // Arrange
-        var tool = HelpAgentTools.Create(MountedLibraries());
+        var tool = HelpAgentTool.Create(MountedLibraries());
 
         // Act
         var bySource = tool.Invoke("{\"source\":\"lib-b\"}");

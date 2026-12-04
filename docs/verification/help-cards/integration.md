@@ -6,9 +6,9 @@ This document describes how the Integration subsystem is verified.
 
 The subsystem is verified by integration tests in `IntegrationTests.cs` that create catalogs with the builder of the
 Composition subsystem from the embedded fixtures and from in-memory sources, create the command-line helper and the
-knowledge tool over them, and then use only their public faces: `HelpCli`, `HelpCliOptions`, `HelpAgentTools`, and
-`HelpAgentTool`. The helper writes to in-memory writers and a counting catalog factory records when the catalog is
-created; a counting file provider records every listing and read. Nothing is mocked. The golden files of the `cli`
+knowledge tool over them, and then use only their public faces: `HelpCli`, `HelpCliOptions`, `HelpAgentTool`, and
+`HelpAgentToolOptions`. The helper writes to in-memory writers and a counting catalog factory records when the catalog
+is created; a counting file provider records every listing and read. Nothing is mocked. The golden files of the `cli`
 fixture are compared at unit level and in the system tests.
 
 ### Test Environment

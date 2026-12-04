@@ -17,7 +17,7 @@ public class AgentDispatcherTests
     /// <returns>The tool.</returns>
     private static HelpAgentTool SimpleTool()
     {
-        return HelpAgentTools.Create(CatalogBuilding.Simple());
+        return HelpAgentTool.Create(CatalogBuilding.Simple());
     }
 
     /// <summary>
@@ -27,7 +27,7 @@ public class AgentDispatcherTests
     /// <returns>The tool.</returns>
     private static HelpAgentTool BigTool(HelpAgentToolOptions? options = null)
     {
-        return HelpAgentTools.Create(CatalogBuilding.Create(CatalogBuilding.Fixture("big")), options);
+        return HelpAgentTool.Create(CatalogBuilding.Create(CatalogBuilding.Fixture("big")), options);
     }
 
     /// <summary>
@@ -50,8 +50,8 @@ public class AgentDispatcherTests
     public void AgentDispatcher_Answer_NoArguments_IsTheIndexToTheConfiguredDepth()
     {
         // Arrange
-        var shallow = HelpAgentTools.Create(CatalogBuilding.Simple(), new HelpAgentToolOptions { IndexDepth = 0 });
-        var deep = HelpAgentTools.Create(CatalogBuilding.Simple(), new HelpAgentToolOptions { IndexDepth = 1 });
+        var shallow = HelpAgentTool.Create(CatalogBuilding.Simple(), new HelpAgentToolOptions { IndexDepth = 0 });
+        var deep = HelpAgentTool.Create(CatalogBuilding.Simple(), new HelpAgentToolOptions { IndexDepth = 1 });
 
         // Act
         var roots = shallow.Invoke(null);
@@ -74,7 +74,7 @@ public class AgentDispatcherTests
     {
         // Arrange
         var catalog = HelpCatalog.Create(builder => builder.AddSource(CatalogBuilding.Fixture("big")).AddSource(CatalogBuilding.LibA()));
-        var tool = HelpAgentTools.Create(catalog);
+        var tool = HelpAgentTool.Create(catalog);
 
         // Act
         var all = tool.Invoke(null);
@@ -120,7 +120,7 @@ public class AgentDispatcherTests
     public void AgentDispatcher_Answer_TagInCatalogWithoutTags_SaysThereAreNone()
     {
         // Arrange
-        var tool = HelpAgentTools.Create(CatalogBuilding.FromIds("a", "b"));
+        var tool = HelpAgentTool.Create(CatalogBuilding.FromIds("a", "b"));
 
         // Act
         var index = tool.Invoke("{\"tag\":\"x\"}");
@@ -178,8 +178,8 @@ public class AgentDispatcherTests
     public void AgentDispatcher_Answer_LocalId_IsFoundWhenUnambiguousAndListedWhenNot()
     {
         // Arrange
-        var mounted = HelpAgentTools.Create(HelpCatalog.Create(builder => builder.AddMountedSource(CatalogBuilding.Fixture("big"), "lib")));
-        var two = HelpAgentTools.Create(TwoMounts());
+        var mounted = HelpAgentTool.Create(HelpCatalog.Create(builder => builder.AddMountedSource(CatalogBuilding.Fixture("big"), "lib")));
+        var two = HelpAgentTool.Create(TwoMounts());
 
         // Act
         var found = mounted.Invoke("{\"topic\":\"build/clean\"}");
@@ -222,7 +222,7 @@ public class AgentDispatcherTests
     {
         // Arrange
         const string front = "examples:\n  - name: ticks\n    kind: snippet\n    language: markdown\n    file: ticks.txt\n    content: |\n      Use ``` to fence.\n    description: Shows a fence.\n";
-        var ticks = HelpAgentTools.Create(CatalogBuilding.FromFiles(("t.md", SourceReading.Card(title: "T", extraFrontMatter: front))));
+        var ticks = HelpAgentTool.Create(CatalogBuilding.FromFiles(("t.md", SourceReading.Card(title: "T", extraFrontMatter: front))));
         var tool = SimpleTool();
 
         // Act
@@ -287,7 +287,7 @@ public class AgentDispatcherTests
     public void AgentDispatcher_Answer_ExampleInSeveralCards_ListsTheChoices()
     {
         // Arrange
-        var tool = HelpAgentTools.Create(TwoMounts());
+        var tool = HelpAgentTool.Create(TwoMounts());
 
         // Act
         var several = tool.Invoke("{\"example\":\"go\"}");
@@ -310,7 +310,7 @@ public class AgentDispatcherTests
         var catalog = CatalogBuilding.FromFiles(
             ("p.md", SourceReading.Card(title: "P", extraFrontMatter: string.Format(System.Globalization.CultureInfo.InvariantCulture, example, "parent"))),
             ("p/c.md", SourceReading.Card(title: "C", extraFrontMatter: string.Format(System.Globalization.CultureInfo.InvariantCulture, example, "child"))));
-        var tool = HelpAgentTools.Create(catalog);
+        var tool = HelpAgentTool.Create(catalog);
 
         // Act
         var own = tool.Invoke("{\"example\":\"go\",\"topic\":\"p\"}");
@@ -370,7 +370,7 @@ public class AgentDispatcherTests
     {
         // Arrange
         var catalog = HelpCatalog.Create(builder => builder.AddSource(CatalogBuilding.Fixture("big")).AddSource(CatalogBuilding.LibA()));
-        var tool = HelpAgentTools.Create(catalog);
+        var tool = HelpAgentTool.Create(catalog);
 
         // Act
         var tagged = tool.Invoke("{\"query\":\"program\",\"tag\":\"release\"}");

@@ -255,8 +255,8 @@ public class IntegrationTests
     public void Integration_Agent_Creation_NameSchemaAndDescription()
     {
         // Arrange / Act
-        var tool = HelpAgentTools.Create(CatalogBuilding.Simple());
-        var named = HelpAgentTools.Create(CatalogBuilding.Simple(), new HelpAgentToolOptions { Name = "canvasnet_help" });
+        var tool = HelpAgentTool.Create(CatalogBuilding.Simple());
+        var named = HelpAgentTool.Create(CatalogBuilding.Simple(), new HelpAgentToolOptions { Name = "canvasnet_help" });
 
         // Assert
         Assert.Equal("help", tool.Name);
@@ -275,7 +275,7 @@ public class IntegrationTests
         // Arrange
         var simple = CatalogBuilding.Fixture("simple", new Dictionary<string, string> { ["limit"] = "42" });
         var catalog = HelpCatalog.Create(builder => builder.AddSource(simple).AddSource(CatalogBuilding.LibB()));
-        var tool = HelpAgentTools.Create(catalog);
+        var tool = HelpAgentTool.Create(catalog);
 
         // Act
         var index = tool.Invoke("{}");
@@ -299,7 +299,7 @@ public class IntegrationTests
     public void Integration_Agent_Arguments_AreAnsweredAsTextAndNeverThrow()
     {
         // Arrange
-        var tool = HelpAgentTools.Create(CatalogBuilding.Simple());
+        var tool = HelpAgentTool.Create(CatalogBuilding.Simple());
         string[] sent = ["{", "[]", "{\"x\":1}", "{\"topic\":1}", "{\"maxResults\":99}", "{\"topic\":\"nope\"}", "{\"example\":\"nope\"}", "{\"query\":\"qqq\"}", "\uD800", "{\"source\":\"nope\"}"];
 
         // Act
@@ -402,11 +402,11 @@ public class IntegrationTests
         var catalog = CatalogBuilding.Simple();
 
         // Act / Assert
-        Assert.Throws<ArgumentException>(() => HelpAgentTools.Create(catalog, new HelpAgentToolOptions { Name = "Bad Name" }));
-        Assert.ThrowsAny<ArgumentException>(() => HelpAgentTools.Create(catalog, new HelpAgentToolOptions { MaxResults = 0 }));
-        Assert.ThrowsAny<ArgumentException>(() => HelpAgentTools.Create(catalog, new HelpAgentToolOptions { MaxOutputChars = 10 }));
-        Assert.ThrowsAny<ArgumentException>(() => HelpAgentTools.Create(catalog, new HelpAgentToolOptions { IndexDepth = 9 }));
-        Assert.Throws<ArgumentNullException>(() => HelpAgentTools.Create(null!));
+        Assert.Throws<ArgumentException>(() => HelpAgentTool.Create(catalog, new HelpAgentToolOptions { Name = "Bad Name" }));
+        Assert.ThrowsAny<ArgumentException>(() => HelpAgentTool.Create(catalog, new HelpAgentToolOptions { MaxResults = 0 }));
+        Assert.ThrowsAny<ArgumentException>(() => HelpAgentTool.Create(catalog, new HelpAgentToolOptions { MaxOutputChars = 10 }));
+        Assert.ThrowsAny<ArgumentException>(() => HelpAgentTool.Create(catalog, new HelpAgentToolOptions { IndexDepth = 9 }));
+        Assert.Throws<ArgumentNullException>(() => HelpAgentTool.Create(null!));
     }
 
     /// <summary>
@@ -418,7 +418,7 @@ public class IntegrationTests
     {
         // Arrange
         var files = new CountingFileProvider(SourceReading.Files(("a.md", SourceReading.Card())));
-        var tool = HelpAgentTools.Create(CatalogBuilding.Create(HelpSource.FromProvider(files, "test")));
+        var tool = HelpAgentTool.Create(CatalogBuilding.Create(HelpSource.FromProvider(files, "test")));
         var before = (files.ListCount, files.ReadCount);
         string[] sent = [null!, string.Empty, "{\"topic\":\"a\"}", "{\"query\":\"x\"}", "{\"topic\":\"\\uD800\"}", "\uD800", "{\"topic\":\"../../etc/passwd\"}"];
 
@@ -439,7 +439,7 @@ public class IntegrationTests
         // Arrange
         var body = string.Join("\n", Enumerable.Range(1, 300).Select(number => $"Line {number} of a long card body."));
         var catalog = CatalogBuilding.FromFiles(("long.md", SourceReading.Card(title: "Long", body: body)));
-        var tool = HelpAgentTools.Create(catalog, new HelpAgentToolOptions { MaxOutputChars = 1000 });
+        var tool = HelpAgentTool.Create(catalog, new HelpAgentToolOptions { MaxOutputChars = 1000 });
 
         // Act
         var answer = tool.Invoke("{\"topic\":\"long\"}");

@@ -12,12 +12,12 @@ of each call to `Invoke`.
 
 An immutable object holding the name, the description, the schema, the output limit, and a function that answers checked
 arguments (the `AgentDispatcher` of the catalog). `HelpAgentToolOptions` holds the name (`help`), the description, the
-result limit (8), the output limit (16000), the index depth (2), and the product name. `HelpAgentTools` is the static
-factory. The schema is a constant of the class and is the exact one-line text of the contract.
+result limit (8), the output limit (16000), the index depth (2), and the product name. The static
+method `Create` is the factory. The schema is a constant of the class and is the exact one-line text of the contract.
 
 #### Key Methods
 
-- **`HelpAgentTools.Create(catalog, options)`** checks the options (name pattern `^[a-z][a-z0-9_]{0,63}$`, results 1 to
+- **`HelpAgentTool.Create(catalog, options)`** checks the options (name pattern `^[a-z][a-z0-9_]{0,63}$`, results 1 to
   20, output 1000 to 200000, depth 0 to 8, descriptions and tool names that are not white space), generates the
   description when none is given, and creates the tool. The generated description names the product, lists every source
   with its summary, and gives the three ways to call the tool: no arguments, `topic` or `example`, and `query`.

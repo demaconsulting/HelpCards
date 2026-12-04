@@ -165,7 +165,6 @@ DemaConsulting.HelpCards.Integration.HelpAgentToolOptions.Name.get -> string!
 DemaConsulting.HelpCards.Integration.HelpAgentToolOptions.Name.init -> void
 DemaConsulting.HelpCards.Integration.HelpAgentToolOptions.ToolName.get -> string?
 DemaConsulting.HelpCards.Integration.HelpAgentToolOptions.ToolName.init -> void
-DemaConsulting.HelpCards.Integration.HelpAgentTools
 DemaConsulting.HelpCards.Integration.HelpCli
 DemaConsulting.HelpCards.Integration.HelpCli.Footer.get -> string!
 DemaConsulting.HelpCards.Integration.HelpCli.Run(System.Collections.Generic.IReadOnlyList<string!>! helpArguments) -> int
@@ -364,7 +363,7 @@ static DemaConsulting.HelpCards.Catalog.HelpSearchResult.operator !=(DemaConsult
 static DemaConsulting.HelpCards.Catalog.HelpSearchResult.operator ==(DemaConsulting.HelpCards.Catalog.HelpSearchResult? left, DemaConsulting.HelpCards.Catalog.HelpSearchResult? right) -> bool
 static DemaConsulting.HelpCards.Catalog.HelpSourceInfo.operator !=(DemaConsulting.HelpCards.Catalog.HelpSourceInfo? left, DemaConsulting.HelpCards.Catalog.HelpSourceInfo? right) -> bool
 static DemaConsulting.HelpCards.Catalog.HelpSourceInfo.operator ==(DemaConsulting.HelpCards.Catalog.HelpSourceInfo? left, DemaConsulting.HelpCards.Catalog.HelpSourceInfo? right) -> bool
-static DemaConsulting.HelpCards.Integration.HelpAgentTools.Create(DemaConsulting.HelpCards.Catalog.HelpCatalog! catalog, DemaConsulting.HelpCards.Integration.HelpAgentToolOptions? options = null) -> DemaConsulting.HelpCards.Integration.HelpAgentTool!
+static DemaConsulting.HelpCards.Integration.HelpAgentTool.Create(DemaConsulting.HelpCards.Catalog.HelpCatalog! catalog, DemaConsulting.HelpCards.Integration.HelpAgentToolOptions? options = null) -> DemaConsulting.HelpCards.Integration.HelpAgentTool!
 static DemaConsulting.HelpCards.Integration.HelpCli.Create(DemaConsulting.HelpCards.Integration.HelpCliOptions! options) -> DemaConsulting.HelpCards.Integration.HelpCli!
 static DemaConsulting.HelpCards.Integration.HelpCliAnswer.operator !=(DemaConsulting.HelpCards.Integration.HelpCliAnswer? left, DemaConsulting.HelpCards.Integration.HelpCliAnswer? right) -> bool
 static DemaConsulting.HelpCards.Integration.HelpCliAnswer.operator ==(DemaConsulting.HelpCards.Integration.HelpCliAnswer? left, DemaConsulting.HelpCards.Integration.HelpCliAnswer? right) -> bool

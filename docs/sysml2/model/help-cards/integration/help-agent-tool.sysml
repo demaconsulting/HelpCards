@@ -4,13 +4,12 @@ package HelpCards_HelpAgentTool {
     private import HelpCards_AgentDispatcher::*;
 
     part def HelpAgentTool {
-        doc /* The knowledge tool that gives an AI agent one way to read the help of a whole catalog, independent of any agent framework: it has a name, a generated or given description, and the exact one-line JSON schema of its arguments; Invoke reads the arguments, answers, cuts the answer at the output limit, and turns the recoverable exceptions into a message that names only the exception type. Supporting types: HelpAgentToolOptions and the static factory HelpAgentTools. */
+        doc /* The knowledge tool that gives an AI agent one way to read the help of a whole catalog, independent of any agent framework: it has a name, a generated or given description, and the exact one-line JSON schema of its arguments; Invoke reads the arguments, answers, cuts the answer at the output limit, and turns the recoverable exceptions into a message that names only the exception type. The static factory Create checks the options and creates the tool. Supporting type: HelpAgentToolOptions. */
 
         metadata info : SoftwareInfo {
             sourceFiles = (
                 "src/DemaConsulting.HelpCards/Integration/HelpAgentTool.cs",
-                "src/DemaConsulting.HelpCards/Integration/HelpAgentToolOptions.cs",
-                "src/DemaConsulting.HelpCards/Integration/HelpAgentTools.cs"
+                "src/DemaConsulting.HelpCards/Integration/HelpAgentToolOptions.cs"
             );
             testFiles = (
                 "test/DemaConsulting.HelpCards.Tests/Integration/HelpAgentToolTests.cs",

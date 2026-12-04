@@ -780,7 +780,6 @@ reviews:
       - "docs/verification/help-cards/integration/help-agent-tool.md"   # unit verification
       - "src/DemaConsulting.HelpCards/Integration/HelpAgentTool.cs"   # unit source
       - "src/DemaConsulting.HelpCards/Integration/HelpAgentToolOptions.cs"   # unit source
-      - "src/DemaConsulting.HelpCards/Integration/HelpAgentTools.cs"   # unit source
       - "test/DemaConsulting.HelpCards.Tests/Integration/HelpAgentToolTests.cs"   # unit tests
       - "test/DemaConsulting.HelpCards.Tests/TestSupport/CountingFileProvider.cs"   # test support
       - "test/DemaConsulting.HelpCards.Tests/TestSupport/CatalogBuilding.cs"   # test support

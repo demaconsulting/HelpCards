@@ -170,7 +170,7 @@ var catalog = HelpCatalog.Create(builder => builder
     .AddSource(AppHelp.Source)
     .ToolName("myapp"));
 
-var tool = HelpAgentTools.Create(catalog, new HelpAgentToolOptions { Name = "myapp_help" });
+var tool = HelpAgentTool.Create(catalog, new HelpAgentToolOptions { Name = "myapp_help" });
 
 // Register tool.Name, tool.Description, and tool.ParametersSchema with the agent framework of your choice,
 // and answer each call with the text that tool.Invoke(argumentsJson) returns.
@@ -182,7 +182,7 @@ The user guide covers imports, overlays, links across libraries, cultures, and t
 The public types are in these namespaces: `DemaConsulting.HelpCards.Loading` (`HelpSource`),
 `DemaConsulting.HelpCards.Composition` (`HelpCatalogBuilder`), `DemaConsulting.HelpCards.Catalog` (`HelpCatalog`,
 `HelpCard`, and the result types), `DemaConsulting.HelpCards.Presentation` (`HelpRenderOptions`),
-`DemaConsulting.HelpCards.Integration` (`HelpCli`, `HelpAgentTools`), and `DemaConsulting.HelpCards.Testing`
+`DemaConsulting.HelpCards.Integration` (`HelpCli`, `HelpAgentTool`), and `DemaConsulting.HelpCards.Testing`
 (`HelpCardValidator`, `HelpExampleRunner`, and the example and Markdown helpers).
 
 ## Supported front matter
@@ -337,7 +337,7 @@ The package ships its API reference as Markdown in the package's `api/` folder, 
 page instead of one large document. Start at `api/api.md` (the index, one row per namespace), open a namespace page for
 an overview, the common usage steps, and a complete usage example, then follow the links to type and member pages. For
 example, the `DemaConsulting.HelpCards.Integration` namespace page shows how to wire `HelpCli` into a command-line tool
-and how to expose the cards to an AI agent with `HelpAgentTools`; the `DemaConsulting.HelpCards.Loading` page shows how
+and how to expose the cards to an AI agent with `HelpAgentTool`; the `DemaConsulting.HelpCards.Loading` page shows how
 a library exposes its embedded cards as a `HelpSource` and is the complete card-format reference (front-matter keys,
 links, examples, tokens, cultures, and the MSBuild embedding properties); the remarks of `HelpProblem` list every rule
 id. To read it from a restored package, open the package folder in

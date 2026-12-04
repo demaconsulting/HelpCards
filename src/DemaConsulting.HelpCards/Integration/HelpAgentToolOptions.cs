@@ -6,7 +6,7 @@ namespace DemaConsulting.HelpCards.Integration;
 /// <remarks>
 ///     <para>
 ///         Every setting has a default. The values are checked when the tool is created with
-///         <see cref="HelpAgentTools.Create"/>, not when they are set.
+///         <see cref="HelpAgentTool.Create"/>, not when they are set.
 ///     </para>
 ///     <para>
 ///         A host that registers the tool under a name of its own, such as <c>canvasnet_help</c>, sets

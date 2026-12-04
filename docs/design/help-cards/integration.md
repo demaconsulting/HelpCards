@@ -20,7 +20,7 @@ The subsystem contains these units:
   the mode, and writes it with the exit code. It is a partial class: the flow, the answers of the modes, and the
   lookups. The internal `CliOutcome` and `CliFailure` are its supporting types.
 - **HelpAgentTool** (public) is the knowledge tool for AI agents: name, description, JSON schema, and `Invoke`. With it
-  go the public `HelpAgentToolOptions` and the static factory `HelpAgentTools`.
+  go the public `HelpAgentToolOptions` and the static factory `HelpAgentTool.Create`.
 - **AgentArgumentReader** (internal) reads the JSON arguments of a call and checks them against the schema.
   `AgentArguments` and `AgentReadResult` are its supporting types.
 - **AgentDispatcher** (internal) answers one call from checked arguments: the index, a card, an example, or search
@@ -38,7 +38,7 @@ The subsystem contains these units:
 | `HelpCliOptions.JsonEnvelope`, `JsonError`, `ExitCodes` | Outbound (tools) | Use the JSON and exit codes of the tool |
 | `HelpCatalogBuilder` members | Outbound (Composition) | Set name, version, and culture of the catalog |
 | `HelpCliOptions.FallbackResolver` | Outbound (tools) | Let a tool answer subjects of its own |
-| `HelpAgentTools.Create(catalog, options)` | Inbound (hosts) | Create the knowledge tool for a catalog |
+| `HelpAgentTool.Create(catalog, options)` | Inbound (hosts) | Create the knowledge tool for a catalog |
 | `HelpAgentTool.Name`, `Description`, `ParametersSchema` | Outbound (hosts) | Register the tool with a framework |
 | `HelpAgentTool.Invoke(json)` | Inbound (hosts) | Answer one call |
 | `HelpCatalog` members | Outbound (Catalog, Presentation) | Look up, search, suggest, and render the help |

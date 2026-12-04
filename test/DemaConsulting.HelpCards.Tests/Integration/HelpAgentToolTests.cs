@@ -7,7 +7,7 @@ using DemaConsulting.HelpCards.Tests.TestSupport;
 namespace DemaConsulting.HelpCards.Tests.Integration;
 
 /// <summary>
-///     Unit tests for <see cref="HelpAgentTool"/> and <see cref="HelpAgentTools"/>: creation, the schema, the output
+///     Unit tests for <see cref="HelpAgentTool"/>: creation, the schema, the output
 ///     budget, and the boundary at which exceptions become messages.
 /// </summary>
 public class HelpAgentToolTests
@@ -25,7 +25,7 @@ public class HelpAgentToolTests
     public void HelpAgentTool_ParametersSchema_IsTheSpecifiedTextByteForByte()
     {
         // Arrange
-        var tool = HelpAgentTools.Create(CatalogBuilding.Simple());
+        var tool = HelpAgentTool.Create(CatalogBuilding.Simple());
 
         // Act
         var schema = tool.ParametersSchema;
@@ -43,12 +43,12 @@ public class HelpAgentToolTests
     ///     such as <c>canvasnet_help</c>.
     /// </summary>
     [Fact]
-    public void HelpAgentTools_Create_Name_DefaultsToHelpAndAcceptsAHostName()
+    public void HelpAgentTool_Create_Name_DefaultsToHelpAndAcceptsAHostName()
     {
         // Arrange / Act
-        var plain = HelpAgentTools.Create(CatalogBuilding.Simple());
-        var named = HelpAgentTools.Create(CatalogBuilding.Simple(), new HelpAgentToolOptions { Name = "canvasnet_help" });
-        var longest = HelpAgentTools.Create(CatalogBuilding.Simple(), new HelpAgentToolOptions { Name = "a" + new string('9', 63) });
+        var plain = HelpAgentTool.Create(CatalogBuilding.Simple());
+        var named = HelpAgentTool.Create(CatalogBuilding.Simple(), new HelpAgentToolOptions { Name = "canvasnet_help" });
+        var longest = HelpAgentTool.Create(CatalogBuilding.Simple(), new HelpAgentToolOptions { Name = "a" + new string('9', 63) });
 
         // Assert
         Assert.Equal("help", plain.Name);
@@ -60,28 +60,28 @@ public class HelpAgentToolTests
     ///     Proves that invalid names, ranges, and descriptions are rejected where the tool is created.
     /// </summary>
     [Fact]
-    public void HelpAgentTools_Create_InvalidArguments_Throw()
+    public void HelpAgentTool_Create_InvalidArguments_Throw()
     {
         // Arrange
         var catalog = CatalogBuilding.Simple();
 
         // Act / Assert
-        Assert.Throws<ArgumentNullException>(() => HelpAgentTools.Create(null!));
+        Assert.Throws<ArgumentNullException>(() => HelpAgentTool.Create(null!));
         foreach (var name in new[] { string.Empty, "Help", "1help", "_help", "help-me", "help me", "a" + new string('b', 64) })
         {
-            Assert.Throws<ArgumentException>(() => HelpAgentTools.Create(catalog, new HelpAgentToolOptions { Name = name }));
+            Assert.Throws<ArgumentException>(() => HelpAgentTool.Create(catalog, new HelpAgentToolOptions { Name = name }));
         }
 
-        Assert.Throws<ArgumentException>(() => HelpAgentTools.Create(catalog, new HelpAgentToolOptions { Description = " " }));
-        Assert.Throws<ArgumentException>(() => HelpAgentTools.Create(catalog, new HelpAgentToolOptions { ToolName = " " }));
-        Assert.Throws<ArgumentOutOfRangeException>(() => HelpAgentTools.Create(catalog, new HelpAgentToolOptions { MaxResults = 0 }));
-        Assert.Throws<ArgumentOutOfRangeException>(() => HelpAgentTools.Create(catalog, new HelpAgentToolOptions { MaxResults = 21 }));
-        Assert.Throws<ArgumentOutOfRangeException>(() => HelpAgentTools.Create(catalog, new HelpAgentToolOptions { MaxOutputChars = 999 }));
-        Assert.Throws<ArgumentOutOfRangeException>(() => HelpAgentTools.Create(catalog, new HelpAgentToolOptions { MaxOutputChars = 200001 }));
-        Assert.Throws<ArgumentOutOfRangeException>(() => HelpAgentTools.Create(catalog, new HelpAgentToolOptions { IndexDepth = -1 }));
-        Assert.Throws<ArgumentOutOfRangeException>(() => HelpAgentTools.Create(catalog, new HelpAgentToolOptions { IndexDepth = 9 }));
-        Assert.NotNull(HelpAgentTools.Create(catalog, new HelpAgentToolOptions { MaxResults = 20, MaxOutputChars = 1000, IndexDepth = 0 }));
-        Assert.NotNull(HelpAgentTools.Create(catalog, new HelpAgentToolOptions { MaxResults = 1, MaxOutputChars = 200000, IndexDepth = 8 }));
+        Assert.Throws<ArgumentException>(() => HelpAgentTool.Create(catalog, new HelpAgentToolOptions { Description = " " }));
+        Assert.Throws<ArgumentException>(() => HelpAgentTool.Create(catalog, new HelpAgentToolOptions { ToolName = " " }));
+        Assert.Throws<ArgumentOutOfRangeException>(() => HelpAgentTool.Create(catalog, new HelpAgentToolOptions { MaxResults = 0 }));
+        Assert.Throws<ArgumentOutOfRangeException>(() => HelpAgentTool.Create(catalog, new HelpAgentToolOptions { MaxResults = 21 }));
+        Assert.Throws<ArgumentOutOfRangeException>(() => HelpAgentTool.Create(catalog, new HelpAgentToolOptions { MaxOutputChars = 999 }));
+        Assert.Throws<ArgumentOutOfRangeException>(() => HelpAgentTool.Create(catalog, new HelpAgentToolOptions { MaxOutputChars = 200001 }));
+        Assert.Throws<ArgumentOutOfRangeException>(() => HelpAgentTool.Create(catalog, new HelpAgentToolOptions { IndexDepth = -1 }));
+        Assert.Throws<ArgumentOutOfRangeException>(() => HelpAgentTool.Create(catalog, new HelpAgentToolOptions { IndexDepth = 9 }));
+        Assert.NotNull(HelpAgentTool.Create(catalog, new HelpAgentToolOptions { MaxResults = 20, MaxOutputChars = 1000, IndexDepth = 0 }));
+        Assert.NotNull(HelpAgentTool.Create(catalog, new HelpAgentToolOptions { MaxResults = 1, MaxOutputChars = 200000, IndexDepth = 8 }));
     }
 
     /// <summary>
@@ -89,7 +89,7 @@ public class HelpAgentToolTests
     ///     ways to call it, and that a given description is used as it is.
     /// </summary>
     [Fact]
-    public void HelpAgentTools_Create_Description_ListsSourcesAndUsageOrIsTheGivenText()
+    public void HelpAgentTool_Create_Description_ListsSourcesAndUsageOrIsTheGivenText()
     {
         // Arrange
         var catalog = HelpCatalog.Create(builder => builder
@@ -98,9 +98,9 @@ public class HelpAgentToolTests
             .ToolName("charts"));
 
         // Act
-        var generated = HelpAgentTools.Create(catalog).Description;
-        var named = HelpAgentTools.Create(catalog, new HelpAgentToolOptions { ToolName = "Chart Suite" }).Description;
-        var given = HelpAgentTools.Create(catalog, new HelpAgentToolOptions { Description = "Mine." }).Description;
+        var generated = HelpAgentTool.Create(catalog).Description;
+        var named = HelpAgentTool.Create(catalog, new HelpAgentToolOptions { ToolName = "Chart Suite" }).Description;
+        var given = HelpAgentTool.Create(catalog, new HelpAgentToolOptions { Description = "Mine." }).Description;
 
         // Assert
         Assert.StartsWith("Searchable help cards for charts. Sources:\n- lib-a: Graph and shape cards of the first fixture library.\n- lib-b: Chart cards of the second fixture library.\n", generated, StringComparison.Ordinal);
@@ -121,8 +121,8 @@ public class HelpAgentToolTests
         // Arrange: a card whose body is many short lines
         var body = string.Join("\n", Enumerable.Range(1, 400).Select(number => $"Line number {number} of the body."));
         var catalog = CatalogBuilding.FromFiles(("long.md", SourceReading.Card(title: "Long", body: body)));
-        var full = HelpAgentTools.Create(catalog, new HelpAgentToolOptions { MaxOutputChars = 200000 }).Invoke("{\"topic\":\"long\"}");
-        var limited = HelpAgentTools.Create(catalog, new HelpAgentToolOptions { MaxOutputChars = 1000 });
+        var full = HelpAgentTool.Create(catalog, new HelpAgentToolOptions { MaxOutputChars = 200000 }).Invoke("{\"topic\":\"long\"}");
+        var limited = HelpAgentTool.Create(catalog, new HelpAgentToolOptions { MaxOutputChars = 1000 });
 
         // Act
         var cut = limited.Invoke("{\"topic\":\"long\"}");
@@ -150,7 +150,7 @@ public class HelpAgentToolTests
         // Arrange
         var body = string.Join("\n", Enumerable.Range(1, 400).Select(number => $"Line number {number} of the body."));
         var catalog = CatalogBuilding.FromFiles(("long.md", SourceReading.Card(title: "Long", body: body)));
-        var tool = HelpAgentTools.Create(catalog, new HelpAgentToolOptions { MaxOutputChars = 1000 });
+        var tool = HelpAgentTool.Create(catalog, new HelpAgentToolOptions { MaxOutputChars = 1000 });
 
         // Act
         var answer = tool.Invoke("{\"topic\":\"long\",\"query\":\"line\"}");
@@ -253,7 +253,7 @@ public class HelpAgentToolTests
     public void HelpAgentTool_Invoke_HostileText_NeverThrows(string text)
     {
         // Arrange
-        var tool = HelpAgentTools.Create(CatalogBuilding.Simple());
+        var tool = HelpAgentTool.Create(CatalogBuilding.Simple());
 
         // Act
         var answer = tool.Invoke(text);
@@ -273,7 +273,7 @@ public class HelpAgentToolTests
             ("a.md", SourceReading.Card(title: "Alpha", summary: "The first card.")),
             ("b.md", SourceReading.Card(title: "Beta", summary: "The second card."))));
         var catalog = CatalogBuilding.Create(HelpSource.FromProvider(files, "test"));
-        var tool = HelpAgentTools.Create(catalog);
+        var tool = HelpAgentTool.Create(catalog);
         var (lists, reads) = (files.ListCount, files.ReadCount);
         var expected = new[] { tool.Invoke(null), tool.Invoke("{\"topic\":\"a\"}"), tool.Invoke("{\"query\":\"second\"}") };
         var differing = 0;

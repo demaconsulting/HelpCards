@@ -1,6 +1,7 @@
 using System.Globalization;
 using System.Text;
 using System.Text.Json;
+using System.Text.RegularExpressions;
 using DemaConsulting.HelpCards.Catalog;
 
 namespace DemaConsulting.HelpCards.Integration;
@@ -13,7 +14,15 @@ namespace DemaConsulting.HelpCards.Integration;
 ///     <para>
 ///         The tool is independent of any agent framework. A host registers <see cref="Name"/>, <see cref="Description"/>,
 ///         and <see cref="ParametersSchema"/> with its framework and passes the JSON arguments of each call to
-///         <see cref="Invoke"/>. The tool is created with <see cref="HelpAgentTools.Create"/>.
+///         <see cref="Invoke"/>. The tool is created with <see cref="Create"/>.
+///     </para>
+///     <para>
+///         One tool serves the whole catalog; a catalog that combines several libraries is still one tool, and its
+///         sources are told apart by the <c>source</c> argument. Per-source tools are not part of this release. To serve
+///         several libraries, add each <c>HelpSource</c> to one catalog with <c>AddMountedSource</c>; the agent then uses
+///         global ids (<c>core/getting-started</c>) as <c>topic</c>. The complete three-library sample, with its output,
+///         is on the page of <c>DemaConsulting.HelpCards.Integration</c>; the sample answers of each call shape are in
+///         the remarks of <see cref="Invoke"/>.
 ///     </para>
 ///     <para>
 ///         <see cref="Invoke"/> never throws for bad input or a defective catalog: whatever the agent sends, the result is
@@ -21,8 +30,33 @@ namespace DemaConsulting.HelpCards.Integration;
 ///         I/O, and is safe for concurrent use.
 ///     </para>
 /// </remarks>
-public sealed class HelpAgentTool
+public sealed partial class HelpAgentTool
 {
+    /// <summary>
+    ///     The least number of search results the options may ask for.
+    /// </summary>
+    private const int MinResults = 1;
+
+    /// <summary>
+    ///     The most search results the options may ask for.
+    /// </summary>
+    private const int MaxResults = 20;
+
+    /// <summary>
+    ///     The least output limit the options may set.
+    /// </summary>
+    private const int MinChars = 1000;
+
+    /// <summary>
+    ///     The most output limit the options may set.
+    /// </summary>
+    private const int MaxChars = 200000;
+
+    /// <summary>
+    ///     The deepest index level the options may ask for.
+    /// </summary>
+    private const int MaxDepth = 8;
+
     /// <summary>
     ///     The JSON schema of the arguments, on one line. The text is part of the contract and is tested byte for byte.
     /// </summary>
@@ -107,6 +141,55 @@ public sealed class HelpAgentTool
     public string ParametersSchema { get; } = Schema;
 
     /// <summary>
+    ///     Creates the knowledge tool for a catalog.
+    /// </summary>
+    /// <remarks>
+    ///     The catalog is read when the tool is called and again when its description is generated, never changed. The
+    ///     description is generated here, from the sources of the catalog, when the options give none.
+    /// </remarks>
+    /// <param name="catalog">The catalog. Must not be null.</param>
+    /// <param name="options">The options, or <see langword="null"/> for the defaults.</param>
+    /// <returns>The tool.</returns>
+    /// <exception cref="ArgumentNullException">Thrown when <paramref name="catalog"/> is null.</exception>
+    /// <exception cref="ArgumentException">
+    ///     Thrown when the name does not match <c>^[a-z][a-z0-9_]{0,63}$</c>, or the description or the tool name of the
+    ///     options is white space.
+    /// </exception>
+    /// <exception cref="ArgumentOutOfRangeException">
+    ///     Thrown when the maximum number of results is not 1 to 20, the output limit not 1000 to 200000, or the index
+    ///     depth not 0 to 8.
+    /// </exception>
+    public static HelpAgentTool Create(HelpCatalog catalog, HelpAgentToolOptions? options = null)
+    {
+        // Check every option where it is given, so that a wrong value fails at start-up and not in a conversation
+        ArgumentNullException.ThrowIfNull(catalog);
+        options ??= new HelpAgentToolOptions();
+        if (options.Name is null || !NamePattern().IsMatch(options.Name))
+        {
+            throw new ArgumentException("The tool name must match ^[a-z][a-z0-9_]{0,63}$.", nameof(options));
+        }
+
+        if (options.Description is not null && string.IsNullOrWhiteSpace(options.Description))
+        {
+            throw new ArgumentException("The description must not be white space.", nameof(options));
+        }
+
+        if (options.ToolName is not null && string.IsNullOrWhiteSpace(options.ToolName))
+        {
+            throw new ArgumentException("The tool name must not be white space.", nameof(options));
+        }
+
+        CheckRange(options.MaxResults, MinResults, MaxResults, "MaxResults");
+        CheckRange(options.MaxOutputChars, MinChars, MaxChars, "MaxOutputChars");
+        CheckRange(options.IndexDepth, 0, MaxDepth, "IndexDepth");
+
+        // The dispatcher answers the calls; the tool adds the output limit and the boundary around it
+        var description = options.Description ?? Describe(catalog, options.ToolName);
+        var dispatcher = new AgentDispatcher(catalog, options);
+        return new HelpAgentTool(options.Name, description, dispatcher.Answer, options.MaxOutputChars, AgentDispatcher.IgnoredNotice);
+    }
+
+    /// <summary>
     ///     Answers one call of the tool.
     /// </summary>
     /// <remarks>
@@ -146,7 +229,7 @@ public sealed class HelpAgentTool
     /// }, name: "demo");
     ///
     /// HelpCatalog catalog = HelpCatalog.Create(builder => builder.AddSource(cards).ToolName("tool"));
-    /// HelpAgentTool tool = HelpAgentTools.Create(catalog, new HelpAgentToolOptions { Name = "tool_help" });
+    /// HelpAgentTool tool = HelpAgentTool.Create(catalog, new HelpAgentToolOptions { Name = "tool_help" });
     ///
     /// string?[] calls =
     /// [
@@ -254,6 +337,29 @@ public sealed class HelpAgentTool
 
         var omitted = text.Length - cut;
         return text[..cut] + string.Format(CultureInfo.InvariantCulture, TruncationFormat, omitted);
+    }
+
+    /// <summary>
+    ///     Gets the pattern of a valid tool name.
+    /// </summary>
+    /// <returns>The pattern.</returns>
+    [GeneratedRegex("^[a-z][a-z0-9_]{0,63}$", RegexOptions.CultureInvariant)]
+    private static partial Regex NamePattern();
+
+    /// <summary>
+    ///     Checks that an option is within its range.
+    /// </summary>
+    /// <param name="value">The value.</param>
+    /// <param name="minimum">The least value.</param>
+    /// <param name="maximum">The most value.</param>
+    /// <param name="option">The name of the option, for the exception.</param>
+    /// <exception cref="ArgumentOutOfRangeException">Thrown when the value is outside the range.</exception>
+    private static void CheckRange(int value, int minimum, int maximum, string option)
+    {
+        if (value < minimum || value > maximum)
+        {
+            throw new ArgumentOutOfRangeException(option, value, $"The option must be from {minimum} to {maximum}.");
+        }
     }
 
     /// <summary>

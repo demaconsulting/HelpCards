@@ -27,7 +27,7 @@ sections:
                 justification: |
                   Hosts register the tool under a name of their own, such as canvasnet_help.
                 tests:
-                  - HelpAgentTools_Create_Name_DefaultsToHelpAndAcceptsAHostName
+                  - HelpAgentTool_Create_Name_DefaultsToHelpAndAcceptsAHostName
 
               - id: HelpCards-Integration-HelpAgentTool-Creation
                 title: >-
@@ -37,7 +37,7 @@ sections:
                 justification: |
                   Options are checked where they are given, not where they fail.
                 tests:
-                  - HelpAgentTools_Create_InvalidArguments_Throw
+                  - HelpAgentTool_Create_InvalidArguments_Throw
 
               - id: HelpCards-Integration-HelpAgentTool-Description
                 title: >-
@@ -46,7 +46,7 @@ sections:
                 justification: |
                   The agent chooses the tool from its description.
                 tests:
-                  - HelpAgentTools_Create_Description_ListsSourcesAndUsageOrIsTheGivenText
+                  - HelpAgentTool_Create_Description_ListsSourcesAndUsageOrIsTheGivenText
 
               - id: HelpCards-Integration-HelpAgentTool-Budget
                 title: >-

@@ -28,7 +28,7 @@ system is organized into six subsystems that follow the life of a card from file
 - **Presentation** renders cards, indexes, examples, search results, and card lists as text,
   Markdown, or JSON with three link styles. Its public face is `HelpRenderOptions`.
 - **Integration** connects the catalog to its readers: `HelpCli` gives a tool a help command for people (index, card,
-  examples, example, search, and tags, in text, Markdown, and JSON), and `HelpAgentTools` gives an AI agent one
+  examples, example, search, and tags, in text, Markdown, and JSON), and `HelpAgentTool` gives an AI agent one
   provider-neutral knowledge tool. Neither creates the catalog or reads a resource before it is needed.
 - **Testing** gives adopters a collect-all validator, example helpers, and a runner that runs the command examples
   through the adopter's own delegate and compares the results the examples state, for their own test suites. It has no
@@ -49,7 +49,7 @@ below) are part of the NuGet package and run in the consuming project's build, n
 | `HelpCatalog.Search`, `Suggest` | Outbound | Ranked results and names | Thread-safe; ordinal order |
 | `HelpRenderOptions` | Inbound | Options object | `Width` 0 or 20 to 500 |
 | `HelpCli` | Inbound | Command-line arguments | Factory only for the help verb; exit codes 0, 2, 70 (mappable) |
-| `HelpAgentTools`, `HelpAgentTool` | Inbound | JSON arguments, text answers | Exact schema; never throws for input |
+| `HelpAgentTool` | Inbound | JSON arguments, text answers | Exact schema; never throws for input |
 | `HelpCardValidator` and helpers | Outbound | Problem lists and values | No test-framework reference |
 | Packaged props and targets | Inbound | MSBuild properties | `HelpCardsEnabled`, `HelpCardsDirectory` |
 
