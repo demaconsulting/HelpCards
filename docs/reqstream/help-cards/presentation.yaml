@@ -149,6 +149,7 @@ sections:
               - HelpCards-Presentation-BodyReflower-ListItems
               - HelpCards-Presentation-BodyReflower-Unbreakable
               - HelpCards-Presentation-BodyReflower-Verbatim
+              - HelpCards-Presentation-BodyReflower-Uncertain
               - HelpCards-Presentation-BodyReflower-HardBreaks
               - HelpCards-Presentation-BodyReflower-NoWrapping
               - HelpCards-Presentation-BodyReflower-Arguments

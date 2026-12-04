@@ -20,13 +20,17 @@ namespace DemaConsulting.HelpCards.Presentation;
 ///         Only the text of paragraphs and list items is re-filled. Fenced and indented code blocks, pipe tables,
 ///         headings, block quotes, HTML lines, link reference definitions, thematic breaks, setext headings, lines
 ///         that start with a tab, and blank lines are copied unchanged, even when they are longer than the width.
-///         A list item keeps its marker and indentation exactly, and its continuation lines are aligned under its
-///         text. A line inside a paragraph or item starts a new item only where Markdown lets a list interrupt a
-///         paragraph: at the next item of an open list, or at a bullet or the number 1 followed by text; a wrapped
-///         line that starts with a number such as a year stays text. A line that ends with two spaces or a backslash
-///         keeps its break and its marker. An inline code span, which holds every command a link expands to, is never
-///         split; it moves to the next line as a whole, and a span or word that is longer than the width stands on a
-///         line of its own.
+///         A setext heading is kept where its underline is indented at most three spaces from the margin below a
+///         paragraph that is not the text of a list item. Below the text of a list item, or indented deeper, an
+///         underline of <c>=</c> or of one or two <c>-</c> is read as text; three or more <c>-</c> are copied as a
+///         thematic break.
+///         A list item keeps its marker and indentation exactly, and its continuation lines are aligned under its text.
+///         A line inside a paragraph or item starts a new item at any list marker to the left of the text of an open
+///         item, which is outside that item's paragraph, and otherwise only at a bullet or the number 1 followed by
+///         text, so a wrapped line that starts with a number such as a year stays text. A line
+///         that ends with two spaces or a backslash keeps its break and its marker. An inline code span, which holds
+///         every command a link expands to, is never split; it moves to the next line as a whole, and a span or word
+///         that is longer than the width stands on a line of its own.
 ///     </para>
 ///     <para>
 ///         The class is stateless and uses ordinal rules only, so it is safe for concurrent use and does not depend
@@ -243,7 +247,8 @@ internal static partial class BodyReflower
     /// <remarks>
     ///     One walker serves one call, so the class stays safe for concurrent use. Each line is classified by the
     ///     first rule that matches, in the order of <see cref="ProcessLine"/>; a line that cannot be classified with
-    ///     certainty is copied unchanged, so a wrong guess can only keep a break, never lose text.
+    ///     certainty is copied unchanged or read as text of the open block, so a wrong guess never loses or
+    ///     reorders text.
     /// </remarks>
     private sealed class Walker
     {
@@ -422,8 +427,7 @@ internal static partial class BodyReflower
             }
 
             // A list item starts at any indent inside a list and at up to three spaces outside one; inside a paragraph
-            // or item it starts only where Markdown lets a list interrupt a paragraph, otherwise the line is text of
-            // the block
+            // or item it starts only where CanInterrupt allows, otherwise the line is text of the block
             var item = ListItemPattern().Match(line);
             if (item.Success
                 && (indent <= MaxBlockIndent || _openItems.Count > 0)
@@ -464,10 +468,15 @@ internal static partial class BodyReflower
         ///     Determines whether a list item line may end the open paragraph or item and start an item.
         /// </summary>
         /// <remarks>
-        ///     As in Markdown, the next item of an open list (the same bullet character, or the same number delimiter,
-        ///     at the level of an open item) always starts an item. A new list may interrupt a paragraph only with a
-        ///     bullet or the number 1 followed by text, so a wrapped line that starts with a year such as <c>2024.</c>,
-        ///     or a lone <c>*</c>, stays text of the paragraph.
+        ///     As in Markdown, the rule that limits how a list may interrupt a paragraph applies only inside the
+        ///     paragraph's own item. A line whose indent is to the left of the text of an open item is outside that
+        ///     item, so any list marker starts an item there: the next item of the same list, or a new list of another
+        ///     kind or start number, such as <c>2.</c> below <c>- a</c> or <c>2)</c> below <c>1. a</c>. A line at or to
+        ///     the right of the text of every open item is inside the paragraph, which a new list may interrupt only
+        ///     with a bullet or the number 1 followed by text, so a wrapped line that starts with a year such as
+        ///     <c>2024.</c>, or a lone <c>*</c>, stays text of the paragraph. The indent of the marker is not
+        ///     checked against the item that holds the line, so a marker four or more columns to the right of that
+        ///     item's text, which Markdown reads as text, also starts an item; this can only keep a line break.
         /// </remarks>
         /// <param name="item">The match of <see cref="ListItemPattern"/>.</param>
         /// <param name="indent">The leading spaces of the line.</param>
@@ -475,22 +484,21 @@ internal static partial class BodyReflower
         private bool CanInterrupt(Match item, int indent)
         {
             var marker = item.Groups["marker"].Value;
-            var kind = marker[^1];
 
-            // The outermost open item that the line is outside of is the level the line lands on
-            var level = _openItems.FindIndex(open => open.ContentColumn > indent);
-            if (level >= 0 && _openItems[level].MarkerKind == kind)
+            // A line to the left of the text of an open item is outside that item's paragraph: any marker starts an
+            // item
+            if (_openItems.Exists(open => open.ContentColumn > indent))
             {
                 return true;
             }
 
-            // A new list needs text, and a numbered one must start at 1
+            // Inside the paragraph a new list needs text, and a numbered one must start at 1
             if (!item.Groups["content"].Success || item.Groups["content"].Length == 0)
             {
                 return false;
             }
 
-            return kind is '-' or '*' or '+'
+            return marker[^1] is '-' or '*' or '+'
                 || int.Parse(marker.AsSpan(0, marker.Length - 1), NumberStyles.None, CultureInfo.InvariantCulture) == 1;
         }
 
@@ -539,13 +547,13 @@ internal static partial class BodyReflower
             // after the marker
             if (content.Length == 0 || gap > MaxListGap)
             {
-                _openItems.Add(new OpenItem(indent + marker.Length + 1, marker[^1]));
+                _openItems.Add(new OpenItem(indent + marker.Length + 1));
                 Copy(line);
                 return;
             }
 
             var column = indent + marker.Length + gap;
-            _openItems.Add(new OpenItem(column, marker[^1]));
+            _openItems.Add(new OpenItem(column));
 
             // An item whose text starts a fence or another kept block keeps its line
             if (BodyParser.TryGetFenceOpen(content, out var fenceChar, out var fenceLength))
@@ -669,13 +677,9 @@ internal static partial class BodyReflower
         }
 
         /// <summary>
-        ///     An open list item: the column its content starts at, and the kind of its marker.
+        ///     An open list item: the column its content starts at.
         /// </summary>
         /// <param name="ContentColumn">The column the text of the item starts at.</param>
-        /// <param name="MarkerKind">
-        ///     The bullet character (<c>-</c>, <c>*</c>, or <c>+</c>), or the delimiter of a number (<c>.</c> or
-        ///     <c>)</c>).
-        /// </param>
-        private readonly record struct OpenItem(int ContentColumn, char MarkerKind);
+        private readonly record struct OpenItem(int ContentColumn);
     }
 }

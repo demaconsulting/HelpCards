@@ -22,10 +22,9 @@ the lines of one body:
   whether the block is a paragraph or an item.
 - **Fence state**: the fence character and the length of the opening run, or none outside a fence.
 - **Table state**: whether the walk is inside a pipe table, which runs to the next blank line.
-- **List context**: a stack of the open list items, innermost last, each with the column its text starts at and the
-  kind of its marker (the bullet character, or the delimiter of a number). It stays open across blank lines, so that
-  an indented paragraph after a blank line stays in its item, and it is closed by a line that is less indented than an
-  item.
+- **List context**: a stack of the open list items, innermost last, each with the column its text starts at. It stays
+  open across blank lines, so that an indented paragraph after a blank line stays in its item, and it is closed by a
+  line that is less indented than an item.
 
 The input and the output use LF line endings and have no trailing line feed. The rules are ordinal and do not depend on
 the culture of the machine.
@@ -43,22 +42,27 @@ the culture of the machine.
   5. Outside an open block, a line whose leading white space has a tab is copied, because its columns are ambiguous.
      A line indented at least four columns beyond the content of the innermost item (or beyond column 0 outside a
      list) is indented code and is copied.
-  6. An underline of `=` or `-` below an open paragraph makes the paragraph a setext heading: the paragraph lines and
-     the underline are copied as written.
+  6. An underline of `=` or `-` that is indented at most three spaces from the margin, below an open paragraph, is
+     read as a setext heading: the paragraph lines and the underline are copied as written. A deeper underline falls
+     through to the rules below.
   7. A line that holds a pipe and is followed by a delimiter row such as `| --- | :-: |` starts a table, which is
      copied up to the next blank line.
   8. An ATX heading, a thematic break (three or more `*`, `-`, or `_`, so `- - -` is not an item), a block quote
      (`>`), an HTML line (`<`), a table row that starts with `|`, and a link reference definition are copied.
   9. A list item (`-`, `*`, `+`, `1.`, or `1)` followed by one to four spaces) starts an item block. While a paragraph
-     or item is open, the line starts an item only where Markdown lets a list interrupt a paragraph: when it is the
-     next item of an open list (the outermost open item whose text starts to the right of the line's indent has the
-     same bullet character or number delimiter), or when a bullet, or the number 1, is followed by text. Otherwise,
-     for example a wrapped line that starts with `2024.` or a lone `*`, the line falls through to rule 10 and
-     continues the open block. The leading indent may be any width inside a list and at most three spaces outside one.
-     The first-line prefix is the authored text up to the item text, including a task box `[ ]`, `[x]`, or `[X]`. The
-     hanging indent is that many spaces, so continuation lines align under the item text. An empty item, an item with
-     five or more spaces after the marker (indented code), and an item whose text starts a fence or another kept block
-     are copied.
+     or item is open, the line starts an item as follows. A line whose indent is to the left of the text of an open item
+     is outside that item's paragraph, so any marker starts an item: the next item of the same list, or a new list of
+     another kind or start number, such as `2.` below `- a` or `2)` below `1. a`. A line at or to the right of the text
+     of every open item is inside the paragraph, which a new list may interrupt only with a bullet, or the number 1,
+     followed by text. Otherwise the line falls through to rule 10 and continues the open block. Examples are a wrapped
+     line that starts with `2024.` in a paragraph or indented to the text of an item, and a lone `*`. The leading indent
+     may be any width inside a list and at most three spaces outside one. Because the indent is not checked against the
+     enclosing item, a marker four or more columns to the right of the text of the innermost item whose text the line
+     reaches, or of the margin when it reaches none, also starts an item, although Markdown reads it as text (`2. b`
+     indented four spaces below `-    a`); this can only keep a line break. The first-line prefix is the authored text
+     up to the item text, including a task box `[ ]`, `[x]`, or `[X]`. The hanging indent is that many spaces, so
+     continuation lines align under the item text. An empty item, an item with five or more spaces after the marker
+     (indented code), and an item whose text starts a fence or another kept block are copied.
   10. Any other line continues the open block (with its leading white space removed) or starts a paragraph whose prefix
       is its own leading spaces.
 - **Fill.** When a block ends, its lines are joined with line feeds and split into words. `BodyParser.FindCode` marks
@@ -72,7 +76,13 @@ the culture of the machine.
   re-flowed body at the same width gives the same body, unless the first pass wrapped a word that reads as a list
   marker, such as `-` or `1.`, to the start of a line: the second pass reads that line as an item and indents the lines
   after it. The renderer re-flows a body once, so this does not affect output. A line that is not classified with
-  certainty is copied, so a wrong guess can only keep a line break; it can never lose or reorder text.
+  certainty is copied or read as text of the open block, so text is never lost or reordered. A line that Markdown reads
+  as a list item is never joined into the block above it, so a wrong guess there can only keep a line break. There are
+  two exceptions, which are read as text of the open block although Markdown may give them their own structure. The
+  first is a line with a tab in its indent or after its marker, because tabs are not expanded to columns. The second is
+  a setext underline, a run of `=` or one or two `-`, below the text of a list item, or below a paragraph of an item
+  when the underline is indented four or more spaces from the margin, which Markdown may read as a heading; three or
+  more `-` are copied as a thematic break.
 
 #### Error Handling
 

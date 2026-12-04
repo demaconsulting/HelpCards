@@ -105,8 +105,9 @@ public class BodyReflowerTests
     }
 
     /// <summary>
-    ///     Proves that a line inside a paragraph or list item that starts with a number other than 1, such as a year,
-    ///     or with a marker and no text, is text of that block and does not start a list item.
+    ///     Proves that a line inside a paragraph, or indented to the text of a list item, that starts with a number
+    ///     other than 1, such as a year, or with a marker and no text, is text of that block and does not start a list
+    ///     item.
     /// </summary>
     [Fact]
     public void BodyReflower_Reflow_MarkerThatCannotInterruptAParagraph_ContinuesTheBlock()
@@ -125,6 +126,39 @@ public class BodyReflowerTests
         Assert.Equal("It was released in 2024. The tool then\ngrew a lot and was used widely.", yearResult);
         Assert.Equal("- released in 2024. The tool grew", yearInItemResult);
         Assert.Equal("Some text * more", loneBulletResult);
+    }
+
+    /// <summary>
+    ///     Proves that a list marker of another kind directly below a list item, or below a lazy line of it, at the
+    ///     level of that item or of an outer item, starts a new list, as in Markdown, even when it is a number other
+    ///     than 1.
+    /// </summary>
+    [Fact]
+    public void BodyReflower_Reflow_DifferentListKindAfterItem_StartsNewList()
+    {
+        // Arrange
+        const string bulletThenNumber = "- a\n2. b";
+        const string delimiterChange = "1. a\n2) b";
+        const string bulletChange = "* a\n- b";
+        const string unindentedYear = "- released in\n2024. The tool grew";
+        const string outerLevel = "- a\n  - b\n  2. c";
+        const string lazyLineYear = "- a\nb\n2024. x";
+
+        // Act
+        var bulletThenNumberResult = BodyReflower.Reflow(bulletThenNumber, 40);
+        var delimiterChangeResult = BodyReflower.Reflow(delimiterChange, 40);
+        var bulletChangeResult = BodyReflower.Reflow(bulletChange, 40);
+        var unindentedYearResult = BodyReflower.Reflow(unindentedYear, 40);
+        var outerLevelResult = BodyReflower.Reflow(outerLevel, 40);
+        var lazyLineYearResult = BodyReflower.Reflow(lazyLineYear, 40);
+
+        // Assert
+        Assert.Equal(bulletThenNumber, bulletThenNumberResult);
+        Assert.Equal(delimiterChange, delimiterChangeResult);
+        Assert.Equal(bulletChange, bulletChangeResult);
+        Assert.Equal(unindentedYear, unindentedYearResult);
+        Assert.Equal(outerLevel, outerLevelResult);
+        Assert.Equal("- a b\n2024. x", lazyLineYearResult);
     }
 
     /// <summary>
@@ -323,6 +357,106 @@ public class BodyReflowerTests
 
         // Act
         var result = BodyReflower.Reflow(body, 20);
+
+        // Assert
+        Assert.Equal(body, result);
+    }
+
+    /// <summary>
+    ///     Proves that the underline of a setext heading is recognized when it is indented up to three spaces, and that
+    ///     an underline indented four or more spaces is text of the paragraph above it.
+    /// </summary>
+    [Fact]
+    public void BodyReflower_Reflow_IndentedUnderline_IsSetextUpToThreeSpaces()
+    {
+        // Arrange
+        const string threeSpaces = "Title\n   ===";
+        const string fourSpaces = "Title\n    ===";
+
+        // Act
+        var threeSpacesResult = BodyReflower.Reflow(threeSpaces, 40);
+        var fourSpacesResult = BodyReflower.Reflow(fourSpaces, 40);
+
+        // Assert
+        Assert.Equal(threeSpaces, threeSpacesResult);
+        Assert.Equal("Title ===", fourSpacesResult);
+    }
+
+    /// <summary>
+    ///     Proves that an underline of <c>=</c> or of one or two <c>-</c> below the text of a list item is text of the
+    ///     item, and that three <c>-</c> there are copied as a thematic break.
+    /// </summary>
+    [Fact]
+    public void BodyReflower_Reflow_UnderlineBelowListItemText_IsTextOfTheItem()
+    {
+        // Arrange
+        const string equalsUnderline = "- a\n  ===";
+        const string dashesUnderline = "- a\n  --";
+        const string thematicBreak = "- a\n  ---";
+
+        // Act
+        var equalsUnderlineResult = BodyReflower.Reflow(equalsUnderline, 40);
+        var dashesUnderlineResult = BodyReflower.Reflow(dashesUnderline, 40);
+        var thematicBreakResult = BodyReflower.Reflow(thematicBreak, 40);
+
+        // Assert
+        Assert.Equal("- a ===", equalsUnderlineResult);
+        Assert.Equal("- a --", dashesUnderlineResult);
+        Assert.Equal(thematicBreak, thematicBreakResult);
+    }
+
+    /// <summary>
+    ///     Proves that an underline indented four or more spaces from the margin, below a paragraph of a list item, is
+    ///     text of that paragraph, or is copied as a thematic break when it is three or more <c>-</c>.
+    /// </summary>
+    [Fact]
+    public void BodyReflower_Reflow_UnderlineBelowParagraphOfItemIndentedFour_IsTextOrThematicBreak()
+    {
+        // Arrange
+        const string equalsUnderline = "1.  a\n\n    T\n    ===";
+        const string thematicBreak = "1.  a\n\n    T\n    ---";
+
+        // Act
+        var equalsUnderlineResult = BodyReflower.Reflow(equalsUnderline, 40);
+        var thematicBreakResult = BodyReflower.Reflow(thematicBreak, 40);
+
+        // Assert
+        Assert.Equal("1.  a\n\n    T ===", equalsUnderlineResult);
+        Assert.Equal(thematicBreak, thematicBreakResult);
+    }
+
+    /// <summary>
+    ///     Proves that a line with a tab in its indent, or a tab after its marker, below an open block is read as text
+    ///     of that block, so no text is lost or reordered.
+    /// </summary>
+    [Fact]
+    public void BodyReflower_Reflow_TabInIndentOrAfterMarker_IsTextOfOpenBlock()
+    {
+        // Arrange
+        const string tabIndent = "Some text\n\tmore text";
+        const string tabAfterMarker = "- a\n-\tb";
+
+        // Act
+        var tabIndentResult = BodyReflower.Reflow(tabIndent, 40);
+        var tabAfterMarkerResult = BodyReflower.Reflow(tabAfterMarker, 40);
+
+        // Assert
+        Assert.Equal("Some text more text", tabIndentResult);
+        Assert.Equal("- a -\tb", tabAfterMarkerResult);
+    }
+
+    /// <summary>
+    ///     Proves that a list marker to the left of the text of an item but four or more columns from the margin, which
+    ///     Markdown reads as text, keeps its line, so a wrong guess only keeps a line break.
+    /// </summary>
+    [Fact]
+    public void BodyReflower_Reflow_DeepMarkerBelowItem_KeepsItsLine()
+    {
+        // Arrange
+        const string body = "-    a\n    2. b";
+
+        // Act
+        var result = BodyReflower.Reflow(body, 40);
 
         // Assert
         Assert.Equal(body, result);
