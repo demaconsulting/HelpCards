@@ -41,8 +41,9 @@ examples. `CliOutcome` is the text or the `CliFailure` (code, message, hint, can
   "<words>"'.`. In text the lines are wrapped at the width with a hanging indent of two spaces; in JSON they are joined
   by line feeds and the candidates hold every name. An example name is searched in the card
   and below it with `FindExamples`, which returns only the card's own example when it has one of the name; none is
-  `not-found` with the example names, several (in cards below a card that has none) is `ambiguous` with the
-  qualified names.
+  `not-found` with the example names (the card's own by name and those of the cards below as `card#name`, each once,
+  left out above ten, and wrapped like the not-found hint) and the command that prints them, several (in cards below a
+  card that has none) is `ambiguous` with the qualified names.
 - **Search and tags** validate the sources and tags against the catalog (an unknown one is `not-found` with the known
   ones), then call `Search` or filter by tag; the sources restrict the view first.
 - **Width** is the width of the command, else the default of the options; `auto` is the console width, from the provider

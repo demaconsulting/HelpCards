@@ -148,8 +148,12 @@ Search with 'tool help --search "<words>"'.
 
 `--examples` prints each example of the card in a fenced block, then a hint for printing one alone, and then lists the
 descendant cards with examples without printing their content. `--example run` prints exactly the content of that
-example and nothing else, so the output can be piped. An example name that matches several examples is ambiguous and
-exits with 2; use `card#name`.
+example and nothing else, so the output can be piped. An example name that does not exist exits with 2 and lists the
+examples that do: those of the card by name and those of the cards below as `card#name`. An example name that matches
+several examples is ambiguous and exits with 2; use `card#name`.
+
+At a narrow `--width`, a list whose labels leave too little room for the summaries (the index with `--all`, search
+results, tag listings) puts each summary on the line below its label instead of squeezing it into a narrow column.
 
 ## Customizing the Helper
 

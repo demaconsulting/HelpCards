@@ -19,11 +19,22 @@ internal static partial class TextRenderer
     private const int IndexIndent = 2;
 
     /// <summary>
+    ///     The fewest columns that the summaries of a two-column list must have; below it the list is stacked.
+    /// </summary>
+    private const int MinimumSummaryColumn = 20;
+
+    /// <summary>
+    ///     The indent of a summary below its label in a stacked list, beyond the indent of the label.
+    /// </summary>
+    private const int StackedSummaryIndent = 2 * IndexIndent;
+
+    /// <summary>
     ///     Renders the index: one line per visible card down to a depth.
     /// </summary>
     /// <remarks>
     ///     A line is the label of the card, indented by two spaces per level, padded to the widest label, two spaces,
-    ///     and the summary wrapped at the hanging indent.
+    ///     and the summary wrapped at the hanging indent; when the width leaves too little room for the summaries, the
+    ///     labels and summaries are stacked instead.
     /// </remarks>
     /// <param name="context">The settings of the call. Must not be null.</param>
     /// <param name="maxDepth">The deepest level to show; 0 shows only the roots.</param>
@@ -84,6 +95,13 @@ internal static partial class TextRenderer
     /// <summary>
     ///     Renders two columns: labels padded to the widest one and summaries wrapped at the hanging indent.
     /// </summary>
+    /// <remarks>
+    ///     When the widest label leaves fewer than <see cref="MinimumSummaryColumn"/> columns for the summaries at the
+    ///     width (or fewer than half of the width, for a width under forty), two columns would wrap a summary to one or
+    ///     two words per line, so the whole list is stacked instead:
+    ///     each label on its own line and its summary below it, indented four spaces beyond the label and wrapped at
+    ///     the width. Markdown (width 0) always has two columns.
+    /// </remarks>
     /// <param name="context">The settings of the call.</param>
     /// <param name="entries">The labels and summaries.</param>
     /// <param name="emptyText">The sentence written when there are no entries.</param>
@@ -100,8 +118,22 @@ internal static partial class TextRenderer
             return Finish(builder);
         }
 
-        // Pad every label to the widest so the summaries line up and wrap at one hanging indent
         var width = entries.Max(entry => entry.Label.Length);
+        var summaryColumn = context.WrapWidth - width - ColumnGap.Length;
+        if (context.WrapWidth > 0 && summaryColumn < Math.Min(MinimumSummaryColumn, context.WrapWidth / 2))
+        {
+            // Stack every entry: the label alone, then the summary below it at a deeper indent
+            foreach (var (label, summary) in entries)
+            {
+                builder.Append(label).Append('\n');
+                var indent = new string(' ', label.Length - label.TrimStart(' ').Length + StackedSummaryIndent);
+                TextWrapper.Append(builder, summary, context.WrapWidth, indent, indent);
+            }
+
+            return Finish(builder);
+        }
+
+        // Pad every label to the widest so the summaries line up and wrap at one hanging indent
         foreach (var (label, summary) in entries)
         {
             AppendEntry(context, builder, label.PadRight(width) + ColumnGap, summary);

@@ -112,12 +112,14 @@ sections:
           - id: HelpCards-Presentation-Lists
             title: >-
               The subsystem shall render the index down to a depth, a list of cards, and search results as one line
-              per entry with aligned labels and wrapped summaries.
+              per entry with aligned labels and wrapped summaries, or, in text at a width too narrow for two columns,
+              with each summary below its label.
             justification: |
               Listings are how readers find the card they need.
             children:
               - HelpCards-Presentation-TextRenderer-Index
               - HelpCards-Presentation-TextRenderer-Lists
+              - HelpCards-Presentation-TextRenderer-NarrowColumns
             tests:
               - Presentation_Lists_IndexCardListAndSearch_RenderEntries
 

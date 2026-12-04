@@ -163,7 +163,7 @@ internal sealed partial class CliDispatcher
         var matches = view.FindExamples(name, card.Id);
         if (matches.Count == 0)
         {
-            return CliOutcome.Fail(CreateNoExample(view, card, name));
+            return CliOutcome.Fail(CreateNoExample(view, card, name, render));
         }
 
         if (matches.Count > 1)
@@ -183,22 +183,46 @@ internal sealed partial class CliDispatcher
     /// <summary>
     ///     Writes the failure for an example that does not exist, with the examples that do.
     /// </summary>
+    /// <remarks>
+    ///     The card's own examples are named alone and the examples of the cards below it by their qualified name
+    ///     <c>card#name</c>, so that two cards below with an example of the same name are not listed as the same name
+    ///     twice, and every name in the hint can be typed after <c>--example</c>. The list is left out when it has more
+    ///     than ten names, like the names of a card that is not found; the JSON candidates always hold all of them.
+    /// </remarks>
     /// <param name="view">The catalog view.</param>
     /// <param name="card">The card the search started at.</param>
     /// <param name="name">The name the user gave.</param>
+    /// <param name="render">The render options of the request, for the width of the hint.</param>
     /// <returns>The failure.</returns>
-    private CliFailure CreateNoExample(HelpCatalog view, HelpCard card, string name)
+    private CliFailure CreateNoExample(HelpCatalog view, HelpCard card, string name, HelpRenderOptions render)
     {
         var available = new List<HelpExampleReference>();
         Collect(view, card, available);
         var choices = available.Select(item => $"{item.CardId}#{item.Example.Name}").ToList();
-        var hint = available.Count == 0
-            ? $"'{card.Id}' has no examples."
-            : $"Examples: {string.Join(", ", available.Select(item => item.Example.Name))}. Run '{CommandFor(card.Id)} --examples' to see them.";
+
+        var hint = new List<string>();
+        if (available.Count == 0)
+        {
+            hint.Add($"'{card.Id}' has no examples.");
+        }
+        else
+        {
+            var names = available
+                .Select(item => item.CardId == card.Id ? item.Example.Name : $"{item.CardId}#{item.Example.Name}")
+                .Distinct(StringComparer.Ordinal)
+                .ToList();
+            if (names.Count <= MaxHintNames)
+            {
+                hint.Add($"Examples: {string.Join(", ", names)}.");
+            }
+
+            hint.Add($"Run '{CommandFor(card.Id)} --examples' to see them.");
+        }
+
         return new CliFailure(
             JsonDocumentWriter.NotFoundCode,
             $"The help card '{card.Id}' has no example '{name}'.",
-            hint,
+            string.Join("\n", hint.Select(line => Wrap(line, render, "  "))),
             choices);
     }
 

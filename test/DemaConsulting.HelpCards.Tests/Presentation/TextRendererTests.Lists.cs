@@ -186,4 +186,61 @@ public partial class TextRendererTests
         Assert.Throws<ArgumentNullException>(() => TextRenderer.RenderSearch(context, null!, []));
         Assert.Throws<ArgumentNullException>(() => TextRenderer.RenderSearch(context, "q", null!));
     }
+
+    /// <summary>
+    ///     Creates two cards whose ids are too long for two columns at a width of 40.
+    /// </summary>
+    /// <returns>The catalog; its source and tool are named <c>test</c>.</returns>
+    private static HelpCatalog LongIds()
+    {
+        return CatalogBuilding.FromFiles(
+            ("configuration-and-settings.md", SourceReading.Card(
+                title: "Configuration",
+                summary: "Read the settings of the tool from a file.")),
+            ("configuration-and-settings/environment-variables.md", SourceReading.Card(
+                title: "Environment variables",
+                summary: "Override a setting.")));
+    }
+
+    /// <summary>
+    ///     Proves that an index whose labels leave fewer than twenty columns for the summaries at the width is stacked:
+    ///     each label alone and its summary below it, four spaces deeper and wrapped at the width, and not one word per
+    ///     line.
+    /// </summary>
+    [Fact]
+    public void TextRenderer_RenderIndex_NarrowWidth_StacksSummaryBelowLabel()
+    {
+        // Arrange
+        var narrow = RenderContext.Create(LongIds(), new HelpRenderOptions { Width = 40 });
+        var markdown = RenderContext.Create(LongIds(), new HelpRenderOptions { Format = HelpFormat.Markdown, Width = 40 });
+
+        // Act
+        var text = TextRenderer.RenderIndex(narrow, int.MaxValue);
+        var columns = TextRenderer.RenderIndex(markdown, int.MaxValue);
+
+        // Assert
+        Assert.Equal(
+            "configuration-and-settings\n    Read the settings of the tool from a\n    file.\n"
+            + "  configuration-and-settings/environment-variables\n      Override a setting.",
+            text);
+        Assert.StartsWith("configuration-and-settings                          Read", columns, StringComparison.Ordinal);
+    }
+
+    /// <summary>
+    ///     Proves that search results whose labels are too long for two columns at the width are stacked like the index.
+    /// </summary>
+    [Fact]
+    public void TextRenderer_RenderSearch_NarrowWidth_StacksSummaryBelowLabel()
+    {
+        // Arrange
+        var catalog = LongIds();
+        var context = RenderContext.Create(catalog, new HelpRenderOptions { LinkStyle = HelpLinkStyle.Command, Width = 40 });
+        var results = catalog.Search("override");
+
+        // Act
+        var text = TextRenderer.RenderSearch(context, "override", results);
+
+        // Assert
+        Assert.Equal("test help configuration-and-settings environment-variables\n    Override a setting.", text);
+    }
 }

@@ -286,12 +286,42 @@ public partial class CliDispatcherTests
         Assert.Equal(2, code);
         Assert.Equal(
             "Error: The help card 'guide' has no example 'nope'.\n"
-                + "Examples: run, settings, fragment, check. Run 'tool help guide --examples' to see them.\n",
+                + "Examples: run, settings, fragment, guide/setup#check.\n"
+                + "Run 'tool help guide --examples' to see them.\n",
             harness.Error.ToString());
         Assert.Equal(2, jsonCode);
         Assert.Contains("\"candidates\":[\"guide#run\",\"guide#settings\",\"guide#fragment\",\"guide/setup#check\"]", json.Output.ToString(), StringComparison.Ordinal);
         Assert.Equal(2, leafCode);
         Assert.Contains("'guide/usage' has no examples.", leaf.Error.ToString(), StringComparison.Ordinal);
+    }
+
+    /// <summary>
+    ///     Proves that the hint of an example that does not exist names the examples of the cards below by their
+    ///     qualified names, so that two cards with examples of the same names list each example once.
+    /// </summary>
+    [Fact]
+    public void CliDispatcher_Run_UnknownExampleWithDescendants_ListsQualifiedNamesOnce()
+    {
+        // Arrange
+        const string examples = "examples:\n"
+            + "  - name: requirements\n    kind: command\n    language: shell\n    content: tool a\n    description: D.\n"
+            + "  - name: matrix\n    kind: command\n    language: shell\n    content: tool b\n    description: D.\n";
+        var catalog = CatalogBuilding.FromFiles(
+            ("p.md", SourceReading.Card(title: "P")),
+            ("p/a.md", SourceReading.Card(title: "A", extraFrontMatter: examples)),
+            ("p/b.md", SourceReading.Card(title: "B", extraFrontMatter: examples)));
+        var harness = new CliHarness(catalog);
+
+        // Act
+        var code = harness.Run("p", "--example", "nope");
+
+        // Assert
+        Assert.Equal(2, code);
+        Assert.Equal(
+            "Error: The help card 'p' has no example 'nope'.\n"
+                + "Examples: p/a#requirements, p/a#matrix, p/b#requirements, p/b#matrix.\n"
+                + "Run 'tool help p --examples' to see them.\n",
+            harness.Error.ToString());
     }
 
     /// <summary>

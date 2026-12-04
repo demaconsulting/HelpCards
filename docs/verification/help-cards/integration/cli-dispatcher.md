@@ -24,7 +24,8 @@ exit code of the contract.
 - **Card**: the card with command links in text and Markdown, and the path as words, slashes, alias, and other case;
   the tags and aliases left out in text and Markdown (also when the card is found by its alias) and kept in JSON.
 - **Examples**: the examples in full with the cards below only listed, one example alone, the qualified name, a missing
-  example, and an ambiguous name below a mount.
+  example (the card's own examples by name and those below by qualified name), two cards below with examples of the
+  same names listed once each by qualified name, and an ambiguous name below a mount.
 - **Not found**: the closest name on its own line, the names at the level, a card without subtopics, and a far name at
   the top whose hint uses the command template; more than ten names leave the list out while the JSON candidates keep
   every name, and ten are listed; the hint tells how to search, in text and in the JSON hint.

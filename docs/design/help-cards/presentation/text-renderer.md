@@ -41,8 +41,11 @@ feed; the last line feed is removed when the document is finished.
 - **Parameters**: every method takes a non-null `RenderContext` and the non-null card, list, or text it renders;
   each returns the finished document.
 - **`RenderIndex`**, **`RenderCardList`**, and **`RenderSearch`** write two columns: the label (indented two spaces per
-  level in the index), padded to the widest label, two spaces, and the summary wrapped at the hanging indent. An empty
-  list writes one sentence.
+  level in the index), padded to the widest label, two spaces, and the summary wrapped at the hanging indent. When the
+  wrapping width leaves fewer than 20 columns for the summaries (or fewer than half of the width, below a width of 40),
+  the whole list is stacked instead: each label on its own line and its summary below it, four spaces deeper than the
+  label and wrapped at the width, so a long label never squeezes a summary to one word per line. Markdown (width 0)
+  always has two columns. An empty list writes one sentence.
 - **`CreateFence`** returns a fence of at least three backticks and one more than the longest run in the content.
 
 #### Error Handling

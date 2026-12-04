@@ -184,3 +184,17 @@ sections:
                 tests:
                   - TextRenderer_RenderCardList_Cards_WritesOneLineEach
                   - TextRenderer_RenderSearch_Results_WritesLabelsAndSummaries
+
+              - id: HelpCards-Presentation-TextRenderer-NarrowColumns
+                title: >-
+                  The renderer shall, in the text format, write the index, a list of cards, and search results with
+                  each label on its own line and its summary below it, indented four spaces beyond the label and
+                  wrapped at the width, when the widest label leaves fewer than 20 columns, or fewer than half of the
+                  width, for the summaries.
+                justification: |
+                  At a narrow width two columns wrapped a summary beside a long label to one word per line, which
+                  cannot be read.
+                tests:
+                  - TextRenderer_RenderIndex_NarrowWidth_StacksSummaryBelowLabel
+                  - TextRenderer_RenderSearch_NarrowWidth_StacksSummaryBelowLabel
+                  - TextRenderer_RenderIndex_SimpleFixture_CommandStyle_EqualsGolden

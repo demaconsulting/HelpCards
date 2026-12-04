@@ -36,6 +36,8 @@ All tests in the three files pass; every golden comparison is exact.
   indent in the card document with example content, and nothing added when one example is printed alone.
 - **One example**: exactly the content, found ignoring case in the subtree; an unknown example is an argument error.
 - **Index**: the text, Markdown, and command golden files; the padding and indent by depth; the depth limit; a long
-  summary; an empty catalog view.
-- **Lists**: a card list and search results in the plain and command styles, and no results.
+  summary; an empty catalog view; at a width of 40, labels too long for two columns stacked with each summary below its
+  label (also in the command golden at a width of 50), while Markdown keeps two columns.
+- **Lists**: a card list and search results in the plain and command styles, and no results; search results with a
+  command label too long for two columns at a width of 40 are stacked.
 - **Arguments**: null arguments throw.
