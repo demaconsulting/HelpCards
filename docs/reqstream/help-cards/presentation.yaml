@@ -138,6 +138,21 @@ sections:
             tests:
               - Presentation_Wrapping_Width_WrapsGeneratedLinesAndBodyAtOneWidth
 
+          - id: HelpCards-Presentation-WidthBound
+            title: >-
+              The subsystem shall keep every line of a text card, index, card list, examples document, and search
+              result list within the width, except a heading, a line of code or of a table, and a line that holds one
+              word, code span, or command longer than the width.
+            justification: |
+              Help is read in terminals of a known width; a line that runs past it breaks the layout of every line
+              after it, and only text that cannot be broken without changing its meaning may be wider.
+            children:
+              - HelpCards-Presentation-TextRenderer-NarrowColumns
+              - HelpCards-Presentation-BodyReflower-Unbreakable
+              - HelpCards-Presentation-TextWrapper-LongWords
+            tests:
+              - Presentation_RenderText_EveryFixtureCard_FitsWidth
+
           - id: HelpCards-Presentation-BodyReflow
             title: >-
               The subsystem shall, in the text format, re-flow the paragraphs and list items of a card body after

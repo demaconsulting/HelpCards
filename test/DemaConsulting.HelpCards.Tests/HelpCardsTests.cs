@@ -2006,6 +2006,45 @@ public class HelpCardsTests
     }
 
     /// <summary>
+    ///     Proves that the command-line helper keeps every prose line of every sample card within the width at a
+    ///     common and at a narrow width: the index, the full index, each card, each examples document, an unknown
+    ///     topic, and a search. Only a heading, a table, code, or one word longer than the width may be wider.
+    /// </summary>
+    /// <param name="width">The width given with <c>--width</c>.</param>
+    [Theory]
+    [InlineData(80)]
+    [InlineData(40)]
+    public void HelpCards_Cli_EveryFixtureCard_FitsWidth(int width)
+    {
+        // Arrange: every page that a reader can ask for, for every sample catalog
+        var widthOption = width.ToString(CultureInfo.InvariantCulture);
+        var overflows = new List<string>();
+        foreach (var (name, catalog) in WidthAudit.SampleCatalogs())
+        {
+            var commands = WidthAudit.Commands(catalog, "tool");
+            List<string[]> pages = [[], ["--all"], ["no-such-topic"], ["--search", "card"]];
+            foreach (var card in catalog.Cards)
+            {
+                pages.Add([card.Id]);
+                pages.Add([card.Id, "--examples"]);
+            }
+
+            // Act: run each page and audit what it writes on both outputs
+            foreach (var page in pages)
+            {
+                var harness = new CliHarness(catalog);
+                harness.Run([.. page, "--width", widthOption]);
+                var written = harness.Output.ToString() + harness.Error.ToString();
+                overflows.AddRange(WidthAudit.FindOverflows(written, width, commands)
+                    .Select(line => $"{name} help {string.Join(' ', page)}: {line}"));
+            }
+        }
+
+        // Assert: every offending line is listed in the message
+        Assert.True(overflows.Count == 0, string.Join('\n', overflows));
+    }
+
+    /// <summary>
     ///     Creates the catalog of the two fixture libraries, mounted under their names, with the application that
     ///     imports the first one.
     /// </summary>

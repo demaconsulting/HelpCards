@@ -160,6 +160,8 @@ several examples is ambiguous and exits with 2; use `card#name`.
 
 At a narrow `--width`, a list whose labels leave too little room for the summaries (the index with `--all`, search
 results, tag listings) puts each summary on the line below its label instead of squeezing it into a narrow column.
+Every line of text output, including the lines of an error, fits the width; only a heading, code, a table, and one
+word, code span, or command that is longer than the width can be wider, because breaking them would change them.
 
 ## Customizing the Helper
 

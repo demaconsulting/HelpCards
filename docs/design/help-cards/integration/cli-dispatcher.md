@@ -57,16 +57,17 @@ examples. `CliOutcome` is the text or the `CliFailure` (code, message, hint, can
 Failures are values (`CliFailure`) with a code; `usage-error`, `not-found`, and `ambiguous` exit with the usage error
 code of the options (2 by default) and `catalog-error` with the internal error code (70 by default); success exits with
 the success code (0 by default), and the exit code of a fallback answer is never mapped. Text and Markdown errors go to
-the error writer as `Error: {message}` and an optional second
-line; JSON errors are the error document on the output, written through the `JsonEnvelope` callback of the options when
-there is one and, when `JsonError` is set, with the members that the callback writes (given a `HelpCliError` with the
-code, message, hint, and candidates, which are empty for the codes that have none) in place of the default members. The
-same envelope is passed to every document of the modes through the render options, and to the usage errors that are
-reported before they exist. All writing uses a single line feed at the end and line feeds
-only inside. Null arguments throw `ArgumentNullException`. The dispatcher does not guard the callbacks of the tool: an
-exception from `JsonEnvelope`, `JsonError`, a writer provider, or the fallback resolver, and the `ArgumentException` for
-an envelope that returns null, propagate out of `Run`. The text of a fallback answer is written to the output as it
-is, also for JSON requests, so it bypasses the envelope and the error body.
+the error writer as `Error: {message}` and the lines of the optional hint, where a line wider than the wrap width of the
+request (the default width of the options for a usage error) is wrapped without an indent and a line that fits is kept
+as it is; JSON errors are the error document on the output, written through the `JsonEnvelope` callback of the options
+when there is one and, when `JsonError` is set, with the members that the callback writes (given a `HelpCliError` with
+the code, message, hint, and candidates, which are empty for the codes that have none) in place of the default members.
+The same envelope is passed to every document of the modes through the render options, and to the usage errors that are
+reported before they exist. All writing uses a single line feed at the end and line feeds only inside. Null arguments
+throw `ArgumentNullException`. The dispatcher does not guard the callbacks of the tool: an exception from
+`JsonEnvelope`, `JsonError`, a writer provider, or the fallback resolver, and the `ArgumentException` for an envelope
+that returns null, propagate out of `Run`. The text of a fallback answer is written to the output as it is, also for
+JSON requests, so it bypasses the envelope and the error body.
 
 #### Dependencies
 

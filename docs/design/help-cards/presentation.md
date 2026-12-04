@@ -75,7 +75,10 @@ prefix counted and a hanging indent. The body of a card is written with its link
 paragraphs and list items again at the same width, so that a link that expands to a long command cannot make a line of
 the card wider than the others. List markers, indentation, code blocks, tables, headings, and blank lines are kept,
 and an inline code span (such as an expanded command) is never split. Markdown and JSON are never wrapped and keep the
-body exactly as the links are written; a width of 0 switches all wrapping off.
+body exactly as the links are written; a width of 0 switches all wrapping off. Together these keep every text line
+within the width; only a heading, code, a table row, and a single word, code span, or command longer than the width
+(which the wrapper never breaks, so that it stays copyable) can be wider, and a test renders every sample card at
+widths 80 and 40 to prove it.
 
 **JSON.** The writer produces one document per call with `Utf8JsonWriter`, in the key order of the contract, with the
 envelope `helpSchemaVersion`, `ok`, and `kind` or the envelope of the caller. Optional values are left out, arrays are

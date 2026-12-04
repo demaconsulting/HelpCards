@@ -172,8 +172,9 @@ sections:
 
               - id: HelpCards-Integration-CliDispatcher-Width
                 title: >-
-                  The dispatcher shall wrap generated lines at the width of the command, else at the default width of
-                  the options, use the console width between 40 and 120 or 78 for auto, and ignore the width for JSON.
+                  The dispatcher shall wrap generated lines, including the lines of an error, at the width of the
+                  command, else at the default width of the options, use the console width between 40 and 120 or 78
+                  for auto, and ignore the width for JSON.
                 justification: |
                   Output must fit the terminal of the reader.
                 tests:
@@ -181,6 +182,7 @@ sections:
                   - CliDispatcher_Run_DefaultWidth_AppliesWithoutTheOption
                   - CliDispatcher_Run_AutoWidth_ClampsTheConsoleWidth
                   - CliDispatcher_Run_AutoWidthWithoutProvider_Is78ForAnyWriter
+                  - CliDispatcher_Run_LongError_IsWrappedAtTheWidth
 
               - id: HelpCards-Integration-CliDispatcher-Template
                 title: >-

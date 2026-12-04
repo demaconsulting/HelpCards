@@ -221,6 +221,31 @@ public partial class CliDispatcherTests
     }
 
     /// <summary>
+    ///     Proves that an error line wider than the width is wrapped at the width of the command, that a usage error
+    ///     is wrapped at the default width, and that an error that fits is written as one line.
+    /// </summary>
+    [Fact]
+    public void CliDispatcher_Run_LongError_IsWrappedAtTheWidth()
+    {
+        // Arrange
+        var catalog = CatalogBuilding.Create(CatalogBuilding.Fixture("big"));
+        var narrow = new CliHarness(catalog);
+        var wide = new CliHarness(catalog);
+        var usage = new CliHarness(catalog, defaultWidth: 20);
+
+        // Act
+        narrow.Run("no-such-topic", "--width", "30");
+        wide.Run("no-such-topic", "--width", "80");
+        usage.Run("--no-such-option");
+
+        // Assert
+        Assert.StartsWith("Error: Unknown help card\n'no-such-topic'.\n", narrow.Error.ToString(), StringComparison.Ordinal);
+        Assert.All(narrow.Error.ToString().Split('\n'), line => Assert.True(line.Length <= 30, line));
+        Assert.StartsWith("Error: Unknown help card 'no-such-topic'.\n", wide.Error.ToString(), StringComparison.Ordinal);
+        Assert.All(usage.Error.ToString().Split('\n'), line => Assert.True(line.Length <= 20 || !line.Contains(' ', StringComparison.Ordinal), line));
+    }
+
+    /// <summary>
     ///     Proves that the default width of the options applies when the command line gives none.
     /// </summary>
     [Fact]

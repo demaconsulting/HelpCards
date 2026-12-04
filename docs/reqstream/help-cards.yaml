@@ -550,6 +550,21 @@ sections:
           - HelpCards_Cli_OptionRules_RejectConflictsAndFilterBySource
           - HelpCards_Cli_HelpOption_PrintsIndex
 
+      - id: HelpCards-Cli-Width
+        title: >-
+          The help command shall keep every line it writes in text, including the lines of an error, within the width
+          of the command, except a heading, a line of code or of a table, and a line that holds one word, code span, or
+          command longer than the width.
+        tags: [system]
+        justification: |
+          A reader at a narrow terminal must be able to read every card of a tool without lines that run past the
+          edge.
+        children:
+          - HelpCards-Presentation-WidthBound
+          - HelpCards-Integration-CliExtensions
+        tests:
+          - HelpCards_Cli_EveryFixtureCard_FitsWidth
+
       - id: HelpCards-Cli-ExitCodes
         title: >-
           The help command shall exit by default with 0 on success, 2 for wrong arguments and unknown names, and 70 for

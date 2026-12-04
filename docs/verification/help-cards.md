@@ -375,6 +375,15 @@ with a source and an index with a source over two mounted libraries and asserts 
 asserts the error of an unknown source. The help-option test runs `help --help` and `help -h` and asserts the same index
 with exit code 0, and a search of two unquoted words that finds its card.
 
+### Command Line: Width
+
+**Tests**: `HelpCards_Cli_EveryFixtureCard_FitsWidth`
+
+Runs the help command with `--width 80` and `--width 40` over every sample catalog (the embedded fixture sources and
+the default-embedding library): the index, the full index, every card, the examples of every card, an unknown topic,
+and a search. Every line of the output and of the error output must fit the width, except a heading, code, a table, or
+one word, code span, or command longer than the width.
+
 ### Command Line: Exit Codes and Extensions
 
 **Tests**: `HelpCards_Cli_Failures_UseExitCodes`, `HelpCards_Cli_Extensions_FallbackSectionsWidthAndLanguage`

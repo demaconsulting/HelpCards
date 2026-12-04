@@ -16,7 +16,7 @@ namespace DemaConsulting.HelpCards.Tests.Presentation;
 ///     and the <c>Render</c> members of <see cref="HelpCatalog"/>. The error document, which only the command-line
 ///     helper writes, is reached through the internal writer. Nothing is mocked.
 /// </remarks>
-public class PresentationTests
+public partial class PresentationTests
 {
     /// <summary>
     ///     A letter that is not ASCII (u with a diaeresis), built at run time so that the source stays plain ASCII.
