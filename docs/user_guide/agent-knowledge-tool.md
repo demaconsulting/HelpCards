@@ -58,7 +58,7 @@ compare it. It is written here in a readable form; the property returns it on on
     },
     "query": {
       "type": "string",
-      "description": "Words to search the cards for."
+      "description": "Words to search the cards for; they are matched against card ids, aliases, titles, summaries, tags, and example names."
     },
     "source": {
       "type": "string",
