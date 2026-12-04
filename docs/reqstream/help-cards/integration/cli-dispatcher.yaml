@@ -30,8 +30,8 @@ sections:
               - id: HelpCards-Integration-CliDispatcher-IndexOptions
                 title: >-
                   The dispatcher shall end the text index with one line that lists every option of a help command
-                  with the placeholder of its value, the language option only when the tool enables it, wrapped at
-                  the width.
+                  with the placeholder of its value, the language option only when the tool enables it, and the help
+                  options, wrapped at the width.
                 justification: |
                   A reader must see how to search, list, and format help without asking for a usage text.
                 tests:

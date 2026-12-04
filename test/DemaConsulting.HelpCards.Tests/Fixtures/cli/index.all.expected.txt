@@ -6,4 +6,5 @@ reference           Facts about limits and options.
   reference limits  The numbers the tool enforces.
 
 Options: --search <words>, --tag <tag>, --all, --examples, --example <name>,
-  --json, --format <text|markdown|json>, --width <n|auto>, --source <name>
+  --json, --format <text|markdown|json>, --width <n|auto>, --source <name>,
+  --help, -h

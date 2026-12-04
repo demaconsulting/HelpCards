@@ -173,7 +173,7 @@ internal sealed class CliArgumentParser
 
     /// <summary>
     ///     Gets the options of a help command with the placeholders of their values, in the order in which the index
-    ///     lists them: the ways to find a card first, then the views of a card, then the output settings.
+    ///     lists them: the ways to find a card first, then the views of a card, then the output settings, and last the help options.
     /// </summary>
     /// <remarks>
     ///     The index writes them on one line so that a person sees every option without asking for usage. The list is
@@ -200,6 +200,8 @@ internal sealed class CliArgumentParser
             usage.Add("--lang <culture>");
         }
 
+        // The help options show the index too, so they close the list
+        usage.AddRange(HelpOptions);
         return usage;
     }
 

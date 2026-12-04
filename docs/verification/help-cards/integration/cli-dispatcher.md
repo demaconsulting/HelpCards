@@ -19,7 +19,8 @@ exit code of the contract.
 #### Test Scenarios
 
 - **Index**: the usage, preamble, section, topics, and options in text; the topics as paths to type under the heading
-  that shows the command, and no footer; the options line with and without the language option; the whole tree; the
+  that shows the command, and no footer; the options line, ending with the help options, with and
+  without the language option; the whole tree; the
   JSON index with and without usage lines.
 - **Card**: the card with command links in text and Markdown, and the path as words, slashes, alias, and other case;
   the tags and aliases left out in text and Markdown (also when the card is found by its alias) and kept in JSON.

@@ -80,7 +80,7 @@ public partial class CliDispatcherTests
         // Assert
         Assert.EndsWith(
             "\n\nOptions: --search <words>, --tag <tag>, --all, --examples, --example <name>, --json, "
-            + "--format <text|markdown|json>, --width <n|auto>, --source <name>\n",
+            + "--format <text|markdown|json>, --width <n|auto>, --source <name>, --help, -h\n",
             harness.Output.ToString(),
             StringComparison.Ordinal);
     }
@@ -98,7 +98,7 @@ public partial class CliDispatcherTests
         harness.Run("--width", "200");
 
         // Assert
-        Assert.EndsWith("--source <name>, --lang <culture>\n", harness.Output.ToString(), StringComparison.Ordinal);
+        Assert.EndsWith("--source <name>, --lang <culture>, --help, -h\n", harness.Output.ToString(), StringComparison.Ordinal);
     }
 
     /// <summary>

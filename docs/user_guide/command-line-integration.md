@@ -127,7 +127,8 @@ guide      How to set up and use the tool.
 reference  Facts about limits and options.
 
 Options: --search <words>, --tag <tag>, --all, --examples, --example <name>,
-  --json, --format <text|markdown|json>, --width <n|auto>, --source <name>
+  --json, --format <text|markdown|json>, --width <n|auto>, --source <name>,
+  --help, -h
 ```
 
 Links in cards appear as commands that the user can paste. A card printed with `tool help guide` says ``Start with

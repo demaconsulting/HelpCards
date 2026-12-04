@@ -38,8 +38,9 @@ flag, the name of a search or example, the tags and sources, the all flag, and t
   other options; then options that need or forbid a card path.
 - **`GetValidOptions(languageEnabled)`** lists the options in the order the messages use.
 - **`GetOptionsUsage(languageEnabled)`** lists the options with the placeholders of their values (`--search <words>`,
-  `--format <text|markdown|json>`, and so on, `--lang <culture>` only when enabled) in the order of the options line of
-  the help index; it is kept next to the options so that a new option cannot be forgotten there.
+  `--format <text|markdown|json>`, and so on, `--lang <culture>` only when enabled, and last the help options `--help`
+  and `-h`) in the order of the options line of the help index; it is kept next to the options so that a new option
+  cannot be forgotten there.
 
 #### Error Handling
 
