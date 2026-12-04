@@ -103,7 +103,28 @@ Where to start: write cards and embed them (card format, MSBuild properties): [L
       <PrivateAssets>all</PrivateAssets>
       <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
     </PackageReference>
+    <!-- The public API analyzer compares the public surface with PublicAPI.Shipped.txt and PublicAPI.Unshipped.txt:
+         a public member that is not recorded (RS0016) or a recorded member that is gone (RS0017) fails the build, so
+         every change of the frozen surface is a visible change of these files. One pair of files serves every target
+         framework because the surface is the same for all of them. -->
+    <PackageReference Include="Microsoft.CodeAnalysis.PublicApiAnalyzers" Version="5.6.0">
+      <PrivateAssets>all</PrivateAssets>
+      <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
+    </PackageReference>
   </ItemGroup>
+
+  <!-- Public API Baseline: the recorded surface. Until 1.0.0 ships every line is unshipped; the release of 1.0.0 moves
+       them to the shipped file, and from then on removing a shipped line is a breaking change. -->
+  <ItemGroup>
+    <AdditionalFiles Include="PublicAPI.Shipped.txt" />
+    <AdditionalFiles Include="PublicAPI.Unshipped.txt" />
+  </ItemGroup>
+
+  <PropertyGroup>
+    <!-- RS0016 (symbol not recorded) and RS0017 (recorded symbol gone) are errors through TreatWarningsAsErrors; they are
+         named here as well so that the gate does not depend on that setting. -->
+    <WarningsAsErrors>$(WarningsAsErrors);RS0016;RS0017</WarningsAsErrors>
+  </PropertyGroup>
 
   <ItemGroup>
     <InternalsVisibleTo Include="DemaConsulting.HelpCards.Tests" />

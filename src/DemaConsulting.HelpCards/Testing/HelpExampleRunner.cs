@@ -1,3 +1,4 @@
+using System.Diagnostics.CodeAnalysis;
 using System.Text;
 using DemaConsulting.HelpCards.Catalog;
 
@@ -185,6 +186,7 @@ public static class HelpExampleRunner
     /// <returns>The report of the run.</returns>
     /// <exception cref="ArgumentNullException">Thrown when <paramref name="catalog"/> or <paramref name="execute"/> is null.</exception>
     /// <exception cref="ArgumentException">Thrown when <paramref name="toolName"/> is empty or white space.</exception>
+    [SuppressMessage("ApiDesign", "RS0027:API with optional parameter(s) should have the most parameters among its public overloads", Justification = "Shipped overload used by adopters; the card overload has a different first argument, so no call is ambiguous.")]
     public static HelpExampleRunReport Run(
         HelpCatalog catalog,
         Func<HelpExampleInvocation, HelpExampleOutcome> execute,

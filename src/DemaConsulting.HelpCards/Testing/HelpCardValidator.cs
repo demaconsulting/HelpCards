@@ -1,3 +1,4 @@
+using System.Diagnostics.CodeAnalysis;
 using DemaConsulting.HelpCards.Catalog;
 using DemaConsulting.HelpCards.Composition;
 using DemaConsulting.HelpCards.Loading;
@@ -105,6 +106,7 @@ public static partial class HelpCardValidator
     /// <param name="options">The limits and switches, or <see langword="null"/> for the defaults.</param>
     /// <returns>Every problem found, errors first.</returns>
     /// <exception cref="ArgumentNullException">Thrown when <paramref name="source"/> is null.</exception>
+    [SuppressMessage("ApiDesign", "RS0026:Do not add multiple public overloads with optional parameters", Justification = "Shipped overloads used by adopters; each takes a different first argument, so no call is ambiguous.")]
     public static IReadOnlyList<HelpProblem> Validate(HelpSource source, HelpValidationOptions? options = null)
     {
         ArgumentNullException.ThrowIfNull(source);
@@ -133,6 +135,7 @@ public static partial class HelpCardValidator
     /// <returns>Every problem found, errors first.</returns>
     /// <exception cref="ArgumentNullException">Thrown when <paramref name="configure"/> is null.</exception>
     /// <exception cref="ArgumentException">Thrown when the builder is configured with an invalid argument.</exception>
+    [SuppressMessage("ApiDesign", "RS0026:Do not add multiple public overloads with optional parameters", Justification = "Shipped overloads used by adopters; each takes a different first argument, so no call is ambiguous.")]
     public static IReadOnlyList<HelpProblem> Validate(Action<HelpCatalogBuilder> configure, HelpValidationOptions? options = null)
     {
         ArgumentNullException.ThrowIfNull(configure);
@@ -164,6 +167,7 @@ public static partial class HelpCardValidator
     /// <param name="options">The limits and switches, or <see langword="null"/> for the defaults.</param>
     /// <returns>Every problem found, errors first.</returns>
     /// <exception cref="ArgumentNullException">Thrown when <paramref name="catalog"/> is null.</exception>
+    [SuppressMessage("ApiDesign", "RS0026:Do not add multiple public overloads with optional parameters", Justification = "Shipped overloads used by adopters; each takes a different first argument, so no call is ambiguous.")]
     public static IReadOnlyList<HelpProblem> Validate(HelpCatalog catalog, HelpValidationOptions? options = null)
     {
         ArgumentNullException.ThrowIfNull(catalog);
@@ -198,6 +202,7 @@ public static partial class HelpCardValidator
     /// <param name="options">The limits and switches, or <see langword="null"/> for the defaults.</param>
     /// <exception cref="ArgumentNullException">Thrown when <paramref name="source"/> is null.</exception>
     /// <exception cref="HelpCatalogException">Thrown when a problem fails the validation.</exception>
+    [SuppressMessage("ApiDesign", "RS0026:Do not add multiple public overloads with optional parameters", Justification = "Shipped overloads used by adopters; each takes a different first argument, so no call is ambiguous.")]
     public static void AssertValid(HelpSource source, HelpValidationOptions? options = null)
     {
         Assert(Validate(source, options), options);
@@ -210,6 +215,7 @@ public static partial class HelpCardValidator
     /// <param name="options">The limits and switches, or <see langword="null"/> for the defaults.</param>
     /// <exception cref="ArgumentNullException">Thrown when <paramref name="configure"/> is null.</exception>
     /// <exception cref="HelpCatalogException">Thrown when a problem fails the validation.</exception>
+    [SuppressMessage("ApiDesign", "RS0026:Do not add multiple public overloads with optional parameters", Justification = "Shipped overloads used by adopters; each takes a different first argument, so no call is ambiguous.")]
     public static void AssertValid(Action<HelpCatalogBuilder> configure, HelpValidationOptions? options = null)
     {
         Assert(Validate(configure, options), options);
@@ -222,6 +228,7 @@ public static partial class HelpCardValidator
     /// <param name="options">The limits and switches, or <see langword="null"/> for the defaults.</param>
     /// <exception cref="ArgumentNullException">Thrown when <paramref name="catalog"/> is null.</exception>
     /// <exception cref="HelpCatalogException">Thrown when a problem fails the validation.</exception>
+    [SuppressMessage("ApiDesign", "RS0026:Do not add multiple public overloads with optional parameters", Justification = "Shipped overloads used by adopters; each takes a different first argument, so no call is ambiguous.")]
     public static void AssertValid(HelpCatalog catalog, HelpValidationOptions? options = null)
     {
         Assert(Validate(catalog, options), options);

@@ -1,0 +1,393 @@
+#nullable enable
+DemaConsulting.HelpCards.Catalog.HelpCard
+DemaConsulting.HelpCards.Catalog.HelpCard.Aliases.get -> System.Collections.Generic.IReadOnlyList<string!>!
+DemaConsulting.HelpCards.Catalog.HelpCard.Body.get -> string!
+DemaConsulting.HelpCards.Catalog.HelpCard.ChildIds.get -> System.Collections.Generic.IReadOnlyList<string!>!
+DemaConsulting.HelpCards.Catalog.HelpCard.Culture.get -> string!
+DemaConsulting.HelpCards.Catalog.HelpCard.Examples.get -> System.Collections.Generic.IReadOnlyList<DemaConsulting.HelpCards.Catalog.HelpExample!>!
+DemaConsulting.HelpCards.Catalog.HelpCard.Extensions.get -> System.Collections.Generic.IReadOnlyDictionary<string!, string!>!
+DemaConsulting.HelpCards.Catalog.HelpCard.Id.get -> string!
+DemaConsulting.HelpCards.Catalog.HelpCard.LocalId.get -> string!
+DemaConsulting.HelpCards.Catalog.HelpCard.Name.get -> string!
+DemaConsulting.HelpCards.Catalog.HelpCard.ParentId.get -> string?
+DemaConsulting.HelpCards.Catalog.HelpCard.SeeAlsoIds.get -> System.Collections.Generic.IReadOnlyList<string!>!
+DemaConsulting.HelpCards.Catalog.HelpCard.SourceName.get -> string!
+DemaConsulting.HelpCards.Catalog.HelpCard.Summary.get -> string!
+DemaConsulting.HelpCards.Catalog.HelpCard.Tags.get -> System.Collections.Generic.IReadOnlyList<string!>!
+DemaConsulting.HelpCards.Catalog.HelpCard.Title.get -> string!
+DemaConsulting.HelpCards.Catalog.HelpCatalog
+DemaConsulting.HelpCards.Catalog.HelpCatalog.Cards.get -> System.Collections.Generic.IReadOnlyList<DemaConsulting.HelpCards.Catalog.HelpCard!>!
+DemaConsulting.HelpCards.Catalog.HelpCatalog.Culture.get -> System.Globalization.CultureInfo!
+DemaConsulting.HelpCards.Catalog.HelpCatalog.Diagnostics.get -> System.Collections.Generic.IReadOnlyList<DemaConsulting.HelpCards.Catalog.HelpProblem!>!
+DemaConsulting.HelpCards.Catalog.HelpCatalog.Filter(System.Collections.Generic.IEnumerable<string!>? includeTags, System.Collections.Generic.IEnumerable<string!>? excludeTags = null) -> DemaConsulting.HelpCards.Catalog.HelpCatalog!
+DemaConsulting.HelpCards.Catalog.HelpCatalog.FilterSource(System.Collections.Generic.IEnumerable<string!>? includeSources, System.Collections.Generic.IEnumerable<string!>? excludeSources = null) -> DemaConsulting.HelpCards.Catalog.HelpCatalog!
+DemaConsulting.HelpCards.Catalog.HelpCatalog.Find(string! path) -> DemaConsulting.HelpCards.Catalog.HelpCard?
+DemaConsulting.HelpCards.Catalog.HelpCatalog.FindExample(DemaConsulting.HelpCards.Catalog.HelpCard! card, string! name) -> DemaConsulting.HelpCards.Catalog.HelpExampleReference?
+DemaConsulting.HelpCards.Catalog.HelpCatalog.FindExamples(string! name, string? scopeCardId = null) -> System.Collections.Generic.IReadOnlyList<DemaConsulting.HelpCards.Catalog.HelpExampleReference!>!
+DemaConsulting.HelpCards.Catalog.HelpCatalog.FormatBody(DemaConsulting.HelpCards.Catalog.HelpCard! card, DemaConsulting.HelpCards.Presentation.HelpRenderOptions? options = null) -> string!
+DemaConsulting.HelpCards.Catalog.HelpCatalog.GetChildren(DemaConsulting.HelpCards.Catalog.HelpCard! card) -> System.Collections.Generic.IReadOnlyList<DemaConsulting.HelpCards.Catalog.HelpCard!>!
+DemaConsulting.HelpCards.Catalog.HelpCatalog.GetSeeAlso(DemaConsulting.HelpCards.Catalog.HelpCard! card) -> System.Collections.Generic.IReadOnlyList<DemaConsulting.HelpCards.Catalog.HelpCard!>!
+DemaConsulting.HelpCards.Catalog.HelpCatalog.Render(DemaConsulting.HelpCards.Catalog.HelpCard! card, DemaConsulting.HelpCards.Presentation.HelpRenderOptions? options = null) -> string!
+DemaConsulting.HelpCards.Catalog.HelpCatalog.RenderCardList(System.Collections.Generic.IReadOnlyList<DemaConsulting.HelpCards.Catalog.HelpCard!>! cards, DemaConsulting.HelpCards.Presentation.HelpRenderOptions? options = null) -> string!
+DemaConsulting.HelpCards.Catalog.HelpCatalog.RenderExample(DemaConsulting.HelpCards.Catalog.HelpCard! card, string! name, DemaConsulting.HelpCards.Presentation.HelpRenderOptions? options = null) -> string!
+DemaConsulting.HelpCards.Catalog.HelpCatalog.RenderExamples(DemaConsulting.HelpCards.Catalog.HelpCard! card, DemaConsulting.HelpCards.Presentation.HelpRenderOptions? options = null) -> string!
+DemaConsulting.HelpCards.Catalog.HelpCatalog.RenderIndex(DemaConsulting.HelpCards.Presentation.HelpRenderOptions? options = null, int maxDepth = 2147483647) -> string!
+DemaConsulting.HelpCards.Catalog.HelpCatalog.RenderSearch(string! query, System.Collections.Generic.IReadOnlyList<DemaConsulting.HelpCards.Catalog.HelpSearchResult!>! results, DemaConsulting.HelpCards.Presentation.HelpRenderOptions? options = null) -> string!
+DemaConsulting.HelpCards.Catalog.HelpCatalog.Resolve(string! path) -> DemaConsulting.HelpCards.Catalog.HelpPathResolution!
+DemaConsulting.HelpCards.Catalog.HelpCatalog.Roots.get -> System.Collections.Generic.IReadOnlyList<DemaConsulting.HelpCards.Catalog.HelpCard!>!
+DemaConsulting.HelpCards.Catalog.HelpCatalog.Search(string! query, DemaConsulting.HelpCards.Catalog.HelpSearchOptions? options = null) -> System.Collections.Generic.IReadOnlyList<DemaConsulting.HelpCards.Catalog.HelpSearchResult!>!
+DemaConsulting.HelpCards.Catalog.HelpCatalog.Sources.get -> System.Collections.Generic.IReadOnlyList<DemaConsulting.HelpCards.Catalog.HelpSourceInfo!>!
+DemaConsulting.HelpCards.Catalog.HelpCatalog.Suggest(string! word, int maxCount = 3) -> System.Collections.Generic.IReadOnlyList<string!>!
+DemaConsulting.HelpCards.Catalog.HelpCatalog.TagNames.get -> System.Collections.Generic.IReadOnlyList<string!>!
+DemaConsulting.HelpCards.Catalog.HelpCatalog.Where(System.Func<DemaConsulting.HelpCards.Catalog.HelpCard!, bool>! predicate) -> DemaConsulting.HelpCards.Catalog.HelpCatalog!
+DemaConsulting.HelpCards.Catalog.HelpCatalog.Without(System.Collections.Generic.IEnumerable<string!>! ids) -> DemaConsulting.HelpCards.Catalog.HelpCatalog!
+DemaConsulting.HelpCards.Catalog.HelpCatalogException
+DemaConsulting.HelpCards.Catalog.HelpCatalogException.Problems.get -> System.Collections.Generic.IReadOnlyList<DemaConsulting.HelpCards.Catalog.HelpProblem!>!
+DemaConsulting.HelpCards.Catalog.HelpExample
+DemaConsulting.HelpCards.Catalog.HelpExample.Content.get -> string!
+DemaConsulting.HelpCards.Catalog.HelpExample.Description.get -> string!
+DemaConsulting.HelpCards.Catalog.HelpExample.ExitCode.get -> int
+DemaConsulting.HelpCards.Catalog.HelpExample.Expect.get -> System.Collections.Generic.IReadOnlyList<string!>!
+DemaConsulting.HelpCards.Catalog.HelpExample.FileName.get -> string?
+DemaConsulting.HelpCards.Catalog.HelpExample.Kind.get -> string!
+DemaConsulting.HelpCards.Catalog.HelpExample.Language.get -> string!
+DemaConsulting.HelpCards.Catalog.HelpExample.Name.get -> string!
+DemaConsulting.HelpCards.Catalog.HelpExample.SourceName.get -> string!
+DemaConsulting.HelpCards.Catalog.HelpExampleReference
+DemaConsulting.HelpCards.Catalog.HelpExampleReference.<Clone>$() -> DemaConsulting.HelpCards.Catalog.HelpExampleReference!
+DemaConsulting.HelpCards.Catalog.HelpExampleReference.CardId.get -> string!
+DemaConsulting.HelpCards.Catalog.HelpExampleReference.CardId.init -> void
+DemaConsulting.HelpCards.Catalog.HelpExampleReference.Deconstruct(out string! CardId, out DemaConsulting.HelpCards.Catalog.HelpExample! Example) -> void
+DemaConsulting.HelpCards.Catalog.HelpExampleReference.Equals(DemaConsulting.HelpCards.Catalog.HelpExampleReference? other) -> bool
+DemaConsulting.HelpCards.Catalog.HelpExampleReference.Example.get -> DemaConsulting.HelpCards.Catalog.HelpExample!
+DemaConsulting.HelpCards.Catalog.HelpExampleReference.Example.init -> void
+DemaConsulting.HelpCards.Catalog.HelpExampleReference.HelpExampleReference(string! CardId, DemaConsulting.HelpCards.Catalog.HelpExample! Example) -> void
+DemaConsulting.HelpCards.Catalog.HelpLink
+DemaConsulting.HelpCards.Catalog.HelpLink.CardId.get -> string?
+DemaConsulting.HelpCards.Catalog.HelpLink.ExampleCardId.get -> string?
+DemaConsulting.HelpCards.Catalog.HelpLink.ExampleName.get -> string?
+DemaConsulting.HelpCards.Catalog.HelpLink.SourceName.get -> string?
+DemaConsulting.HelpCards.Catalog.HelpLink.Text.get -> string?
+DemaConsulting.HelpCards.Catalog.HelpLink.Title.get -> string?
+DemaConsulting.HelpCards.Catalog.HelpPathResolution
+DemaConsulting.HelpCards.Catalog.HelpPathResolution.Card.get -> DemaConsulting.HelpCards.Catalog.HelpCard?
+DemaConsulting.HelpCards.Catalog.HelpPathResolution.ParentId.get -> string?
+DemaConsulting.HelpCards.Catalog.HelpPathResolution.Suggestion.get -> string?
+DemaConsulting.HelpCards.Catalog.HelpPathResolution.UnknownSegment.get -> string?
+DemaConsulting.HelpCards.Catalog.HelpPathResolution.ValidNames.get -> System.Collections.Generic.IReadOnlyList<string!>!
+DemaConsulting.HelpCards.Catalog.HelpProblem
+DemaConsulting.HelpCards.Catalog.HelpProblem.<Clone>$() -> DemaConsulting.HelpCards.Catalog.HelpProblem!
+DemaConsulting.HelpCards.Catalog.HelpProblem.Deconstruct(out DemaConsulting.HelpCards.Catalog.HelpSeverity Severity, out string! RuleId, out string! SourceName, out string! File, out int Line, out string! Message) -> void
+DemaConsulting.HelpCards.Catalog.HelpProblem.Equals(DemaConsulting.HelpCards.Catalog.HelpProblem? other) -> bool
+DemaConsulting.HelpCards.Catalog.HelpProblem.File.get -> string!
+DemaConsulting.HelpCards.Catalog.HelpProblem.File.init -> void
+DemaConsulting.HelpCards.Catalog.HelpProblem.HelpProblem(DemaConsulting.HelpCards.Catalog.HelpSeverity Severity, string! RuleId, string! SourceName, string! File, int Line, string! Message) -> void
+DemaConsulting.HelpCards.Catalog.HelpProblem.Line.get -> int
+DemaConsulting.HelpCards.Catalog.HelpProblem.Line.init -> void
+DemaConsulting.HelpCards.Catalog.HelpProblem.Message.get -> string!
+DemaConsulting.HelpCards.Catalog.HelpProblem.Message.init -> void
+DemaConsulting.HelpCards.Catalog.HelpProblem.RuleId.get -> string!
+DemaConsulting.HelpCards.Catalog.HelpProblem.RuleId.init -> void
+DemaConsulting.HelpCards.Catalog.HelpProblem.Severity.get -> DemaConsulting.HelpCards.Catalog.HelpSeverity
+DemaConsulting.HelpCards.Catalog.HelpProblem.Severity.init -> void
+DemaConsulting.HelpCards.Catalog.HelpProblem.SourceName.get -> string!
+DemaConsulting.HelpCards.Catalog.HelpProblem.SourceName.init -> void
+DemaConsulting.HelpCards.Catalog.HelpSearchOptions
+DemaConsulting.HelpCards.Catalog.HelpSearchOptions.HelpSearchOptions() -> void
+DemaConsulting.HelpCards.Catalog.HelpSearchOptions.MaxResults.get -> int
+DemaConsulting.HelpCards.Catalog.HelpSearchOptions.MaxResults.init -> void
+DemaConsulting.HelpCards.Catalog.HelpSearchOptions.Sources.get -> System.Collections.Generic.IReadOnlyList<string!>?
+DemaConsulting.HelpCards.Catalog.HelpSearchOptions.Sources.init -> void
+DemaConsulting.HelpCards.Catalog.HelpSearchOptions.Tags.get -> System.Collections.Generic.IReadOnlyList<string!>?
+DemaConsulting.HelpCards.Catalog.HelpSearchOptions.Tags.init -> void
+DemaConsulting.HelpCards.Catalog.HelpSearchResult
+DemaConsulting.HelpCards.Catalog.HelpSearchResult.<Clone>$() -> DemaConsulting.HelpCards.Catalog.HelpSearchResult!
+DemaConsulting.HelpCards.Catalog.HelpSearchResult.Deconstruct(out string! Id, out string! Title, out string! Summary, out string! SourceName, out int Score, out System.Collections.Generic.IReadOnlyList<string!>! MatchedOn) -> void
+DemaConsulting.HelpCards.Catalog.HelpSearchResult.Equals(DemaConsulting.HelpCards.Catalog.HelpSearchResult? other) -> bool
+DemaConsulting.HelpCards.Catalog.HelpSearchResult.HelpSearchResult(string! Id, string! Title, string! Summary, string! SourceName, int Score, System.Collections.Generic.IReadOnlyList<string!>! MatchedOn) -> void
+DemaConsulting.HelpCards.Catalog.HelpSearchResult.Id.get -> string!
+DemaConsulting.HelpCards.Catalog.HelpSearchResult.Id.init -> void
+DemaConsulting.HelpCards.Catalog.HelpSearchResult.MatchedOn.get -> System.Collections.Generic.IReadOnlyList<string!>!
+DemaConsulting.HelpCards.Catalog.HelpSearchResult.MatchedOn.init -> void
+DemaConsulting.HelpCards.Catalog.HelpSearchResult.Score.get -> int
+DemaConsulting.HelpCards.Catalog.HelpSearchResult.Score.init -> void
+DemaConsulting.HelpCards.Catalog.HelpSearchResult.SourceName.get -> string!
+DemaConsulting.HelpCards.Catalog.HelpSearchResult.SourceName.init -> void
+DemaConsulting.HelpCards.Catalog.HelpSearchResult.Summary.get -> string!
+DemaConsulting.HelpCards.Catalog.HelpSearchResult.Summary.init -> void
+DemaConsulting.HelpCards.Catalog.HelpSearchResult.Title.get -> string!
+DemaConsulting.HelpCards.Catalog.HelpSearchResult.Title.init -> void
+DemaConsulting.HelpCards.Catalog.HelpSeverity
+DemaConsulting.HelpCards.Catalog.HelpSeverity.Error = 2 -> DemaConsulting.HelpCards.Catalog.HelpSeverity
+DemaConsulting.HelpCards.Catalog.HelpSeverity.Info = 0 -> DemaConsulting.HelpCards.Catalog.HelpSeverity
+DemaConsulting.HelpCards.Catalog.HelpSeverity.Warning = 1 -> DemaConsulting.HelpCards.Catalog.HelpSeverity
+DemaConsulting.HelpCards.Catalog.HelpSourceInfo
+DemaConsulting.HelpCards.Catalog.HelpSourceInfo.<Clone>$() -> DemaConsulting.HelpCards.Catalog.HelpSourceInfo!
+DemaConsulting.HelpCards.Catalog.HelpSourceInfo.Deconstruct(out string! Name, out string? Mount, out string! Title, out string! Summary, out string! Language, out int Schema) -> void
+DemaConsulting.HelpCards.Catalog.HelpSourceInfo.Equals(DemaConsulting.HelpCards.Catalog.HelpSourceInfo? other) -> bool
+DemaConsulting.HelpCards.Catalog.HelpSourceInfo.HelpSourceInfo(string! Name, string? Mount, string! Title, string! Summary, string! Language, int Schema) -> void
+DemaConsulting.HelpCards.Catalog.HelpSourceInfo.Language.get -> string!
+DemaConsulting.HelpCards.Catalog.HelpSourceInfo.Language.init -> void
+DemaConsulting.HelpCards.Catalog.HelpSourceInfo.Mount.get -> string?
+DemaConsulting.HelpCards.Catalog.HelpSourceInfo.Mount.init -> void
+DemaConsulting.HelpCards.Catalog.HelpSourceInfo.Name.get -> string!
+DemaConsulting.HelpCards.Catalog.HelpSourceInfo.Name.init -> void
+DemaConsulting.HelpCards.Catalog.HelpSourceInfo.Schema.get -> int
+DemaConsulting.HelpCards.Catalog.HelpSourceInfo.Schema.init -> void
+DemaConsulting.HelpCards.Catalog.HelpSourceInfo.Summary.get -> string!
+DemaConsulting.HelpCards.Catalog.HelpSourceInfo.Summary.init -> void
+DemaConsulting.HelpCards.Catalog.HelpSourceInfo.Title.get -> string!
+DemaConsulting.HelpCards.Catalog.HelpSourceInfo.Title.init -> void
+DemaConsulting.HelpCards.Composition.HelpCatalogBuilder
+DemaConsulting.HelpCards.Composition.HelpCatalogBuilder.AddMountedSource(DemaConsulting.HelpCards.Loading.HelpSource! source, string? mount = null) -> DemaConsulting.HelpCards.Composition.HelpCatalogBuilder!
+DemaConsulting.HelpCards.Composition.HelpCatalogBuilder.AddSource(DemaConsulting.HelpCards.Loading.HelpSource! source) -> DemaConsulting.HelpCards.Composition.HelpCatalogBuilder!
+DemaConsulting.HelpCards.Composition.HelpCatalogBuilder.Culture(System.Globalization.CultureInfo! culture) -> DemaConsulting.HelpCards.Composition.HelpCatalogBuilder!
+DemaConsulting.HelpCards.Composition.HelpCatalogBuilder.ExpectedRoots(System.Collections.Generic.IEnumerable<string!>! ids) -> DemaConsulting.HelpCards.Composition.HelpCatalogBuilder!
+DemaConsulting.HelpCards.Composition.HelpCatalogBuilder.TagVocabulary(System.Collections.Generic.IEnumerable<string!>! allowed, System.Collections.Generic.IEnumerable<string!>? requireOneOf = null) -> DemaConsulting.HelpCards.Composition.HelpCatalogBuilder!
+DemaConsulting.HelpCards.Composition.HelpCatalogBuilder.ToolName(string! name) -> DemaConsulting.HelpCards.Composition.HelpCatalogBuilder!
+DemaConsulting.HelpCards.Composition.HelpCatalogBuilder.ToolVersion(string! version) -> DemaConsulting.HelpCards.Composition.HelpCatalogBuilder!
+DemaConsulting.HelpCards.Integration.HelpAgentTool
+DemaConsulting.HelpCards.Integration.HelpAgentTool.Description.get -> string!
+DemaConsulting.HelpCards.Integration.HelpAgentTool.Invoke(string? argumentsJson) -> string!
+DemaConsulting.HelpCards.Integration.HelpAgentTool.Name.get -> string!
+DemaConsulting.HelpCards.Integration.HelpAgentTool.ParametersSchema.get -> string!
+DemaConsulting.HelpCards.Integration.HelpAgentToolOptions
+DemaConsulting.HelpCards.Integration.HelpAgentToolOptions.Description.get -> string?
+DemaConsulting.HelpCards.Integration.HelpAgentToolOptions.Description.init -> void
+DemaConsulting.HelpCards.Integration.HelpAgentToolOptions.HelpAgentToolOptions() -> void
+DemaConsulting.HelpCards.Integration.HelpAgentToolOptions.IndexDepth.get -> int
+DemaConsulting.HelpCards.Integration.HelpAgentToolOptions.IndexDepth.init -> void
+DemaConsulting.HelpCards.Integration.HelpAgentToolOptions.MaxOutputChars.get -> int
+DemaConsulting.HelpCards.Integration.HelpAgentToolOptions.MaxOutputChars.init -> void
+DemaConsulting.HelpCards.Integration.HelpAgentToolOptions.MaxResults.get -> int
+DemaConsulting.HelpCards.Integration.HelpAgentToolOptions.MaxResults.init -> void
+DemaConsulting.HelpCards.Integration.HelpAgentToolOptions.Name.get -> string!
+DemaConsulting.HelpCards.Integration.HelpAgentToolOptions.Name.init -> void
+DemaConsulting.HelpCards.Integration.HelpAgentToolOptions.ToolName.get -> string?
+DemaConsulting.HelpCards.Integration.HelpAgentToolOptions.ToolName.init -> void
+DemaConsulting.HelpCards.Integration.HelpAgentTools
+DemaConsulting.HelpCards.Integration.HelpCli
+DemaConsulting.HelpCards.Integration.HelpCli.Footer.get -> string!
+DemaConsulting.HelpCards.Integration.HelpCli.Run(System.Collections.Generic.IReadOnlyList<string!>! helpArguments) -> int
+DemaConsulting.HelpCards.Integration.HelpCli.TryRun(string![]! args, out int exitCode) -> bool
+DemaConsulting.HelpCards.Integration.HelpCliAnswer
+DemaConsulting.HelpCards.Integration.HelpCliAnswer.<Clone>$() -> DemaConsulting.HelpCards.Integration.HelpCliAnswer!
+DemaConsulting.HelpCards.Integration.HelpCliAnswer.Deconstruct(out string! Text, out int ExitCode) -> void
+DemaConsulting.HelpCards.Integration.HelpCliAnswer.Equals(DemaConsulting.HelpCards.Integration.HelpCliAnswer? other) -> bool
+DemaConsulting.HelpCards.Integration.HelpCliAnswer.ExitCode.get -> int
+DemaConsulting.HelpCards.Integration.HelpCliAnswer.ExitCode.init -> void
+DemaConsulting.HelpCards.Integration.HelpCliAnswer.HelpCliAnswer(string! Text, int ExitCode = 0) -> void
+DemaConsulting.HelpCards.Integration.HelpCliAnswer.Text.get -> string!
+DemaConsulting.HelpCards.Integration.HelpCliAnswer.Text.init -> void
+DemaConsulting.HelpCards.Integration.HelpCliError
+DemaConsulting.HelpCards.Integration.HelpCliError.<Clone>$() -> DemaConsulting.HelpCards.Integration.HelpCliError!
+DemaConsulting.HelpCards.Integration.HelpCliError.Candidates.get -> System.Collections.Generic.IReadOnlyList<string!>!
+DemaConsulting.HelpCards.Integration.HelpCliError.Candidates.init -> void
+DemaConsulting.HelpCards.Integration.HelpCliError.Code.get -> string!
+DemaConsulting.HelpCards.Integration.HelpCliError.Code.init -> void
+DemaConsulting.HelpCards.Integration.HelpCliError.Deconstruct(out string! Code, out string! Message, out string? Hint, out System.Collections.Generic.IReadOnlyList<string!>! Candidates) -> void
+DemaConsulting.HelpCards.Integration.HelpCliError.Equals(DemaConsulting.HelpCards.Integration.HelpCliError? other) -> bool
+DemaConsulting.HelpCards.Integration.HelpCliError.HelpCliError(string! Code, string! Message, string? Hint, System.Collections.Generic.IReadOnlyList<string!>! Candidates) -> void
+DemaConsulting.HelpCards.Integration.HelpCliError.Hint.get -> string?
+DemaConsulting.HelpCards.Integration.HelpCliError.Hint.init -> void
+DemaConsulting.HelpCards.Integration.HelpCliError.Message.get -> string!
+DemaConsulting.HelpCards.Integration.HelpCliError.Message.init -> void
+DemaConsulting.HelpCards.Integration.HelpCliExitCodes
+DemaConsulting.HelpCards.Integration.HelpCliExitCodes.HelpCliExitCodes() -> void
+DemaConsulting.HelpCards.Integration.HelpCliExitCodes.InternalError.get -> int
+DemaConsulting.HelpCards.Integration.HelpCliExitCodes.InternalError.init -> void
+DemaConsulting.HelpCards.Integration.HelpCliExitCodes.Success.get -> int
+DemaConsulting.HelpCards.Integration.HelpCliExitCodes.Success.init -> void
+DemaConsulting.HelpCards.Integration.HelpCliExitCodes.UsageError.get -> int
+DemaConsulting.HelpCards.Integration.HelpCliExitCodes.UsageError.init -> void
+DemaConsulting.HelpCards.Integration.HelpCliOptions
+DemaConsulting.HelpCards.Integration.HelpCliOptions.CatalogFactory.get -> System.Func<System.Globalization.CultureInfo?, DemaConsulting.HelpCards.Catalog.HelpCatalog!>?
+DemaConsulting.HelpCards.Integration.HelpCliOptions.CatalogFactory.init -> void
+DemaConsulting.HelpCards.Integration.HelpCliOptions.CommandTemplate.get -> string?
+DemaConsulting.HelpCards.Integration.HelpCliOptions.CommandTemplate.init -> void
+DemaConsulting.HelpCards.Integration.HelpCliOptions.ConfigureCatalog.get -> System.Action<DemaConsulting.HelpCards.Composition.HelpCatalogBuilder!, System.Globalization.CultureInfo?>?
+DemaConsulting.HelpCards.Integration.HelpCliOptions.ConfigureCatalog.init -> void
+DemaConsulting.HelpCards.Integration.HelpCliOptions.DefaultWidth.get -> int
+DemaConsulting.HelpCards.Integration.HelpCliOptions.DefaultWidth.init -> void
+DemaConsulting.HelpCards.Integration.HelpCliOptions.EnableLanguageOption.get -> bool
+DemaConsulting.HelpCards.Integration.HelpCliOptions.EnableLanguageOption.init -> void
+DemaConsulting.HelpCards.Integration.HelpCliOptions.Error.get -> System.IO.TextWriter?
+DemaConsulting.HelpCards.Integration.HelpCliOptions.Error.init -> void
+DemaConsulting.HelpCards.Integration.HelpCliOptions.ErrorProvider.get -> System.Func<System.IO.TextWriter?>?
+DemaConsulting.HelpCards.Integration.HelpCliOptions.ErrorProvider.init -> void
+DemaConsulting.HelpCards.Integration.HelpCliOptions.ExitCodes.get -> DemaConsulting.HelpCards.Integration.HelpCliExitCodes!
+DemaConsulting.HelpCards.Integration.HelpCliOptions.ExitCodes.init -> void
+DemaConsulting.HelpCards.Integration.HelpCliOptions.FallbackResolver.get -> System.Func<System.Collections.Generic.IReadOnlyList<string!>!, DemaConsulting.HelpCards.Integration.HelpCliAnswer?>?
+DemaConsulting.HelpCards.Integration.HelpCliOptions.FallbackResolver.init -> void
+DemaConsulting.HelpCards.Integration.HelpCliOptions.GetCatalogConfiguration(System.Globalization.CultureInfo? culture = null) -> System.Action<DemaConsulting.HelpCards.Composition.HelpCatalogBuilder!>!
+DemaConsulting.HelpCards.Integration.HelpCliOptions.HelpCliOptions() -> void
+DemaConsulting.HelpCards.Integration.HelpCliOptions.IndexPreamble.get -> string?
+DemaConsulting.HelpCards.Integration.HelpCliOptions.IndexPreamble.init -> void
+DemaConsulting.HelpCards.Integration.HelpCliOptions.IndexSections.get -> System.Collections.Generic.IReadOnlyList<DemaConsulting.HelpCards.Integration.HelpCliSection!>?
+DemaConsulting.HelpCards.Integration.HelpCliOptions.IndexSections.init -> void
+DemaConsulting.HelpCards.Integration.HelpCliOptions.JsonEnvelope.get -> System.Func<string!, System.Action<System.Text.Json.Utf8JsonWriter!>!, string!>?
+DemaConsulting.HelpCards.Integration.HelpCliOptions.JsonEnvelope.init -> void
+DemaConsulting.HelpCards.Integration.HelpCliOptions.JsonError.get -> System.Action<System.Text.Json.Utf8JsonWriter!, DemaConsulting.HelpCards.Integration.HelpCliError!>?
+DemaConsulting.HelpCards.Integration.HelpCliOptions.JsonError.init -> void
+DemaConsulting.HelpCards.Integration.HelpCliOptions.Output.get -> System.IO.TextWriter?
+DemaConsulting.HelpCards.Integration.HelpCliOptions.Output.init -> void
+DemaConsulting.HelpCards.Integration.HelpCliOptions.OutputProvider.get -> System.Func<System.IO.TextWriter?>?
+DemaConsulting.HelpCards.Integration.HelpCliOptions.OutputProvider.init -> void
+DemaConsulting.HelpCards.Integration.HelpCliOptions.OutputWidthProvider.get -> System.Func<int?>?
+DemaConsulting.HelpCards.Integration.HelpCliOptions.OutputWidthProvider.init -> void
+DemaConsulting.HelpCards.Integration.HelpCliOptions.ToolName.get -> string!
+DemaConsulting.HelpCards.Integration.HelpCliOptions.ToolName.init -> void
+DemaConsulting.HelpCards.Integration.HelpCliOptions.UsageLines.get -> System.Collections.Generic.IReadOnlyList<string!>?
+DemaConsulting.HelpCards.Integration.HelpCliOptions.UsageLines.init -> void
+DemaConsulting.HelpCards.Integration.HelpCliOptions.Verb.get -> string!
+DemaConsulting.HelpCards.Integration.HelpCliOptions.Verb.init -> void
+DemaConsulting.HelpCards.Integration.HelpCliOptions.Version.get -> string?
+DemaConsulting.HelpCards.Integration.HelpCliOptions.Version.init -> void
+DemaConsulting.HelpCards.Integration.HelpCliSection
+DemaConsulting.HelpCards.Integration.HelpCliSection.<Clone>$() -> DemaConsulting.HelpCards.Integration.HelpCliSection!
+DemaConsulting.HelpCards.Integration.HelpCliSection.Deconstruct(out string! Heading, out System.Collections.Generic.IReadOnlyList<string!>! Lines) -> void
+DemaConsulting.HelpCards.Integration.HelpCliSection.Equals(DemaConsulting.HelpCards.Integration.HelpCliSection? other) -> bool
+DemaConsulting.HelpCards.Integration.HelpCliSection.Heading.get -> string!
+DemaConsulting.HelpCards.Integration.HelpCliSection.Heading.init -> void
+DemaConsulting.HelpCards.Integration.HelpCliSection.HelpCliSection(string! Heading, System.Collections.Generic.IReadOnlyList<string!>! Lines) -> void
+DemaConsulting.HelpCards.Integration.HelpCliSection.Lines.get -> System.Collections.Generic.IReadOnlyList<string!>!
+DemaConsulting.HelpCards.Integration.HelpCliSection.Lines.init -> void
+DemaConsulting.HelpCards.Loading.HelpSource
+DemaConsulting.HelpCards.Loading.HelpSource.Imports(DemaConsulting.HelpCards.Loading.HelpSource! imported) -> DemaConsulting.HelpCards.Loading.HelpSource!
+DemaConsulting.HelpCards.Loading.HelpSource.WithName(string! name) -> DemaConsulting.HelpCards.Loading.HelpSource!
+DemaConsulting.HelpCards.Loading.HelpSource.WithTokens(System.Collections.Generic.IReadOnlyDictionary<string!, string!>! tokens) -> DemaConsulting.HelpCards.Loading.HelpSource!
+DemaConsulting.HelpCards.Presentation.HelpFormat
+DemaConsulting.HelpCards.Presentation.HelpFormat.Json = 2 -> DemaConsulting.HelpCards.Presentation.HelpFormat
+DemaConsulting.HelpCards.Presentation.HelpFormat.Markdown = 1 -> DemaConsulting.HelpCards.Presentation.HelpFormat
+DemaConsulting.HelpCards.Presentation.HelpFormat.Text = 0 -> DemaConsulting.HelpCards.Presentation.HelpFormat
+DemaConsulting.HelpCards.Presentation.HelpLinkStyle
+DemaConsulting.HelpCards.Presentation.HelpLinkStyle.Command = 1 -> DemaConsulting.HelpCards.Presentation.HelpLinkStyle
+DemaConsulting.HelpCards.Presentation.HelpLinkStyle.Markdown = 2 -> DemaConsulting.HelpCards.Presentation.HelpLinkStyle
+DemaConsulting.HelpCards.Presentation.HelpLinkStyle.Plain = 0 -> DemaConsulting.HelpCards.Presentation.HelpLinkStyle
+DemaConsulting.HelpCards.Presentation.HelpRenderOptions
+DemaConsulting.HelpCards.Presentation.HelpRenderOptions.CommandTemplate.get -> string?
+DemaConsulting.HelpCards.Presentation.HelpRenderOptions.CommandTemplate.init -> void
+DemaConsulting.HelpCards.Presentation.HelpRenderOptions.Format.get -> DemaConsulting.HelpCards.Presentation.HelpFormat
+DemaConsulting.HelpCards.Presentation.HelpRenderOptions.Format.init -> void
+DemaConsulting.HelpCards.Presentation.HelpRenderOptions.HelpRenderOptions() -> void
+DemaConsulting.HelpCards.Presentation.HelpRenderOptions.IncludeExampleContent.get -> bool
+DemaConsulting.HelpCards.Presentation.HelpRenderOptions.IncludeExampleContent.init -> void
+DemaConsulting.HelpCards.Presentation.HelpRenderOptions.IncludeTags.get -> bool
+DemaConsulting.HelpCards.Presentation.HelpRenderOptions.IncludeTags.init -> void
+DemaConsulting.HelpCards.Presentation.HelpRenderOptions.JsonEnvelope.get -> System.Func<string!, System.Action<System.Text.Json.Utf8JsonWriter!>!, string!>?
+DemaConsulting.HelpCards.Presentation.HelpRenderOptions.JsonEnvelope.init -> void
+DemaConsulting.HelpCards.Presentation.HelpRenderOptions.LinkFormatter.get -> System.Func<DemaConsulting.HelpCards.Catalog.HelpLink!, string!>?
+DemaConsulting.HelpCards.Presentation.HelpRenderOptions.LinkFormatter.init -> void
+DemaConsulting.HelpCards.Presentation.HelpRenderOptions.LinkStyle.get -> DemaConsulting.HelpCards.Presentation.HelpLinkStyle
+DemaConsulting.HelpCards.Presentation.HelpRenderOptions.LinkStyle.init -> void
+DemaConsulting.HelpCards.Presentation.HelpRenderOptions.Width.get -> int
+DemaConsulting.HelpCards.Presentation.HelpRenderOptions.Width.init -> void
+DemaConsulting.HelpCards.Testing.ExampleCommandLine
+DemaConsulting.HelpCards.Testing.HelpCardMarkdown
+DemaConsulting.HelpCards.Testing.HelpCardValidator
+DemaConsulting.HelpCards.Testing.HelpExampleInvocation
+DemaConsulting.HelpCards.Testing.HelpExampleInvocation.Arguments.get -> System.Collections.Generic.IReadOnlyList<string!>!
+DemaConsulting.HelpCards.Testing.HelpExampleInvocation.Card.get -> DemaConsulting.HelpCards.Catalog.HelpCard!
+DemaConsulting.HelpCards.Testing.HelpExampleInvocation.Example.get -> DemaConsulting.HelpCards.Catalog.HelpExample!
+DemaConsulting.HelpCards.Testing.HelpExampleInvocation.WorkingDirectory.get -> string!
+DemaConsulting.HelpCards.Testing.HelpExampleOutcome
+DemaConsulting.HelpCards.Testing.HelpExampleOutcome.<Clone>$() -> DemaConsulting.HelpCards.Testing.HelpExampleOutcome!
+DemaConsulting.HelpCards.Testing.HelpExampleOutcome.Deconstruct(out int ExitCode, out string? Output) -> void
+DemaConsulting.HelpCards.Testing.HelpExampleOutcome.Equals(DemaConsulting.HelpCards.Testing.HelpExampleOutcome? other) -> bool
+DemaConsulting.HelpCards.Testing.HelpExampleOutcome.ExitCode.get -> int
+DemaConsulting.HelpCards.Testing.HelpExampleOutcome.ExitCode.init -> void
+DemaConsulting.HelpCards.Testing.HelpExampleOutcome.HelpExampleOutcome(int ExitCode, string? Output) -> void
+DemaConsulting.HelpCards.Testing.HelpExampleOutcome.Output.get -> string?
+DemaConsulting.HelpCards.Testing.HelpExampleOutcome.Output.init -> void
+DemaConsulting.HelpCards.Testing.HelpExampleRunReport
+DemaConsulting.HelpCards.Testing.HelpExampleRunReport.AssertSucceeded() -> void
+DemaConsulting.HelpCards.Testing.HelpExampleRunReport.CommandsRun.get -> int
+DemaConsulting.HelpCards.Testing.HelpExampleRunReport.Problems.get -> System.Collections.Generic.IReadOnlyList<DemaConsulting.HelpCards.Catalog.HelpProblem!>!
+DemaConsulting.HelpCards.Testing.HelpExampleRunReport.Succeeded.get -> bool
+DemaConsulting.HelpCards.Testing.HelpExampleRunner
+DemaConsulting.HelpCards.Testing.HelpExamples
+DemaConsulting.HelpCards.Testing.HelpValidationOptions
+DemaConsulting.HelpCards.Testing.HelpValidationOptions.HelpValidationOptions() -> void
+DemaConsulting.HelpCards.Testing.HelpValidationOptions.MaxCardChars.get -> int
+DemaConsulting.HelpCards.Testing.HelpValidationOptions.MaxCardChars.init -> void
+DemaConsulting.HelpCards.Testing.HelpValidationOptions.MaxFenceLineLength.get -> int?
+DemaConsulting.HelpCards.Testing.HelpValidationOptions.MaxFenceLineLength.init -> void
+DemaConsulting.HelpCards.Testing.HelpValidationOptions.MaxLineLength.get -> int?
+DemaConsulting.HelpCards.Testing.HelpValidationOptions.MaxLineLength.init -> void
+DemaConsulting.HelpCards.Testing.HelpValidationOptions.MaxRootIndexChars.get -> int
+DemaConsulting.HelpCards.Testing.HelpValidationOptions.MaxRootIndexChars.init -> void
+DemaConsulting.HelpCards.Testing.HelpValidationOptions.MaxRootSummaryChars.get -> int
+DemaConsulting.HelpCards.Testing.HelpValidationOptions.MaxRootSummaryChars.init -> void
+DemaConsulting.HelpCards.Testing.HelpValidationOptions.MaxSummaryChars.get -> int
+DemaConsulting.HelpCards.Testing.HelpValidationOptions.MaxSummaryChars.init -> void
+DemaConsulting.HelpCards.Testing.HelpValidationOptions.RequireExternalSources.get -> bool
+DemaConsulting.HelpCards.Testing.HelpValidationOptions.RequireExternalSources.init -> void
+DemaConsulting.HelpCards.Testing.HelpValidationOptions.Rules.get -> System.Collections.Generic.IReadOnlyList<DemaConsulting.HelpCards.Testing.IHelpCardRule!>!
+DemaConsulting.HelpCards.Testing.HelpValidationOptions.Rules.init -> void
+DemaConsulting.HelpCards.Testing.HelpValidationOptions.WarningsAreErrors.get -> bool
+DemaConsulting.HelpCards.Testing.HelpValidationOptions.WarningsAreErrors.init -> void
+DemaConsulting.HelpCards.Testing.IHelpCardRule
+DemaConsulting.HelpCards.Testing.IHelpCardRule.Check(DemaConsulting.HelpCards.Catalog.HelpCard! card) -> System.Collections.Generic.IEnumerable<DemaConsulting.HelpCards.Catalog.HelpProblem!>!
+const DemaConsulting.HelpCards.Catalog.HelpExample.CommandKind = "command" -> string!
+const DemaConsulting.HelpCards.Catalog.HelpExample.SnippetKind = "snippet" -> string!
+const DemaConsulting.HelpCards.Catalog.HelpExample.SourceKind = "source" -> string!
+override DemaConsulting.HelpCards.Catalog.HelpExampleReference.Equals(object? obj) -> bool
+override DemaConsulting.HelpCards.Catalog.HelpExampleReference.GetHashCode() -> int
+override DemaConsulting.HelpCards.Catalog.HelpExampleReference.ToString() -> string!
+override DemaConsulting.HelpCards.Catalog.HelpProblem.Equals(object? obj) -> bool
+override DemaConsulting.HelpCards.Catalog.HelpProblem.GetHashCode() -> int
+override DemaConsulting.HelpCards.Catalog.HelpProblem.ToString() -> string!
+override DemaConsulting.HelpCards.Catalog.HelpSearchResult.Equals(object? obj) -> bool
+override DemaConsulting.HelpCards.Catalog.HelpSearchResult.GetHashCode() -> int
+override DemaConsulting.HelpCards.Catalog.HelpSearchResult.ToString() -> string!
+override DemaConsulting.HelpCards.Catalog.HelpSourceInfo.Equals(object? obj) -> bool
+override DemaConsulting.HelpCards.Catalog.HelpSourceInfo.GetHashCode() -> int
+override DemaConsulting.HelpCards.Catalog.HelpSourceInfo.ToString() -> string!
+override DemaConsulting.HelpCards.Integration.HelpCliAnswer.Equals(object? obj) -> bool
+override DemaConsulting.HelpCards.Integration.HelpCliAnswer.GetHashCode() -> int
+override DemaConsulting.HelpCards.Integration.HelpCliAnswer.ToString() -> string!
+override DemaConsulting.HelpCards.Integration.HelpCliError.Equals(object? obj) -> bool
+override DemaConsulting.HelpCards.Integration.HelpCliError.GetHashCode() -> int
+override DemaConsulting.HelpCards.Integration.HelpCliError.ToString() -> string!
+override DemaConsulting.HelpCards.Integration.HelpCliSection.Equals(object? obj) -> bool
+override DemaConsulting.HelpCards.Integration.HelpCliSection.GetHashCode() -> int
+override DemaConsulting.HelpCards.Integration.HelpCliSection.ToString() -> string!
+override DemaConsulting.HelpCards.Testing.HelpExampleOutcome.Equals(object? obj) -> bool
+override DemaConsulting.HelpCards.Testing.HelpExampleOutcome.GetHashCode() -> int
+override DemaConsulting.HelpCards.Testing.HelpExampleOutcome.ToString() -> string!
+static DemaConsulting.HelpCards.Catalog.HelpCatalog.Create(System.Action<DemaConsulting.HelpCards.Composition.HelpCatalogBuilder!>! configure) -> DemaConsulting.HelpCards.Catalog.HelpCatalog!
+static DemaConsulting.HelpCards.Catalog.HelpExampleReference.operator !=(DemaConsulting.HelpCards.Catalog.HelpExampleReference? left, DemaConsulting.HelpCards.Catalog.HelpExampleReference? right) -> bool
+static DemaConsulting.HelpCards.Catalog.HelpExampleReference.operator ==(DemaConsulting.HelpCards.Catalog.HelpExampleReference? left, DemaConsulting.HelpCards.Catalog.HelpExampleReference? right) -> bool
+static DemaConsulting.HelpCards.Catalog.HelpProblem.operator !=(DemaConsulting.HelpCards.Catalog.HelpProblem? left, DemaConsulting.HelpCards.Catalog.HelpProblem? right) -> bool
+static DemaConsulting.HelpCards.Catalog.HelpProblem.operator ==(DemaConsulting.HelpCards.Catalog.HelpProblem? left, DemaConsulting.HelpCards.Catalog.HelpProblem? right) -> bool
+static DemaConsulting.HelpCards.Catalog.HelpSearchResult.operator !=(DemaConsulting.HelpCards.Catalog.HelpSearchResult? left, DemaConsulting.HelpCards.Catalog.HelpSearchResult? right) -> bool
+static DemaConsulting.HelpCards.Catalog.HelpSearchResult.operator ==(DemaConsulting.HelpCards.Catalog.HelpSearchResult? left, DemaConsulting.HelpCards.Catalog.HelpSearchResult? right) -> bool
+static DemaConsulting.HelpCards.Catalog.HelpSourceInfo.operator !=(DemaConsulting.HelpCards.Catalog.HelpSourceInfo? left, DemaConsulting.HelpCards.Catalog.HelpSourceInfo? right) -> bool
+static DemaConsulting.HelpCards.Catalog.HelpSourceInfo.operator ==(DemaConsulting.HelpCards.Catalog.HelpSourceInfo? left, DemaConsulting.HelpCards.Catalog.HelpSourceInfo? right) -> bool
+static DemaConsulting.HelpCards.Integration.HelpAgentTools.Create(DemaConsulting.HelpCards.Catalog.HelpCatalog! catalog, DemaConsulting.HelpCards.Integration.HelpAgentToolOptions? options = null) -> DemaConsulting.HelpCards.Integration.HelpAgentTool!
+static DemaConsulting.HelpCards.Integration.HelpCli.Create(DemaConsulting.HelpCards.Integration.HelpCliOptions! options) -> DemaConsulting.HelpCards.Integration.HelpCli!
+static DemaConsulting.HelpCards.Integration.HelpCliAnswer.operator !=(DemaConsulting.HelpCards.Integration.HelpCliAnswer? left, DemaConsulting.HelpCards.Integration.HelpCliAnswer? right) -> bool
+static DemaConsulting.HelpCards.Integration.HelpCliAnswer.operator ==(DemaConsulting.HelpCards.Integration.HelpCliAnswer? left, DemaConsulting.HelpCards.Integration.HelpCliAnswer? right) -> bool
+static DemaConsulting.HelpCards.Integration.HelpCliError.operator !=(DemaConsulting.HelpCards.Integration.HelpCliError? left, DemaConsulting.HelpCards.Integration.HelpCliError? right) -> bool
+static DemaConsulting.HelpCards.Integration.HelpCliError.operator ==(DemaConsulting.HelpCards.Integration.HelpCliError? left, DemaConsulting.HelpCards.Integration.HelpCliError? right) -> bool
+static DemaConsulting.HelpCards.Integration.HelpCliSection.operator !=(DemaConsulting.HelpCards.Integration.HelpCliSection? left, DemaConsulting.HelpCards.Integration.HelpCliSection? right) -> bool
+static DemaConsulting.HelpCards.Integration.HelpCliSection.operator ==(DemaConsulting.HelpCards.Integration.HelpCliSection? left, DemaConsulting.HelpCards.Integration.HelpCliSection? right) -> bool
+static DemaConsulting.HelpCards.Loading.HelpSource.FromAssembly(System.Reflection.Assembly! assembly, string? resourcePrefix = null) -> DemaConsulting.HelpCards.Loading.HelpSource!
+static DemaConsulting.HelpCards.Loading.HelpSource.FromFiles(System.Collections.Generic.IReadOnlyDictionary<string!, string!>! files, string? name = null) -> DemaConsulting.HelpCards.Loading.HelpSource!
+static DemaConsulting.HelpCards.Testing.ExampleCommandLine.TryParse(string! content, string! toolName, out System.Collections.Generic.IReadOnlyList<string!>! arguments, out string? error) -> bool
+static DemaConsulting.HelpCards.Testing.HelpCardMarkdown.Bullets(string! body, string! heading) -> System.Collections.Generic.IReadOnlyList<string!>!
+static DemaConsulting.HelpCards.Testing.HelpCardMarkdown.GetSection(string! body, string! heading) -> string?
+static DemaConsulting.HelpCards.Testing.HelpCardMarkdown.Headings(string! body) -> System.Collections.Generic.IReadOnlyList<string!>!
+static DemaConsulting.HelpCards.Testing.HelpCardValidator.AssertValid(DemaConsulting.HelpCards.Catalog.HelpCatalog! catalog, DemaConsulting.HelpCards.Testing.HelpValidationOptions? options = null) -> void
+static DemaConsulting.HelpCards.Testing.HelpCardValidator.AssertValid(DemaConsulting.HelpCards.Loading.HelpSource! source, DemaConsulting.HelpCards.Testing.HelpValidationOptions? options = null) -> void
+static DemaConsulting.HelpCards.Testing.HelpCardValidator.AssertValid(System.Action<DemaConsulting.HelpCards.Composition.HelpCatalogBuilder!>! configure, DemaConsulting.HelpCards.Testing.HelpValidationOptions? options = null) -> void
+static DemaConsulting.HelpCards.Testing.HelpCardValidator.CompareToDirectory(DemaConsulting.HelpCards.Loading.HelpSource! assemblySource, string! directory) -> System.Collections.Generic.IReadOnlyList<DemaConsulting.HelpCards.Catalog.HelpProblem!>!
+static DemaConsulting.HelpCards.Testing.HelpCardValidator.Validate(DemaConsulting.HelpCards.Catalog.HelpCatalog! catalog, DemaConsulting.HelpCards.Testing.HelpValidationOptions? options = null) -> System.Collections.Generic.IReadOnlyList<DemaConsulting.HelpCards.Catalog.HelpProblem!>!
+static DemaConsulting.HelpCards.Testing.HelpCardValidator.Validate(DemaConsulting.HelpCards.Loading.HelpSource! source, DemaConsulting.HelpCards.Testing.HelpValidationOptions? options = null) -> System.Collections.Generic.IReadOnlyList<DemaConsulting.HelpCards.Catalog.HelpProblem!>!
+static DemaConsulting.HelpCards.Testing.HelpCardValidator.Validate(System.Action<DemaConsulting.HelpCards.Composition.HelpCatalogBuilder!>! configure, DemaConsulting.HelpCards.Testing.HelpValidationOptions? options = null) -> System.Collections.Generic.IReadOnlyList<DemaConsulting.HelpCards.Catalog.HelpProblem!>!
+static DemaConsulting.HelpCards.Testing.HelpExampleOutcome.operator !=(DemaConsulting.HelpCards.Testing.HelpExampleOutcome? left, DemaConsulting.HelpCards.Testing.HelpExampleOutcome? right) -> bool
+static DemaConsulting.HelpCards.Testing.HelpExampleOutcome.operator ==(DemaConsulting.HelpCards.Testing.HelpExampleOutcome? left, DemaConsulting.HelpCards.Testing.HelpExampleOutcome? right) -> bool
+static DemaConsulting.HelpCards.Testing.HelpExampleRunner.Materialize(DemaConsulting.HelpCards.Catalog.HelpCard! card, string! directory) -> System.Collections.Generic.IReadOnlyList<string!>!
+static DemaConsulting.HelpCards.Testing.HelpExampleRunner.Run(DemaConsulting.HelpCards.Catalog.HelpCard! card, string! directory, System.Func<DemaConsulting.HelpCards.Testing.HelpExampleInvocation!, DemaConsulting.HelpCards.Testing.HelpExampleOutcome!>! execute, string! toolName) -> DemaConsulting.HelpCards.Testing.HelpExampleRunReport!
+static DemaConsulting.HelpCards.Testing.HelpExampleRunner.Run(DemaConsulting.HelpCards.Catalog.HelpCatalog! catalog, System.Func<DemaConsulting.HelpCards.Testing.HelpExampleInvocation!, DemaConsulting.HelpCards.Testing.HelpExampleOutcome!>! execute, string? toolName = null) -> DemaConsulting.HelpCards.Testing.HelpExampleRunReport!
+static DemaConsulting.HelpCards.Testing.HelpExamples.Enumerate(DemaConsulting.HelpCards.Catalog.HelpCatalog! catalog, System.Collections.Generic.IEnumerable<string!>? kinds = null) -> System.Collections.Generic.IEnumerable<(DemaConsulting.HelpCards.Catalog.HelpCard! Card, DemaConsulting.HelpCards.Catalog.HelpExample! Example)>!

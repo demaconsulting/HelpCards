@@ -61,6 +61,17 @@ tool; `HelpCardValidator` and helpers stand for the validator,
 Everything else is `internal`. The signature closure of `HelpSource` and `HelpCatalogBuilder`
 contains only Base Class Library types.
 
+### Public API Baseline
+
+The public surface is recorded, with full signatures and nullability, in `PublicAPI.Shipped.txt` and
+`PublicAPI.Unshipped.txt` next to the library project, and the build checks it with the public API analyzer: a public
+member that is not recorded (RS0016) or a recorded member that no longer exists (RS0017) fails the build. One pair of
+files serves every target framework because the surface is the same for all of them. Until 1.0.0 ships every line is
+unshipped; the release of 1.0.0 moves them to the shipped file. The analyzer is a build-only reference, so the package
+stays free of dependencies. The rules against several public overloads with optional parameters (RS0026, RS0027) are
+suppressed only on the shipped overloads of `HelpCardValidator.Validate`, `HelpCardValidator.AssertValid`, and
+`HelpExampleRunner.Run`, so they still apply to every new member.
+
 ### Resource Embedding
 
 The package ships `build\DemaConsulting.HelpCards.props` and `build\DemaConsulting.HelpCards.targets`

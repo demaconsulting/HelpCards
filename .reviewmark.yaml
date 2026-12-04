@@ -9,6 +9,7 @@ needs-review:
   - "README.md"                   # Root README file
   - "requirements.yaml"           # Root requirements file
   - "**/*.cs"                     # All C# source and test files
+  - "src/**/PublicAPI.*.txt"      # Public API baseline (the recorded public surface)
   - "docs/reqstream/**/*.yaml"    # Requirements files
   - "docs/design/**/*.md"         # Design documentation files
   - "docs/verification/**/*.md"  # Verification documentation files
@@ -69,6 +70,7 @@ reviews:
       - "docs/verification/help-cards.md"                        # system verification
       - "test/DemaConsulting.HelpCards.Tests/HelpCardsTests.cs"  # integration tests
       - "test/DemaConsulting.HelpCards.Tests/TestSupport/*.cs"   # helpers used by the integration tests
+      - "src/DemaConsulting.HelpCards/PublicAPI.*.txt"         # public API baseline
 
   # HelpCards-Design Review (one per system)
   - id: HelpCards-Design
