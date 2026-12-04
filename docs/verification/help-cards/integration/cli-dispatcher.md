@@ -28,7 +28,8 @@ exit code of the contract.
   same names listed once each by qualified name, and an ambiguous name below a mount.
 - **Not found**: the closest name on its own line, the names at the level, a card without subtopics, and a far name at
   the top whose hint uses the command template; more than ten names leave the list out while the JSON candidates keep
-  every name, and ten are listed; the hint tells how to search, in text and in the JSON hint.
+  every name, and ten are listed; the hint tells how to search, in text and in the JSON hint, with the typed words for
+  several words or one far word and with the placeholder for a misspelled name.
 - **Search and tags**: ranked results with and without matches, restriction by tag and source, an unknown tag, and a
   catalog without tags.
 - **Sources**: the index restricted by source, an unknown source, and the filter of the JSON tag listing.

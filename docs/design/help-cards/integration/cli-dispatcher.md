@@ -38,7 +38,9 @@ examples. `CliOutcome` is the text or the `CliFailure` (code, message, hint, can
   of one sentence per line: `Did you mean '{name}'?` when a name is close, the names at that level when there are at
   most ten (`Topics: ...` or `Subtopics of '{parent}': ...`), `List them with '{command}'.` (built from the command
   template, also at the first level), or that the parent has no subtopics, and `Search with '{tool} {verb} --search
-  "<words>"'.`. In text the lines are wrapped at the width with a hanging indent of two spaces; in JSON they are joined
+  "<words>"'.`, where the placeholder is replaced by the typed words when there were several words or one word with no
+  close name (and no word holds a double quote). In text the lines are wrapped at the width with a hanging indent of two
+  spaces; in JSON they are joined
   by line feeds and the candidates hold every name. An example name is searched in the card
   and below it with `FindExamples`, which returns only the card's own example when it has one of the name; none is
   `not-found` with the example names (the card's own by name and those of the cards below as `card#name`, each once,

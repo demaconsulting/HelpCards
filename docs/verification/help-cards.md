@@ -361,7 +361,7 @@ of a failed path.
 ### Command Line: Help Verb and Options
 
 **Tests**: `HelpCards_Cli_HelpVerb_RunsHelpAndLeavesOtherCommandsAlone`, `HelpCards_Cli_Options_SelectModesAndFormats`,
-`HelpCards_Cli_OptionRules_RejectConflictsAndFilterBySource`
+`HelpCards_Cli_OptionRules_RejectConflictsAndFilterBySource`, `HelpCards_Cli_HelpOption_PrintsIndex`
 
 Passes commands that are not help to a helper whose factory throws and asserts that none is answered and the catalog is
 never created; runs the help verb with a card path and compares the card with its golden file; runs the index, the
@@ -369,7 +369,8 @@ examples, a search, and a tag listing and compares each with its golden file; ru
 alone and asserts the Markdown layout and the exact content. The option-rules test runs nine combinations that cannot be
 combined and asserts exit code 2, the message that names the pair, and an empty output; runs a search with a tag and
 with a source and an index with a source over two mounted libraries and asserts that the results are restricted; and
-asserts the error of an unknown source.
+asserts the error of an unknown source. The help-option test runs `help --help` and `help -h` and asserts the same index
+with exit code 0, and a search of two unquoted words that finds its card.
 
 ### Command Line: Exit Codes and Extensions
 

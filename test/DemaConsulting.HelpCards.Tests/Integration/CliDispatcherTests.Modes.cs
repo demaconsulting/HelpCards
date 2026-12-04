@@ -368,11 +368,11 @@ public partial class CliDispatcherTests
         // Assert
         Assert.Equal(
             "Error: Unknown help card 'qqqqqqqq'.\nTopics: guide, reference.\n"
-            + "List them with 'tool help'.\nSearch with 'tool help --search \"<words>\"'.\n",
+            + "List them with 'tool help'.\nSearch with 'tool help --search \"qqqqqqqq\"'.\n",
             top.Error.ToString());
         Assert.Equal(
             "Error: Unknown help card 'x' under 'guide/usage'.\n'guide/usage' has no subtopics.\n"
-            + "Search with 'tool help --search \"<words>\"'.\n",
+            + "Search with 'tool help --search \"guide/usage/x\"'.\n",
             leaf.Error.ToString());
         Assert.StartsWith("Error: Unknown help card 'guid'.\nDid you mean 'guide'?\nTopics: guide, reference.\n", close.Error.ToString(), StringComparison.Ordinal);
     }
@@ -413,12 +413,35 @@ public partial class CliDispatcherTests
         var json = new CliHarness(CatalogBuilding.Simple());
 
         // Act
-        text.Run("qqqqqqqq");
-        json.Run("qqqqqqqq", "--json");
+        text.Run("guid");
+        json.Run("guid", "--json");
 
         // Assert
         Assert.Contains("\nSearch with 'tool help --search \"<words>\"'.\n", text.Error.ToString(), StringComparison.Ordinal);
         Assert.Contains("tool help --search \\\"<words>\\\"", json.Output.ToString(), StringComparison.Ordinal);
+    }
+
+    /// <summary>
+    ///     Proves that an unknown path of several words, or of one word with no close name, suggests a search for the
+    ///     words that were typed, quoted, while a misspelled name with a suggestion keeps the placeholder.
+    /// </summary>
+    [Fact]
+    public void CliDispatcher_Run_UnknownPathOfSeveralWords_SuggestsSearchWithTheWords()
+    {
+        // Arrange
+        var several = new CliHarness(CatalogBuilding.Simple());
+        var far = new CliHarness(CatalogBuilding.Simple());
+        var close = new CliHarness(CatalogBuilding.Simple());
+
+        // Act
+        several.Run("how", "to", "suppress");
+        far.Run("qqqqqqqq");
+        close.Run("guid");
+
+        // Assert
+        Assert.EndsWith("Search with 'tool help --search \"how to suppress\"'.\n", several.Error.ToString(), StringComparison.Ordinal);
+        Assert.EndsWith("Search with 'tool help --search \"qqqqqqqq\"'.\n", far.Error.ToString(), StringComparison.Ordinal);
+        Assert.EndsWith("Search with 'tool help --search \"<words>\"'.\n", close.Error.ToString(), StringComparison.Ordinal);
     }
 
     /// <summary>

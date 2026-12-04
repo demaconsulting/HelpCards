@@ -81,7 +81,8 @@ sections:
                 title: >-
                   The dispatcher shall report a card that does not exist by name, with a hint of one sentence per line:
                   the closest name, the names at the level that failed when there are at most ten of them, the
-                  command that lists them, and the command that searches instead, wrapped at the width in text, with
+                  command that lists them, and the command that searches instead, with the words that were typed
+                  when there were several words or one word with no close name, wrapped at the width in text, with
                   every name in the JSON candidates.
                 justification: |
                   A misspelled word must lead to the right card, and a reader who does not know the name must be led to
@@ -91,6 +92,7 @@ sections:
                   - CliDispatcher_Run_UnknownCard_TopLevelFarNameAndLeafParent
                   - CliDispatcher_Run_UnknownTopicWithManyNames_OmitsTheList
                   - CliDispatcher_Run_UnknownTopic_SuggestsSearch
+                  - CliDispatcher_Run_UnknownPathOfSeveralWords_SuggestsSearchWithTheWords
 
               - id: HelpCards-Integration-CliDispatcher-Search
                 title: >-

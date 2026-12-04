@@ -65,21 +65,26 @@ option can appear once, except `--tag` and `--source`, which can repeat and comb
 | `--format` | `text`, `markdown`, `json` | all | The output format; the default is `text` |
 | `--examples` | none | needs a PATH | Prints the card's examples in full and lists cards below it with examples |
 | `--example` | name | needs a PATH | Prints one example alone; `card#name` is accepted |
-| `--search` | one query | no PATH | Searches; quote several words; combines with `--tag` and `--source` |
+| `--search` | words | all words | Searches for the value and every other word; combines with `--tag` and `--source` |
 | `--tag` | tag | no PATH | Lists the cards that have any of the tags; repeatable |
 | `--source` | source name | no PATH | Limits the index, `--search`, and `--tag` to the sources; repeatable |
 | `--all` | none | no PATH | Lists the whole tree in the index instead of the roots |
 | `--width` | 20 to 500, or `auto` | text | Wrapping width; `auto` is the console width, or 78; not for Markdown |
 | `--lang` | culture name | all | Chooses the culture; exists only when `EnableLanguageOption` is set |
+| `--help`, `-h` | none | all | Accepted anywhere and repeatable; the command answers with help as it would without it |
 
 The helper works in one of six modes: the **index** (no path, no mode option), a **card** (a path), **examples**
 (`--examples`), one **example** (`--example`), **search** (`--search`), and **tags** (`--tag`). These combinations are
 usage errors: two mode options together (`--examples`, `--example`, `--search`), `--examples` or `--example` with
-`--tag` or `--all`, `--search` with `--all`, `--search` with a path, `--examples` or `--example` without a path, and a
+`--tag` or `--all`, `--search` with `--all`, `--examples` or `--example` without a path, and a
 path together with `--tag`, `--source`, or `--all`. `--search` may be combined with `--tag` and `--source`. `--tag` with
 `--all` is also a usage error: this is an intentional addition to the option table of the specification (6.12), because
 `--all` widens the index to the whole tree while `--tag` lists the cards that have a tag, and the two cannot both apply.
 With `--width auto`, the console width is clamped to 40 to 120 columns, and 78 is used when the output is redirected.
+
+With `--search`, the words that are not options are part of the query in the order they were typed, so
+`tool help --search suppress a rule` searches for `suppress a rule` without quotes. `--help` and `-h` are accepted
+anywhere: `tool help --help` prints the index and `tool help guide -h` prints the card.
 
 `--lang` takes a culture name of 2 or 3 letters followed by subtags of 2 to 8 letters or digits, such as `de` or
 `de-DE`; any other value is a usage error. A well-formed name for which no card has a translation is not an error: the
@@ -136,14 +141,15 @@ for an example that has one, such as `- settings (guide/settings.yaml): A settin
 
 A path that does not exist gives a hint with one sentence per line: the closest name, the names at that level (only
 when there are at most ten; the JSON `candidates` always hold all of them), the command that lists them, and how to
-search instead:
+search instead. When the path was several words, or one word with no close name, the search command carries those
+words, so `tool help how to suppress` suggests `tool help --search "how to suppress"`; otherwise it shows `<words>`:
 
 ```text
 Error: Unknown help card 'usages' under 'guide'.
 Did you mean 'usage'?
 Subtopics of 'guide': setup, usage.
 List them with 'tool help guide'.
-Search with 'tool help --search "<words>"'.
+Search with 'tool help --search "guide usages"'.
 ```
 
 `--examples` prints each example of the card in a fenced block, then a hint for printing one alone, and then lists the
@@ -250,7 +256,7 @@ shows the card). A `card` document also has a `links` list of the visible link t
   "kind": "error",
   "code": "not-found",
   "message": "Unknown help card 'setups' under 'guide'.",
-  "hint": "Did you mean 'setup'?\nSubtopics of 'guide': setup, usage.\nList them with 'tool help guide'.\nSearch with 'tool help --search \"<words>\"'.",
+  "hint": "Did you mean 'setup'?\nSubtopics of 'guide': setup, usage.\nList them with 'tool help guide'.\nSearch with 'tool help --search \"guide setups\"'.",
   "candidates": ["guide/setup", "guide/usage"]
 }
 ```

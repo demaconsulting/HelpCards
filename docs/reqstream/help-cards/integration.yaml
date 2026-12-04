@@ -29,9 +29,9 @@ sections:
           - id: HelpCards-Integration-CliOptions
             title: >-
               The subsystem shall read the options of a help command without a command-line library: words as one
-              card path, options anywhere, value options taking the next argument only, repeatable tag and source
-              options, one use of every other option, and a usage error for every unknown, repeated, valueless,
-              invalid, or conflicting option.
+              card path, or as more words of a search query, options anywhere, value options taking the next argument
+              only, repeatable tag and source options, help options that are accepted anywhere, one use of every
+              other option, and a usage error for every unknown, repeated, valueless, invalid, or conflicting option.
             justification: |
               Tools use many command-line libraries, so the helper reads its own grammar exactly as documented.
             children:
@@ -42,10 +42,13 @@ sections:
               - HelpCards-Integration-CliArgumentParser-Modes
               - HelpCards-Integration-CliArgumentParser-Conflicts
               - HelpCards-Integration-CliArgumentParser-Language
+              - HelpCards-Integration-CliArgumentParser-HelpOption
+              - HelpCards-Integration-CliArgumentParser-SearchWords
               - HelpCards-Integration-CliArgumentParser-JsonRequested
               - HelpCards-Integration-CliArgumentParser-Arguments
             tests:
               - Integration_Cli_OptionTable_SelectsModesAndFormats
+              - Integration_Cli_HelpOptionAndSearchWords_AreAccepted
 
           - id: HelpCards-Integration-CliModes
             title: >-

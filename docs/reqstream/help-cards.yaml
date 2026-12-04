@@ -536,7 +536,7 @@ sections:
         title: >-
           The help command shall show the index, a card, the examples of a card, one example, search results, and the
           cards that have a tag, in text, Markdown, and JSON, with the options and conflict rules of the command-line
-          grammar.
+          grammar, answer --help and -h with help, and search for several words without quotes.
         tags: [system]
         justification: |
           People and scripts navigate help by the same few questions, and the grammar must be learnable and exact.
@@ -546,6 +546,7 @@ sections:
         tests:
           - HelpCards_Cli_Options_SelectModesAndFormats
           - HelpCards_Cli_OptionRules_RejectConflictsAndFilterBySource
+          - HelpCards_Cli_HelpOption_PrintsIndex
 
       - id: HelpCards-Cli-ExitCodes
         title: >-

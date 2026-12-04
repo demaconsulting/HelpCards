@@ -419,6 +419,33 @@ public class IntegrationTests
     }
 
     /// <summary>
+    ///     Proves that <c>--help</c> and <c>-h</c> are accepted, that a search of several unquoted words searches for all
+    ///     of them, and that an unknown path of several words suggests that search.
+    /// </summary>
+    [Fact]
+    public void Integration_Cli_HelpOptionAndSearchWords_AreAccepted()
+    {
+        // Arrange
+        var help = new CliHarness(CatalogBuilding.Simple());
+        var shortHelp = new CliHarness(CatalogBuilding.Simple());
+        var search = new CliHarness(CatalogBuilding.Simple());
+        var unknown = new CliHarness(CatalogBuilding.Simple());
+
+        // Act
+        var helpCode = help.Run("--help");
+        var shortCode = shortHelp.Run("guide", "-h");
+        var searchCode = search.Run("--search", "before", "first", "run");
+        var unknownCode = unknown.Run("first", "run");
+
+        // Assert
+        Assert.Equal((0, 0, 0, 2), (helpCode, shortCode, searchCode, unknownCode));
+        Assert.StartsWith("Help topics (tool help <topic>):", help.Output.ToString(), StringComparison.Ordinal);
+        Assert.StartsWith("# Guide\n", shortHelp.Output.ToString(), StringComparison.Ordinal);
+        Assert.Contains("tool help guide setup", search.Output.ToString(), StringComparison.Ordinal);
+        Assert.EndsWith("Search with 'tool help --search \"first run\"'.\n", unknown.Error.ToString(), StringComparison.Ordinal);
+    }
+
+    /// <summary>
     ///     Proves that an ambiguous example is a JSON error on the output with the candidates, like a card that is not
     ///     found, and that neither writes to the error channel.
     /// </summary>

@@ -136,10 +136,12 @@ public class CliArgumentParserTests
 
         // Assert
         Assert.Equal(
-            "Valid options: --json, --examples, --all, --format, --example, --search, --tag, --source, --width.",
+            "Valid options: --json, --examples, --all, --format, --example, --search, --tag, --source, --width, --help, -h.",
             disabled.Hint);
-        Assert.EndsWith("--width, --lang.", enabled.Hint, StringComparison.Ordinal);
-        Assert.Equal(["--json", "--examples", "--all", "--format", "--example", "--search", "--tag", "--source", "--width", "--lang"], CliArgumentParser.GetValidOptions(true));
+        Assert.EndsWith("--width, --help, -h, --lang.", enabled.Hint, StringComparison.Ordinal);
+        Assert.Equal(
+            ["--json", "--examples", "--all", "--format", "--example", "--search", "--tag", "--source", "--width", "--help", "-h", "--lang"],
+            CliArgumentParser.GetValidOptions(true));
     }
 
     /// <summary>
@@ -246,8 +248,7 @@ public class CliArgumentParserTests
     }
 
     /// <summary>
-    ///     Proves that options that need a card path, and options that forbid one, are usage errors, and that a search
-    ///     with extra words explains how to quote.
+    ///     Proves that options that need a card path, and options that forbid one, are usage errors.
     /// </summary>
     [Theory]
     [InlineData(new[] { "--examples" }, "option '--examples' needs a card path.")]
@@ -255,8 +256,6 @@ public class CliArgumentParserTests
     [InlineData(new[] { "a", "--tag", "t" }, "option '--tag' cannot be used with a card path.")]
     [InlineData(new[] { "a", "--source", "s" }, "option '--source' cannot be used with a card path.")]
     [InlineData(new[] { "a", "--all" }, "option '--all' cannot be used with a card path.")]
-    [InlineData(new[] { "a", "--search", "x" }, "option '--search' takes one query and no card path.")]
-    [InlineData(new[] { "--search", "two", "words" }, "option '--search' takes one query and no card path.")]
     public void CliArgumentParser_Parse_PathRules_AreUsageErrors(string[] arguments, string message)
     {
         // Arrange / Act
@@ -264,10 +263,59 @@ public class CliArgumentParserTests
 
         // Assert
         Assert.Equal(message, result.Message);
-        if (arguments.Contains("--search", StringComparer.Ordinal))
-        {
-            Assert.Contains("Quote", result.Hint, StringComparison.Ordinal);
-        }
+    }
+
+    /// <summary>
+    ///     Proves that <c>--help</c> and <c>-h</c> alone ask for the index, also when repeated and with other options.
+    /// </summary>
+    /// <param name="option">The help option.</param>
+    [Theory]
+    [InlineData("--help")]
+    [InlineData("-h")]
+    public void CliArgumentParser_Parse_HelpOption_ReturnsIndex(string option)
+    {
+        // Arrange / Act
+        var alone = Request(option);
+        var repeated = Request(option, option, "--json");
+
+        // Assert
+        Assert.Equal(CliMode.Index, alone.Mode);
+        Assert.Empty(alone.Path);
+        Assert.Equal((CliMode.Index, HelpFormat.Json), (repeated.Mode, repeated.Format));
+    }
+
+    /// <summary>
+    ///     Proves that a help option with a card path asks for that card.
+    /// </summary>
+    [Fact]
+    public void CliArgumentParser_Parse_HelpOptionWithPath_ReturnsCard()
+    {
+        // Arrange / Act
+        var request = Request("guide", "--help", "setup", "-h");
+
+        // Assert
+        Assert.Equal(CliMode.Card, request.Mode);
+        Assert.Equal(["guide", "setup"], request.Path);
+    }
+
+    /// <summary>
+    ///     Proves that the words around the value of <c>--search</c> join its query in the order they were typed, so
+    ///     that a query of several words needs no quotes, and that the search keeps its tag and source restrictions.
+    /// </summary>
+    [Fact]
+    public void CliArgumentParser_Parse_SearchWithExtraWords_JoinsQuery()
+    {
+        // Arrange / Act
+        var after = Request("--search", "suppress", "a", "rule");
+        var around = Request("how", "--search", "to", "suppress", "--tag", "t");
+        var quoted = Request("--search", "two words", "more");
+
+        // Assert
+        Assert.Equal((CliMode.Search, "suppress a rule"), (after.Mode, after.Name));
+        Assert.Empty(after.Path);
+        Assert.Equal((CliMode.Search, "how to suppress"), (around.Mode, around.Name));
+        Assert.Equal(["t"], around.Tags);
+        Assert.Equal("two words more", quoted.Name);
     }
 
     /// <summary>

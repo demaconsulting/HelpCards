@@ -90,7 +90,7 @@ internal sealed partial class CliDispatcher
     private HelpCard? FindCard(HelpCatalog view, IReadOnlyList<string> words, HelpRenderOptions render, out CliFailure? failure)
     {
         var resolution = view.Resolve(string.Join(' ', words));
-        failure = resolution.Card is null ? CreateNotFound(resolution, render) : null;
+        failure = resolution.Card is null ? CreateNotFound(resolution, words, render) : null;
         return resolution.Card;
     }
 
@@ -101,12 +101,15 @@ internal sealed partial class CliDispatcher
     /// <remarks>
     ///     The hint has one sentence per line, so that the suggestion stands out. The valid names are listed only when
     ///     there are at most ten of them; the JSON candidates always hold all of them. In the text format the lines are
-    ///     wrapped at the width of the request.
+    ///     wrapped at the width of the request. When the request looks like a question rather than a misspelled name
+    ///     (several words, or one word with no close name), the search command carries those words, quoted, so that it
+    ///     can be run as written; otherwise it shows a placeholder.
     /// </remarks>
     /// <param name="resolution">The resolution that failed.</param>
+    /// <param name="words">The words of the path that the user typed.</param>
     /// <param name="render">The render options of the request.</param>
     /// <returns>The failure.</returns>
-    private CliFailure CreateNotFound(HelpPathResolution resolution, HelpRenderOptions render)
+    private CliFailure CreateNotFound(HelpPathResolution resolution, IReadOnlyList<string> words, HelpRenderOptions render)
     {
         var parent = resolution.ParentId;
         var message = parent is null
@@ -120,7 +123,11 @@ internal sealed partial class CliDispatcher
             hint.Add(HelpStrings.DidYouMean(resolution.Suggestion));
         }
 
-        var search = HelpStrings.SearchCommand(HelpCommand, HelpStrings.SearchWordsPlaceholder);
+        var asQuestion = (words.Count >= 2 || (words.Count == 1 && resolution.Suggestion is null))
+            && !words.Any(word => word.Contains('"', StringComparison.Ordinal));
+        var search = HelpStrings.SearchCommand(
+            HelpCommand,
+            asQuestion ? string.Join(' ', words) : HelpStrings.SearchWordsPlaceholder);
         if (resolution.ValidNames.Count > 0)
         {
             if (resolution.ValidNames.Count <= MaxHintNames)

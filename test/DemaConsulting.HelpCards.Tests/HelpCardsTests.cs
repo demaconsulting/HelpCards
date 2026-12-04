@@ -1538,6 +1538,31 @@ public class HelpCardsTests
     }
 
     /// <summary>
+    ///     Proves that a person who asks the help command for help with <c>--help</c> or <c>-h</c> gets the index, and
+    ///     that a search of several words needs no quotes.
+    /// </summary>
+    [Fact]
+    public void HelpCards_Cli_HelpOption_PrintsIndex()
+    {
+        // Arrange
+        var help = new CliHarness(CatalogBuilding.Simple());
+        var shortHelp = new CliHarness(CatalogBuilding.Simple());
+        var search = new CliHarness(CatalogBuilding.Simple());
+
+        // Act
+        var helpCode = help.Cli.TryRun(["help", "--help"], out var helpExit);
+        var shortCode = shortHelp.Cli.TryRun(["help", "-h"], out var shortExit);
+        var searchCode = search.Run("--search", "limits", "enforces");
+
+        // Assert
+        Assert.True(helpCode && shortCode);
+        Assert.Equal((0, 0, 0), (helpExit, shortExit, searchCode));
+        Assert.Equal(help.Output.ToString(), shortHelp.Output.ToString());
+        Assert.StartsWith("Help topics (tool help <topic>):\n", help.Output.ToString(), StringComparison.Ordinal);
+        Assert.StartsWith("tool help reference limits", search.Output.ToString(), StringComparison.Ordinal);
+    }
+
+    /// <summary>
     ///     Proves that the options that cannot be combined are usage errors that name the pair, that the options that
     ///     may be combined are accepted, and that <c>--source</c> restricts the index, a search, and a tag listing.
     /// </summary>

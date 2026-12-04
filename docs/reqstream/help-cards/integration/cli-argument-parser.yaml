@@ -13,9 +13,9 @@ sections:
             requirements:
               - id: HelpCards-Integration-CliArgumentParser-Words
                 title: >-
-                  The parser shall read the arguments that are not options as the words of one card path, accept
-                  options before, between, and after them, end the options at a double hyphen, and treat a single
-                  hyphen as a word.
+                  The parser shall read the arguments that are not options as the words of one card path, or of the
+                  query when the search option is given, accept options before, between, and after them, end the
+                  options at a double hyphen, and treat a single hyphen as a word.
                 justification: |
                   Users write help commands in any order.
                 tests:
@@ -69,8 +69,8 @@ sections:
                   the examples or example option with the tag option; the examples, example, or search option with
                   the all option; and the tag option with the all option (an addition to the option table of the
                   specification). It shall accept a search together with the tag and source options. It shall also
-                  reject the examples and example options without a card path, the tag, source, and all options with
-                  a card path, and a search with a card path or extra words, which gets a hint to quote the query.
+                  reject the examples and example options without a card path, and the tag, source, and all options
+                  with a card path.
                 justification: |
                   A combination that has no meaning must not silently drop an option.
                 tests:
@@ -89,6 +89,29 @@ sections:
                 tests:
                   - CliArgumentParser_Parse_Language_ReadsWellFormedCultureNamesOnlyWhenEnabled
                   - CliArgumentParser_Parse_Language_WellFormedUnknownCulture_IsAccepted
+
+              - id: HelpCards-Integration-CliArgumentParser-HelpOption
+                title: >-
+                  The parser shall accept the options --help and -h anywhere before a double hyphen, any number of
+                  times and with any other option, as a request for the help the command gives anyway: the index
+                  without a card path and the card with one.
+                justification: |
+                  A person who does not know the grammar types "help --help" or "help -h" and must get help, not a
+                  usage error.
+                tests:
+                  - CliArgumentParser_Parse_HelpOption_ReturnsIndex
+                  - CliArgumentParser_Parse_HelpOptionWithPath_ReturnsCard
+                  - CliArgumentParser_Parse_UnknownOption_HintListsValidOptions
+
+              - id: HelpCards-Integration-CliArgumentParser-SearchWords
+                title: >-
+                  The parser shall read the words that are not options, together with the value of the search option,
+                  as one search query in the order in which they were typed, joined by single spaces.
+                justification: |
+                  A person types a question as several words; requiring quotes around them made the most natural
+                  search a usage error.
+                tests:
+                  - CliArgumentParser_Parse_SearchWithExtraWords_JoinsQuery
 
               - id: HelpCards-Integration-CliArgumentParser-JsonRequested
                 title: >-

@@ -19,17 +19,21 @@ flag, the name of a search or example, the tags and sources, the all flag, and t
 | --- | --- | --- |
 | `--json`, `--format` | none; text, markdown, json | Equal when both are given |
 | `--examples`, `--example` | none; a name | Need a path; conflict with each other, `--search`, `--tag`, `--all` |
-| `--search` | one query | No path; conflicts with `--examples`, `--example`, `--all`; may use `--tag`, `--source` |
+| `--search` | words | Path words join the query; conflicts with `--examples`, `--example`, `--all` |
 | `--tag`, `--source` | a name | May repeat; not with a card path |
 | `--all` | none | Index only; not with `--tag` (an addition to spec 6.12: both choose what the index lists) |
 | `--width` | 20 to 500, or auto | Validated for every format |
 | `--lang` | a culture name | Only when enabled; 2 or 3 letters, then subtags of 2 to 8 letters or digits |
+| `--help`, `-h` | none | Accepted anywhere, may repeat; no effect beyond asking for the help the command gives |
 
 #### Key Methods
 
 - **`Parse(arguments, languageEnabled)`** reads the arguments left to right. A word that does not start with a hyphen, a
-  single hyphen, and every word after `--` are path words. A value option takes the next argument only; an argument that
-  starts with two hyphens, or is white space, is not a value. The first error is kept: unknown, repeated, or valueless
+  single hyphen, and every word after `--` are path words. `--help` and `-h` before `--` are skipped. A value option
+  takes the next argument only; an argument that starts with two hyphens, or is white space, is not a value. With
+  `--search`, the path words become further words of the query: the words before the value, the value, and the words
+  after it, in the order typed, joined by single spaces, and the path is empty. The first error is kept: unknown,
+  repeated, or valueless
   options and invalid values during the pass; then `--json` against `--format`; then conflicts between mode options and
   other options; then options that need or forbid a card path.
 - **`GetValidOptions(languageEnabled)`** lists the options in the order the messages use.
