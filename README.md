@@ -42,7 +42,7 @@ Presentation, Integration, and Testing build on that catalog.
 - **Command-Line Helper**: `HelpCli` answers `help`, `help <path>`, `--examples`, `--example`, `--search`, and
   `--tag`, and is independent of any argument-parsing library
 - **Agent Tool**: `HelpAgentTool` is a provider-neutral knowledge tool (index, card, example, and search) with a
-  JSON schema and output budgets
+  JSON schema, a hard output budget with paging of long answers, and structured results with error kinds
 - **Testing Helpers**: `HelpCardValidator` and example helpers prove in your own tests that your cards are valid, and
   `HelpExampleRunner` runs every command example through your own entry point and compares the result it states
 - **API Reference**: A generated Markdown API reference in the package's `api/` folder, organized for gradual
@@ -176,6 +176,10 @@ var tool = HelpAgentTool.Create(catalog, new HelpAgentToolOptions { Name = "myap
 // and answer each call with the text that tool.Invoke(argumentsJson) returns.
 string answer = tool.Invoke("""{"query":"install"}""");
 ```
+
+No answer is longer than `MaxOutputChars`: a longer one comes in parts, each ending with the exact call that continues
+it. `tool.InvokeResult(argumentsJson)` gives the same text with an error kind, for frameworks that report a refused or
+failed call differently from an answer.
 
 The user guide covers imports, overlays, links across libraries, cultures, and the testing helpers.
 
