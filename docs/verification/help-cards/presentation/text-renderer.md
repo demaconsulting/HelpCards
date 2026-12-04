@@ -26,7 +26,8 @@ All tests in the three files pass; every golden comparison is exact.
 - **Body reflow**: a body whose links expand to long commands, which used to overflow, fits the width with no command
   split; list items are re-filled with their markers while a fence, an indented code block, and a table are kept; the
   Markdown format and a width of zero copy the body exactly as the link formatter writes it.
-- **Hints and fences**: the command hint only for cards with examples, wrapped without a hanging indent; a fence that
+- **Hints and fences**: the command hints only for cards with examples, one line each, wrapped without a hanging indent
+  and with the command moved whole to the next line at a narrow width; a fence that
   is longer than a run of backticks.
 - **Output rules**: LF only, no trailing line feed, no trailing spaces, tabs, or escape characters for every card.
 - **Examples document**: the golden, the exact layout with descendants, the plain style without hint, a source example

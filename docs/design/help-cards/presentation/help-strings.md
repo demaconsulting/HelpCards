@@ -25,7 +25,8 @@ here.
 
 - **`Heading(title)`** and **`ExamplesTitle(cardTitle)`** write the second-level heading and the title of an examples
   document.
-- **`PrintExamplesHint(command)`** and **`PrintOneExampleHint(command)`** write the hint sentences with the command.
+- **`PrintExamplesHint(command)`** and **`PrintOneExampleHint(command)`** write the hint lines, each ending with the
+  command and its options so that the renderer can keep them whole.
 - **`ExpectedExitCode(exitCode)`** and **`ExpectedOutputContains(fragment)`** write the lines that follow a command
   example with an expected result.
 - **`NoResults(query)`** writes the sentence for a search without results.

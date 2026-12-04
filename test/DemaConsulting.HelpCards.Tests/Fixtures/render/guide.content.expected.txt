@@ -47,8 +47,8 @@ limit: 42
 mode: fast
 ```
 
-Print them in full with: simple help guide --examples, or one alone with:
-simple help guide --example <name>.
+Print them in full with: simple help guide --examples
+Print one alone with: simple help guide --example <name>
 
 ## See also
 

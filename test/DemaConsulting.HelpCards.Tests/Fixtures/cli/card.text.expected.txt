@@ -22,8 +22,8 @@ accepts at most 42 items.
 - settings (guide/settings.yaml): A settings file with the limit.
 - fragment (fragment.yaml): A fragment of a settings file.
 
-Print them in full with: tool help guide --examples, or one alone with: tool
-help guide --example <name>.
+Print them in full with: tool help guide --examples
+Print one alone with: tool help guide --example <name>
 
 ## See also
 

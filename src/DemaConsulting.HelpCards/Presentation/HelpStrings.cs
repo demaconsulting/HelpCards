@@ -159,13 +159,17 @@ internal static class HelpStrings
     }
 
     /// <summary>
-    ///     Gets the hint that tells how to print the examples of a card in full or one alone.
+    ///     Gets the hint that tells how to print the examples of a card in full.
     /// </summary>
+    /// <remarks>
+    ///     The command ends the line, so that it can be copied; a card shows this hint and
+    ///     <see cref="PrintOneExampleHint"/> on lines of their own.
+    /// </remarks>
     /// <param name="command">The command that prints the card.</param>
-    /// <returns>The sentence.</returns>
+    /// <returns>The line.</returns>
     public static string PrintExamplesHint(string command)
     {
-        return $"Print them in full with: {command} --examples, or one alone with: {command} --example <name>.";
+        return $"Print them in full with: {command} --examples";
     }
 
     /// <summary>

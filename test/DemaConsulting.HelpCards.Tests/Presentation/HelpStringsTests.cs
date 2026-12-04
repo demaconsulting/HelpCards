@@ -39,7 +39,7 @@ public class HelpStringsTests
         var one = HelpStrings.PrintOneExampleHint("tool help a");
 
         // Assert
-        Assert.Equal("Print them in full with: tool help a --examples, or one alone with: tool help a --example <name>.", many);
+        Assert.Equal("Print them in full with: tool help a --examples", many);
         Assert.Equal("Print one alone with: tool help a --example <name>", one);
         Assert.Equal("No help cards match 'x y'.", HelpStrings.NoResults("x y"));
     }

@@ -397,8 +397,8 @@ public partial class TextRendererTests
 
         // Assert
         Assert.EndsWith(
-            "- run: Runs it.\n\nPrint them in full with: test help a --examples, or one alone with: test help\n"
-            + "a --example <name>.",
+            "- run: Runs it.\n\nPrint them in full with: test help a --examples\n"
+            + "Print one alone with: test help a --example <name>",
             withExamples,
             StringComparison.Ordinal);
         Assert.DoesNotContain("Print", without, StringComparison.Ordinal);
@@ -589,5 +589,33 @@ public partial class TextRendererTests
         // Assert
         Assert.True(hint.Count > 1);
         Assert.All(hint, line => Assert.False(line.StartsWith(' '), line));
+    }
+
+    /// <summary>
+    ///     Proves that the examples hints of a card are one line each and that a command that does not fit after its
+    ///     label moves to the next line whole, so that it can be copied.
+    /// </summary>
+    [Fact]
+    public void TextRenderer_RenderCard_NarrowExamplesHint_KeepsCommandWhole()
+    {
+        // Arrange
+        var catalog = Tree();
+        var wide = RenderContext.Create(catalog, new HelpRenderOptions { LinkStyle = HelpLinkStyle.Command, Width = 78 });
+        var narrow = RenderContext.Create(catalog, new HelpRenderOptions { LinkStyle = HelpLinkStyle.Command, Width = 30 });
+
+        // Act
+        var wideText = TextRenderer.RenderCard(wide, catalog.Find("a")!);
+        var narrowText = TextRenderer.RenderCard(narrow, catalog.Find("a")!);
+
+        // Assert
+        Assert.EndsWith(
+            "\n\nPrint them in full with: test help a --examples\nPrint one alone with: test help a --example <name>",
+            wideText,
+            StringComparison.Ordinal);
+        Assert.EndsWith(
+            "\n\nPrint them in full with:\ntest help a --examples\nPrint one alone with:\n"
+            + "test help a --example <name>",
+            narrowText,
+            StringComparison.Ordinal);
     }
 }

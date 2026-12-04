@@ -76,7 +76,8 @@ internal static partial class WidthAudit
     }
 
     /// <summary>
-    ///     Gets the commands that print the cards of a catalog and their examples, for the default command template.
+    ///     Gets the commands that print the cards of a catalog, their examples, and one example (with the placeholder of
+    ///     its name, as the hints write it), for the default command template.
     /// </summary>
     /// <param name="catalog">The catalog.</param>
     /// <param name="toolName">The name of the tool in the commands.</param>
@@ -85,7 +86,7 @@ internal static partial class WidthAudit
     {
         return catalog.Cards
             .Select(card => $"{toolName} help {card.Id.Replace('/', ' ')}")
-            .SelectMany(command => new[] { command + " --examples", command })
+            .SelectMany(command => new[] { command + " --examples", command + " --example <name>", command })
             .OrderByDescending(command => command.Length)
             .ToList();
     }

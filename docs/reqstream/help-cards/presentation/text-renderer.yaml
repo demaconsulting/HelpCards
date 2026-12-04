@@ -76,16 +76,18 @@ sections:
               - id: HelpCards-Presentation-TextRenderer-LinkStyles
                 title: >-
                   The renderer shall write bodies and lists in the command and the Markdown link styles, and in the
-                  command style add the hint that tells how to print the examples, only for a card with examples,
-                  wrapped at the width without a hanging indent.
+                  command style add the hints that tell how to print the examples in full and one alone, only for a
+                  card with examples, one line each, wrapped at the width without a hanging indent and without
+                  splitting the command.
                 justification: |
-                  A command-line tool and a document need different links and hints from the same card. The hint is a
-                  sentence, not a list entry, so its lines start at the margin.
+                  A command-line tool and a document need different links and hints from the same card. A hint is a
+                  sentence, not a list entry, so its lines start at the margin, and its command is copied as a whole.
                 tests:
                   - TextRenderer_RenderCard_SimpleGuide_CommandStyle_EqualsGolden
                   - TextRenderer_RenderCard_SimpleGuide_MarkdownLinkStyle_EqualsGolden
                   - TextRenderer_RenderCard_CommandStyle_HintsOnlyWithExamples
                   - TextRenderer_RenderCard_ExamplesHint_HasNoHangingIndent
+                  - TextRenderer_RenderCard_NarrowExamplesHint_KeepsCommandWhole
 
               - id: HelpCards-Presentation-TextRenderer-ExampleContent
                 title: >-

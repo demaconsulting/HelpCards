@@ -34,10 +34,11 @@ feed; the last line feed is removed when the document is finished.
   hint for printing one alone for commands, and `## Subtopics with examples` with a bullet and the example names for
   each descendant that has examples; the content of those examples is not printed.
 - **`RenderExample`** returns exactly the content of the example; the expected result is never part of it.
-- **Hints** (command style only) are written as generated text: `PrintExamplesHint` names the command of the card with
-  the suffix `--examples` and `PrintOneExampleHint` with `--example <name>`. They are wrapped like every generated
-  line, so at the default width a long command may break between its words; this is accepted, because a reader copies
-  the words, not the line.
+- **Hints** (command style only) are written as generated text, one line each: `PrintExamplesHint` names the command
+  of the card with the suffix `--examples` and `PrintOneExampleHint` with `--example <name>`; a card shows both, an
+  examples document the second. The command and its options at the end of a hint are one word for the wrapper, so it
+  moves to the next line as a whole when it does not fit after the label and is never split, and a reader can copy it
+  from one line.
 - **Parameters**: every method takes a non-null `RenderContext` and the non-null card, list, or text it renders;
   each returns the finished document.
 - **`RenderIndex`**, **`RenderCardList`**, and **`RenderSearch`** write two columns: the label (indented two spaces per

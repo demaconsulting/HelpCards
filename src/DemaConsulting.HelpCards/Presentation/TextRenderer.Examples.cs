@@ -50,8 +50,8 @@ internal static partial class TextRenderer
         if (card.Examples.Count > 0 && context.UsesCommands)
         {
             builder.Append('\n');
-            var hint = HelpStrings.PrintOneExampleHint(LinkFormatter.Command(context, card.Id));
-            TextWrapper.Append(builder, hint, context.WrapWidth, string.Empty, string.Empty);
+            var command = LinkFormatter.Command(context, card.Id);
+            AppendCommandHint(context, builder, HelpStrings.PrintOneExampleHint(command), command);
         }
 
         AppendDescendantsWithExamples(context, builder, card);
@@ -106,9 +106,30 @@ internal static partial class TextRenderer
         if (context.UsesCommands)
         {
             builder.Append('\n');
-            var hint = HelpStrings.PrintExamplesHint(LinkFormatter.Command(context, card.Id));
-            TextWrapper.Append(builder, hint, context.WrapWidth, string.Empty, string.Empty);
+            var command = LinkFormatter.Command(context, card.Id);
+            AppendCommandHint(context, builder, HelpStrings.PrintExamplesHint(command), command);
+            AppendCommandHint(context, builder, HelpStrings.PrintOneExampleHint(command), command);
         }
+    }
+
+    /// <summary>
+    ///     Appends a hint line that ends with a command, wrapped so that the command is never split.
+    /// </summary>
+    /// <remarks>
+    ///     The command and its options, from the command of the card to the end of the hint, form one word, so a
+    ///     reader can copy it from one line; when it does not fit after the label it moves to the next line as a
+    ///     whole, and a command longer than the width stands on a line of its own.
+    /// </remarks>
+    /// <param name="context">The settings of the call.</param>
+    /// <param name="builder">The builder to append to.</param>
+    /// <param name="hint">The hint, which ends with the command and its options.</param>
+    /// <param name="command">The command of the card, as it appears in the hint.</param>
+    private static void AppendCommandHint(RenderContext context, StringBuilder builder, string hint, string command)
+    {
+        var start = hint.IndexOf(command, StringComparison.Ordinal);
+        var words = hint[..start].Split(' ', StringSplitOptions.RemoveEmptyEntries).ToList();
+        words.Add(hint[start..]);
+        TextWrapper.AppendWords(builder, words, context.WrapWidth, string.Empty, string.Empty);
     }
 
     /// <summary>

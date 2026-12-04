@@ -47,8 +47,8 @@ namespace DemaConsulting.HelpCards.Integration;
 ///         example of the card that holds the link. This differs from the plain style (<c>the card `id`</c>) of <c>HelpCatalog.Render</c> without options
 ///         and of the agent tool. <c>--examples</c> and <c>--example name</c> need the path of a card. Generated text is
 ///         wrapped to the width (78 by default, <c>--width</c>), and the continuation lines of a wrapped entry, such as
-///         a topic or the hint <c>Print them in full with: ...</c> at the end of the examples, are indented by two
-///         spaces; that is intended and part of the output contract, not a rendering defect.
+///         a subtopic, are indented by two spaces, while the hints at the end of the examples keep each command whole
+///         so that it can be copied; that is intended, not a rendering defect.
 ///     </para>
 /// </remarks>
 /// <example>
@@ -107,7 +107,8 @@ namespace DemaConsulting.HelpCards.Integration;
 /// reports          Write a report from loaded data.
 ///
 /// Options: --search &lt;words&gt;, --tag &lt;tag&gt;, --all, --examples, --example &lt;name&gt;,
-///   --json, --format &lt;text|markdown|json&gt;, --width &lt;n|auto&gt;, --source &lt;name&gt;
+///   --json, --format &lt;text|markdown|json&gt;, --width &lt;n|auto&gt;, --source &lt;name&gt;,
+///   --help, -h
 /// [answered: True, exit code: 0]
 ///
 /// $ tool help getting-started
@@ -126,8 +127,8 @@ namespace DemaConsulting.HelpCards.Integration;
 ///
 /// - load: Load a data file.
 ///
-/// Print them in full with: tool help getting-started --examples, or one alone
-/// with: tool help getting-started --example &lt;name&gt;.
+/// Print them in full with: tool help getting-started --examples
+/// Print one alone with: tool help getting-started --example &lt;name&gt;
 /// [answered: True, exit code: 0]
 ///
 /// $ tool help getting-started install
