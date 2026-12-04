@@ -1,3 +1,5 @@
+using System.Diagnostics.CodeAnalysis;
+
 namespace DemaConsulting.HelpCards.Catalog;
 
 /// <summary>
@@ -34,11 +36,14 @@ public sealed partial class HelpCatalog
     /// <remarks>
     ///     A card stays visible when its source is included (or no source is included) and not excluded. Source
     ///     names are compared ignoring case.
+    ///     This member is experimental (diagnostic <c>HELPCARDS001</c>): it may change or be removed in a minor release,
+    ///     and a caller suppresses the diagnostic to use it.
     /// </remarks>
     /// <param name="includeSources">The sources to show; <see langword="null"/> or empty for all.</param>
     /// <param name="excludeSources">The sources to hide; <see langword="null"/> or empty for none.</param>
     /// <returns>The view; this catalog is unchanged.</returns>
     /// <exception cref="ArgumentException">Thrown when a name is empty or is not the name of a source of the catalog.</exception>
+    [Experimental("HELPCARDS001")]
     public HelpCatalog FilterSource(IEnumerable<string>? includeSources, IEnumerable<string>? excludeSources = null)
     {
         var include = ToSourceSet(includeSources, nameof(includeSources));

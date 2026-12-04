@@ -108,6 +108,8 @@ public static class HelpExampleRunner
     ///     (<c>/</c> separates folders, which are created) with LF line endings, one trailing line feed, and UTF-8 without a
     ///     byte order mark. An example with the same file name as an earlier one overwrites it. Snippets and commands are not
     ///     written. The call checks that every target stays inside the folder, so a file name can never leave it.
+    ///     This member is experimental (diagnostic <c>HELPCARDS005</c>): it may change or be removed in a minor release,
+    ///     and a caller suppresses the diagnostic to use it.
     /// </remarks>
     /// <param name="card">The card. Must not be null.</param>
     /// <param name="directory">The folder to write to; it is created when it does not exist. Must not be null or white space.</param>
@@ -116,6 +118,7 @@ public static class HelpExampleRunner
     /// <exception cref="ArgumentException">
     ///     Thrown when <paramref name="directory"/> is empty or white space, or when a file name would leave the folder.
     /// </exception>
+    [Experimental("HELPCARDS005")]
     public static IReadOnlyList<string> Materialize(HelpCard card, string directory)
     {
         ArgumentNullException.ThrowIfNull(card);

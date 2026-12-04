@@ -474,7 +474,8 @@ sections:
 
       - id: HelpCards-PublicApi-FrozenSurface
         title: >-
-          The library shall make public exactly the types and members of its documented public surface and keep every
+          The library shall make public exactly the types and members of its documented public surface, mark each
+          experimental type and member with its documented diagnostic id (HELPCARDS and three digits), and keep every
           other type and member internal.
         tags: [system]
         justification: |

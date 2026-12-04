@@ -20,6 +20,9 @@
     <EnforceCodeStyleInBuild>true</EnforceCodeStyleInBuild>
     <EnableNETAnalyzers>true</EnableNETAnalyzers>
     <AnalysisLevel>latest</AnalysisLevel>
+
+    <!-- The tests verify the experimental members of the library (HELPCARDS001 to HELPCARDS007) as well. -->
+    <NoWarn>$(NoWarn);HELPCARDS001;HELPCARDS002;HELPCARDS003;HELPCARDS004;HELPCARDS005;HELPCARDS006;HELPCARDS007</NoWarn>
   </PropertyGroup>
 
   <!-- Implicit Usings -->

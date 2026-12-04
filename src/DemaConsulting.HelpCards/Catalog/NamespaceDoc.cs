@@ -40,7 +40,7 @@ namespace DemaConsulting.HelpCards.Catalog;
 ///         <c>HelpCatalogException</c> whose <c>Problems</c> list holds the errors found (the checks run in stages: a front-matter error hides the link checks of its file, so fix and run again), while the informational notes of a
 ///         successful build are in <c>Diagnostics</c>. After creation, lookups return <c>null</c> or a
 ///         <c>HelpPathResolution</c> instead of throwing. A lookup is strict: the local id of a mounted source does
-///         not resolve, only the global id does. A view (<c>Filter</c>, <c>FilterSource</c>, <c>Where</c>,
+///         not resolve, only the global id does. A view (<c>Filter</c>, <c>FilterSource</c> (experimental, <c>HELPCARDS001</c>), <c>Where</c>,
 ///         <c>Without</c>) is a new catalog over the same data; a hidden card is not found, and its visible
 ///         descendants move up. An unknown source, tag or id given to a view is an <c>ArgumentException</c>.
 ///         Callbacks such as the <c>Where</c> predicate run on the calling thread and must be side-effect free.

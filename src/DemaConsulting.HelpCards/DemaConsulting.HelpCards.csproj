@@ -124,6 +124,9 @@ Where to start: write cards and embed them (card format, MSBuild properties): [L
     <!-- RS0016 (symbol not recorded) and RS0017 (recorded symbol gone) are errors through TreatWarningsAsErrors; they are
          named here as well so that the gate does not depend on that setting. -->
     <WarningsAsErrors>$(WarningsAsErrors);RS0016;RS0017</WarningsAsErrors>
+    <!-- The library uses its own experimental members (HELPCARDS001 to HELPCARDS007, see the experimental API registry
+         in docs/user_guide/versioning-and-security.md); the diagnostics are meant for callers, not for the library. -->
+    <NoWarn>$(NoWarn);HELPCARDS001;HELPCARDS002;HELPCARDS003;HELPCARDS004;HELPCARDS005;HELPCARDS006;HELPCARDS007</NoWarn>
   </PropertyGroup>
 
   <ItemGroup>

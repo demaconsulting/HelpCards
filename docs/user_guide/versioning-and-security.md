@@ -8,6 +8,35 @@ is internal and can change in any release. The surface is frozen at 1.0 after th
 members are only added, never removed or changed. `HelpSource` and `HelpCatalogBuilder` use only types of the Base Class
 Library in their signatures, so exposing a source never forces another package on your callers.
 
+## Experimental APIs
+
+A few public members are experimental: they work and are tested, but too few adopters use them to freeze their shape.
+Each is marked with the .NET `Experimental` attribute and a diagnostic id, so a call compiles only after you accept the
+risk:
+
+```xml
+<PropertyGroup>
+  <NoWarn>$(NoWarn);HELPCARDS004</NoWarn>
+</PropertyGroup>
+```
+
+A `#pragma warning disable HELPCARDS004` around the call works as well. The rules for experimental members:
+
+- An experimental member may change or be removed in a minor release; it is not part of the frozen surface.
+- The ids are `HELPCARDS` and three digits, assigned in order to one feature each (all members of a feature share the
+  id, so they become stable together) and never reused.
+- When a member becomes stable, a minor release removes its attribute; the diagnostic id is then no longer needed.
+
+| Id | Member | Why it is experimental |
+| --- | --- | --- |
+| `HELPCARDS001` | `HelpCatalog.FilterSource` | Overlaps `Filter` and `Where`; no adopter uses it yet |
+| `HELPCARDS002` | `HelpCliOptions.EnableLanguageOption` | Translated cards are not proven in a product yet |
+| `HELPCARDS003` | `HelpCliOptions.OutputWidthProvider` | Console width detection may change its shape |
+| `HELPCARDS004` | `HelpCardValidator.CompareToDirectory` | A packaging check without an adopter yet |
+| `HELPCARDS005` | `HelpExampleRunner.Materialize` | `Run` covers the common need; no adopter yet |
+| `HELPCARDS006` | `HelpValidationOptions.RequireExternalSources` | No adopter uses it yet |
+| `HELPCARDS007` | `HelpCardMarkdown` (the type) | Parity-test helper without an adopter yet |
+
 ## Card Format Compatibility
 
 The `schema` key of `_source.md` is the major version of the card format. Omitting it means schema 1.

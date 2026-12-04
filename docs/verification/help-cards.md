@@ -295,8 +295,9 @@ Reads the assemblies that the library assembly references and asserts that each 
 **Test**: `HelpCards_PublicApi_ExportedTypes_MatchTheFrozenSurface`
 
 Lists every exported type of the library assembly with the names of its public members, without the members that the
-compiler writes, and compares the list exactly with the documented surface of this release.
-A type or member that becomes public by accident, or one that is missing, fails the test.
+compiler writes, and compares the list exactly with the documented surface of this release. Each experimental type or
+member is listed with its diagnostic id (such as `[HELPCARDS001]`), so a member that loses or gains the experimental
+marking also fails the test. A type or member that becomes public by accident, or one that is missing, fails the test.
 
 ### Cultures: Catalog
 

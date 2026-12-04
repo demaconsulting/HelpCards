@@ -1113,7 +1113,8 @@ public class HelpCardsTests
 
     /// <summary>
     ///     Proves that the public types and members of the library are exactly the part of the frozen surface of the
-    ///     specification that this release implements, so that nothing else becomes public by accident.
+    ///     specification that this release implements, so that nothing else becomes public by accident, and that the
+    ///     experimental types and members carry their diagnostic id.
     /// </summary>
     [Fact]
     public void HelpCards_PublicApi_ExportedTypes_MatchTheFrozenSurface()
@@ -1122,7 +1123,7 @@ public class HelpCardsTests
         string[] expected =
         [
             "DemaConsulting.HelpCards.Catalog.HelpCard: Aliases, Body, ChildIds, Culture, Examples, Extensions, Id, LocalId, Name, ParentId, SeeAlsoIds, SourceName, Summary, Tags, Title",
-            "DemaConsulting.HelpCards.Catalog.HelpCatalog: Cards, Create, Culture, Diagnostics, Filter, FilterSource, Find, FindExample, FindExamples, FormatBody, GetChildren, GetSeeAlso, Render, RenderCardList, RenderExample, RenderExamples, RenderIndex, RenderSearch, Resolve, Roots, Search, Sources, Suggest, TagNames, Where, Without",
+            "DemaConsulting.HelpCards.Catalog.HelpCatalog: Cards, Create, Culture, Diagnostics, Filter, FilterSource [HELPCARDS001], Find, FindExample, FindExamples, FormatBody, GetChildren, GetSeeAlso, Render, RenderCardList, RenderExample, RenderExamples, RenderIndex, RenderSearch, Resolve, Roots, Search, Sources, Suggest, TagNames, Where, Without",
             "DemaConsulting.HelpCards.Catalog.HelpCatalogException: Problems",
             "DemaConsulting.HelpCards.Catalog.HelpExample: CommandKind, Content, Description, ExitCode, Expect, FileName, Kind, Language, Name, SnippetKind, SourceKind, SourceName",
             "DemaConsulting.HelpCards.Catalog.HelpExampleReference: CardId, Example",
@@ -1140,21 +1141,21 @@ public class HelpCardsTests
             "DemaConsulting.HelpCards.Integration.HelpCliAnswer: .ctor, ExitCode, Text",
             "DemaConsulting.HelpCards.Integration.HelpCliError: Candidates, Code, Hint, Message",
             "DemaConsulting.HelpCards.Integration.HelpCliExitCodes: .ctor, InternalError, Success, UsageError",
-            "DemaConsulting.HelpCards.Integration.HelpCliOptions: .ctor, CatalogFactory, CommandTemplate, ConfigureCatalog, DefaultWidth, EnableLanguageOption, Error, ErrorProvider, ExitCodes, FallbackResolver, GetCatalogConfiguration, IndexPreamble, IndexSections, JsonEnvelope, JsonError, Output, OutputProvider, OutputWidthProvider, ToolName, UsageLines, Verb, Version",
+            "DemaConsulting.HelpCards.Integration.HelpCliOptions: .ctor, CatalogFactory, CommandTemplate, ConfigureCatalog, DefaultWidth, EnableLanguageOption [HELPCARDS002], Error, ErrorProvider, ExitCodes, FallbackResolver, GetCatalogConfiguration, IndexPreamble, IndexSections, JsonEnvelope, JsonError, Output, OutputProvider, OutputWidthProvider [HELPCARDS003], ToolName, UsageLines, Verb, Version",
             "DemaConsulting.HelpCards.Integration.HelpCliSection: .ctor, Heading, Lines",
             "DemaConsulting.HelpCards.Loading.HelpSource: FromAssembly, FromFiles, Imports, WithName, WithTokens",
             "DemaConsulting.HelpCards.Presentation.HelpFormat: Json, Markdown, Text",
             "DemaConsulting.HelpCards.Presentation.HelpLinkStyle: Command, Markdown, Plain",
             "DemaConsulting.HelpCards.Presentation.HelpRenderOptions: .ctor, CommandTemplate, Format, IncludeExampleContent, IncludeTags, JsonEnvelope, LinkFormatter, LinkStyle, Width",
             "DemaConsulting.HelpCards.Testing.ExampleCommandLine: TryParse",
-            "DemaConsulting.HelpCards.Testing.HelpCardMarkdown: Bullets, GetSection, Headings",
-            "DemaConsulting.HelpCards.Testing.HelpCardValidator: AssertValid, CompareToDirectory, Validate",
+            "DemaConsulting.HelpCards.Testing.HelpCardMarkdown [HELPCARDS007]: Bullets, GetSection, Headings",
+            "DemaConsulting.HelpCards.Testing.HelpCardValidator: AssertValid, CompareToDirectory [HELPCARDS004], Validate",
             "DemaConsulting.HelpCards.Testing.HelpExampleInvocation: Arguments, Card, Example, WorkingDirectory",
             "DemaConsulting.HelpCards.Testing.HelpExampleOutcome: .ctor, ExitCode, Output",
             "DemaConsulting.HelpCards.Testing.HelpExampleRunReport: AssertSucceeded, CommandsRun, Problems, Succeeded",
-            "DemaConsulting.HelpCards.Testing.HelpExampleRunner: Materialize, Run",
+            "DemaConsulting.HelpCards.Testing.HelpExampleRunner: Materialize [HELPCARDS005], Run",
             "DemaConsulting.HelpCards.Testing.HelpExamples: Enumerate",
-            "DemaConsulting.HelpCards.Testing.HelpValidationOptions: .ctor, MaxCardChars, MaxFenceLineLength, MaxLineLength, MaxRootIndexChars, MaxRootSummaryChars, MaxSummaryChars, RequireExternalSources, Rules, WarningsAreErrors",
+            "DemaConsulting.HelpCards.Testing.HelpValidationOptions: .ctor, MaxCardChars, MaxFenceLineLength, MaxLineLength, MaxRootIndexChars, MaxRootSummaryChars, MaxSummaryChars, RequireExternalSources [HELPCARDS006], Rules, WarningsAreErrors",
             "DemaConsulting.HelpCards.Testing.IHelpCardRule: Check"
         ];
 
@@ -1167,7 +1168,8 @@ public class HelpCardsTests
 
     /// <summary>
     ///     Describes every exported type with the names of its public members, without the members that the compiler
-    ///     writes for records and for properties.
+    ///     writes for records and for properties. An experimental type or member is followed by its diagnostic id in
+    ///     brackets.
     /// </summary>
     /// <param name="assembly">The assembly.</param>
     /// <returns>One line per exported type in ordinal order of the type name.</returns>
@@ -1178,12 +1180,25 @@ public class HelpCardsTests
         {
             var members = type.GetMembers(BindingFlags.Public | BindingFlags.Instance | BindingFlags.Static | BindingFlags.DeclaredOnly)
                 .Where(member => member is not MethodBase { IsSpecialName: true } || member is ConstructorInfo)
-                .Select(member => member.Name)
-                .Where(name => !generated.Contains(name))
+                .Where(member => !generated.Contains(member.Name))
+                .Select(member => Mark(member, member.Name))
                 .Distinct(StringComparer.Ordinal)
                 .Order(StringComparer.Ordinal);
-            yield return $"{type.FullName}: {string.Join(", ", members)}";
+            yield return $"{Mark(type, type.FullName!)}: {string.Join(", ", members)}";
         }
+    }
+
+    /// <summary>
+    ///     Writes the name of a type or member, followed by its experimental diagnostic id in brackets when it has one.
+    /// </summary>
+    /// <param name="member">The type or member.</param>
+    /// <param name="name">The name to write.</param>
+    /// <returns>The name, marked when the type or member is experimental.</returns>
+    private static string Mark(MemberInfo member, string name)
+    {
+        var experimental = member.GetCustomAttributesData()
+            .FirstOrDefault(attribute => attribute.AttributeType.FullName == "System.Diagnostics.CodeAnalysis.ExperimentalAttribute");
+        return experimental is null ? name : $"{name} [{experimental.ConstructorArguments[0].Value}]";
     }
 
     /// <summary>

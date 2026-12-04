@@ -72,6 +72,15 @@ stays free of dependencies. The rules against several public overloads with opti
 suppressed only on the shipped overloads of `HelpCardValidator.Validate`, `HelpCardValidator.AssertValid`, and
 `HelpExampleRunner.Run`, so they still apply to every new member.
 
+Members whose shape is not yet proven by adopters are public but experimental: they carry the .NET `Experimental`
+attribute with a diagnostic id `HELPCARDS` and three digits, one id per feature, never reused, and the baseline records
+the id in front of each of their lines. The registry is `HELPCARDS001` `HelpCatalog.FilterSource`, `HELPCARDS002`
+`HelpCliOptions.EnableLanguageOption`, `HELPCARDS003` `HelpCliOptions.OutputWidthProvider`, `HELPCARDS004`
+`HelpCardValidator.CompareToDirectory`, `HELPCARDS005` `HelpExampleRunner.Materialize`, `HELPCARDS006`
+`HelpValidationOptions.RequireExternalSources`, and `HELPCARDS007` the type `HelpCardMarkdown`. An experimental member
+may change or be removed in a minor release; a minor release that makes it stable removes the attribute. The library
+and its tests use these members themselves and therefore suppress the seven ids in their project files.
+
 ### Resource Embedding
 
 The package ships `build\DemaConsulting.HelpCards.props` and `build\DemaConsulting.HelpCards.targets`

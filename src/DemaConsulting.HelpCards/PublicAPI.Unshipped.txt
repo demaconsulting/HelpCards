@@ -20,7 +20,6 @@ DemaConsulting.HelpCards.Catalog.HelpCatalog.Cards.get -> System.Collections.Gen
 DemaConsulting.HelpCards.Catalog.HelpCatalog.Culture.get -> System.Globalization.CultureInfo!
 DemaConsulting.HelpCards.Catalog.HelpCatalog.Diagnostics.get -> System.Collections.Generic.IReadOnlyList<DemaConsulting.HelpCards.Catalog.HelpProblem!>!
 DemaConsulting.HelpCards.Catalog.HelpCatalog.Filter(System.Collections.Generic.IEnumerable<string!>? includeTags, System.Collections.Generic.IEnumerable<string!>? excludeTags = null) -> DemaConsulting.HelpCards.Catalog.HelpCatalog!
-DemaConsulting.HelpCards.Catalog.HelpCatalog.FilterSource(System.Collections.Generic.IEnumerable<string!>? includeSources, System.Collections.Generic.IEnumerable<string!>? excludeSources = null) -> DemaConsulting.HelpCards.Catalog.HelpCatalog!
 DemaConsulting.HelpCards.Catalog.HelpCatalog.Find(string! path) -> DemaConsulting.HelpCards.Catalog.HelpCard?
 DemaConsulting.HelpCards.Catalog.HelpCatalog.FindExample(DemaConsulting.HelpCards.Catalog.HelpCard! card, string! name) -> DemaConsulting.HelpCards.Catalog.HelpExampleReference?
 DemaConsulting.HelpCards.Catalog.HelpCatalog.FindExamples(string! name, string? scopeCardId = null) -> System.Collections.Generic.IReadOnlyList<DemaConsulting.HelpCards.Catalog.HelpExampleReference!>!
@@ -182,8 +181,6 @@ DemaConsulting.HelpCards.Integration.HelpCliOptions.ConfigureCatalog.get -> Syst
 DemaConsulting.HelpCards.Integration.HelpCliOptions.ConfigureCatalog.init -> void
 DemaConsulting.HelpCards.Integration.HelpCliOptions.DefaultWidth.get -> int
 DemaConsulting.HelpCards.Integration.HelpCliOptions.DefaultWidth.init -> void
-DemaConsulting.HelpCards.Integration.HelpCliOptions.EnableLanguageOption.get -> bool
-DemaConsulting.HelpCards.Integration.HelpCliOptions.EnableLanguageOption.init -> void
 DemaConsulting.HelpCards.Integration.HelpCliOptions.Error.get -> System.IO.TextWriter?
 DemaConsulting.HelpCards.Integration.HelpCliOptions.Error.init -> void
 DemaConsulting.HelpCards.Integration.HelpCliOptions.ErrorProvider.get -> System.Func<System.IO.TextWriter?>?
@@ -206,8 +203,6 @@ DemaConsulting.HelpCards.Integration.HelpCliOptions.Output.get -> System.IO.Text
 DemaConsulting.HelpCards.Integration.HelpCliOptions.Output.init -> void
 DemaConsulting.HelpCards.Integration.HelpCliOptions.OutputProvider.get -> System.Func<System.IO.TextWriter?>?
 DemaConsulting.HelpCards.Integration.HelpCliOptions.OutputProvider.init -> void
-DemaConsulting.HelpCards.Integration.HelpCliOptions.OutputWidthProvider.get -> System.Func<int?>?
-DemaConsulting.HelpCards.Integration.HelpCliOptions.OutputWidthProvider.init -> void
 DemaConsulting.HelpCards.Integration.HelpCliOptions.ToolName.get -> string!
 DemaConsulting.HelpCards.Integration.HelpCliOptions.ToolName.init -> void
 DemaConsulting.HelpCards.Integration.HelpCliOptions.UsageLines.get -> System.Collections.Generic.IReadOnlyList<string!>?
@@ -256,7 +251,6 @@ DemaConsulting.HelpCards.Presentation.HelpRenderOptions.LinkStyle.init -> void
 DemaConsulting.HelpCards.Presentation.HelpRenderOptions.Width.get -> int
 DemaConsulting.HelpCards.Presentation.HelpRenderOptions.Width.init -> void
 DemaConsulting.HelpCards.Testing.ExampleCommandLine
-DemaConsulting.HelpCards.Testing.HelpCardMarkdown
 DemaConsulting.HelpCards.Testing.HelpCardValidator
 DemaConsulting.HelpCards.Testing.HelpExampleInvocation
 DemaConsulting.HelpCards.Testing.HelpExampleInvocation.Arguments.get -> System.Collections.Generic.IReadOnlyList<string!>!
@@ -293,14 +287,25 @@ DemaConsulting.HelpCards.Testing.HelpValidationOptions.MaxRootSummaryChars.get -
 DemaConsulting.HelpCards.Testing.HelpValidationOptions.MaxRootSummaryChars.init -> void
 DemaConsulting.HelpCards.Testing.HelpValidationOptions.MaxSummaryChars.get -> int
 DemaConsulting.HelpCards.Testing.HelpValidationOptions.MaxSummaryChars.init -> void
-DemaConsulting.HelpCards.Testing.HelpValidationOptions.RequireExternalSources.get -> bool
-DemaConsulting.HelpCards.Testing.HelpValidationOptions.RequireExternalSources.init -> void
 DemaConsulting.HelpCards.Testing.HelpValidationOptions.Rules.get -> System.Collections.Generic.IReadOnlyList<DemaConsulting.HelpCards.Testing.IHelpCardRule!>!
 DemaConsulting.HelpCards.Testing.HelpValidationOptions.Rules.init -> void
 DemaConsulting.HelpCards.Testing.HelpValidationOptions.WarningsAreErrors.get -> bool
 DemaConsulting.HelpCards.Testing.HelpValidationOptions.WarningsAreErrors.init -> void
 DemaConsulting.HelpCards.Testing.IHelpCardRule
 DemaConsulting.HelpCards.Testing.IHelpCardRule.Check(DemaConsulting.HelpCards.Catalog.HelpCard! card) -> System.Collections.Generic.IEnumerable<DemaConsulting.HelpCards.Catalog.HelpProblem!>!
+[HELPCARDS001]DemaConsulting.HelpCards.Catalog.HelpCatalog.FilterSource(System.Collections.Generic.IEnumerable<string!>? includeSources, System.Collections.Generic.IEnumerable<string!>? excludeSources = null) -> DemaConsulting.HelpCards.Catalog.HelpCatalog!
+[HELPCARDS002]DemaConsulting.HelpCards.Integration.HelpCliOptions.EnableLanguageOption.get -> bool
+[HELPCARDS002]DemaConsulting.HelpCards.Integration.HelpCliOptions.EnableLanguageOption.init -> void
+[HELPCARDS003]DemaConsulting.HelpCards.Integration.HelpCliOptions.OutputWidthProvider.get -> System.Func<int?>?
+[HELPCARDS003]DemaConsulting.HelpCards.Integration.HelpCliOptions.OutputWidthProvider.init -> void
+[HELPCARDS004]static DemaConsulting.HelpCards.Testing.HelpCardValidator.CompareToDirectory(DemaConsulting.HelpCards.Loading.HelpSource! assemblySource, string! directory) -> System.Collections.Generic.IReadOnlyList<DemaConsulting.HelpCards.Catalog.HelpProblem!>!
+[HELPCARDS005]static DemaConsulting.HelpCards.Testing.HelpExampleRunner.Materialize(DemaConsulting.HelpCards.Catalog.HelpCard! card, string! directory) -> System.Collections.Generic.IReadOnlyList<string!>!
+[HELPCARDS006]DemaConsulting.HelpCards.Testing.HelpValidationOptions.RequireExternalSources.get -> bool
+[HELPCARDS006]DemaConsulting.HelpCards.Testing.HelpValidationOptions.RequireExternalSources.init -> void
+[HELPCARDS007]DemaConsulting.HelpCards.Testing.HelpCardMarkdown
+[HELPCARDS007]static DemaConsulting.HelpCards.Testing.HelpCardMarkdown.Bullets(string! body, string! heading) -> System.Collections.Generic.IReadOnlyList<string!>!
+[HELPCARDS007]static DemaConsulting.HelpCards.Testing.HelpCardMarkdown.GetSection(string! body, string! heading) -> string?
+[HELPCARDS007]static DemaConsulting.HelpCards.Testing.HelpCardMarkdown.Headings(string! body) -> System.Collections.Generic.IReadOnlyList<string!>!
 const DemaConsulting.HelpCards.Catalog.HelpExample.CommandKind = "command" -> string!
 const DemaConsulting.HelpCards.Catalog.HelpExample.SnippetKind = "snippet" -> string!
 const DemaConsulting.HelpCards.Catalog.HelpExample.SourceKind = "source" -> string!
@@ -348,19 +353,14 @@ static DemaConsulting.HelpCards.Integration.HelpCliSection.operator ==(DemaConsu
 static DemaConsulting.HelpCards.Loading.HelpSource.FromAssembly(System.Reflection.Assembly! assembly, string? resourcePrefix = null) -> DemaConsulting.HelpCards.Loading.HelpSource!
 static DemaConsulting.HelpCards.Loading.HelpSource.FromFiles(System.Collections.Generic.IReadOnlyDictionary<string!, string!>! files, string? name = null) -> DemaConsulting.HelpCards.Loading.HelpSource!
 static DemaConsulting.HelpCards.Testing.ExampleCommandLine.TryParse(string! content, string! toolName, out System.Collections.Generic.IReadOnlyList<string!>! arguments, out string? error) -> bool
-static DemaConsulting.HelpCards.Testing.HelpCardMarkdown.Bullets(string! body, string! heading) -> System.Collections.Generic.IReadOnlyList<string!>!
-static DemaConsulting.HelpCards.Testing.HelpCardMarkdown.GetSection(string! body, string! heading) -> string?
-static DemaConsulting.HelpCards.Testing.HelpCardMarkdown.Headings(string! body) -> System.Collections.Generic.IReadOnlyList<string!>!
 static DemaConsulting.HelpCards.Testing.HelpCardValidator.AssertValid(DemaConsulting.HelpCards.Catalog.HelpCatalog! catalog, DemaConsulting.HelpCards.Testing.HelpValidationOptions? options = null) -> void
 static DemaConsulting.HelpCards.Testing.HelpCardValidator.AssertValid(DemaConsulting.HelpCards.Loading.HelpSource! source, DemaConsulting.HelpCards.Testing.HelpValidationOptions? options = null) -> void
 static DemaConsulting.HelpCards.Testing.HelpCardValidator.AssertValid(System.Action<DemaConsulting.HelpCards.Composition.HelpCatalogBuilder!>! configure, DemaConsulting.HelpCards.Testing.HelpValidationOptions? options = null) -> void
-static DemaConsulting.HelpCards.Testing.HelpCardValidator.CompareToDirectory(DemaConsulting.HelpCards.Loading.HelpSource! assemblySource, string! directory) -> System.Collections.Generic.IReadOnlyList<DemaConsulting.HelpCards.Catalog.HelpProblem!>!
 static DemaConsulting.HelpCards.Testing.HelpCardValidator.Validate(DemaConsulting.HelpCards.Catalog.HelpCatalog! catalog, DemaConsulting.HelpCards.Testing.HelpValidationOptions? options = null) -> System.Collections.Generic.IReadOnlyList<DemaConsulting.HelpCards.Catalog.HelpProblem!>!
 static DemaConsulting.HelpCards.Testing.HelpCardValidator.Validate(DemaConsulting.HelpCards.Loading.HelpSource! source, DemaConsulting.HelpCards.Testing.HelpValidationOptions? options = null) -> System.Collections.Generic.IReadOnlyList<DemaConsulting.HelpCards.Catalog.HelpProblem!>!
 static DemaConsulting.HelpCards.Testing.HelpCardValidator.Validate(System.Action<DemaConsulting.HelpCards.Composition.HelpCatalogBuilder!>! configure, DemaConsulting.HelpCards.Testing.HelpValidationOptions? options = null) -> System.Collections.Generic.IReadOnlyList<DemaConsulting.HelpCards.Catalog.HelpProblem!>!
 static DemaConsulting.HelpCards.Testing.HelpExampleOutcome.operator !=(DemaConsulting.HelpCards.Testing.HelpExampleOutcome? left, DemaConsulting.HelpCards.Testing.HelpExampleOutcome? right) -> bool
 static DemaConsulting.HelpCards.Testing.HelpExampleOutcome.operator ==(DemaConsulting.HelpCards.Testing.HelpExampleOutcome? left, DemaConsulting.HelpCards.Testing.HelpExampleOutcome? right) -> bool
-static DemaConsulting.HelpCards.Testing.HelpExampleRunner.Materialize(DemaConsulting.HelpCards.Catalog.HelpCard! card, string! directory) -> System.Collections.Generic.IReadOnlyList<string!>!
 static DemaConsulting.HelpCards.Testing.HelpExampleRunner.Run(DemaConsulting.HelpCards.Catalog.HelpCard! card, string! directory, System.Func<DemaConsulting.HelpCards.Testing.HelpExampleInvocation!, DemaConsulting.HelpCards.Testing.HelpExampleOutcome!>! execute, string! toolName) -> DemaConsulting.HelpCards.Testing.HelpExampleRunReport!
 static DemaConsulting.HelpCards.Testing.HelpExampleRunner.Run(DemaConsulting.HelpCards.Catalog.HelpCatalog! catalog, System.Func<DemaConsulting.HelpCards.Testing.HelpExampleInvocation!, DemaConsulting.HelpCards.Testing.HelpExampleOutcome!>! execute, string? toolName = null) -> DemaConsulting.HelpCards.Testing.HelpExampleRunReport!
 static DemaConsulting.HelpCards.Testing.HelpExamples.Enumerate(DemaConsulting.HelpCards.Catalog.HelpCatalog! catalog, System.Collections.Generic.IEnumerable<string!>? kinds = null) -> System.Collections.Generic.IEnumerable<(DemaConsulting.HelpCards.Catalog.HelpCard! Card, DemaConsulting.HelpCards.Catalog.HelpExample! Example)>!

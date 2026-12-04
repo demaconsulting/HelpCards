@@ -1,3 +1,4 @@
+using System.Diagnostics.CodeAnalysis;
 using DemaConsulting.HelpCards.Catalog;
 using DemaConsulting.HelpCards.Loading;
 
@@ -40,6 +41,10 @@ public static partial class HelpCardValidator
     ///         <see cref="HelpProblem"/> for the table of rule ids). The comparison covers every file below the folder,
     ///         data files of examples included, not only the cards.
     ///     </para>
+    ///     <para>
+    ///         This member is experimental (diagnostic <c>HELPCARDS004</c>): it may change or be removed in a minor release,
+    ///         and a caller suppresses the diagnostic to use it.
+    ///     </para>
     /// </remarks>
     /// <example>
     ///     A check in a packaging or release tool, outside the unit tests of the product, that lists every difference
@@ -70,6 +75,7 @@ public static partial class HelpCardValidator
     /// <returns>One warning for each file that is on only one side, in path order; empty when both sides agree.</returns>
     /// <exception cref="ArgumentNullException">Thrown when <paramref name="assemblySource"/> is null.</exception>
     /// <exception cref="ArgumentException">Thrown when <paramref name="directory"/> is empty or does not exist.</exception>
+    [Experimental("HELPCARDS004")]
     public static IReadOnlyList<HelpProblem> CompareToDirectory(HelpSource assemblySource, string directory)
     {
         ArgumentNullException.ThrowIfNull(assemblySource);

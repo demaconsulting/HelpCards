@@ -1,3 +1,4 @@
+using System.Diagnostics.CodeAnalysis;
 using System.Text;
 using DemaConsulting.HelpCards.Loading;
 
@@ -19,7 +20,12 @@ namespace DemaConsulting.HelpCards.Testing;
 ///         or <c>+</c> and a space at the start of a line; indented lines that follow belong to it and are joined
 ///         with single spaces. The class is stateless and safe for concurrent use.
 ///     </para>
+///     <para>
+///         This type is experimental (diagnostic <c>HELPCARDS007</c>): it may change or be removed in a minor release,
+///         and a caller suppresses the diagnostic to use it.
+///     </para>
 /// </remarks>
+[Experimental("HELPCARDS007")]
 public static class HelpCardMarkdown
 {
     /// <summary>

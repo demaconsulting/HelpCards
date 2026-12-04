@@ -53,7 +53,7 @@ defect of a card. `AssertValid` fails on errors, and also on warnings when `Warn
 | `MaxLineLength` | Off | The longest line of a body (inside fences too, unless `MaxFenceLineLength` is set) |
 | `MaxFenceLineLength` | Off | The longest line in a fenced block; alone, only fenced lines are checked |
 | `Rules` | None | Your own `IHelpCardRule` objects |
-| `RequireExternalSources` | `false` | Turns each absent external source into the error `external-source-missing` |
+| `RequireExternalSources` | `false` | Experimental (`HELPCARDS006`): absent sources fail as `external-source-missing` |
 | `WarningsAreErrors` | `false` | Makes warnings fail `AssertValid` |
 
 The quality rules, each reported as a warning with the rule id, are:
@@ -97,8 +97,9 @@ on what the product does.
 
 `HelpCardValidator.CompareToDirectory(source, directory)` compares the embedded resources of an assembly source with
 the files of a folder and reports the differences as `resources-mismatch`. It stays available for a check outside the
-unit tests, such as a packaging or release step that compares the package with a folder it produced. It is not marked
-obsolete, but the unit-test use is discouraged and the method may be deprecated in a later release.
+unit tests, such as a packaging or release step that compares the package with a folder it produced. It is
+experimental (`HELPCARDS004`, see *Experimental APIs* in the chapter *Versioning and Security*): the unit-test use is
+discouraged, and the method may change or be removed in a minor release.
 
 ## Running Examples
 
@@ -141,9 +142,9 @@ public class HelpExampleTests
 
 `Run(catalog, execute, toolName)` takes the cards in catalog order and gives each card with commands a fresh folder
 below the temporary folder, which it deletes afterwards. `Run(card, directory, execute, toolName)` runs one card in a
-folder of your choice, and `Materialize(card, directory)` only saves the files (LF line endings, one trailing line
-feed, UTF-8 without a byte order mark; a snippet is a fragment and is not saved). Every difference is a problem of the
-report and `AssertSucceeded` fails with all of them:
+folder of your choice, and `Materialize(card, directory)` (experimental, `HELPCARDS005`) only saves the files (LF line
+endings, one trailing line feed, UTF-8 without a byte order mark; a snippet is a fragment and is not saved). Every
+difference is a problem of the report and `AssertSucceeded` fails with all of them:
 
 | Rule id | Meaning |
 | --- | --- |
@@ -185,8 +186,8 @@ The command example 'load' of 'getting-started' cannot be run as written: shell 
 
 ## Testing Documentation Against Cards
 
-`HelpCardMarkdown` reads the structure of a card body, so a test can prove that a user guide and the cards say the same
-thing:
+`HelpCardMarkdown` (experimental, `HELPCARDS007`) reads the structure of a card body, so a test can prove that a user
+guide and the cards say the same thing:
 
 | Method | Returns |
 | --- | --- |

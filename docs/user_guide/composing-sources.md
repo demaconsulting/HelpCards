@@ -144,6 +144,9 @@ HelpCatalog withoutDraft = catalog.Without(["plexus/draft"]);
 HelpCatalog custom = catalog.Where(card => card.Extensions.GetValueOrDefault("x-audience") != "internal");
 ```
 
+`FilterSource` is experimental (`HELPCARDS001`, see *Experimental APIs* in the chapter *Versioning and Security*): it
+may change in a minor release, and `Filter` or `Where` give the same views for most needs.
+
 A predicate of `Where` is evaluated once per card, immediately, on the calling thread, and is not kept. Views of views
 combine by intersection. A hidden parent does not hide its children: the nearest visible descendants move up to the
 nearest visible ancestor. `Find` returns `null` for a hidden card, see-also entries of hidden cards disappear, and a
