@@ -35,7 +35,8 @@ sections:
               - id: HelpCards-Integration-AgentArgumentReader-InvalidJson
                 title: >-
                   The reader shall answer text that is not valid JSON, including a document that is too deeply
-                  nested, with the reason and an example of an object to send, without the position.
+                  nested, with the reason and two objects to send that are valid in every catalog (one for the index and
+                  one for a search), without the position.
                 justification: |
                   The agent corrects its call from the message.
                 tests:

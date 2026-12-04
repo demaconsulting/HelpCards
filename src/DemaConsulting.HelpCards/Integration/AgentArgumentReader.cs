@@ -57,7 +57,7 @@ internal static class AgentArgumentReader
         }
         catch (JsonException exception)
         {
-            return Fail($"The arguments are not valid JSON ({Describe(exception)}). Send an object such as {{\"topic\":\"svg\"}}.");
+            return Fail($"The arguments are not valid JSON ({Describe(exception)}). Send a JSON object, such as {{}} for the index or {{\"query\":\"words to find\"}} to search.");
         }
 
         using (document)

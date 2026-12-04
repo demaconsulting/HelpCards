@@ -17,7 +17,7 @@ All tests in `HelpAgentToolTests.cs` pass; the schema equals the text of the con
 
 #### Test Scenarios
 
-- **Schema**: the exact text, one line, valid JSON, no additional properties.
+- **Schema**: the exact text with generic descriptions, one line, valid JSON, no additional properties.
 - **Name**: the default, a name chosen by a host, and the longest valid name.
 - **Creation**: every invalid name, range, description, and tool name, and the limits of the ranges.
 - **Description**: the generated text with the product and sources, and a given text.

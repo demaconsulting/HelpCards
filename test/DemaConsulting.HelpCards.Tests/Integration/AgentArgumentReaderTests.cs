@@ -76,7 +76,10 @@ public class AgentArgumentReaderTests
         // Assert
         Assert.Null(result.Arguments);
         Assert.StartsWith("The arguments are not valid JSON (", result.Error, StringComparison.Ordinal);
-        Assert.EndsWith("). Send an object such as {\"topic\":\"svg\"}.", result.Error, StringComparison.Ordinal);
+        Assert.EndsWith(
+            "). Send a JSON object, such as {} for the index or {\"query\":\"words to find\"} to search.",
+            result.Error,
+            StringComparison.Ordinal);
         Assert.DoesNotContain("Path:", result.Error, StringComparison.Ordinal);
     }
 

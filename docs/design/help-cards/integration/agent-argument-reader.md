@@ -15,7 +15,8 @@ maximum, each possibly absent) and `AgentReadResult` (the arguments or the messa
 #### Key Methods
 
 - **`Read(argumentsJson)`** returns empty arguments for null, empty, or white-space text, JSON `null`, and an empty
-  object. Invalid JSON gives `The arguments are not valid JSON ({reason}). Send an object such as {"topic":"svg"}.`,
+  object. Invalid JSON gives
+  `The arguments are not valid JSON ({reason}). Send a JSON object, such as {} for the index or {"query":"words to find"} to search.`,
   with the reason of the parser without its position; JSON that is not an object gives
   `The arguments must be a JSON object.` A repeated property counts once, the last. The first unknown property in
   ordinal order gives `Unknown argument 'x'. Valid arguments: topic, example, query, source, tag, maxResults.` before

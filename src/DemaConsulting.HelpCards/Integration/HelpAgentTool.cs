@@ -62,9 +62,9 @@ public sealed partial class HelpAgentTool
     /// </summary>
     internal const string Schema =
         "{\"type\":\"object\",\"properties\":{"
-        + "\"topic\":{\"type\":\"string\",\"description\":\"Card id or path such as svg/framed-figure; names and aliases work, case does not matter.\"},"
+        + "\"topic\":{\"type\":\"string\",\"description\":\"Card id or path as listed by the index; names and aliases work, case does not matter.\"},"
         + "\"example\":{\"type\":\"string\",\"description\":\"Example name, or card-id#name when several cards have an example of that name. With topic, only that card and the cards below it are searched.\"},"
-        + "\"query\":{\"type\":\"string\",\"description\":\"Words to search for in titles, summaries, tags, aliases, and ids.\"},"
+        + "\"query\":{\"type\":\"string\",\"description\":\"Words to search the cards for.\"},"
         + "\"source\":{\"type\":\"string\",\"description\":\"Restrict the index or the search to one source (library) name.\"},"
         + "\"tag\":{\"type\":\"string\",\"description\":\"Restrict the index or the search to cards with this tag.\"},"
         + "\"maxResults\":{\"type\":\"integer\",\"minimum\":1,\"maximum\":20,\"description\":\"The most search results to return.\"}"
@@ -132,11 +132,10 @@ public sealed partial class HelpAgentTool
     ///     <c>example</c> (an example name, or <c>card-id#name</c>), <c>query</c> (words to search for), <c>source</c>
     ///     and <c>tag</c> (filters for the index and the search), and the integer <c>maxResults</c> (1 to 20), with
     ///     <c>additionalProperties</c> false. Register it as the parameter schema of the tool with your agent
-    ///     framework; the text is a constant, the same for every catalog. Its descriptions are generic: the example id
-    ///     <c>svg/framed-figure</c> in the description of <c>topic</c> is a placeholder that shows the shape of an id,
-    ///     not a card of your catalog. <c>topic</c> takes the global id of a card (with the mount in front when the
-    ///     source was added with <c>AddMountedSource</c>), and <c>source</c> takes the declared name of a source (the
-    ///     <c>name</c> of its <c>_source.md</c>), not its mount.
+    ///     framework; the text is a constant, the same for every catalog, and its descriptions are generic: they name no
+    ///     card, so the schema fits every catalog and a host can cache it and compare it. <c>topic</c> takes the global
+    ///     id of a card (with the mount in front when the source was added with <c>AddMountedSource</c>), and
+    ///     <c>source</c> takes the declared name of a source (the <c>name</c> of its <c>_source.md</c>), not its mount.
     /// </remarks>
     public string ParametersSchema { get; } = Schema;
 

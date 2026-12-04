@@ -13,8 +13,9 @@ sections:
             requirements:
               - id: HelpCards-Integration-HelpAgentTool-Schema
                 title: >-
-                  The tool shall give the JSON schema of its arguments as the one-line text of the contract, with the
-                  properties topic, example, query, source, tag, and maxResults and no additional property.
+                  The tool shall give the JSON schema of its arguments as the one-line text of the contract, the same
+                  for every catalog, with generic descriptions that name no card, with the properties topic, example,
+                  query, source, tag, and maxResults and no additional property.
                 justification: |
                   A host registers the schema with its agent framework, so the text must not drift.
                 tests:

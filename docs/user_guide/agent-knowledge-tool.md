@@ -40,7 +40,8 @@ An option outside its range is an `ArgumentException` when the tool is created.
 ## The Parameter Schema
 
 `tool.ParametersSchema` is a JSON Schema for the arguments. It is always the same text for the same version of the
-library. It is written here in a readable form; the property returns it on one line without white space:
+library, the same for every catalog, and its descriptions name no card of any catalog, so a host can cache it and
+compare it. It is written here in a readable form; the property returns it on one line without white space:
 
 ```json
 {
@@ -48,7 +49,7 @@ library. It is written here in a readable form; the property returns it on one l
   "properties": {
     "topic": {
       "type": "string",
-      "description": "Card id or path such as svg/framed-figure; names and aliases work, case does not matter."
+      "description": "Card id or path as listed by the index; names and aliases work, case does not matter."
     },
     "example": {
       "type": "string",
@@ -56,7 +57,7 @@ library. It is written here in a readable form; the property returns it on one l
     },
     "query": {
       "type": "string",
-      "description": "Words to search for in titles, summaries, tags, aliases, and ids."
+      "description": "Words to search the cards for."
     },
     "source": {
       "type": "string",
@@ -100,7 +101,7 @@ of leading and trailing white space. A number for `maxResults` must be written a
 
 | Input | Answer |
 | --- | --- |
-| Not valid JSON | `The arguments are not valid JSON ({reason}). Send an object such as {"topic":"svg"}.` |
+| Not valid JSON | `The arguments are not valid JSON ({reason}).` and the objects `{}` and `{"query":"words to find"}` |
 | JSON that is not an object | `The arguments must be a JSON object.` |
 | An unknown property | `Unknown argument 'x'. Valid arguments: topic, example, query, source, tag, maxResults.` |
 | A property of the wrong type | `The argument 'topic' must be a string.` or the same for an integer 1 to 20 |
