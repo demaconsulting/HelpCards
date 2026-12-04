@@ -36,10 +36,10 @@ internal static partial class WidthAudit
     private const int CodeIndent = 4;
 
     /// <summary>
-    ///     Matches the line that opens or closes a fenced code block, with any indentation.
+    ///     Matches a fence line of a code block, with any indentation: the fence and the text after it.
     /// </summary>
     /// <returns>The pattern.</returns>
-    [GeneratedRegex(@"^\s*(`{3,}|~{3,})", RegexOptions.CultureInvariant, 1000)]
+    [GeneratedRegex(@"^\s*(?<fence>`{3,}|~{3,})(?<rest>.*)$", RegexOptions.CultureInvariant, 1000)]
     private static partial Regex FencePattern();
 
     /// <summary>
@@ -101,18 +101,22 @@ internal static partial class WidthAudit
     public static IReadOnlyList<string> FindOverflows(string text, int width, IReadOnlyList<string> commands)
     {
         var overflows = new List<string>();
-        var inFence = false;
+        string? openFence = null;
         var inIndentedCode = false;
         var previousBlank = true;
         foreach (var line in text.Replace("\r\n", "\n", StringComparison.Ordinal).Split('\n'))
         {
-            // Fenced code is copied as written, so its lines and the fence lines are exempt
-            if (FencePattern().IsMatch(line))
+            // Fenced code is copied as written, so its lines and the fence lines are exempt; as in Markdown, only a
+            // fence of the same character, at least as long as the opening one and with nothing after it, closes it
+            var fence = FencePattern().Match(line);
+            if (fence.Success && IsFenceTransition(fence, openFence))
             {
-                inFence = !inFence;
+                openFence = openFence is null ? fence.Groups["fence"].Value : null;
                 previousBlank = false;
                 continue;
             }
+
+            var inFence = openFence is not null;
 
             // An indented code block starts after a blank line and lasts until a line that is not indented enough
             var indent = line.Length - line.TrimStart(' ').Length;
@@ -128,6 +132,25 @@ internal static partial class WidthAudit
         }
 
         return overflows;
+    }
+
+    /// <summary>
+    ///     Determines whether a fence line opens a code block, or closes the open one.
+    /// </summary>
+    /// <param name="fence">The match of <see cref="FencePattern"/>.</param>
+    /// <param name="openFence">The fence that opened the open code block, or <see langword="null"/> outside one.</param>
+    /// <returns><see langword="true"/> when the line opens or closes a block; otherwise it is a line of code.</returns>
+    private static bool IsFenceTransition(Match fence, string? openFence)
+    {
+        var marker = fence.Groups["fence"].Value;
+        if (openFence is null)
+        {
+            return true;
+        }
+
+        return marker[0] == openFence[0]
+            && marker.Length >= openFence.Length
+            && fence.Groups["rest"].Value.Trim().Length == 0;
     }
 
     /// <summary>

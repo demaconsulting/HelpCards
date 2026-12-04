@@ -78,4 +78,24 @@ public partial class PresentationTests
         // Assert: only the last line, a paragraph of three words, could have been wrapped
         Assert.Equal(["[30] 123456789 123456789 1234567890"], overflows);
     }
+
+    /// <summary>
+    ///     Proves that the width audit closes a fenced code block only at a fence of the same character that is at
+    ///     least as long as the opening one and has nothing after it, as Markdown does.
+    /// </summary>
+    [Fact]
+    public void Presentation_WidthAudit_MismatchedFences_StayInsideTheCodeBlock()
+    {
+        // Arrange: each wide line is 30 columns at a width of 20; the inner fences are code, the last line is prose
+        const string text =
+            "````\n~~~\n123456789 123456789 123456789\n```\n123456789 123456789 123456789\n``` text\n"
+            + "123456789 123456789 123456789\n````\n"
+            + "123456789 123456789 1234567890\n";
+
+        // Act
+        var overflows = WidthAudit.FindOverflows(text, 20, []);
+
+        // Assert: only the paragraph after the real closing fence could have been wrapped
+        Assert.Equal(["[30] 123456789 123456789 1234567890"], overflows);
+    }
 }
