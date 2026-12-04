@@ -11,11 +11,15 @@ plain text that is also valid Markdown, with a message for every miss that says 
 
 A dispatcher holds the catalog and the options of the tool, and nothing else, so any number of calls may run at the same
 time. The class is partial: `AgentDispatcher.cs` holds the choice of the answer and the index;
-`AgentDispatcher.Lookup.cs` holds the lookups of topics, examples, and search results.
+`AgentDispatcher.Lookup.cs` holds the lookups of topics, examples, and search results. Every answer is an `AgentReply`
+(`AgentReply.cs`), an internal value with the full text and its `HelpAgentErrorKind`: `None` for the index, a card, an
+example, and search results (a search without results included), `NotFound` for a topic, example, source, or tag that
+names nothing, and `Ambiguous` for a local id or an example name that matches several.
 
 #### Key Methods
 
-- **`Answer(arguments)`** applies the first rule that fits: an example, else a topic, else a query, else the index.
+- **`Answer(arguments)`** applies the first rule that fits: an example, else a topic, else a query, else the index, and
+  returns the `AgentReply`.
 - **`IgnoredNotice(arguments)`** (static) gives the line `Ignored 'query' because '{argument}' was given.` when a query
   was given together with an example or a topic, and none otherwise. The tool appends it after it cuts the answer, so a
   long answer cannot cut it away. Of the other arguments, `source` and `tag` are silently not used when a topic or an

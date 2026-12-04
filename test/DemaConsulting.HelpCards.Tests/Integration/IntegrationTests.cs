@@ -315,6 +315,35 @@ public class IntegrationTests
     }
 
     /// <summary>
+    ///     Proves that the structured result of every kind of call says whether and why it failed, with the same text
+    ///     as the plain answer.
+    /// </summary>
+    [Fact]
+    public void Integration_Agent_Result_ClassifiesEveryKindOfAnswer()
+    {
+        // Arrange
+        var catalog = HelpCatalog.Create(builder => builder
+            .AddMountedSource(CatalogBuilding.LibA())
+            .AddMountedSource(CatalogBuilding.LibB()));
+        var tool = HelpAgentTool.Create(catalog);
+        var calls = new (string Json, HelpAgentErrorKind Kind)[]
+        {
+            ("{}", HelpAgentErrorKind.None),
+            ("{\"query\":\"qqq\"}", HelpAgentErrorKind.None),
+            ("{\"x\":1}", HelpAgentErrorKind.InvalidArguments),
+            ("{\"topic\":\"nope\"}", HelpAgentErrorKind.NotFound),
+            ("{\"source\":\"nope\"}", HelpAgentErrorKind.NotFound),
+        };
+
+        // Act
+        var results = calls.Select(call => tool.InvokeResult(call.Json)).ToList();
+
+        // Assert
+        Assert.Equal(calls.Select(call => call.Kind), results.Select(result => result.ErrorKind));
+        Assert.Equal(calls.Select(call => tool.Invoke(call.Json)), results.Select(result => result.Text));
+    }
+
+    /// <summary>
     ///     Proves that the answers are restricted by source and that a card, example, source, or tag that does not exist
     ///     is answered with the closest name or the valid names, and that one example is printed as exactly its content.
     /// </summary>

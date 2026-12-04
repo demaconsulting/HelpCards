@@ -4,12 +4,13 @@ package HelpCards_AgentDispatcher {
     private import HelpCards_SearchIndex::*;
 
     part def AgentDispatcher {
-        doc /* Answers one call of the knowledge tool from checked arguments: an example, else a topic, else a query, else the index, with a line that names an ignored query. A topic is a card in Markdown with the content of its examples; an example is a description line and a fenced block; a query lists the best cards; every miss says what to send instead, with suggestions or the valid names. The class is partial: the choice of the answer and the index, and the lookups. */
+        doc /* Answers one call of the knowledge tool from checked arguments: an example, else a topic, else a query, else the index, with a line that names an ignored query. A topic is a card in Markdown with the content of its examples; an example is a description line and a fenced block; a query lists the best cards; every miss says what to send instead, with suggestions or the valid names. Every reply carries its kind: an answer, a name that matches nothing, or a name that matches several. The class is partial: the choice of the answer and the index, and the lookups. Supporting type: AgentReply. */
 
         metadata info : SoftwareInfo {
             sourceFiles = (
                 "src/DemaConsulting.HelpCards/Integration/AgentDispatcher.cs",
-                "src/DemaConsulting.HelpCards/Integration/AgentDispatcher.Lookup.cs"
+                "src/DemaConsulting.HelpCards/Integration/AgentDispatcher.Lookup.cs",
+                "src/DemaConsulting.HelpCards/Integration/AgentReply.cs"
             );
             testFiles = (
                 "test/DemaConsulting.HelpCards.Tests/Integration/AgentDispatcherTests.cs",

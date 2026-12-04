@@ -25,3 +25,6 @@ All tests in `AgentDispatcherTests.cs` pass; every miss says what to send instea
 - **Query**: the best cards, the limits of the call and of the options, restriction by source and tag, and no match.
 - **Conflicts**: a query that is ignored because of a topic, an example, or both.
 - **Errors**: wrong arguments answered through the tool.
+- **Kinds**: the index, a card, an example, and searches with and without results are answers; an unknown topic,
+  example, source, or tag (also a topic that limits an example) is not found; an ambiguous local id and an example name
+  of several cards are ambiguous.

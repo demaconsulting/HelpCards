@@ -1135,7 +1135,9 @@ public class HelpCardsTests
             "DemaConsulting.HelpCards.Catalog.HelpSeverity: Error, Info, Warning",
             "DemaConsulting.HelpCards.Catalog.HelpSourceInfo: Language, Mount, Name, Schema, Summary, Title",
             "DemaConsulting.HelpCards.Composition.HelpCatalogBuilder: AddMountedSource, AddSource, Culture, ExpectedRoots, TagVocabulary, ToolName, ToolVersion",
-            "DemaConsulting.HelpCards.Integration.HelpAgentTool: Create, Description, Invoke, Name, ParametersSchema",
+            "DemaConsulting.HelpCards.Integration.HelpAgentErrorKind: Ambiguous, InternalError, InvalidArguments, None, NotFound",
+            "DemaConsulting.HelpCards.Integration.HelpAgentResult: ErrorKind, IsError, Text",
+            "DemaConsulting.HelpCards.Integration.HelpAgentTool: Create, Description, Invoke, InvokeResult, Name, ParametersSchema",
             "DemaConsulting.HelpCards.Integration.HelpAgentToolOptions: .ctor, Description, IndexDepth, MaxOutputChars, MaxResults, Name, ToolName",
             "DemaConsulting.HelpCards.Integration.HelpCli: Create, Footer, Run, TryRun",
             "DemaConsulting.HelpCards.Integration.HelpCliAnswer: .ctor, ExitCode, Text",
@@ -1838,6 +1840,30 @@ public class HelpCardsTests
             "{\"type\":\"object\",\"properties\":{\"topic\":{\"type\":\"string\",\"description\":\"Card id or path as listed by the index; names and aliases work, case does not matter.\"},\"example\":{\"type\":\"string\",\"description\":\"Example name, or card-id#name when several cards have an example of that name. With topic, only that card and the cards below it are searched.\"},\"query\":{\"type\":\"string\",\"description\":\"Words to search the cards for.\"},\"source\":{\"type\":\"string\",\"description\":\"Restrict the index or the search to one source (library) name.\"},\"tag\":{\"type\":\"string\",\"description\":\"Restrict the index or the search to cards with this tag.\"},\"maxResults\":{\"type\":\"integer\",\"minimum\":1,\"maximum\":20,\"description\":\"The most search results to return.\"}},\"additionalProperties\":false}",
             schema);
         Assert.StartsWith("Unknown argument 'x'.", tool.Invoke("{\"x\":1}"), StringComparison.Ordinal);
+    }
+
+    /// <summary>
+    ///     Proves that the knowledge tool tells a host whether and why a call failed, so the host can refuse a mistake of
+    ///     the model and still give it the text that says what to send instead.
+    /// </summary>
+    [Fact]
+    public void HelpCards_AgentTool_Result_TellsTheHostWhetherAndWhyACallFailed()
+    {
+        // Arrange
+        var tool = HelpAgentTool.Create(MountedLibraries());
+
+        // Act
+        var answer = tool.InvokeResult("{\"topic\":\"lib-a\"}");
+        var noHits = tool.InvokeResult("{\"query\":\"qqq\"}");
+        var invalid = tool.InvokeResult("{\"maxResults\":99}");
+        var missing = tool.InvokeResult("{\"topic\":\"nope\"}");
+
+        // Assert
+        Assert.Equal((false, HelpAgentErrorKind.None), (answer.IsError, answer.ErrorKind));
+        Assert.Equal((false, HelpAgentErrorKind.None), (noHits.IsError, noHits.ErrorKind));
+        Assert.Equal((true, HelpAgentErrorKind.InvalidArguments), (invalid.IsError, invalid.ErrorKind));
+        Assert.Equal((true, HelpAgentErrorKind.NotFound), (missing.IsError, missing.ErrorKind));
+        Assert.Equal(tool.Invoke("{\"topic\":\"nope\"}"), missing.Text);
     }
 
     /// <summary>

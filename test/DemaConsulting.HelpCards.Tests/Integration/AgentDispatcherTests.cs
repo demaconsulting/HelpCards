@@ -410,6 +410,49 @@ public class AgentDispatcherTests
     }
 
     /// <summary>
+    ///     Proves that the dispatcher gives every reply its kind: answers and empty searches are none, names that match
+    ///     nothing are not found, and names that match several are ambiguous.
+    /// </summary>
+    [Fact]
+    public void AgentDispatcher_Answer_Failures_AreClassifiedByKind()
+    {
+        // Arrange
+        var options = new HelpAgentToolOptions();
+        var mounts = new AgentDispatcher(TwoMounts(), options);
+        var simple = new AgentDispatcher(CatalogBuilding.Simple(), options);
+        static AgentArguments Args(string? topic = null, string? example = null, string? query = null, string? source = null, string? tag = null) =>
+            new(topic, example, query, source, tag, null);
+
+        // Act
+        var kinds = new[]
+        {
+            simple.Answer(Args()).Kind,
+            simple.Answer(Args(topic: "guide")).Kind,
+            simple.Answer(Args(example: "run")).Kind,
+            simple.Answer(Args(query: "setup")).Kind,
+            simple.Answer(Args(query: "qqq")).Kind,
+            simple.Answer(Args(topic: "nothing")).Kind,
+            simple.Answer(Args(example: "nothing")).Kind,
+            simple.Answer(Args(source: "nothing")).Kind,
+            simple.Answer(Args(query: "setup", tag: "nothing")).Kind,
+            simple.Answer(Args(topic: "nothing", example: "run")).Kind,
+            mounts.Answer(Args(topic: "x")).Kind,
+            mounts.Answer(Args(example: "go")).Kind,
+        };
+
+        // Assert
+        Assert.Equal(
+            new[]
+            {
+                HelpAgentErrorKind.None, HelpAgentErrorKind.None, HelpAgentErrorKind.None, HelpAgentErrorKind.None,
+                HelpAgentErrorKind.None, HelpAgentErrorKind.NotFound, HelpAgentErrorKind.NotFound,
+                HelpAgentErrorKind.NotFound, HelpAgentErrorKind.NotFound, HelpAgentErrorKind.NotFound,
+                HelpAgentErrorKind.Ambiguous, HelpAgentErrorKind.Ambiguous,
+            },
+            kinds);
+    }
+
+    /// <summary>
     ///     Proves that argument errors are answered as the table says, through the whole tool.
     /// </summary>
     [Fact]

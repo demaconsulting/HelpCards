@@ -14,7 +14,8 @@ namespace DemaConsulting.HelpCards.Integration;
 ///     <para>
 ///         The tool is independent of any agent framework. A host registers <see cref="Name"/>, <see cref="Description"/>,
 ///         and <see cref="ParametersSchema"/> with its framework and passes the JSON arguments of each call to
-///         <see cref="Invoke"/>. The tool is created with <see cref="Create"/>.
+///         <see cref="Invoke"/>, which returns text, or to <see cref="InvokeResult"/>, which also says whether and why the
+///         call failed. The tool is created with <see cref="Create"/>.
 ///     </para>
 ///     <para>
 ///         One tool serves the whole catalog; a catalog that combines several libraries is still one tool, and its
@@ -76,9 +77,9 @@ public sealed partial class HelpAgentTool
     private const string TruncationFormat = "\n\n[Truncated: {0} characters omitted. Ask for a narrower topic or an example.]";
 
     /// <summary>
-    ///     Answers a call from checked arguments.
+    ///     Answers a call from checked arguments with the full text and its kind.
     /// </summary>
-    private readonly Func<AgentArguments, string> _answer;
+    private readonly Func<AgentArguments, AgentReply> _answer;
 
     /// <summary>
     ///     Gives the line that is appended after a cut answer, or <see langword="null"/> for none.
@@ -95,7 +96,7 @@ public sealed partial class HelpAgentTool
     /// </summary>
     /// <param name="name">The name of the tool.</param>
     /// <param name="description">The description for the agent.</param>
-    /// <param name="answer">Answers a call from checked arguments; the dispatcher of the catalog.</param>
+    /// <param name="answer">Answers a call from checked arguments with the text and its kind; the dispatcher of the catalog.</param>
     /// <param name="maxOutputChars">The most characters of an answer before it is cut.</param>
     /// <param name="notice">
     ///     Gives a line that must follow the answer even when the answer is cut, or <see langword="null"/> for none.
@@ -103,7 +104,7 @@ public sealed partial class HelpAgentTool
     internal HelpAgentTool(
         string name,
         string description,
-        Func<AgentArguments, string> answer,
+        Func<AgentArguments, AgentReply> answer,
         int maxOutputChars,
         Func<AgentArguments, string?>? notice = null)
     {
@@ -285,22 +286,63 @@ public sealed partial class HelpAgentTool
     /// </code>
     /// </example>
     /// <param name="argumentsJson">The arguments as JSON text, or <see langword="null"/> for none.</param>
-    /// <returns>The answer; never <see langword="null"/>.</returns>
+    /// <returns>The answer; never <see langword="null"/>. It is the <see cref="HelpAgentResult.Text"/> of <see cref="InvokeResult"/>.</returns>
     public string Invoke(string? argumentsJson)
+    {
+        // One behavior: the text is the text of the structured result
+        return InvokeResult(argumentsJson).Text;
+    }
+
+    /// <summary>
+    ///     Answers one call of the tool with the text and whether, and why, the call failed.
+    /// </summary>
+    /// <remarks>
+    ///     <para>
+    ///         The text is exactly what <see cref="Invoke"/> returns for the same arguments; the remarks of
+    ///         <see cref="Invoke"/> describe it. The method has the same boundary: it never throws for bad input or a
+    ///         defective catalog, and does not catch out-of-memory, cancellation, or stack overflow conditions.
+    ///     </para>
+    ///     <para>
+    ///         Use it with an agent framework that has a way to report a refused or failed call, so the model sees the
+    ///         difference between an answer and a mistake: arguments that cannot be used are
+    ///         <see cref="HelpAgentErrorKind.InvalidArguments"/>, a name that matches nothing is
+    ///         <see cref="HelpAgentErrorKind.NotFound"/>, a name that matches several is
+    ///         <see cref="HelpAgentErrorKind.Ambiguous"/>, and a catalog that could not answer is
+    ///         <see cref="HelpAgentErrorKind.InternalError"/>. A search that finds nothing is an answer
+    ///         (<see cref="HelpAgentErrorKind.None"/>).
+    ///     </para>
+    /// </remarks>
+    /// <example>
+    ///     A host that refuses the mistakes of the model and reports the failures of the tool:
+    ///     <code language="csharp">
+    /// HelpAgentResult result = tool.InvokeResult(argumentsJson);
+    /// string reply = result.ErrorKind switch
+    /// {
+    ///     HelpAgentErrorKind.None => result.Text,
+    ///     HelpAgentErrorKind.InternalError => throw new InvalidOperationException(result.Text),
+    ///     _ => $"Refused: {result.Text}",
+    /// };
+    /// </code>
+    /// </example>
+    /// <param name="argumentsJson">The arguments as JSON text, or <see langword="null"/> for none.</param>
+    /// <returns>The result; never <see langword="null"/>.</returns>
+    public HelpAgentResult InvokeResult(string? argumentsJson)
     {
         try
         {
+            // Arguments that cannot be used are a mistake of the caller, answered with what to send instead
             var read = AgentArgumentReader.Read(argumentsJson);
             if (read.Arguments is not { } arguments)
             {
-                return Truncate(read.Error!, _maxOutputChars);
+                return new HelpAgentResult(Truncate(read.Error!, _maxOutputChars), HelpAgentErrorKind.InvalidArguments);
             }
 
             // The notice is appended after the cut, so a long answer cannot cut it away; its room is reserved
+            var reply = _answer(arguments);
             var notice = _notice?.Invoke(arguments);
             var limit = notice is null ? _maxOutputChars : Math.Max(1, _maxOutputChars - notice.Length - 1);
-            var answer = Truncate(_answer(arguments), limit);
-            return notice is null ? answer : $"{answer}\n{notice}";
+            var answer = Truncate(reply.Text, limit);
+            return new HelpAgentResult(notice is null ? answer : $"{answer}\n{notice}", reply.Kind);
         }
         catch (Exception exception) when (exception is HelpCatalogException
             or ArgumentException
@@ -310,7 +352,7 @@ public sealed partial class HelpAgentTool
             or JsonException)
         {
             // The message of the exception is left out: it could hold text that the agent sent or a path
-            return $"The help tool could not answer ({exception.GetType().Name}).";
+            return new HelpAgentResult($"The help tool could not answer ({exception.GetType().Name}).", HelpAgentErrorKind.InternalError);
         }
     }
 

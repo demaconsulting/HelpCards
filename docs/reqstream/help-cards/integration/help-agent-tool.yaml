@@ -74,6 +74,17 @@ sections:
                   - HelpAgentTool_Invoke_NonRecoverableExceptions_Propagate
                   - HelpAgentTool_Invoke_HostileText_NeverThrows
 
+              - id: HelpCards-Integration-HelpAgentTool-Result
+                title: >-
+                  The tool shall answer every call also as a result that holds the text of the plain answer, the kind
+                  of the answer, and whether the call failed, with invalid arguments for arguments the reader rejects,
+                  the kind of the dispatcher for an answer or a miss, and an internal error for a recoverable exception.
+                justification: |
+                  A host must tell an answer from a mistake of the model or a failure of the tool without parsing text.
+                tests:
+                  - HelpAgentTool_InvokeResult_Kinds_ComeFromTheReaderDispatcherAndBoundary
+                  - HelpAgentTool_InvokeResult_Text_EqualsInvoke
+
               - id: HelpCards-Integration-HelpAgentTool-NoIo
                 title: >-
                   The tool shall read no file when it is called, and give the same answers to the same arguments

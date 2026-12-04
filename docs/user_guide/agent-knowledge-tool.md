@@ -19,7 +19,8 @@ HelpAgentTool tool = HelpAgentTool.Create(catalog, new HelpAgentToolOptions
 
 // With the agent framework of your choice:
 //   register tool.Name, tool.Description, and tool.ParametersSchema,
-//   and answer each call with tool.Invoke(argumentsJson).
+//   and answer each call with tool.Invoke(argumentsJson), or with tool.InvokeResult(argumentsJson)
+//   when the framework can report a refused or failed call.
 string answer = tool.Invoke("""{"topic":"getting-started"}""");
 ```
 
@@ -126,11 +127,55 @@ If an answer is longer than `MaxOutputChars`, the tool cuts it after the last co
 The agent can then ask for a child card or for one example, which is the way the tool teaches progressive disclosure.
 The line that reports an ignored `query` is appended after the cut, so a long answer never hides it.
 
+## Structured Results
+
+`Invoke` returns text, which is all that most agent frameworks need. `InvokeResult` returns a `HelpAgentResult` with the
+same `Text`, an `ErrorKind`, and `IsError`, for frameworks that report a refused or failed call differently from an
+answer:
+
+| `ErrorKind` | When | What a host does |
+| --- | --- | --- |
+| `None` | An answer: index, card, example, or search results (also none found) | Return the text |
+| `InvalidArguments` | Not JSON, not an object, an unknown property, a wrong type or range | Refuse with the text |
+| `NotFound` | A topic, example, source, or tag names nothing; the text suggests | Refuse with the text |
+| `Ambiguous` | A local id or an example name matches several; the text lists them | Refuse with the text |
+| `InternalError` | The catalog could not answer; the text names the exception type | Report a tool failure |
+
+The model can correct the three middle kinds from the text, so a host refuses the call and passes the text on. A later
+minor release may add kinds: treat a kind you do not know as an error, and rely on `IsError` to tell an answer from a
+failure. A sketch for a framework with a refusal result and for an `AIFunction` of `Microsoft.Extensions.AI` (HelpCards
+references neither):
+
+```csharp
+HelpAgentResult result = tool.InvokeResult(argumentsJson);
+
+// A framework with a refusal result, such as ToolResult.Denied
+ToolResult reply = result.ErrorKind switch
+{
+    HelpAgentErrorKind.None => ToolResult.Success(result.Text),
+    HelpAgentErrorKind.InternalError => ToolResult.Failure(result.Text),
+    _ => ToolResult.Denied(result.Text),
+};
+
+// Microsoft.Extensions.AI: a function result that the model reads, an exception for a failure of the tool
+AIFunction function = AIFunctionFactory.Create(
+    (string arguments) =>
+    {
+        HelpAgentResult answer = tool.InvokeResult(arguments);
+        return answer.ErrorKind == HelpAgentErrorKind.InternalError
+            ? throw new InvalidOperationException(answer.Text)
+            : answer.Text;
+    },
+    tool.Name,
+    tool.Description);
+```
+
 ## Failure Boundary and Security
 
 `Invoke` catches the exceptions that a defective catalog or bad input can cause, `HelpCatalogException`,
 `ArgumentException`, `InvalidOperationException`, `KeyNotFoundException`, `FormatException`, and `JsonException`, and
-answers `The help tool could not answer ({ExceptionTypeName}).` without the text of the exception. It does not catch
+answers `The help tool could not answer ({ExceptionTypeName}).` without the text of the exception (the kind
+`InternalError`). It does not catch
 fatal conditions such as running out of memory or a canceled operation.
 
 The arguments of an agent are untrusted input. The tool never uses them as a file name or a path: after the catalog is

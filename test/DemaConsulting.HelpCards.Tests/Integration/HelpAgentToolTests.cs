@@ -168,7 +168,7 @@ public class HelpAgentToolTests
     public void HelpAgentTool_Invoke_LongSingleLine_IsCutAtTheLimitWithoutSplittingAPair()
     {
         // Arrange: the answer is one long line of characters outside the basic plane
-        var tool = new HelpAgentTool("help", "d", _ => new string('a', 999) + "\U0001F600" + new string('b', 100), 1000);
+        var tool = new HelpAgentTool("help", "d", _ => Found(new string('a', 999) + "\U0001F600" + new string('b', 100)), 1000);
 
         // Act
         var cut = tool.Invoke(null);
@@ -205,6 +205,72 @@ public class HelpAgentToolTests
             var tool = new HelpAgentTool("help", "d", _ => throw exception, 1000);
             Assert.Equal($"The help tool could not answer ({exception.GetType().Name}).", tool.Invoke("{}"));
         }
+    }
+
+    /// <summary>
+    ///     Proves that every result carries the kind of its answer: the reader gives invalid arguments, the dispatcher
+    ///     gives answers and misses, and the boundary gives internal errors, and that the text is the text of Invoke.
+    /// </summary>
+    [Fact]
+    public void HelpAgentTool_InvokeResult_Kinds_ComeFromTheReaderDispatcherAndBoundary()
+    {
+        // Arrange
+        var tool = HelpAgentTool.Create(CatalogBuilding.Simple());
+        var ambiguous = new HelpAgentTool("help", "d", _ => new AgentReply("Choose.", HelpAgentErrorKind.Ambiguous), 1000);
+        var failing = new HelpAgentTool("help", "d", _ => throw new KeyNotFoundException("secret text"), 1000);
+
+        // Act
+        var invalid = tool.InvokeResult("{");
+        var unknown = tool.InvokeResult("{\"topic\":\"nothing\"}");
+        var card = tool.InvokeResult("{\"topic\":\"guide\"}");
+        var empty = tool.InvokeResult("{\"query\":\"qqq\"}");
+        var passed = ambiguous.InvokeResult(null);
+        var internalError = failing.InvokeResult(null);
+
+        // Assert
+        Assert.Equal(HelpAgentErrorKind.InvalidArguments, invalid.ErrorKind);
+        Assert.Equal(HelpAgentErrorKind.NotFound, unknown.ErrorKind);
+        Assert.Equal(HelpAgentErrorKind.None, card.ErrorKind);
+        Assert.Equal(HelpAgentErrorKind.None, empty.ErrorKind);
+        Assert.Equal((HelpAgentErrorKind.Ambiguous, "Choose."), (passed.ErrorKind, passed.Text));
+        Assert.Equal((HelpAgentErrorKind.InternalError, "The help tool could not answer (KeyNotFoundException)."), (internalError.ErrorKind, internalError.Text));
+        Assert.True(invalid.IsError && unknown.IsError && passed.IsError && internalError.IsError);
+        Assert.False(card.IsError || empty.IsError);
+    }
+
+    /// <summary>
+    ///     Proves that the text of the structured result is exactly the answer of Invoke for every kind of call.
+    /// </summary>
+    [Theory]
+    [InlineData(null)]
+    [InlineData("{")]
+    [InlineData("[1]")]
+    [InlineData("{\"topic\":\"guide\",\"query\":\"usage\"}")]
+    [InlineData("{\"example\":\"run\"}")]
+    [InlineData("{\"example\":\"nope\"}")]
+    [InlineData("{\"query\":\"setup\"}")]
+    [InlineData("{\"source\":\"nope\"}")]
+    public void HelpAgentTool_InvokeResult_Text_EqualsInvoke(string? json)
+    {
+        // Arrange
+        var tool = HelpAgentTool.Create(CatalogBuilding.Simple());
+
+        // Act
+        var result = tool.InvokeResult(json);
+
+        // Assert
+        Assert.Equal(tool.Invoke(json), result.Text);
+        Assert.Equal(result.ErrorKind != HelpAgentErrorKind.None, result.IsError);
+    }
+
+    /// <summary>
+    ///     Creates the reply of an answer.
+    /// </summary>
+    /// <param name="text">The text of the answer.</param>
+    /// <returns>The reply.</returns>
+    private static AgentReply Found(string text)
+    {
+        return new AgentReply(text, HelpAgentErrorKind.None);
     }
 
     /// <summary>

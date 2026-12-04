@@ -657,3 +657,17 @@ sections:
           - HelpCards-Integration-AgentBudget
         tests:
           - HelpCards_AgentTool_BudgetAndBoundary_CutAnswersAndNeverThrowForBadInput
+
+      - id: HelpCards-AgentTool-Result
+        title: >-
+          The knowledge tool shall tell its host, for every call, whether the call failed and why: arguments that cannot
+          be used, a name that matches nothing, a name that matches several, or a catalog that could not answer, with
+          the same text as the plain answer.
+        tags: [system]
+        justification: |
+          Agent frameworks report a refused or failed call differently from an answer, so the model can tell a mistake
+          from knowledge; a host needs the kind of failure to use that channel.
+        children:
+          - HelpCards-Integration-AgentResult
+        tests:
+          - HelpCards_AgentTool_Result_TellsTheHostWhetherAndWhyACallFailed

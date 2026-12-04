@@ -53,3 +53,5 @@ wrong argument of the tool must be answered with text; and no answer may be long
 - **Budget**: a long card is cut at a line end with the notice of the omitted characters; using the tool reads no file
   after the catalog is created and hostile text never makes it throw. The exceptions of the tool boundary and the
   pass-through of unrecoverable ones are verified at the unit level (`HelpAgentTool`).
+- **Structured result**: over two mounted libraries, the index and a search without results are answers, an unknown
+  property is invalid arguments, an unknown topic and source are not found, and each text equals the plain answer.

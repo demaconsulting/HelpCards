@@ -72,6 +72,16 @@ sections:
                 tests:
                   - AgentDispatcher_Answer_Conflicts_NameTheIgnoredQuery
 
+              - id: HelpCards-Integration-AgentDispatcher-ErrorKinds
+                title: >-
+                  The dispatcher shall give every reply a kind: an answer for the index, a card, an example, and search
+                  results (also when a search finds nothing), not found for a topic, example, source, or tag that names
+                  nothing, and ambiguous for a local id or an example name that matches several.
+                justification: |
+                  The tool reports the kind to its host, and only the dispatcher knows why it could not answer.
+                tests:
+                  - AgentDispatcher_Answer_Failures_AreClassifiedByKind
+
               - id: HelpCards-Integration-AgentDispatcher-Errors
                 title: >-
                   The dispatcher shall answer wrong arguments, unknown names, and empty results through the tool as

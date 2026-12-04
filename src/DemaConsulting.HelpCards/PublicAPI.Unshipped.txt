@@ -125,9 +125,22 @@ DemaConsulting.HelpCards.Composition.HelpCatalogBuilder.ExpectedRoots(System.Col
 DemaConsulting.HelpCards.Composition.HelpCatalogBuilder.TagVocabulary(System.Collections.Generic.IEnumerable<string!>! allowed, System.Collections.Generic.IEnumerable<string!>? requireOneOf = null) -> DemaConsulting.HelpCards.Composition.HelpCatalogBuilder!
 DemaConsulting.HelpCards.Composition.HelpCatalogBuilder.ToolName(string! name) -> DemaConsulting.HelpCards.Composition.HelpCatalogBuilder!
 DemaConsulting.HelpCards.Composition.HelpCatalogBuilder.ToolVersion(string! version) -> DemaConsulting.HelpCards.Composition.HelpCatalogBuilder!
+DemaConsulting.HelpCards.Integration.HelpAgentErrorKind
+DemaConsulting.HelpCards.Integration.HelpAgentErrorKind.Ambiguous = 3 -> DemaConsulting.HelpCards.Integration.HelpAgentErrorKind
+DemaConsulting.HelpCards.Integration.HelpAgentErrorKind.InternalError = 4 -> DemaConsulting.HelpCards.Integration.HelpAgentErrorKind
+DemaConsulting.HelpCards.Integration.HelpAgentErrorKind.InvalidArguments = 1 -> DemaConsulting.HelpCards.Integration.HelpAgentErrorKind
+DemaConsulting.HelpCards.Integration.HelpAgentErrorKind.None = 0 -> DemaConsulting.HelpCards.Integration.HelpAgentErrorKind
+DemaConsulting.HelpCards.Integration.HelpAgentErrorKind.NotFound = 2 -> DemaConsulting.HelpCards.Integration.HelpAgentErrorKind
+DemaConsulting.HelpCards.Integration.HelpAgentResult
+DemaConsulting.HelpCards.Integration.HelpAgentResult.<Clone>$() -> DemaConsulting.HelpCards.Integration.HelpAgentResult!
+DemaConsulting.HelpCards.Integration.HelpAgentResult.Equals(DemaConsulting.HelpCards.Integration.HelpAgentResult? other) -> bool
+DemaConsulting.HelpCards.Integration.HelpAgentResult.ErrorKind.get -> DemaConsulting.HelpCards.Integration.HelpAgentErrorKind
+DemaConsulting.HelpCards.Integration.HelpAgentResult.IsError.get -> bool
+DemaConsulting.HelpCards.Integration.HelpAgentResult.Text.get -> string!
 DemaConsulting.HelpCards.Integration.HelpAgentTool
 DemaConsulting.HelpCards.Integration.HelpAgentTool.Description.get -> string!
 DemaConsulting.HelpCards.Integration.HelpAgentTool.Invoke(string? argumentsJson) -> string!
+DemaConsulting.HelpCards.Integration.HelpAgentTool.InvokeResult(string? argumentsJson) -> DemaConsulting.HelpCards.Integration.HelpAgentResult!
 DemaConsulting.HelpCards.Integration.HelpAgentTool.Name.get -> string!
 DemaConsulting.HelpCards.Integration.HelpAgentTool.ParametersSchema.get -> string!
 DemaConsulting.HelpCards.Integration.HelpAgentToolOptions
@@ -321,6 +334,9 @@ override DemaConsulting.HelpCards.Catalog.HelpSearchResult.ToString() -> string!
 override DemaConsulting.HelpCards.Catalog.HelpSourceInfo.Equals(object? obj) -> bool
 override DemaConsulting.HelpCards.Catalog.HelpSourceInfo.GetHashCode() -> int
 override DemaConsulting.HelpCards.Catalog.HelpSourceInfo.ToString() -> string!
+override DemaConsulting.HelpCards.Integration.HelpAgentResult.Equals(object? obj) -> bool
+override DemaConsulting.HelpCards.Integration.HelpAgentResult.GetHashCode() -> int
+override DemaConsulting.HelpCards.Integration.HelpAgentResult.ToString() -> string!
 override DemaConsulting.HelpCards.Integration.HelpCliAnswer.Equals(object? obj) -> bool
 override DemaConsulting.HelpCards.Integration.HelpCliAnswer.GetHashCode() -> int
 override DemaConsulting.HelpCards.Integration.HelpCliAnswer.ToString() -> string!
@@ -342,6 +358,8 @@ static DemaConsulting.HelpCards.Catalog.HelpSearchResult.operator !=(DemaConsult
 static DemaConsulting.HelpCards.Catalog.HelpSearchResult.operator ==(DemaConsulting.HelpCards.Catalog.HelpSearchResult? left, DemaConsulting.HelpCards.Catalog.HelpSearchResult? right) -> bool
 static DemaConsulting.HelpCards.Catalog.HelpSourceInfo.operator !=(DemaConsulting.HelpCards.Catalog.HelpSourceInfo? left, DemaConsulting.HelpCards.Catalog.HelpSourceInfo? right) -> bool
 static DemaConsulting.HelpCards.Catalog.HelpSourceInfo.operator ==(DemaConsulting.HelpCards.Catalog.HelpSourceInfo? left, DemaConsulting.HelpCards.Catalog.HelpSourceInfo? right) -> bool
+static DemaConsulting.HelpCards.Integration.HelpAgentResult.operator !=(DemaConsulting.HelpCards.Integration.HelpAgentResult? left, DemaConsulting.HelpCards.Integration.HelpAgentResult? right) -> bool
+static DemaConsulting.HelpCards.Integration.HelpAgentResult.operator ==(DemaConsulting.HelpCards.Integration.HelpAgentResult? left, DemaConsulting.HelpCards.Integration.HelpAgentResult? right) -> bool
 static DemaConsulting.HelpCards.Integration.HelpAgentTool.Create(DemaConsulting.HelpCards.Catalog.HelpCatalog! catalog, DemaConsulting.HelpCards.Integration.HelpAgentToolOptions? options = null) -> DemaConsulting.HelpCards.Integration.HelpAgentTool!
 static DemaConsulting.HelpCards.Integration.HelpCli.Create(DemaConsulting.HelpCards.Integration.HelpCliOptions! options) -> DemaConsulting.HelpCards.Integration.HelpCli!
 static DemaConsulting.HelpCards.Integration.HelpCliAnswer.operator !=(DemaConsulting.HelpCards.Integration.HelpCliAnswer? left, DemaConsulting.HelpCards.Integration.HelpCliAnswer? right) -> bool

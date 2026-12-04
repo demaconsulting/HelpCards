@@ -415,6 +415,14 @@ not an object, and values of the wrong type, asserting that every call is answer
 libraries for the index and a search restricted by\nsource and by tag, for an unknown source and tag, and for an example
 scoped by a topic, and asserts the cards that appear\nand the valid values that the answers name.
 
+### Agent Tool: Structured Result
+
+**Test**: `HelpCards_AgentTool_Result_TellsTheHostWhetherAndWhyACallFailed`
+
+Over the mounted libraries and the application, asks for a card, a search without results, a maximum out of range, and
+an unknown topic through the structured result, and asserts that the first two are answers and the others are invalid
+arguments and not found, with the same text as the plain answer.
+
 ### Platforms
 
 The platform requirements (operating systems and runtimes) are verified by the rendering scenario

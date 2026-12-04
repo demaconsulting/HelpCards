@@ -213,3 +213,16 @@ sections:
             tests:
               - Integration_Agent_Budget_CutsLongAnswersAtALineEnd
               - Integration_Agent_Use_ReadsNoFileAndNeverThrowsForHostileText
+
+          - id: HelpCards-Integration-AgentResult
+            title: >-
+              The subsystem shall give, with the text of every call of the tool, its kind: an answer (a search without
+              results included), invalid arguments, a name that matches nothing, a name that matches several, or an
+              internal error.
+            justification: |
+              A host maps the kind to the refusal or failure channel of its agent framework.
+            children:
+              - HelpCards-Integration-HelpAgentTool-Result
+              - HelpCards-Integration-AgentDispatcher-ErrorKinds
+            tests:
+              - Integration_Agent_Result_ClassifiesEveryKindOfAnswer

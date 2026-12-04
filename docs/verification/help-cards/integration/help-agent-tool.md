@@ -25,4 +25,7 @@ All tests in `HelpAgentToolTests.cs` pass; the schema equals the text of the con
   and the ignored-query line kept after the cut.
 - **Boundary**: each recoverable exception becomes a message with the type name only; out-of-memory and cancellation
   pass; hostile text never throws.
+- **Structured result**: the reader gives invalid arguments, the dispatcher gives answers, empty searches, and misses
+  with their kinds, a reply of the dispatcher passes its kind through, the boundary gives an internal error, and the
+  text equals the answer of `Invoke` for every kind of call.
 - **No I/O and threads**: no listing or read after creation, and the same answers from many threads.

@@ -41,6 +41,7 @@ The subsystem contains these units:
 | `HelpAgentTool.Create(catalog, options)` | Inbound (hosts) | Create the knowledge tool for a catalog |
 | `HelpAgentTool.Name`, `Description`, `ParametersSchema` | Outbound (hosts) | Register the tool with a framework |
 | `HelpAgentTool.Invoke(json)` | Inbound (hosts) | Answer one call |
+| `HelpAgentTool.InvokeResult(json)` | Inbound (hosts) | Answer one call with its `HelpAgentErrorKind` |
 | `HelpCatalog` members | Outbound (Catalog, Presentation) | Look up, search, suggest, and render the help |
 
 The Integration subsystem depends on the Catalog subsystem for lookup, views, search, and suggestions, on the
