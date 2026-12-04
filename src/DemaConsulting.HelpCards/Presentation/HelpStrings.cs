@@ -56,6 +56,89 @@ internal static class HelpStrings
     public const string NoCards = "There are no help cards.";
 
     /// <summary>
+    ///     The label before the options of a help command at the end of the index.
+    /// </summary>
+    public const string OptionsLabel = "Options";
+
+    /// <summary>
+    ///     The placeholder for the words of a search in a hint.
+    /// </summary>
+    public const string SearchWordsPlaceholder = "<words>";
+
+    /// <summary>
+    ///     Gets the heading line of the topics of the index, which shows how a topic is typed.
+    /// </summary>
+    /// <param name="command">The command that prints a topic, with a placeholder for it, such as <c>tool help &lt;topic&gt;</c>.</param>
+    /// <returns>The line without a line break, such as <c>Help topics (tool help &lt;topic&gt;):</c>.</returns>
+    public static string TopicsHeading(string command)
+    {
+        return $"Help topics ({command}):";
+    }
+
+    /// <summary>
+    ///     Gets the line that suggests the name closest to one that names nothing.
+    /// </summary>
+    /// <param name="suggestion">The suggested name.</param>
+    /// <returns>The sentence, such as <c>Did you mean 'setup'?</c>.</returns>
+    public static string DidYouMean(string suggestion)
+    {
+        return $"Did you mean '{suggestion}'?";
+    }
+
+    /// <summary>
+    ///     Gets the line that lists the names a path may take at the place where it named nothing.
+    /// </summary>
+    /// <param name="parent">The id of the card the names are below, or <see langword="null"/> for the roots.</param>
+    /// <param name="names">The names, in order. Must not be empty.</param>
+    /// <returns>The sentence, such as <c>Topics: a, b.</c> or <c>Subtopics of 'a': b, c.</c>.</returns>
+    public static string ValidNames(string? parent, IReadOnlyList<string> names)
+    {
+        var label = parent is null ? "Topics" : $"Subtopics of '{parent}'";
+        return $"{label}: {string.Join(", ", names)}.";
+    }
+
+    /// <summary>
+    ///     Gets the line that tells how to list the valid names with their summaries.
+    /// </summary>
+    /// <param name="listCommand">The command that lists the valid names.</param>
+    /// <returns>The sentence.</returns>
+    public static string ListHint(string listCommand)
+    {
+        return $"List them with '{listCommand}'.";
+    }
+
+    /// <summary>
+    ///     Gets the line that tells that a card has no cards below it, so that no name below it can be found.
+    /// </summary>
+    /// <param name="parent">The id of the card.</param>
+    /// <returns>The sentence.</returns>
+    public static string NoSubtopics(string parent)
+    {
+        return $"'{parent}' has no subtopics.";
+    }
+
+    /// <summary>
+    ///     Gets the line that tells how to search instead of naming a card.
+    /// </summary>
+    /// <param name="searchCommand">The command that searches.</param>
+    /// <returns>The sentence.</returns>
+    public static string SearchHint(string searchCommand)
+    {
+        return $"Search with '{searchCommand}'.";
+    }
+
+    /// <summary>
+    ///     Gets the command that searches for words, with the words quoted so that it can be typed as written.
+    /// </summary>
+    /// <param name="helpCommand">The help command of the tool, such as <c>tool help</c>.</param>
+    /// <param name="words">The words to search for, or <see cref="SearchWordsPlaceholder"/>.</param>
+    /// <returns>The command, such as <c>tool help --search "two words"</c>.</returns>
+    public static string SearchCommand(string helpCommand, string words)
+    {
+        return $"{helpCommand} --search \"{words}\"";
+    }
+
+    /// <summary>
     ///     Gets the second-level heading line of a section, such as <c>## Subtopics</c>.
     /// </summary>
     /// <param name="title">The heading text.</param>

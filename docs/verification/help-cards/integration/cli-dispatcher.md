@@ -18,13 +18,16 @@ exit code of the contract.
 
 #### Test Scenarios
 
-- **Index**: the usage, preamble, section, topics, and footer in text; the whole tree; the JSON index with and without
-  usage lines.
-- **Card**: the card with command links in text and Markdown, and the path as words, slashes, alias, and other case.
+- **Index**: the usage, preamble, section, topics, and options in text; the topics as paths to type under the heading
+  that shows the command, and no footer; the options line with and without the language option; the whole tree; the
+  JSON index with and without usage lines.
+- **Card**: the card with command links in text and Markdown, and the path as words, slashes, alias, and other case;
+  the tags and aliases left out in text and Markdown (also when the card is found by its alias) and kept in JSON.
 - **Examples**: the examples in full with the cards below only listed, one example alone, the qualified name, a missing
   example, and an ambiguous name below a mount.
-- **Not found**: the closest name, the names at the level, a card without children, and a far name at the top whose
-  hint uses the command template.
+- **Not found**: the closest name on its own line, the names at the level, a card without subtopics, and a far name at
+  the top whose hint uses the command template; more than ten names leave the list out while the JSON candidates keep
+  every name, and ten are listed; the hint tells how to search, in text and in the JSON hint.
 - **Search and tags**: ranked results with and without matches, restriction by tag and source, an unknown tag, and a
   catalog without tags.
 - **Sources**: the index restricted by source, an unknown source, and the filter of the JSON tag listing.

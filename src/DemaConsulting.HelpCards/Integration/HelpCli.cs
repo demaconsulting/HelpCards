@@ -102,18 +102,18 @@ namespace DemaConsulting.HelpCards.Integration;
 ///     The output:
 ///     <code language="text">
 /// $ tool help
-/// Help topics:
-/// tool help getting-started  Install the tool and run it for the first time.
-/// tool help reports          Write a report from loaded data.
+/// Help topics (tool help &lt;topic&gt;):
+/// getting-started  Install the tool and run it for the first time.
+/// reports          Write a report from loaded data.
 ///
-/// Run 'tool help' for topics and examples.
+/// Options: --search &lt;words&gt;, --tag &lt;tag&gt;, --all, --examples, --example &lt;name&gt;,
+///   --json, --format &lt;text|markdown|json&gt;, --width &lt;n|auto&gt;, --source &lt;name&gt;
 /// [answered: True, exit code: 0]
 ///
 /// $ tool help getting-started
 /// # Getting started
 ///
 /// Install the tool and run it for the first time.
-/// Tags: tutorial
 ///
 /// Install the package, then run `tool help getting-started --example load`. Next, see `tool help getting-started install` and `tool help reports`.
 ///
@@ -124,10 +124,10 @@ namespace DemaConsulting.HelpCards.Integration;
 ///
 /// ## Examples
 ///
-/// - load [command]: Load a data file.
+/// - load: Load a data file.
 ///
 /// Print them in full with: tool help getting-started --examples, or one alone
-///   with: tool help getting-started --example &lt;name&gt;.
+/// with: tool help getting-started --example &lt;name&gt;.
 /// [answered: True, exit code: 0]
 ///
 /// $ tool help getting-started install
@@ -147,7 +147,7 @@ namespace DemaConsulting.HelpCards.Integration;
 /// $ tool help getting-started --examples
 /// # Getting started: examples
 ///
-/// ## load [command]
+/// ## load
 ///
 /// Load a data file.
 ///
@@ -168,7 +168,9 @@ namespace DemaConsulting.HelpCards.Integration;
 ///
 /// $ tool help nothing
 /// Error: Unknown help card 'nothing'.
-/// Help topics: getting-started, reports. Run 'tool help' for their summaries.
+/// Topics: getting-started, reports.
+/// List them with 'tool help'.
+/// Search with 'tool help --search "&lt;words&gt;"'.
 /// [answered: True, exit code: 2]
 /// </code>
 /// </example>

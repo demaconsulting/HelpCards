@@ -14,14 +14,17 @@ sections:
                 title: >-
                   The unit shall provide every heading text, label, and hint or empty-list sentence that a rendering
                   writes around authored content in English, including the lines that state the expected exit code
-                  and expected output of a command example, with the Markdown labels in bold; the literal heading
-                  markers (number signs) are layout and stay with the renderer.
+                  and expected output of a command example, the heading and the options label of the help index, and
+                  the sentences of a path that names nothing (the closest name, the valid names, how to list them,
+                  and how to search), with the Markdown labels in bold; the literal heading markers (number signs) are
+                  layout and stay with the renderer.
                 justification: |
                   Chrome in one place is the seam for later localization and keeps the layout consistent.
                 tests:
                   - HelpStrings_Chrome_HeadingsAndLabels_AreEnglish
                   - HelpStrings_Hints_NameTheCommand
                   - HelpStrings_ExpectedResult_Text
+                  - HelpStrings_LookupHints_NameTheCommandsAndNames
 
               - id: HelpCards-Presentation-HelpStrings-CultureIndependence
                 title: >-

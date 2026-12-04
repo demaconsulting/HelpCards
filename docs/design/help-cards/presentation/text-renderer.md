@@ -16,10 +16,13 @@ feed; the last line feed is removed when the document is finished.
 
 #### Key Methods
 
-- **`RenderCard`** writes `# {Title}`, the wrapped summary, the aliases and tags lines, the body with its links
-  formatted, and the sections `## Subtopics`, `## Examples`, and `## See also`, each only when it has entries. Examples
-  are one bullet each, `- name [kind] file: description`, or `### name [kind] file` sections with the description and
-  the fenced content when the options ask for it. With the command style, the hint sentence follows the examples. When
+- **`RenderCard`** writes `# {Title}`, the wrapped summary, the aliases and tags lines (each left out when the options
+  turn it off), the body with its links formatted, and the sections `## Subtopics` (the children), `## Examples`, and
+  `## See also` (the related cards that are not also children), each only when it has entries. Examples are one bullet
+  each, `- name: description` or `- name (file): description`, without the kind, or `### name [kind] file` sections
+  with the description and the fenced content when the options ask for it; the kind stays there because only a library
+  caller or an agent asks for content inside the card, and the kind tells it whether to run or save the content. With
+  the command style, the hint sentence follows the examples, wrapped without a hanging indent. When
   the effective wrapping width of the context is greater than zero (text only; Markdown has width 0), the formatted body
   is passed to `BodyReflower.Reflow` at that width, so the body and the generated lines share one width; otherwise the
   body is copied as the link formatter writes it.
@@ -27,9 +30,9 @@ feed; the last line feed is removed when the document is finished.
   `RenderCard`, `AppendExpectedResult` writes `Expected exit code: N` when the exit code is not 0 and one line
   `Expected output contains: fragment` per fragment, from `HelpStrings`, wrapped like other generated lines. An example
   that states no result gets nothing, so existing documents do not change.
-- **`RenderExamples`** writes `# {Title}: examples`, each own example in full under `## name [kind] file`, the hint for
-  printing one alone for commands, and `## Subtopics with examples` with a bullet and the example names for each
-  descendant that has examples; the content of those examples is not printed.
+- **`RenderExamples`** writes `# {Title}: examples`, each own example in full under `## name` or `## name (file)`, the
+  hint for printing one alone for commands, and `## Subtopics with examples` with a bullet and the example names for
+  each descendant that has examples; the content of those examples is not printed.
 - **`RenderExample`** returns exactly the content of the example; the expected result is never part of it.
 - **Hints** (command style only) are written as generated text: `PrintExamplesHint` names the command of the card with
   the suffix `--examples` and `PrintOneExampleHint` with `--example <name>`. They are wrapped like every generated

@@ -320,7 +320,7 @@ public partial class CliDispatcherTests
         standard.Run("qqqqqqqq");
 
         // Assert
-        Assert.Contains("Run 'tool manual' for their summaries.", custom.Error.ToString(), StringComparison.Ordinal);
-        Assert.Contains("Run 'tool help' for their summaries.", standard.Error.ToString(), StringComparison.Ordinal);
+        Assert.Contains("List them with 'tool manual'.", custom.Error.ToString(), StringComparison.Ordinal);
+        Assert.Contains("List them with 'tool help'.", standard.Error.ToString(), StringComparison.Ordinal);
     }
 }

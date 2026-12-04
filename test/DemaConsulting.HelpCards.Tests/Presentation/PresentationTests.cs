@@ -222,7 +222,7 @@ public class PresentationTests
 
         // Assert: every line of the narrow card, body included, fits the width unless it is one unbreakable word
         GoldenFiles.AssertEqual("guide.narrow.expected.txt", narrow);
-        Assert.Contains("- fragment [snippet] fragment.yaml: A fragment of a settings file.", unwrapped, StringComparison.Ordinal);
+        Assert.Contains("- fragment (fragment.yaml): A fragment of a settings file.", unwrapped, StringComparison.Ordinal);
         Assert.Contains("Run it with the example `run` or see the example `settings` of the card `guide` for the settings file.", unwrapped, StringComparison.Ordinal);
         Assert.All(narrow.Split('\n'), line => Assert.True(line.Length <= 30 || !line.Trim().Contains(' '), line));
     }

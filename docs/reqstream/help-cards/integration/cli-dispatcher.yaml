@@ -15,15 +15,39 @@ sections:
               - id: HelpCards-Integration-CliDispatcher-Index
                 title: >-
                   The dispatcher shall answer a command without a path or mode with the usage lines, the preamble,
-                  the sections of the tool, the roots as the help topics, and the footer in text, with the whole tree
-                  when all is asked, and as the JSON index with the usage lines.
+                  the sections of the tool, and the roots as the help topics in text, each topic written as the path
+                  a person types after the help command that the heading of the topics shows, without a footer, with
+                  the whole tree when all is asked, and as the JSON index with the usage lines.
                 justification: |
-                  The index is the entry point of help.
+                  The index is the entry point of help. Repeating the help command on every topic pushed the summaries
+                  to the right, and a footer that points at the index itself told the reader nothing.
                 tests:
-                  - CliDispatcher_Run_Index_WritesUsagePreambleSectionsTopicsAndFooter
-                  - CliDispatcher_Run_IndexWithoutExtras_IsTopicsAndFooter
+                  - CliDispatcher_Run_Index_WritesUsagePreambleSectionsTopicsAndOptions
+                  - CliDispatcher_Run_Index_ShowsTopicPathsWithoutFooter
                   - CliDispatcher_Run_IndexAll_ListsTheWholeTree
                   - CliDispatcher_Run_IndexInJson_CarriesUsageLinesAndMatchesGolden
+
+              - id: HelpCards-Integration-CliDispatcher-IndexOptions
+                title: >-
+                  The dispatcher shall end the text index with one line that lists every option of a help command
+                  with the placeholder of its value, the language option only when the tool enables it, wrapped at
+                  the width.
+                justification: |
+                  A reader must see how to search, list, and format help without asking for a usage text.
+                tests:
+                  - CliDispatcher_Run_Index_ListsHelpOptionsOnOneLine
+                  - CliDispatcher_Run_IndexWithLanguageOption_ListsLang
+
+              - id: HelpCards-Integration-CliDispatcher-HiddenMetadata
+                title: >-
+                  The dispatcher shall leave the tags and the aliases of a card out of text and Markdown, and keep
+                  them in the JSON card document, while an alias still finds its card.
+                justification: |
+                  A person asked for the card by a name and reads its content; the extra lines push the content down.
+                  A program reads JSON as data and needs every field.
+                tests:
+                  - CliDispatcher_Run_TextCard_HidesTagsAndAliases
+                  - CliDispatcher_Run_JsonCard_KeepsTagsAndAliases
 
               - id: HelpCards-Integration-CliDispatcher-Card
                 title: >-
@@ -53,14 +77,18 @@ sections:
 
               - id: HelpCards-Integration-CliDispatcher-NotFound
                 title: >-
-                  The dispatcher shall report a card that does not exist with the closest name, the names at the level
-                  that failed, and the command for their summaries, and shall list the topics for a first word that
-                  matches nothing.
+                  The dispatcher shall report a card that does not exist by name, with a hint of one sentence per line:
+                  the closest name, the names at the level that failed when there are at most ten of them, the
+                  command that lists them, and the command that searches instead, wrapped at the width in text, with
+                  every name in the JSON candidates.
                 justification: |
-                  A misspelled word must lead to the right card.
+                  A misspelled word must lead to the right card, and a reader who does not know the name must be led to
+                  search. A long list of names buries the sentences that help.
                 tests:
                   - CliDispatcher_Run_UnknownCard_SuggestsAndListsTheNamesAtThatLevel
                   - CliDispatcher_Run_UnknownCard_TopLevelFarNameAndLeafParent
+                  - CliDispatcher_Run_UnknownTopicWithManyNames_OmitsTheList
+                  - CliDispatcher_Run_UnknownTopic_SuggestsSearch
 
               - id: HelpCards-Integration-CliDispatcher-Search
                 title: >-
@@ -152,7 +180,7 @@ sections:
                 title: >-
                   The dispatcher shall write the commands of links from the command template of the options, or from
                   the tool name, the verb, and the path, and shall use the same template for the command in the hint
-                  of an unknown first word.
+                  of an unknown first word and in the heading of the index topics.
                 justification: |
                   A command must be one the reader can type into the tool.
                 tests:

@@ -45,6 +45,28 @@ public class HelpStringsTests
     }
 
     /// <summary>
+    ///     Proves that the sentences of the index and of a path that names nothing name the commands and the names they
+    ///     are given, one sentence each.
+    /// </summary>
+    [Fact]
+    public void HelpStrings_LookupHints_NameTheCommandsAndNames()
+    {
+        // Act
+        var search = HelpStrings.SearchCommand("tool help", HelpStrings.SearchWordsPlaceholder);
+
+        // Assert
+        Assert.Equal("Options", HelpStrings.OptionsLabel);
+        Assert.Equal("Help topics (tool help <topic>):", HelpStrings.TopicsHeading("tool help <topic>"));
+        Assert.Equal("Did you mean 'setup'?", HelpStrings.DidYouMean("setup"));
+        Assert.Equal("Topics: a, b.", HelpStrings.ValidNames(null, ["a", "b"]));
+        Assert.Equal("Subtopics of 'a': b, c.", HelpStrings.ValidNames("a", ["b", "c"]));
+        Assert.Equal("tool help --search \"<words>\"", search);
+        Assert.Equal("List them with 'tool help a'.", HelpStrings.ListHint("tool help a"));
+        Assert.Equal("'a/b' has no subtopics.", HelpStrings.NoSubtopics("a/b"));
+        Assert.Equal("Search with 'tool help --search \"<words>\"'.", HelpStrings.SearchHint(search));
+    }
+
+    /// <summary>
     ///     Proves that the lines for the expected result of a command example name the exit code and the fragment.
     /// </summary>
     [Fact]

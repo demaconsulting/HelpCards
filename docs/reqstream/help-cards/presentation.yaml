@@ -20,6 +20,7 @@ sections:
               People read help in a terminal; the layout must be stable so that it can be learned and tested.
             children:
               - HelpCards-Presentation-TextRenderer-Card
+              - HelpCards-Presentation-TextRenderer-ExampleList
               - HelpCards-Presentation-TextRenderer-Output
               - HelpCards-Presentation-TextRenderer-ExampleContent
               - HelpCards-Presentation-TextRenderer-Arguments

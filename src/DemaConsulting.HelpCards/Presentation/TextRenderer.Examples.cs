@@ -51,7 +51,7 @@ internal static partial class TextRenderer
         {
             builder.Append('\n');
             var hint = HelpStrings.PrintOneExampleHint(LinkFormatter.Command(context, card.Id));
-            TextWrapper.Append(builder, hint, context.WrapWidth, string.Empty, EntryIndent);
+            TextWrapper.Append(builder, hint, context.WrapWidth, string.Empty, string.Empty);
         }
 
         AppendDescendantsWithExamples(context, builder, card);
@@ -107,7 +107,7 @@ internal static partial class TextRenderer
         {
             builder.Append('\n');
             var hint = HelpStrings.PrintExamplesHint(LinkFormatter.Command(context, card.Id));
-            TextWrapper.Append(builder, hint, context.WrapWidth, string.Empty, EntryIndent);
+            TextWrapper.Append(builder, hint, context.WrapWidth, string.Empty, string.Empty);
         }
     }
 
@@ -129,7 +129,7 @@ internal static partial class TextRenderer
             }
 
             first = false;
-            builder.Append("### ").Append(ExampleHeader(example)).Append("\n\n");
+            builder.Append("### ").Append(ExampleSectionHeader(example)).Append("\n\n");
             AppendExampleBody(context, builder, example);
         }
     }
@@ -209,12 +209,31 @@ internal static partial class TextRenderer
     }
 
     /// <summary>
-    ///     Writes the name, kind, and file name of an example, such as <c>run [command]</c> or
-    ///     <c>settings [source] settings.yaml</c>.
+    ///     Writes the name and the file name of an example, such as <c>run</c> or <c>settings (settings.yaml)</c>, for
+    ///     the examples list of a card and the headings of an examples document.
     /// </summary>
+    /// <remarks>
+    ///     The kind is left out: a person reads it from the description and the content, and JSON carries it as data.
+    ///     The file name stays, because it is the name the content is saved under.
+    /// </remarks>
     /// <param name="example">The example.</param>
     /// <returns>The header text.</returns>
     private static string ExampleHeader(HelpExample example)
+    {
+        return example.FileName is null ? example.Name : $"{example.Name} ({example.FileName})";
+    }
+
+    /// <summary>
+    ///     Writes the name, kind, and file name of an example, such as <c>run [command]</c> or
+    ///     <c>settings [source] settings.yaml</c>, for the content sections of a card that shows its examples in full.
+    /// </summary>
+    /// <remarks>
+    ///     Only a library caller or an agent asks for the content inside the card, and there the kind tells whether the
+    ///     content is a command to run or a file to save, so it stays in the heading.
+    /// </remarks>
+    /// <param name="example">The example.</param>
+    /// <returns>The header text.</returns>
+    private static string ExampleSectionHeader(HelpExample example)
     {
         var header = $"{example.Name} [{example.Kind}]";
         return example.FileName is null ? header : $"{header} {example.FileName}";

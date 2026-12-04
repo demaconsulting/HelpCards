@@ -36,6 +36,9 @@ wrong argument of the tool must be answered with text; and no answer may be long
   its candidates).
 - **Restrictions and misses**: a source restriction hides the other source; an unknown source, tag, card, and example
   exit with 2 and name the valid names or the closest name; one example prints as exactly its content.
+- **Text chrome**: the index of the whole tree lists the topics as paths to type under a heading that shows the command
+  and ends with the options line; a card found by its alias leaves out its tags and aliases in text, and JSON keeps the
+  tags.
 - **Extensions**: a preamble and sections in the index, a fallback answer with its exit code, the width of the console,
   the culture passed to the factory, and a command template.
 - **Catalog configuration and writers**: the tool name and the version set once in the options reach the cards, the

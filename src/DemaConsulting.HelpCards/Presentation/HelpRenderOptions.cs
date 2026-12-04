@@ -163,6 +163,17 @@ public sealed class HelpRenderOptions
     public bool IncludeTags { get; init; } = true;
 
     /// <summary>
+    ///     Gets a value indicating whether a card shows its aliases in text and Markdown; <see langword="true"/> by
+    ///     default.
+    /// </summary>
+    /// <remarks>
+    ///     The command-line helper turns the line off, because a person reads the card it asked for by name and the
+    ///     other names are noise there; the aliases still resolve and are still searched. JSON always carries them.
+    ///     The member is internal so that the public options do not grow for a choice of the helper.
+    /// </remarks>
+    internal bool IncludeAliases { get; init; } = true;
+
+    /// <summary>
     ///     Gets a value indicating whether a card shows the content of its examples in text and Markdown;
     ///     <see langword="false"/> by default.
     /// </summary>

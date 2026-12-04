@@ -1532,8 +1532,8 @@ public class HelpCardsTests
         GoldenFiles.AssertEqual("cli", "examples.text.expected.txt", examples.Output.ToString().TrimEnd('\n'));
         GoldenFiles.AssertEqual("cli", "search.expected.json", search.Output.ToString().TrimEnd('\n'));
         GoldenFiles.AssertEqual("cli", "tags.expected.json", tags.Output.ToString().TrimEnd('\n'));
-        Assert.StartsWith("# Guide\n", markdown.Output.ToString(), StringComparison.Ordinal);
-        Assert.Contains("**Also known as:** start\n**Tags:** tutorial, authoring", markdown.Output.ToString(), StringComparison.Ordinal);
+        Assert.StartsWith("# Guide\n\nHow to set up and use the tool.\n\n", markdown.Output.ToString(), StringComparison.Ordinal);
+        Assert.DoesNotContain("**Tags:**", markdown.Output.ToString(), StringComparison.Ordinal);
         Assert.Equal("simple --version", example.Output.ToString().TrimEnd('\n'));
     }
 
@@ -1787,15 +1787,15 @@ public class HelpCardsTests
 
         // Assert
         Assert.Equal((0, 5), (index, answered));
-        Assert.Contains("Commands:\n  run  Run the tool\n\nHelp topics:", harness.Output.ToString(), StringComparison.Ordinal);
+        Assert.Contains("Commands:\n  run  Run the tool\n\nHelp topics (tool help <topic>):", harness.Output.ToString(), StringComparison.Ordinal);
         Assert.EndsWith("Help of run.\n", harness.Output.ToString(), StringComparison.Ordinal);
         Assert.Equal("de-DE", harness.LastCulture!.Name);
 
         // Assert: the usage lines and the preamble lead the index and the command template writes the commands of topics and links
         Assert.Equal((0, 0), (decoratedIndex, decoratedCard));
         var decoratedText = decorated.Output.ToString();
-        Assert.StartsWith("Usage:\n  tool [options]\n\nAbout the tool.\n\nHelp topics:", decoratedText, StringComparison.Ordinal);
-        Assert.Contains("demo help guide      How to set up and use the tool.", decoratedText, StringComparison.Ordinal);
+        Assert.StartsWith("Usage:\n  tool [options]\n\nAbout the tool.\n\nHelp topics (demo help <topic>):\n", decoratedText, StringComparison.Ordinal);
+        Assert.Contains("\nguide      How to set up and use the tool.", decoratedText, StringComparison.Ordinal);
         Assert.Contains("Start with `demo help guide setup` and then read `demo help guide usage`.", decoratedText, StringComparison.Ordinal);
     }
 

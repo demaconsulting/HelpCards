@@ -52,11 +52,15 @@ sections:
               The subsystem shall answer a help command with the index, a card, the examples of a card, one example
               as exactly its content, search results, or the cards that have a tag, in text, Markdown, or JSON, with
               the links written as commands, restricted by source, and with a closest name and the valid names for a
-              card, example, source, or tag that does not exist.
+              card, example, source, or tag that does not exist. In text and Markdown the index lists the topics as
+              paths to type and ends with the options of the command, and a card leaves out its tags and aliases.
             justification: |
-              People and scripts navigate help by these six questions.
+              People and scripts navigate help by these six questions. A person reads the content of a card, so the
+              chrome around it must be short and must show how to go on.
             children:
               - HelpCards-Integration-CliDispatcher-Index
+              - HelpCards-Integration-CliDispatcher-IndexOptions
+              - HelpCards-Integration-CliDispatcher-HiddenMetadata
               - HelpCards-Integration-CliDispatcher-Card
               - HelpCards-Integration-CliDispatcher-Examples
               - HelpCards-Integration-CliDispatcher-NotFound
@@ -66,6 +70,7 @@ sections:
             tests:
               - Integration_Cli_OptionTable_SelectsModesAndFormats
               - Integration_Cli_RestrictionsAndMisses_AreAnsweredWithValidNames
+              - Integration_Cli_TextChrome_IndexOptionsAndCardWithoutMetadata
 
           - id: HelpCards-Integration-CliFailures
             title: >-

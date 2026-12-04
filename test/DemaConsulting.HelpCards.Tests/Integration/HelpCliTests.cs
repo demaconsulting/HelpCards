@@ -114,7 +114,7 @@ public partial class HelpCliTests
         Assert.Equal(0, manCode);
         Assert.False(help);
         Assert.Equal("Run 'tool man' for topics and examples.", harness.Cli.Footer);
-        Assert.Contains("tool man guide", harness.Output.ToString(), StringComparison.Ordinal);
+        Assert.Contains("Help topics (tool man <topic>):", harness.Output.ToString(), StringComparison.Ordinal);
     }
 
     /// <summary>
@@ -132,7 +132,7 @@ public partial class HelpCliTests
         // Assert
         Assert.True(handled);
         Assert.Equal(0, exitCode);
-        Assert.Contains("Help topics:\n", harness.Output.ToString(), StringComparison.Ordinal);
+        Assert.Contains("Help topics (tool help <topic>):\n", harness.Output.ToString(), StringComparison.Ordinal);
     }
 
     /// <summary>

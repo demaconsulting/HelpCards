@@ -39,6 +39,17 @@ internal sealed partial class CliDispatcher
     private const int FallbackWidth = HelpRenderOptions.DefaultWidth;
 
     /// <summary>
+    ///     The placeholder for a topic in the command that the heading of the index shows.
+    /// </summary>
+    private const string TopicPlaceholder = "<topic>";
+
+    /// <summary>
+    ///     The most valid names a not-found hint lists; above it the list is left out, because a long list buries the
+    ///     sentence that tells how to list or search them, and the JSON candidates still hold every name.
+    /// </summary>
+    private const int MaxHintNames = 10;
+
+    /// <summary>
     ///     The options of the helper.
     /// </summary>
     private readonly HelpCliOptions _options;
@@ -208,6 +219,10 @@ internal sealed partial class CliDispatcher
     /// <summary>
     ///     Creates the render options of a request: commands for links, the template of the tool, and the width.
     /// </summary>
+    /// <remarks>
+    ///     The tags and the aliases of a card are left out of text and Markdown: a person asked for the card by a name
+    ///     and reads its content, and the extra lines only push the content down. JSON keeps both as data.
+    /// </remarks>
     /// <param name="request">The request.</param>
     /// <returns>The options.</returns>
     private HelpRenderOptions CreateRenderOptions(CliRequest request)
@@ -219,6 +234,8 @@ internal sealed partial class CliDispatcher
             CommandTemplate = _commandTemplate,
             JsonEnvelope = _options.JsonEnvelope,
             Width = request.AutoWidth ? ResolveAutoWidth() : request.Width ?? _options.DefaultWidth,
+            IncludeTags = false,
+            IncludeAliases = false,
         };
     }
 

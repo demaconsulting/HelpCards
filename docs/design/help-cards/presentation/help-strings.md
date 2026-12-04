@@ -8,14 +8,16 @@
 and `See also`, the heading of the subtopics with examples, the labels `Also known as` and `Tags`, the hint sentences
 for printing examples, the lines that state the expected exit code and output of a command example, and the sentences
 for an empty list. The literal heading markers (#, ##, and ###) are layout and stay with TextRenderer; this unit holds
-the words. Chrome is English in this release and is never localized; this unit is the seam where localization would be
-added.
+the words. It also holds the sentences of the command-line helper: the heading and the options label of the help index
+and the hint lines of a path that names nothing. Chrome is English in this release and is never localized; this unit is
+the seam where localization would be added.
 
 #### Data Model
 
 The class is static. The headings and labels are constants (SubtopicsHeading, ExamplesHeading, SeeAlsoHeading,
 ExamplesBelowHeading, AliasesLabel, TagsLabel, ExampleNamesLabel for the example names of a descendant, NoOwnExamples
-for a card with no examples of its own, and NoCards for an empty catalog); the hints and sentences are functions of
+for a card with no examples of its own, NoCards for an empty catalog, OptionsLabel for the options line of the help
+index, and SearchWordsPlaceholder for the words of a search in a hint); the hints and sentences are functions of
 their arguments only, so they cannot depend on the culture of the machine. JSON keys are not chrome and are not defined
 here.
 
@@ -27,6 +29,12 @@ here.
 - **`ExpectedExitCode(exitCode)`** and **`ExpectedOutputContains(fragment)`** write the lines that follow a command
   example with an expected result.
 - **`NoResults(query)`** writes the sentence for a search without results.
+- **`TopicsHeading(command)`** writes the heading of the topics of the help index, such as
+  `Help topics (tool help <topic>):`.
+- **`DidYouMean(suggestion)`**, **`ValidNames(parent, names)`**, **`ListHint(command)`**, **`NoSubtopics(parent)`**,
+  **`SearchHint(command)`**, and **`SearchCommand(helpCommand, words)`** write the lines of the hint of a path that
+  names nothing: the closest name, `Topics: a, b.` or `Subtopics of 'p': a, b.`, how to list them, that a card has no
+  subtopics, and how to search with the words quoted.
 - **`Label(label, markdown)`** writes a label with its colon, in bold for Markdown.
 
 #### Error Handling
@@ -39,4 +47,4 @@ None.
 
 #### Callers
 
-`TextRenderer`.
+`TextRenderer` and `CliDispatcher`.

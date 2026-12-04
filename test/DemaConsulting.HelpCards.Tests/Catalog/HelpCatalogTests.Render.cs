@@ -168,7 +168,7 @@ public partial class HelpCatalogTests
         var json = catalog.RenderExample(guide, "Run", new HelpRenderOptions { Format = HelpFormat.Json });
 
         // Assert
-        Assert.StartsWith("# Guide: examples\n\n## run [command]\n", examples, StringComparison.Ordinal);
+        Assert.StartsWith("# Guide: examples\n\n## run\n", examples, StringComparison.Ordinal);
         Assert.Equal("simple run input.txt", example);
         Assert.Contains("\"kind\":\"example\",\"id\":\"guide\",\"example\":{\"card\":\"guide\",\"name\":\"run\"", json, StringComparison.Ordinal);
         Assert.Throws<ArgumentException>(() => catalog.RenderExample(guide, "missing"));

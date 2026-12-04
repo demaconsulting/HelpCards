@@ -423,8 +423,8 @@ namespace DemaConsulting.HelpCards.Loading;
 ///
 /// ## Examples
 ///
-/// - load [command]: Load a data file.
-/// - settings [source] mylib.yaml: A settings file for the load command.
+/// - load: Load a data file.
+/// - settings (mylib.yaml): A settings file for the load command.
 ///
 /// ## See also
 ///

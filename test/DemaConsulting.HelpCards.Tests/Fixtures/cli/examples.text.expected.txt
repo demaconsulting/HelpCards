@@ -1,6 +1,6 @@
 # Guide: examples
 
-## run [command]
+## run
 
 Run the tool on a file.
 
@@ -8,7 +8,7 @@ Run the tool on a file.
 simple run input.txt
 ```
 
-## settings [source] guide/settings.yaml
+## settings (guide/settings.yaml)
 
 A settings file with the limit.
 
@@ -18,7 +18,7 @@ limit: 42
 mode: fast
 ```
 
-## fragment [snippet] fragment.yaml
+## fragment (fragment.yaml)
 
 A fragment of a settings file.
 

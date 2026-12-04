@@ -69,7 +69,7 @@ option can appear once, except `--tag` and `--source`, which can repeat and comb
 | `--tag` | tag | no PATH | Lists the cards that have any of the tags; repeatable |
 | `--source` | source name | no PATH | Limits the index, `--search`, and `--tag` to the sources; repeatable |
 | `--all` | none | no PATH | Lists the whole tree in the index instead of the roots |
-| `--width` | 20 to 500, or `auto` | text, Markdown | Wrapping width; `auto` is the console width, or 78 |
+| `--width` | 20 to 500, or `auto` | text | Wrapping width; `auto` is the console width, or 78; not for Markdown |
 | `--lang` | culture name | all | Chooses the culture; exists only when `EnableLanguageOption` is set |
 
 The helper works in one of six modes: the **index** (no path, no mode option), a **card** (a path), **examples**
@@ -102,8 +102,10 @@ output writer. The exit codes are:
 These are the defaults; a tool with exit codes of its own maps them with `HelpCliOptions.ExitCodes` (see [A Tool with
 a JSON Contract of Its Own](#a-tool-with-a-json-contract-of-its-own)).
 
-The index is the usage lines, a blank line, the preamble, the sections, the `Help topics:` list, a blank line, and
-the footer:
+The index is the usage lines, a blank line, the preamble, the sections, the topics, a blank line, and one line that
+lists the options of the help command (with `--lang` only when `EnableLanguageOption` is set). The heading of the topics
+shows the command once, and each topic is the path to type after it, indented by level with `--all`. The index has no
+footer; `HelpCli.Footer` is for the usage text of the tool:
 
 ```text
 Usage:
@@ -115,22 +117,33 @@ Tool does things.
 Commands:
   build  Build it
 
-Help topics:
-tool help guide      How to set up and use the tool.
-tool help reference  Facts about limits and options.
+Help topics (tool help <topic>):
+guide      How to set up and use the tool.
+reference  Facts about limits and options.
 
-Run 'tool help' for topics and examples.
+Options: --search <words>, --tag <tag>, --all, --examples, --example <name>,
+  --json, --format <text|markdown|json>, --width <n|auto>, --source <name>
 ```
 
 Links in cards appear as commands that the user can paste. A card printed with `tool help guide` says ``Start with
 `tool help guide setup` `` and ``Run it with `tool help guide --example run` ``, and ends with the lists of child
-cards, examples, and related cards. A link to an example is always the full command, also when the example belongs to
-the card that holds the link, so it works wherever it is copied (the Markdown style likewise names the card in the
-target, `[run](guide#run)`). A path that does not exist gives a hint:
+cards (`## Subtopics`), examples, and related cards (`## See also`, without the cards already listed as subtopics). A
+link to an example is always the full command, also when the example belongs to the card that holds the link, so it
+works wherever it is copied (the Markdown style likewise names the card in the target, `[run](guide#run)`). In text and
+Markdown the helper leaves out the `Also known as:` and `Tags:` lines of a card; the aliases still find the card and
+are searched, and the JSON card document keeps both. Examples are listed by name, with the file name in parentheses
+for an example that has one, such as `- settings (guide/settings.yaml): A settings file.`; the kind is in JSON.
+
+A path that does not exist gives a hint with one sentence per line: the closest name, the names at that level (only
+when there are at most ten; the JSON `candidates` always hold all of them), the command that lists them, and how to
+search instead:
 
 ```text
 Error: Unknown help card 'usages' under 'guide'.
-Did you mean 'usage'? Cards under 'guide': setup, usage. Run 'tool help guide' for their summaries.
+Did you mean 'usage'?
+Subtopics of 'guide': setup, usage.
+List them with 'tool help guide'.
+Search with 'tool help --search "<words>"'.
 ```
 
 `--examples` prints each example of the card in a fenced block, then a hint for printing one alone, and then lists the
@@ -233,7 +246,7 @@ shows the card). A `card` document also has a `links` list of the visible link t
   "kind": "error",
   "code": "not-found",
   "message": "Unknown help card 'setups' under 'guide'.",
-  "hint": "Did you mean 'setup'? Cards under 'guide': setup, usage. Run 'tool help guide' for their summaries.",
+  "hint": "Did you mean 'setup'?\nSubtopics of 'guide': setup, usage.\nList them with 'tool help guide'.\nSearch with 'tool help --search \"<words>\"'.",
   "candidates": ["guide/setup", "guide/usage"]
 }
 ```

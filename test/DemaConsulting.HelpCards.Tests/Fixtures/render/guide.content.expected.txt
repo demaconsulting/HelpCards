@@ -48,7 +48,7 @@ mode: fast
 ```
 
 Print them in full with: simple help guide --examples, or one alone with:
-  simple help guide --example <name>.
+simple help guide --example <name>.
 
 ## See also
 

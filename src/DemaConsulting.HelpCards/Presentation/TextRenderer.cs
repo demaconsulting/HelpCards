@@ -46,7 +46,11 @@ internal static partial class TextRenderer
         var builder = new StringBuilder();
         builder.Append("# ").Append(card.Title).Append("\n\n");
         TextWrapper.Append(builder, card.Summary, context.WrapWidth, string.Empty, string.Empty);
-        AppendLabeledLine(context, builder, HelpStrings.AliasesLabel, card.Aliases);
+        if (context.Options.IncludeAliases)
+        {
+            AppendLabeledLine(context, builder, HelpStrings.AliasesLabel, card.Aliases);
+        }
+
         if (context.Options.IncludeTags)
         {
             AppendLabeledLine(context, builder, HelpStrings.TagsLabel, card.Tags);
@@ -65,10 +69,15 @@ internal static partial class TextRenderer
             builder.Append('\n').Append(body).Append('\n');
         }
 
-        // The generated sections follow in a fixed order and are left out when empty
-        AppendCardList(context, builder, HelpStrings.SubtopicsHeading, context.Catalog.GetChildren(card));
+        // The generated sections follow in a fixed order and are left out when empty; a related card that is also a
+        // child is already listed under the subtopics, so the see-also list leaves it out
+        var children = context.Catalog.GetChildren(card);
+        var seeAlso = context.Catalog.GetSeeAlso(card)
+            .Where(related => !children.Any(child => string.Equals(child.Id, related.Id, StringComparison.Ordinal)))
+            .ToList();
+        AppendCardList(context, builder, HelpStrings.SubtopicsHeading, children);
         AppendExamplesSection(context, builder, card);
-        AppendCardList(context, builder, HelpStrings.SeeAlsoHeading, context.Catalog.GetSeeAlso(card));
+        AppendCardList(context, builder, HelpStrings.SeeAlsoHeading, seeAlso);
         return Finish(builder);
     }
 
