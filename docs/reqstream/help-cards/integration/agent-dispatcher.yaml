@@ -82,6 +82,16 @@ sections:
                 tests:
                   - AgentDispatcher_Answer_Failures_AreClassifiedByKind
 
+              - id: HelpCards-Integration-AgentDispatcher-Continuation
+                title: >-
+                  The dispatcher shall give the arguments that the call continuing a long answer repeats: the topic and
+                  the example for an example, the topic for a topic, the query, source, tag, and maximum for a search,
+                  and the source and tag for the index, never an ignored query.
+                justification: |
+                  The next part must be the next part of the same answer, without a second notice.
+                tests:
+                  - AgentDispatcher_ContinuationArguments_KeepOnlyTheArgumentsThatShapeTheAnswer
+
               - id: HelpCards-Integration-AgentDispatcher-Errors
                 title: >-
                   The dispatcher shall answer wrong arguments, unknown names, and empty results through the tool as

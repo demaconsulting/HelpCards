@@ -34,15 +34,16 @@ public class AgentArgumentReaderTests
     public void AgentArgumentReader_Read_ValidProperties_AreReadAndBlankTextIsAbsent()
     {
         // Arrange
-        const string full = "{\"topic\":\" svg \",\"example\":\"a#b\",\"query\":\"words here\",\"source\":\"s\",\"tag\":\"t\",\"maxResults\":20}";
-        const string blank = "{\"topic\":null,\"example\":\"\",\"query\":\"  \",\"source\":null,\"maxResults\":null}";
+        const string full = "{\"topic\":\" svg \",\"example\":\"a#b\",\"query\":\"words here\",\"source\":\"s\",\"tag\":\"t\",\"maxResults\":20,\"offset\":1873}";
+        const string blank = "{\"topic\":null,\"example\":\"\",\"query\":\"  \",\"source\":null,\"maxResults\":null,\"offset\":null}";
 
         // Act
         var read = AgentArgumentReader.Read(full);
         var absent = AgentArgumentReader.Read(blank);
 
         // Assert
-        Assert.Equal(new AgentArguments("svg", "a#b", "words here", "s", "t", 20), read.Arguments);
+        Assert.Equal(new AgentArguments("svg", "a#b", "words here", "s", "t", 20, 1873), read.Arguments);
+        Assert.Equal(0, AgentArgumentReader.Read("{\"offset\":0}").Arguments!.Offset);
         Assert.Equal(new AgentArguments(null, null, null, null, null, null), absent.Arguments);
     }
 
@@ -111,12 +112,12 @@ public class AgentArgumentReaderTests
         var result = AgentArgumentReader.Read("{\"topic\":5,\"zebra\":1,\"Alpha\":2,\"beta\":3}");
 
         // Assert
-        Assert.Equal("Unknown argument 'Alpha'. Valid arguments: topic, example, query, source, tag, maxResults.", result.Error);
+        Assert.Equal("Unknown argument 'Alpha'. Valid arguments: topic, example, query, source, tag, maxResults, offset.", result.Error);
     }
 
     /// <summary>
-    ///     Proves that a text property that is not a string, and a maximum that is not an integer from 1 to 20, are
-    ///     reported by name.
+    ///     Proves that a text property that is not a string, a maximum that is not an integer from 1 to 20, and an offset
+    ///     that is not an integer of 0 or more are reported by name.
     /// </summary>
     [Theory]
     [InlineData("{\"topic\":5}", "The argument 'topic' must be a string.")]
@@ -132,6 +133,10 @@ public class AgentArgumentReaderTests
     [InlineData("{\"maxResults\":5.0}", "The argument 'maxResults' must be an integer from 1 to 20.")]
     [InlineData("{\"maxResults\":true}", "The argument 'maxResults' must be an integer from 1 to 20.")]
     [InlineData("{\"maxResults\":99999999999}", "The argument 'maxResults' must be an integer from 1 to 20.")]
+    [InlineData("{\"offset\":-1}", "The argument 'offset' must be an integer of 0 or more.")]
+    [InlineData("{\"offset\":\"10\"}", "The argument 'offset' must be an integer of 0 or more.")]
+    [InlineData("{\"offset\":1.5}", "The argument 'offset' must be an integer of 0 or more.")]
+    [InlineData("{\"offset\":99999999999}", "The argument 'offset' must be an integer of 0 or more.")]
     public void AgentArgumentReader_Read_WrongTypes_AreReportedByName(string json, string message)
     {
         // Arrange / Act

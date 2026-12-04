@@ -474,8 +474,36 @@ public class IntegrationTests
         var answer = tool.Invoke("{\"topic\":\"long\"}");
 
         // Assert
-        Assert.Matches(@"\n\n\[Truncated: \d+ characters omitted\. Ask for a narrower topic or an example\.\]$", answer);
-        Assert.True(answer.IndexOf("\n\n[Truncated", StringComparison.Ordinal) <= 1000);
+        Assert.Matches(@"\n\n\[Truncated: \d+ of \d+ characters remain\. Continue with: \{""topic"":""long"",""offset"":\d+\}\]$", answer);
+        Assert.True(answer.Length <= 1000);
+        Assert.Matches(@"\.\n\n\[Truncated", answer);
+    }
+
+    /// <summary>
+    ///     Proves that the offset argument reads a long card in parts that each fit the limit, that each part after the
+    ///     first says where it continues, and that the last part has no trailer.
+    /// </summary>
+    [Fact]
+    public void Integration_Agent_Paging_ReadsALongCardInParts()
+    {
+        // Arrange
+        var body = string.Join("\n", Enumerable.Range(1, 300).Select(number => $"Line {number} of a long card body."));
+        var catalog = CatalogBuilding.FromFiles(("long.md", SourceReading.Card(title: "Long", body: body)));
+        var tool = HelpAgentTool.Create(catalog, new HelpAgentToolOptions { MaxOutputChars = 1000 });
+        var parts = new List<HelpAgentResult> { tool.InvokeResult("{\"topic\":\"long\"}") };
+
+        // Act
+        while (parts[^1].NextOffset is { } next)
+        {
+            parts.Add(tool.InvokeResult($"{{\"topic\":\"long\",\"offset\":{next}}}"));
+            Assert.True(parts.Count < 100);
+        }
+
+        // Assert
+        Assert.All(parts, part => Assert.True(part.Text.Length <= 1000));
+        Assert.All(parts.Skip(1), part => Assert.StartsWith("[Continued from character ", part.Text, StringComparison.Ordinal));
+        Assert.EndsWith("Line 300 of a long card body.", parts[^1].Text, StringComparison.Ordinal);
+        Assert.Equal(HelpAgentErrorKind.InvalidArguments, tool.InvokeResult("{\"topic\":\"long\",\"offset\":999999}").ErrorKind);
     }
 
     /// <summary>

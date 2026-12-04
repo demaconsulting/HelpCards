@@ -202,16 +202,21 @@ sections:
 
           - id: HelpCards-Integration-AgentBudget
             title: >-
-              The subsystem shall cut an answer that is longer than the output limit at a line end and say how much
-              was left out, answer any text an agent sends without throwing, and read no file when the tool is used.
+              The subsystem shall keep every text of the tool within the output limit, markers included, serve a
+              longer answer in parts at line ends that each end with the exact call that continues it, answer any
+              text an agent sends without throwing, and read no file when the tool is used.
             justification: |
-              Agents have a limited context, and a tool that throws ends the conversation.
+              Agents have a limited context and must still be able to read a long card, and a tool that throws ends
+              the conversation.
             children:
               - HelpCards-Integration-HelpAgentTool-Budget
+              - HelpCards-Integration-HelpAgentTool-Paging
               - HelpCards-Integration-HelpAgentTool-Boundary
               - HelpCards-Integration-HelpAgentTool-NoIo
+              - HelpCards-Integration-AgentDispatcher-Continuation
             tests:
               - Integration_Agent_Budget_CutsLongAnswersAtALineEnd
+              - Integration_Agent_Paging_ReadsALongCardInParts
               - Integration_Agent_Use_ReadsNoFileAndNeverThrowsForHostileText
 
           - id: HelpCards-Integration-AgentResult

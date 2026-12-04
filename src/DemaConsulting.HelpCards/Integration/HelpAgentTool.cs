@@ -1,4 +1,3 @@
-using System.Globalization;
 using System.Text;
 using System.Text.Json;
 using System.Text.RegularExpressions;
@@ -68,13 +67,9 @@ public sealed partial class HelpAgentTool
         + "\"query\":{\"type\":\"string\",\"description\":\"Words to search the cards for.\"},"
         + "\"source\":{\"type\":\"string\",\"description\":\"Restrict the index or the search to one source (library) name.\"},"
         + "\"tag\":{\"type\":\"string\",\"description\":\"Restrict the index or the search to cards with this tag.\"},"
-        + "\"maxResults\":{\"type\":\"integer\",\"minimum\":1,\"maximum\":20,\"description\":\"The most search results to return.\"}"
+        + "\"maxResults\":{\"type\":\"integer\",\"minimum\":1,\"maximum\":20,\"description\":\"The most search results to return.\"},"
+        + "\"offset\":{\"type\":\"integer\",\"minimum\":0,\"description\":\"Where to continue a long answer: copy the offset from the Truncated line of the previous answer. Omit it to start at the beginning.\"}"
         + "},\"additionalProperties\":false}";
-
-    /// <summary>
-    ///     The text that follows a cut answer, up to the number of characters that were left out.
-    /// </summary>
-    private const string TruncationFormat = "\n\n[Truncated: {0} characters omitted. Ask for a narrower topic or an example.]";
 
     /// <summary>
     ///     Answers a call from checked arguments with the full text and its kind.
@@ -87,7 +82,12 @@ public sealed partial class HelpAgentTool
     private readonly Func<AgentArguments, string?>? _notice;
 
     /// <summary>
-    ///     The most characters of an answer before it is cut.
+    ///     Gives the arguments that shaped an answer, which the continuation call repeats.
+    /// </summary>
+    private readonly Func<AgentArguments, AgentArguments> _continuation;
+
+    /// <summary>
+    ///     The most characters of any text the tool returns, every marker included.
     /// </summary>
     private readonly int _maxOutputChars;
 
@@ -97,22 +97,29 @@ public sealed partial class HelpAgentTool
     /// <param name="name">The name of the tool.</param>
     /// <param name="description">The description for the agent.</param>
     /// <param name="answer">Answers a call from checked arguments with the text and its kind; the dispatcher of the catalog.</param>
-    /// <param name="maxOutputChars">The most characters of an answer before it is cut.</param>
+    /// <param name="maxOutputChars">The most characters of any text the tool returns, every marker included.</param>
     /// <param name="notice">
-    ///     Gives a line that must follow the answer even when the answer is cut, or <see langword="null"/> for none.
+    ///     Gives a line that must follow the first part of the answer even when the answer is cut, or
+    ///     <see langword="null"/> for none.
+    /// </param>
+    /// <param name="continuation">
+    ///     Gives the arguments that shaped an answer, which the continuation call repeats, or <see langword="null"/> to
+    ///     repeat the arguments as they were sent.
     /// </param>
     internal HelpAgentTool(
         string name,
         string description,
         Func<AgentArguments, AgentReply> answer,
         int maxOutputChars,
-        Func<AgentArguments, string?>? notice = null)
+        Func<AgentArguments, string?>? notice = null,
+        Func<AgentArguments, AgentArguments>? continuation = null)
     {
         Name = name;
         Description = description;
         _answer = answer;
         _maxOutputChars = maxOutputChars;
         _notice = notice;
+        _continuation = continuation ?? (arguments => arguments);
     }
 
     /// <summary>
@@ -131,12 +138,16 @@ public sealed partial class HelpAgentTool
     /// <remarks>
     ///     The schema is a JSON object with the optional string properties <c>topic</c> (a card id or path),
     ///     <c>example</c> (an example name, or <c>card-id#name</c>), <c>query</c> (words to search for), <c>source</c>
-    ///     and <c>tag</c> (filters for the index and the search), and the integer <c>maxResults</c> (1 to 20), with
-    ///     <c>additionalProperties</c> false. Register it as the parameter schema of the tool with your agent
+    ///     and <c>tag</c> (filters for the index and the search), and the integers <c>maxResults</c> (1 to 20) and
+    ///     <c>offset</c> (0 or more, where a long answer continues), with <c>additionalProperties</c> false. No property
+    ///     is required. Register it as the parameter schema of the tool with your agent
     ///     framework; the text is a constant, the same for every catalog, and its descriptions are generic: they name no
     ///     card, so the schema fits every catalog and a host can cache it and compare it. <c>topic</c> takes the global
     ///     id of a card (with the mount in front when the source was added with <c>AddMountedSource</c>), and
     ///     <c>source</c> takes the declared name of a source (the <c>name</c> of its <c>_source.md</c>), not its mount.
+    ///     The schema works as it is with agent frameworks that accept optional properties; for the strict mode of
+    ///     OpenAI, which requires every property and a nullable type for each, a host registers a derived schema that
+    ///     lists all seven names in <c>required</c> and makes each type nullable: the tool treats <c>null</c> as absent.
     /// </remarks>
     public string ParametersSchema { get; } = Schema;
 
@@ -186,7 +197,13 @@ public sealed partial class HelpAgentTool
         // The dispatcher answers the calls; the tool adds the output limit and the boundary around it
         var description = options.Description ?? Describe(catalog, options.ToolName);
         var dispatcher = new AgentDispatcher(catalog, options);
-        return new HelpAgentTool(options.Name, description, dispatcher.Answer, options.MaxOutputChars, AgentDispatcher.IgnoredNotice);
+        return new HelpAgentTool(
+            options.Name,
+            description,
+            dispatcher.Answer,
+            options.MaxOutputChars,
+            AgentDispatcher.IgnoredNotice,
+            AgentDispatcher.ContinuationArguments);
     }
 
     /// <summary>
@@ -195,10 +212,21 @@ public sealed partial class HelpAgentTool
     /// <remarks>
     ///     <para>
     ///         The arguments are a JSON object with the optional properties <c>topic</c>, <c>example</c>, <c>query</c>,
-    ///         <c>source</c>, <c>tag</c>, and <c>maxResults</c>; without any property the answer is the index. Arguments that
-    ///         cannot be used, names that match nothing, and a catalog that cannot answer all give a plain-text message that
-    ///         says what to send instead. An answer longer than the limit of the options is cut at a line end and says how
-    ///         much was left out. The method does not catch out-of-memory, cancellation, or stack overflow conditions.
+    ///         <c>source</c>, <c>tag</c>, <c>maxResults</c>, and <c>offset</c>; without any property the answer is the
+    ///         index. Arguments that cannot be used, names that match nothing, and a catalog that cannot answer all give a
+    ///         plain-text message that says what to send instead. The method does not catch out-of-memory, cancellation,
+    ///         or stack overflow conditions.
+    ///     </para>
+    ///     <para>
+    ///         <see cref="HelpAgentToolOptions.MaxOutputChars"/> is a hard ceiling: no text the tool returns is longer,
+    ///         every marker included. An answer that does not fit is served in parts. A part that is not the last ends
+    ///         with <c>[Truncated: {remaining} of {total} characters remain. Continue with: {call}]</c>, where
+    ///         <c>{call}</c> is the exact JSON of the call that gives the next part (its <c>offset</c> counts characters of
+    ///         the full answer); every part after the first starts with
+    ///         <c>[Continued from character {offset} of {total}.]</c>, and the last part has no <c>[Truncated:</c> line.
+    ///         A part ends at a line end when one is within reach and never splits a surrogate pair. An offset at or past
+    ///         the end of the answer is an argument error. A message longer than the limit, which only happens when it
+    ///         repeats very long arguments, is cut and ends with <c>[Truncated: {n} characters omitted.]</c>.
     ///     </para>
     ///     <para>
     ///         The three call shapes are: the index (no property, or only <c>source</c> and <c>tag</c>), a card or an
@@ -334,15 +362,18 @@ public sealed partial class HelpAgentTool
             var read = AgentArgumentReader.Read(argumentsJson);
             if (read.Arguments is not { } arguments)
             {
-                return new HelpAgentResult(Truncate(read.Error!, _maxOutputChars), HelpAgentErrorKind.InvalidArguments);
+                return Failure(read.Error!, HelpAgentErrorKind.InvalidArguments);
             }
 
-            // The notice is appended after the cut, so a long answer cannot cut it away; its room is reserved
+            // A failure is never paged: it is cut, if at all, with the notice kept; an answer is served in parts
             var reply = _answer(arguments);
             var notice = _notice?.Invoke(arguments);
-            var limit = notice is null ? _maxOutputChars : Math.Max(1, _maxOutputChars - notice.Length - 1);
-            var answer = Truncate(reply.Text, limit);
-            return new HelpAgentResult(notice is null ? answer : $"{answer}\n{notice}", reply.Kind);
+            if (reply.Kind == HelpAgentErrorKind.None)
+            {
+                return Page(reply.Text, arguments, notice);
+            }
+
+            return Failure(notice is null ? reply.Text : $"{reply.Text}\n{notice}", reply.Kind);
         }
         catch (Exception exception) when (exception is HelpCatalogException
             or ArgumentException
@@ -352,32 +383,8 @@ public sealed partial class HelpAgentTool
             or JsonException)
         {
             // The message of the exception is left out: it could hold text that the agent sent or a path
-            return new HelpAgentResult($"The help tool could not answer ({exception.GetType().Name}).", HelpAgentErrorKind.InternalError);
+            return Failure($"The help tool could not answer ({exception.GetType().Name}).", HelpAgentErrorKind.InternalError);
         }
-    }
-
-    /// <summary>
-    ///     Cuts an answer that exceeds the limit at the last line end at or before it, and says how much was left out.
-    /// </summary>
-    /// <param name="text">The answer.</param>
-    /// <param name="limit">The most characters to keep.</param>
-    /// <returns>The answer, cut when it was too long.</returns>
-    private static string Truncate(string text, int limit)
-    {
-        if (text.Length <= limit)
-        {
-            return text;
-        }
-
-        var cut = text.LastIndexOf('\n', limit);
-        if (cut < 0)
-        {
-            // A single very long line: cut at the limit without splitting a surrogate pair
-            cut = char.IsHighSurrogate(text[limit - 1]) ? limit - 1 : limit;
-        }
-
-        var omitted = text.Length - cut;
-        return text[..cut] + string.Format(CultureInfo.InvariantCulture, TruncationFormat, omitted);
     }
 
     /// <summary>
@@ -421,7 +428,8 @@ public sealed partial class HelpAgentTool
         }
 
         builder.Append("\nCall it with no arguments for the index of topics; with topic to read a card or example to get one example; ");
-        builder.Append("or with query to search by words, optionally limited by source or tag.");
+        builder.Append("or with query to search by words, optionally limited by source or tag. ");
+        builder.Append("A long answer ends with the exact call that continues it.");
         return builder.ToString();
     }
 }

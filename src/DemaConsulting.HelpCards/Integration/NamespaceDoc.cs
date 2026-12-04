@@ -94,7 +94,8 @@ namespace DemaConsulting.HelpCards.Integration;
 ///         rule <c>source-invalid</c> fails the catalog). Exit codes (the defaults of <c>ExitCodes</c>): 0 success, 2 wrong arguments or a name that
 ///         matches nothing, 70 defective catalog. <c>HelpAgentTool.Invoke</c> never throws for bad
 ///         arguments or a defective catalog: every failure is a plain-text answer that says what to send instead, and
-///         answers are cut to <c>MaxOutputChars</c>. An option outside its range is an <c>ArgumentException</c> when
+///         no text is longer than <c>MaxOutputChars</c>: a longer answer comes in parts, each ending with the call
+///         that continues it (an <c>offset</c>). An option outside its range is an <c>ArgumentException</c> when
 ///         the tool is created. The arguments of an agent are untrusted input; the tool performs no file input or
 ///         output once the catalog exists and runs no code. The catalog comes from
 ///         <c>DemaConsulting.HelpCards.Catalog</c>, and <c>DemaConsulting.HelpCards.Composition</c> shows how to

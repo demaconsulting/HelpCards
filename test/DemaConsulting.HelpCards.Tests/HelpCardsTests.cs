@@ -1136,7 +1136,7 @@ public class HelpCardsTests
             "DemaConsulting.HelpCards.Catalog.HelpSourceInfo: Language, Mount, Name, Schema, Summary, Title",
             "DemaConsulting.HelpCards.Composition.HelpCatalogBuilder: AddMountedSource, AddSource, Culture, ExpectedRoots, TagVocabulary, ToolName, ToolVersion",
             "DemaConsulting.HelpCards.Integration.HelpAgentErrorKind: Ambiguous, InternalError, InvalidArguments, None, NotFound",
-            "DemaConsulting.HelpCards.Integration.HelpAgentResult: ErrorKind, IsError, Text",
+            "DemaConsulting.HelpCards.Integration.HelpAgentResult: ErrorKind, IsError, NextOffset, Text",
             "DemaConsulting.HelpCards.Integration.HelpAgentTool: Create, Description, Invoke, InvokeResult, Name, ParametersSchema",
             "DemaConsulting.HelpCards.Integration.HelpAgentToolOptions: .ctor, Description, IndexDepth, MaxOutputChars, MaxResults, Name, ToolName",
             "DemaConsulting.HelpCards.Integration.HelpCli: Create, Footer, Run, TryRun",
@@ -1837,7 +1837,7 @@ public class HelpCardsTests
 
         // Assert
         Assert.Equal(
-            "{\"type\":\"object\",\"properties\":{\"topic\":{\"type\":\"string\",\"description\":\"Card id or path as listed by the index; names and aliases work, case does not matter.\"},\"example\":{\"type\":\"string\",\"description\":\"Example name, or card-id#name when several cards have an example of that name. With topic, only that card and the cards below it are searched.\"},\"query\":{\"type\":\"string\",\"description\":\"Words to search the cards for.\"},\"source\":{\"type\":\"string\",\"description\":\"Restrict the index or the search to one source (library) name.\"},\"tag\":{\"type\":\"string\",\"description\":\"Restrict the index or the search to cards with this tag.\"},\"maxResults\":{\"type\":\"integer\",\"minimum\":1,\"maximum\":20,\"description\":\"The most search results to return.\"}},\"additionalProperties\":false}",
+            "{\"type\":\"object\",\"properties\":{\"topic\":{\"type\":\"string\",\"description\":\"Card id or path as listed by the index; names and aliases work, case does not matter.\"},\"example\":{\"type\":\"string\",\"description\":\"Example name, or card-id#name when several cards have an example of that name. With topic, only that card and the cards below it are searched.\"},\"query\":{\"type\":\"string\",\"description\":\"Words to search the cards for.\"},\"source\":{\"type\":\"string\",\"description\":\"Restrict the index or the search to one source (library) name.\"},\"tag\":{\"type\":\"string\",\"description\":\"Restrict the index or the search to cards with this tag.\"},\"maxResults\":{\"type\":\"integer\",\"minimum\":1,\"maximum\":20,\"description\":\"The most search results to return.\"},\"offset\":{\"type\":\"integer\",\"minimum\":0,\"description\":\"Where to continue a long answer: copy the offset from the Truncated line of the previous answer. Omit it to start at the beginning.\"}},\"additionalProperties\":false}",
             schema);
         Assert.StartsWith("Unknown argument 'x'.", tool.Invoke("{\"x\":1}"), StringComparison.Ordinal);
     }
@@ -1883,7 +1883,39 @@ public class HelpCardsTests
 
         // Assert
         Assert.Contains("[Truncated: ", cut, StringComparison.Ordinal);
+        Assert.True(cut.Length <= 1000);
         Assert.All(answers, answer => Assert.False(string.IsNullOrWhiteSpace(answer)));
+    }
+
+    /// <summary>
+    ///     Proves that an agent reads a card longer than the output limit completely by following the calls that the
+    ///     answers name, each part within the limit.
+    /// </summary>
+    [Fact]
+    public void HelpCards_AgentTool_LongCard_IsReadCompletelyInParts()
+    {
+        // Arrange
+        var body = string.Join("\n", Enumerable.Range(1, 300).Select(number => $"Line {number} of a long card body."));
+        var catalog = CatalogBuilding.FromFiles(("long.md", SourceReading.Card(title: "Long", body: body)));
+        var tool = HelpAgentTool.Create(catalog, new HelpAgentToolOptions { MaxOutputChars = 1000 });
+        var read = new List<string>();
+
+        // Act: follow the call that each trailer names, as an agent does
+        var call = "{\"topic\":\"long\"}";
+        while (call is not null)
+        {
+            var answer = tool.Invoke(call);
+            read.Add(answer);
+            var marker = answer.IndexOf("Continue with: ", StringComparison.Ordinal);
+            call = marker < 0 ? null : answer[(marker + "Continue with: ".Length)..^1];
+            Assert.True(read.Count < 100);
+        }
+
+        // Assert
+        Assert.True(read.Count > 3);
+        Assert.All(read, answer => Assert.True(answer.Length <= 1000));
+        Assert.All(Enumerable.Range(1, 300), number => Assert.Single(read, answer => answer.Contains($"Line {number} of", StringComparison.Ordinal)));
+        Assert.Contains("Line 300 of a long card body.", read[^1], StringComparison.Ordinal);
     }
 
     /// <summary>

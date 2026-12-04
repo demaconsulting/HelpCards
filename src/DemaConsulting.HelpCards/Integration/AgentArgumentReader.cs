@@ -29,6 +29,11 @@ internal static class AgentArgumentReader
     private const string MaxResultsProperty = "maxResults";
 
     /// <summary>
+    ///     The name of the property that holds where a long answer continues.
+    /// </summary>
+    private const string OffsetProperty = "offset";
+
+    /// <summary>
     ///     The least value of <c>maxResults</c>.
     /// </summary>
     private const int MinimumMaxResults = 1;
@@ -117,12 +122,12 @@ internal static class AgentArgumentReader
         }
 
         var unknown = properties.Keys
-            .Where(name => !TextProperties.Contains(name, StringComparer.Ordinal) && name != MaxResultsProperty)
+            .Where(name => !TextProperties.Contains(name, StringComparer.Ordinal) && name != MaxResultsProperty && name != OffsetProperty)
             .Order(StringComparer.Ordinal)
             .FirstOrDefault();
         if (unknown is not null)
         {
-            return Fail($"Unknown argument '{unknown}'. Valid arguments: {string.Join(", ", TextProperties)}, {MaxResultsProperty}.");
+            return Fail($"Unknown argument '{unknown}'. Valid arguments: {string.Join(", ", TextProperties)}, {MaxResultsProperty}, {OffsetProperty}.");
         }
 
         var values = new Dictionary<string, string?>(StringComparer.Ordinal);
@@ -138,10 +143,16 @@ internal static class AgentArgumentReader
         }
 
         var maxResults = ReadMaxResults(properties, out var maxError);
-        return maxError is not null
-            ? Fail(maxError)
+        if (maxError is not null)
+        {
+            return Fail(maxError);
+        }
+
+        var offset = ReadOffset(properties, out var offsetError);
+        return offsetError is not null
+            ? Fail(offsetError)
             : new AgentReadResult(
-                new AgentArguments(values["topic"], values["example"], values["query"], values["source"], values["tag"], maxResults),
+                new AgentArguments(values["topic"], values["example"], values["query"], values["source"], values["tag"], maxResults, offset),
                 null);
     }
 
@@ -192,6 +203,29 @@ internal static class AgentArgumentReader
         }
 
         error = $"The argument '{MaxResultsProperty}' must be an integer from {MinimumMaxResults} to {MaximumMaxResults}.";
+        return null;
+    }
+
+    /// <summary>
+    ///     Reads the <c>offset</c> property.
+    /// </summary>
+    /// <param name="properties">The properties of the object.</param>
+    /// <param name="error">Receives the message when the value is not an integer of 0 or more.</param>
+    /// <returns>The value, or <see langword="null"/> when the property is absent or null.</returns>
+    private static int? ReadOffset(Dictionary<string, JsonElement> properties, out string? error)
+    {
+        error = null;
+        if (!properties.TryGetValue(OffsetProperty, out var element) || element.ValueKind == JsonValueKind.Null)
+        {
+            return null;
+        }
+
+        if (element.ValueKind == JsonValueKind.Number && element.TryGetInt32(out var value) && value >= 0)
+        {
+            return value;
+        }
+
+        error = $"The argument '{OffsetProperty}' must be an integer of 0 or more.";
         return null;
     }
 }

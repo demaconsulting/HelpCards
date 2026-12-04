@@ -779,6 +779,7 @@ reviews:
       - "docs/design/help-cards/integration/help-agent-tool.md"   # unit design
       - "docs/verification/help-cards/integration/help-agent-tool.md"   # unit verification
       - "src/DemaConsulting.HelpCards/Integration/HelpAgentTool.cs"   # unit source
+      - "src/DemaConsulting.HelpCards/Integration/HelpAgentTool.Paging.cs"   # unit source
       - "src/DemaConsulting.HelpCards/Integration/HelpAgentToolOptions.cs"   # unit source
       - "src/DemaConsulting.HelpCards/Integration/HelpAgentResult.cs"   # unit source
       - "src/DemaConsulting.HelpCards/Integration/HelpAgentErrorKind.cs"   # unit source

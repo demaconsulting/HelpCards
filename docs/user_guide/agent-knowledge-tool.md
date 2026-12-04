@@ -32,7 +32,7 @@ a restricted catalog.
 | `Name` | `help` | The tool name: a lower-case letter, then letters, digits, or underscores; 64 at most |
 | `Description` | Generated | The description; the generated one lists each source with its summary |
 | `MaxResults` | 8 | The default number of search results, 1 to 20 |
-| `MaxOutputChars` | 16000 | The longest answer, 1000 to 200000 characters |
+| `MaxOutputChars` | 16000 | The longest text the tool returns, markers included, 1000 to 200000 characters |
 | `IndexDepth` | 2 | How deep the index goes, 0 to 8 |
 | `ToolName` | The catalog's tool name | The name used in the text of the answers |
 
@@ -73,6 +73,11 @@ compare it. It is written here in a readable form; the property returns it on on
       "minimum": 1,
       "maximum": 20,
       "description": "The most search results to return."
+    },
+    "offset": {
+      "type": "integer",
+      "minimum": 0,
+      "description": "Where to continue a long answer: copy the offset from the Truncated line of the previous answer. Omit it to start at the beginning."
     }
   },
   "additionalProperties": false
@@ -93,6 +98,7 @@ that says what to send instead.
 | `{"query":"install"}` | The ranked search results |
 | `{"source":"plexus"}` or `{"tag":"tutorial"}` | The index restricted to the source or the tag |
 | `{"query":"graph","source":"plexus","maxResults":3}` | A search restricted and shortened |
+| `{"topic":"build/compile","offset":1873}` | The part of a long answer that starts at that offset |
 
 These rules decide the answer when several arguments appear. When `example` is present the tool answers it, and a
 `topic` only limits where it looks. Otherwise a `topic` is answered, and otherwise a `query`. A `query` that is
@@ -104,8 +110,9 @@ of leading and trailing white space. A number for `maxResults` must be written a
 | --- | --- |
 | Not valid JSON | `The arguments are not valid JSON ({reason}).` and the objects `{}` and `{"query":"words to find"}` |
 | JSON that is not an object | `The arguments must be a JSON object.` |
-| An unknown property | `Unknown argument 'x'. Valid arguments: topic, example, query, source, tag, maxResults.` |
-| A property of the wrong type | `The argument 'topic' must be a string.` or the same for an integer 1 to 20 |
+| An unknown property | `Unknown argument 'x'. Valid arguments: ...` with the seven names of the schema |
+| A property of the wrong type | `The argument 'topic' must be a string.`, or the range of `maxResults` or `offset` |
+| An offset at or past the end | `The offset 9000 is past the end of the answer, which has 8000 characters. ...` |
 | A topic that is not found | Up to five suggestions, or the candidate ids when an unqualified name is ambiguous |
 | An example that is not found | Up to five suggestions of example names, then card names |
 | A search without results | `No cards match 'x'. Call with no arguments for the index.` |
@@ -116,16 +123,39 @@ also works when exactly one card has it. A card answer is plain Markdown with th
 as the id of a card that the agent can ask for next. The `source` argument is the declared name of a source (the `name`
 of its `_source.md`), not the mount that the application chose for it; the ids in the answers carry the mount.
 
-## Output Budget
+## Output Budget and Paging
 
-If an answer is longer than `MaxOutputChars`, the tool cuts it after the last complete line that fits and appends:
+`MaxOutputChars` is a hard ceiling: no text the tool returns is longer, the lines below included. A host can size the
+context of its agent on it. An answer that does not fit is served in parts. A part that is not the last ends with the
+exact call that gives the next part:
 
 ```text
-[Truncated: 1234 characters omitted. Ask for a narrower topic or an example.]
+[Truncated: 6127 of 8000 characters remain. Continue with: {"topic":"build/compile","offset":1873}]
 ```
 
-The agent can then ask for a child card or for one example, which is the way the tool teaches progressive disclosure.
-The line that reports an ignored `query` is appended after the cut, so a long answer never hides it.
+The agent copies the call; it never computes an offset. Every part after the first starts with a line that says where
+it continues:
+
+```text
+[Continued from character 1873 of 8000.]
+```
+
+A part without a `[Truncated:` line is the last one. The rules of the protocol:
+
+- Offsets count characters (UTF-16 code units) of the full answer, the text that the same call gives with an unlimited
+  budget and without these lines. A part ends at a line end when one is within reach, and the line feed at the cut is
+  skipped; a part never splits a surrogate pair.
+- The continuation call repeats only the arguments that shaped the answer, in the order of the schema: the topic and
+  the example of an example, the topic of a card, the query, source, tag, and `maxResults` of a search, and the source
+  and tag of the index. When that call would take more than a quarter of the budget, the line names only the offset:
+  `Continue with the same arguments and "offset":1873`.
+- The line that reports an ignored `query` follows the first part only, after its trailer.
+- An offset at or past the end is an argument error (`InvalidArguments`). Answers are the same for the same catalog and
+  options, so an offset stays valid while the host keeps its catalog; a host that rebuilds its catalog may shift them.
+- `HelpAgentResult.NextOffset` is the offset of the next part, or `null` for a complete answer, a last part, and a
+  failure, so a host can page by itself.
+- A failure is never paged. A message that is longer than the budget, which only happens when it repeats very long
+  arguments, is cut and ends with `[Truncated: {n} characters omitted.]`.
 
 ## Structured Results
 
@@ -169,6 +199,15 @@ AIFunction function = AIFunctionFactory.Create(
     tool.Name,
     tool.Description);
 ```
+
+## Schema Compatibility
+
+The schema has no `required` property and uses plain types, so it can be registered as it is with the GitHub Copilot
+SDK, Anthropic, Ollama, and OpenAI without strict mode. The strict mode of OpenAI requires every property in `required`
+and accepts an absent value only as `null`. The tool treats `null` as absent, so a host that uses strict mode registers
+a derived schema: list all seven names in `required` and make each type nullable, for example
+`"topic":{"type":["string","null"],...}` and `"maxResults":{"type":["integer","null"],...}`, and pass the arguments to
+`Invoke` unchanged. Keep `minimum` and `maximum` only where the strict mode of your model accepts them.
 
 ## Failure Boundary and Security
 

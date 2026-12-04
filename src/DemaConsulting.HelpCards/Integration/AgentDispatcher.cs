@@ -105,6 +105,35 @@ internal sealed partial class AgentDispatcher
     }
 
     /// <summary>
+    ///     Gets the arguments that shaped an answer, which the call that continues a long answer repeats.
+    /// </summary>
+    /// <remarks>
+    ///     The rules follow the choice of the answer: an example keeps the topic (its scope) and the example; a topic keeps
+    ///     the topic; a query keeps the query, the source, the tag, and the maximum of results; the index keeps the source
+    ///     and the tag. An ignored query is dropped, so the parts after the first repeat no notice.
+    /// </remarks>
+    /// <param name="arguments">The arguments of the call. Must not be null.</param>
+    /// <returns>The arguments to repeat, without an offset.</returns>
+    /// <exception cref="ArgumentNullException">Thrown when <paramref name="arguments"/> is null.</exception>
+    public static AgentArguments ContinuationArguments(AgentArguments arguments)
+    {
+        ArgumentNullException.ThrowIfNull(arguments);
+        if (arguments.Example is not null)
+        {
+            return new AgentArguments(arguments.Topic, arguments.Example, null, null, null, null);
+        }
+
+        if (arguments.Topic is not null)
+        {
+            return new AgentArguments(arguments.Topic, null, null, null, null, null);
+        }
+
+        return arguments.Query is not null
+            ? new AgentArguments(null, null, arguments.Query, arguments.Source, arguments.Tag, arguments.MaxResults)
+            : new AgentArguments(null, null, null, arguments.Source, arguments.Tag, null);
+    }
+
+    /// <summary>
     ///     Gets the options of a Markdown rendering for an agent: plain links and the content of every example.
     /// </summary>
     /// <returns>The options.</returns>

@@ -24,6 +24,10 @@ names nothing, and `Ambiguous` for a local id or an example name that matches se
   was given together with an example or a topic, and none otherwise. The tool appends it after it cuts the answer, so a
   long answer cannot cut it away. Of the other arguments, `source` and `tag` are silently not used when a topic or an
   example is given; the spec requires a notice for the query only.
+- **`ContinuationArguments(arguments)`** (static) gives the arguments that the call continuing a long answer repeats,
+  following the choice of the answer: an example keeps the topic and the example, a topic keeps the topic, a query keeps
+  the query, the source, the tag, and the maximum, and the index keeps the source and the tag. An ignored query is
+  dropped, so the parts after the first carry no notice.
 - **Index** is a first line that says how to use the tool and the index in Markdown to the depth of the options; with
   several sources and no restriction, one block for each source with its title and summary. A `source` or `tag` argument
   restricts the index to a view; an unknown name is answered with the valid names, and a tag in a catalog that has no

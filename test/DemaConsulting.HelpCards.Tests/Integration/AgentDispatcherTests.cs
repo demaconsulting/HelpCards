@@ -453,6 +453,29 @@ public class AgentDispatcherTests
     }
 
     /// <summary>
+    ///     Proves that the call that continues a long answer repeats only the arguments that shaped the answer, in the
+    ///     order of the choice of the answer, and never an ignored query or an offset.
+    /// </summary>
+    [Fact]
+    public void AgentDispatcher_ContinuationArguments_KeepOnlyTheArgumentsThatShapeTheAnswer()
+    {
+        // Arrange
+        var example = new AgentArguments("guide", "run", "q", "s", "t", 3, 100);
+        var topic = new AgentArguments("guide", null, "q", "s", "t", 3, 100);
+        var query = new AgentArguments(null, null, "q", "s", "t", 3, 100);
+        var index = new AgentArguments(null, null, null, "s", "t", 3, 100);
+
+        // Act
+        var kept = new[] { example, topic, query, index }.Select(AgentDispatcher.ContinuationArguments).ToList();
+
+        // Assert
+        Assert.Equal(new AgentArguments("guide", "run", null, null, null, null), kept[0]);
+        Assert.Equal(new AgentArguments("guide", null, null, null, null, null), kept[1]);
+        Assert.Equal(new AgentArguments(null, null, "q", "s", "t", 3), kept[2]);
+        Assert.Equal(new AgentArguments(null, null, null, "s", "t", null), kept[3]);
+    }
+
+    /// <summary>
     ///     Proves that argument errors are answered as the table says, through the whole tool.
     /// </summary>
     [Fact]
@@ -464,7 +487,7 @@ public class AgentDispatcherTests
         // Act / Assert
         Assert.StartsWith("The arguments are not valid JSON (", tool.Invoke("{"), StringComparison.Ordinal);
         Assert.Equal("The arguments must be a JSON object.", tool.Invoke("[1]"));
-        Assert.Equal("Unknown argument 'shape'. Valid arguments: topic, example, query, source, tag, maxResults.", tool.Invoke("{\"shape\":1}"));
+        Assert.Equal("Unknown argument 'shape'. Valid arguments: topic, example, query, source, tag, maxResults, offset.", tool.Invoke("{\"shape\":1}"));
         Assert.Equal("The argument 'topic' must be a string.", tool.Invoke("{\"topic\":1}"));
         Assert.Equal("The argument 'maxResults' must be an integer from 1 to 20.", tool.Invoke("{\"maxResults\":0}"));
     }

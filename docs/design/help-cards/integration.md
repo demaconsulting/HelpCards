@@ -91,7 +91,8 @@ argument. The first rule that applies decides an answer: an example, else a topi
 miss says what to send instead, with suggestions, and every wrong argument is a plain-text message, because an agent
 corrects itself from the text.
 
-**Budget and boundary.** An answer over the output limit is cut at a line end and says how much was left out. `Invoke`
+**Budget and boundary.** No text of the tool is longer than the output limit, markers included; a longer answer is
+served in parts that end at line ends with the exact call that continues them. `Invoke`
 catches the recoverable exceptions (catalog, argument, invalid operation, key not found, format, and JSON) and answers
 with the name of the exception type only, never its text, which could hold what the agent sent. It does not catch
 out-of-memory, cancellation, or other conditions of the process. Argument text is compared with names only and is never

@@ -136,6 +136,7 @@ DemaConsulting.HelpCards.Integration.HelpAgentResult.<Clone>$() -> DemaConsultin
 DemaConsulting.HelpCards.Integration.HelpAgentResult.Equals(DemaConsulting.HelpCards.Integration.HelpAgentResult? other) -> bool
 DemaConsulting.HelpCards.Integration.HelpAgentResult.ErrorKind.get -> DemaConsulting.HelpCards.Integration.HelpAgentErrorKind
 DemaConsulting.HelpCards.Integration.HelpAgentResult.IsError.get -> bool
+DemaConsulting.HelpCards.Integration.HelpAgentResult.NextOffset.get -> int?
 DemaConsulting.HelpCards.Integration.HelpAgentResult.Text.get -> string!
 DemaConsulting.HelpCards.Integration.HelpAgentTool
 DemaConsulting.HelpCards.Integration.HelpAgentTool.Description.get -> string!

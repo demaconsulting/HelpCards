@@ -647,8 +647,8 @@ sections:
 
       - id: HelpCards-AgentTool-Resilience
         title: >-
-          The knowledge tool shall answer wrong arguments with text that says what to send instead, cut answers that
-          are too long at a line end, and never throw for bad input or a defective catalog.
+          The knowledge tool shall answer wrong arguments with text that says what to send instead, keep every text it
+          returns within the output limit, and never throw for bad input or a defective catalog.
         tags: [system]
         justification: |
           An agent corrects itself from the text, has a limited context, and cannot continue after an exception.
@@ -657,6 +657,18 @@ sections:
           - HelpCards-Integration-AgentBudget
         tests:
           - HelpCards_AgentTool_BudgetAndBoundary_CutAnswersAndNeverThrowForBadInput
+
+      - id: HelpCards-AgentTool-Paging
+        title: >-
+          The knowledge tool shall let an agent read an answer longer than the output limit completely, in parts that
+          each fit the limit and end with the exact call that gives the next part.
+        tags: [system]
+        justification: |
+          A card can be longer than the budget of an agent and may have no child card to ask for instead.
+        children:
+          - HelpCards-Integration-AgentBudget
+        tests:
+          - HelpCards_AgentTool_LongCard_IsReadCompletelyInParts
 
       - id: HelpCards-AgentTool-Result
         title: >-

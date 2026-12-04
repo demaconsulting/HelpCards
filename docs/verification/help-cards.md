@@ -415,6 +415,14 @@ not an object, and values of the wrong type, asserting that every call is answer
 libraries for the index and a search restricted by\nsource and by tag, for an unknown source and tag, and for an example
 scoped by a topic, and asserts the cards that appear\nand the valid values that the answers name.
 
+### Agent Tool: Long Answers in Parts
+
+**Test**: `HelpCards_AgentTool_LongCard_IsReadCompletelyInParts`
+
+Creates the tool with an output limit of 1000 over a card of 300 lines and follows, as an agent does, the call that each
+trailer names until an answer has none; asserts that every answer fits the limit and that every line of the card
+appears in exactly one answer.
+
 ### Agent Tool: Structured Result
 
 **Test**: `HelpCards_AgentTool_Result_TellsTheHostWhetherAndWhyACallFailed`

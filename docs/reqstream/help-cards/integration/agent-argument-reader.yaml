@@ -23,8 +23,8 @@ sections:
               - id: HelpCards-Integration-AgentArgumentReader-Properties
                 title: >-
                   The reader shall read the text properties trimmed, treat a null, empty, or white-space property as
-                  absent, accept a maximum of results from 1 to 20 inclusive, and let the last of a repeated property
-                  count.
+                  absent, accept a maximum of results from 1 to 20 inclusive and an offset of 0 or more, and let the
+                  last of a repeated property count.
                 justification: |
                   Agents often send empty strings for what they do not need.
                 tests:
@@ -63,8 +63,8 @@ sections:
 
               - id: HelpCards-Integration-AgentArgumentReader-Types
                 title: >-
-                  The reader shall answer a text property that is not a string, and a maximum that is not an integer
-                  from 1 to 20, with a message that names the argument.
+                  The reader shall answer a text property that is not a string, a maximum that is not an integer from 1
+                  to 20, and an offset that is not an integer of 0 or more, with a message that names the argument.
                 justification: |
                   The agent must know which argument to correct.
                 tests:
