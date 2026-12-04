@@ -75,6 +75,10 @@ internal static partial class TextRenderer
     /// <summary>
     ///     Renders search results, one line each, with the label of the card and its summary.
     /// </summary>
+    /// <remarks>
+    ///     When every result is a weak match, a blank line and a note that none of the cards is a strong match follow
+    ///     the list, so that a reader does not take the first card for the answer.
+    /// </remarks>
     /// <param name="context">The settings of the call. Must not be null.</param>
     /// <param name="query">The query the results answer. Must not be null.</param>
     /// <param name="results">The results in the order to show. Must not be null.</param>
@@ -89,7 +93,15 @@ internal static partial class TextRenderer
         var entries = results
             .Select(result => (LinkFormatter.FormatLabel(context, result.Id, result.Title, result.SourceName), result.Summary))
             .ToList();
-        return RenderColumns(context, entries, HelpStrings.NoResults(query));
+        var list = RenderColumns(context, entries, HelpStrings.NoResults(query));
+        if (results.Count == 0 || !results.All(result => result.IsWeak))
+        {
+            return list;
+        }
+
+        var builder = new StringBuilder(list).Append("\n\n");
+        TextWrapper.Append(builder, HelpStrings.WeakMatchesNote(query), context.WrapWidth, string.Empty, string.Empty);
+        return Finish(builder);
     }
 
     /// <summary>

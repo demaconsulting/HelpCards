@@ -45,7 +45,8 @@ feed; the last line feed is removed when the document is finished.
   wrapping width leaves fewer than 20 columns for the summaries (or fewer than half of the width, below a width of 40),
   the whole list is stacked instead: each label on its own line and its summary below it, four spaces deeper than the
   label and wrapped at the width, so a long label never squeezes a summary to one word per line. Markdown (width 0)
-  always has two columns. An empty list writes one sentence.
+  always has two columns. An empty list writes one sentence. When every search result is weak, `RenderSearch` adds a
+  blank line and the note that none of the cards is a strong match for the query.
 - **`CreateFence`** returns a fence of at least three backticks and one more than the longest run in the content.
 
 #### Error Handling

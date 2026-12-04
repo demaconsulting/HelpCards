@@ -1,0 +1,156 @@
+namespace DemaConsulting.HelpCards.Catalog;
+
+/// <summary>
+///     The English word rules of the search index: the stop words and the light stemming.
+/// </summary>
+/// <remarks>
+///     The rules apply only to catalogs whose culture is English or neutral, and the same stemming is applied to the
+///     query and to the cards, so a rule only has to map the forms of one word to the same stem; the stem need not be a
+///     word. The rules are deliberately few and guarded by lengths, so short words and names stay as they are.
+/// </remarks>
+internal sealed partial class SearchIndex
+{
+    /// <summary>
+    ///     The least number of letters that a stem keeps after <c>ing</c> or <c>ed</c> is removed or a double letter
+    ///     is made single.
+    /// </summary>
+    private const int MinimumStemLength = 3;
+
+    /// <summary>
+    ///     The least number of letters that a stem keeps after <c>ion</c> is removed.
+    /// </summary>
+    private const int MinimumIonStemLength = 4;
+
+    /// <summary>
+    ///     The least length of a word that may lose a plural <c>s</c>.
+    /// </summary>
+    private const int PluralLength = 4;
+
+    /// <summary>
+    ///     The least length of a word that may lose <c>ies</c> for <c>y</c>.
+    /// </summary>
+    private const int IesLength = 5;
+
+    /// <summary>
+    ///     The least length of a word that may lose a final <c>e</c>.
+    /// </summary>
+    private const int FinalELength = 5;
+
+    /// <summary>
+    ///     The English words that carry no topic and are dropped from a query.
+    /// </summary>
+    private static readonly HashSet<string> StopWords = new(StringComparer.Ordinal)
+    {
+        "a", "an", "and", "are", "as", "at", "be", "by", "can", "do", "does", "for", "from", "how", "i", "in", "is",
+        "it", "my", "of", "on", "or", "the", "to", "what", "when", "where", "which", "with",
+    };
+
+    /// <summary>
+    ///     Determines whether a lower-case word is an English stop word.
+    /// </summary>
+    /// <param name="word">The word.</param>
+    /// <returns><see langword="true"/> when the word is dropped from queries.</returns>
+    private static bool IsStopWord(string word)
+    {
+        return StopWords.Contains(word);
+    }
+
+    /// <summary>
+    ///     Reduces a lower-case word to its stem by light English rules.
+    /// </summary>
+    /// <remarks>
+    ///     A word with a character other than <c>a</c> to <c>z</c>, such as a digit (<c>md013</c>), is kept as it is.
+    ///     The steps, in order: a plural ending (<c>ies</c> to <c>y</c>, <c>es</c> after <c>ss</c>, <c>x</c>,
+    ///     <c>ch</c>, or <c>sh</c>, or a final <c>s</c> that does not follow another <c>s</c>); then
+    ///     <c>ing</c>, <c>ed</c> (not <c>eed</c>), or <c>ion</c> after <c>s</c> or <c>t</c>; then a final double
+    ///     consonant other than <c>l</c>, <c>s</c>, or <c>z</c> is made single; then a final <c>e</c> of a long word is
+    ///     dropped. So <c>suppressed</c>, <c>suppressing</c>, <c>suppression</c>, and <c>suppresses</c> become
+    ///     <c>suppress</c>, and <c>mappings</c>, <c>mapping</c>, and <c>mapped</c> become <c>map</c>.
+    /// </remarks>
+    /// <param name="word">The lower-case word.</param>
+    /// <returns>The stem.</returns>
+    private static string Stem(string word)
+    {
+        if (!word.All(character => character is >= 'a' and <= 'z'))
+        {
+            return word;
+        }
+
+        var stem = RemovePlural(word);
+        stem = RemoveSuffix(stem);
+        stem = MakeDoubleSingle(stem);
+        return stem.Length >= FinalELength && stem[^1] == 'e' ? stem[..^1] : stem;
+    }
+
+    /// <summary>
+    ///     Removes a plural ending from a word.
+    /// </summary>
+    /// <param name="word">The word.</param>
+    /// <returns>The word without its plural ending, or the word when it has none.</returns>
+    private static string RemovePlural(string word)
+    {
+        if (word.Length >= IesLength && word.EndsWith("ies", StringComparison.Ordinal))
+        {
+            return word[..^3] + "y";
+        }
+
+        // The ending es is removed only after ss, x, ch, and sh; other words lose only the s
+        if (word.Length >= PluralLength && word.EndsWith("es", StringComparison.Ordinal))
+        {
+            var stem = word[..^2];
+            if (stem.EndsWith("ss", StringComparison.Ordinal)
+                || stem.EndsWith('x')
+                || stem.EndsWith("ch", StringComparison.Ordinal)
+                || stem.EndsWith("sh", StringComparison.Ordinal))
+            {
+                return stem;
+            }
+        }
+
+        return word.Length >= PluralLength && word[^1] == 's' && word[^2] != 's' ? word[..^1] : word;
+    }
+
+    /// <summary>
+    ///     Removes one verb or noun ending from a word: <c>ing</c>, <c>ed</c>, or <c>ion</c> after <c>s</c> or <c>t</c>.
+    /// </summary>
+    /// <param name="word">The word.</param>
+    /// <returns>The word without the ending, or the word when the stem would be too short.</returns>
+    private static string RemoveSuffix(string word)
+    {
+        if (word.EndsWith("ing", StringComparison.Ordinal) && word.Length - 3 >= MinimumStemLength)
+        {
+            return word[..^3];
+        }
+
+        if (word.EndsWith("ed", StringComparison.Ordinal)
+            && !word.EndsWith("eed", StringComparison.Ordinal)
+            && word.Length - 2 >= MinimumStemLength)
+        {
+            return word[..^2];
+        }
+
+        if (word.EndsWith("ion", StringComparison.Ordinal)
+            && word.Length - 3 >= MinimumIonStemLength
+            && word[^4] is 's' or 't')
+        {
+            return word[..^3];
+        }
+
+        return word;
+    }
+
+    /// <summary>
+    ///     Makes a final double consonant single, except <c>ll</c>, <c>ss</c>, and <c>zz</c>, when the stem stays long
+    ///     enough.
+    /// </summary>
+    /// <param name="word">The word.</param>
+    /// <returns>The word with a single final consonant, or the word unchanged.</returns>
+    private static string MakeDoubleSingle(string word)
+    {
+        return word.Length > MinimumStemLength
+            && word[^1] == word[^2]
+            && word[^1] is not ('a' or 'e' or 'i' or 'o' or 'u' or 'l' or 's' or 'z')
+                ? word[..^1]
+                : word;
+    }
+}

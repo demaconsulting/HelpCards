@@ -178,12 +178,14 @@ sections:
               - id: HelpCards-Presentation-TextRenderer-Lists
                 title: >-
                   The renderer shall write a list of cards and search results as one line each with the label and
-                  the summary, and a sentence that names the query when a search found nothing.
+                  the summary, a sentence that names the query when a search found nothing, and a note after search
+                  results that are all weak matches.
                 justification: |
                   Tag listings and searches use the same layout as the index.
                 tests:
                   - TextRenderer_RenderCardList_Cards_WritesOneLineEach
                   - TextRenderer_RenderSearch_Results_WritesLabelsAndSummaries
+                  - TextRenderer_RenderSearch_AllWeak_WritesNote
 
               - id: HelpCards-Presentation-TextRenderer-NarrowColumns
                 title: >-

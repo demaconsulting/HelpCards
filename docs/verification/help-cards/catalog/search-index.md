@@ -4,7 +4,8 @@
 
 The index is tested directly in `SearchIndexTests.cs` through the internal index of catalogs created from the embedded
 `big` fixture and from small in-memory sources. A golden file pins the ranking of ten queries over the twelve cards,
-including the matched fields and the order of equal scores. No mocks.
+including the matched fields, the weak flags, and the order of equal scores. No mocks, and no timing: the scale
+scenario proves results, not speed.
 
 #### Test Environment
 
@@ -18,11 +19,21 @@ All tests in `SearchIndexTests.cs` pass, and the ranking report equals the golde
 #### Test Scenarios
 
 - **Ranking golden**: ten queries (a word, a plural, two words, an alias, a path, a prefix, a phrase, and one without a
-  match) with scores and matched fields.
+  match) with scores, matched fields, and weak flags.
 - **Fields**: one card for each field scores the weight of that field plus the bonuses.
 - **Prefixes**: a prefix scores less than a word, needs three letters, and is not used for tags.
 - **Mounts**: the name of a mount does not make the cards below it match.
-- **Plurals**: stemming for neutral and English catalogs, none for German, and none for short words.
+- **Body and headings**: a word of the body scores the body weight, a word of a heading the heading weight, a number
+  sign in fenced code is body text, an example description is body text, and a word in a title or an alias ranks
+  above the same word repeated in a body.
+- **Stemming**: plurals for neutral and English catalogs, none for German, none for short words; inflected forms
+  (`suppressed`, `suppressing`, `suppression`, `suppresses`, `mappings`, `mapped`, `libraries`, `matches`,
+  `configured`, a capitalized word, and `MD013`) match their stem; double `s` is kept; a German word is compared as
+  written.
+- **Stop words**: a question keeps only its content words; a query of stop words only is searched as written.
+- **Weak**: a body-only match and a match of some of the words are weak; a title match is not, and its body is not
+  reported.
+- **Scale**: two hundred cards with a paragraph each find every card first by its own body word.
 - **Normalization**: repeated words, case, punctuation, and an empty query; null arguments throw.
 - **Order**: equal scores are ordered by depth and then by id.
 - **Suggestions**: distance, order, the count limit, case, the third of the length for long words, and the arguments.

@@ -68,7 +68,7 @@ sections:
               - id: HelpCards-Catalog-HelpCard-ModelTypes
                 title: >-
                   The source description, the example reference, and the search result shall be plain values that
-                  hold their fields and compare by value.
+                  hold their fields and compare by value, and the search result shall tell whether it is a weak match.
                 justification: |
                   Results are compared and asserted on by callers and tests.
                 tests:

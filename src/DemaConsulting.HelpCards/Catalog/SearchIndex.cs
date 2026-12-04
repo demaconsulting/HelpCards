@@ -1,4 +1,5 @@
 using System.Text;
+using System.Text.RegularExpressions;
 
 namespace DemaConsulting.HelpCards.Catalog;
 
@@ -9,15 +10,21 @@ namespace DemaConsulting.HelpCards.Catalog;
 ///     <para>
 ///         An index is built once for the frozen data of a catalog, on the first search, and then only read, so any
 ///         number of threads and any number of views can use it. A view does not own an index: it passes the cards it
-///         shows and the index scores exactly those.
+///         shows and the index scores exactly those. The tokens of each field are kept sorted and distinct, so a query
+///         word is looked up by binary search and the text of a card is never scanned again after the build.
 ///     </para>
 ///     <para>
-///         The scoring follows the specification. A query is split into lower-case tokens of letters and digits; a
-///         token longer than three characters that ends in <c>s</c> loses that <c>s</c> when the culture of the catalog
-///         is English or neutral. For each token the best score of any field counts: an exact match of a field token
-///         scores more than a prefix match, and the fields are ranked alias, local id, example name, title, tag, and
-///         summary. The sum of the tokens is raised by 50 when every token matched and by 100 when the whole query
-///         equals an id, a name, or an alias of the card.
+///         A query is split into lower-case tokens of letters and digits. When the culture of the catalog is English
+///         or neutral, the stop words are dropped from the query (unless it has nothing else) and the query and the
+///         cards are stemmed by the same light English rules, so <c>suppressed</c> finds <c>suppress</c>. For each
+///         token the best score of any field counts: an exact match of a field token scores more than a prefix match,
+///         and the fields are ranked alias, local id, example name, title, tag, summary, heading, and body, so a word
+///         of the title or an alias always outranks the same word in the body. The sum of the tokens is raised by 50
+///         when every token matched and by 100 when the whole query equals an id, a name, or an alias of the card.
+///     </para>
+///     <para>
+///         A result is weak when not every token of the query matched, or when every token that matched was found
+///         only in the headings or the body of the card: the card may be related, but it is not about the query.
 ///     </para>
 /// </remarks>
 internal sealed partial class SearchIndex
@@ -25,17 +32,33 @@ internal sealed partial class SearchIndex
     /// <summary>
     ///     The names of the indexed fields in the fixed order in which matches are reported.
     /// </summary>
-    private static readonly string[] FieldNames = ["alias", "id", "example", "title", "tag", "summary"];
+    private static readonly string[] FieldNames = ["alias", "id", "example", "title", "tag", "summary", "heading", "body"];
 
     /// <summary>
     ///     The score of an exact token match in each field, in the order of <see cref="FieldNames"/>.
     /// </summary>
-    private static readonly int[] ExactScores = [40, 40, 25, 30, 20, 10];
+    private static readonly int[] ExactScores = [40, 40, 25, 30, 20, 10, 8, 4];
 
     /// <summary>
     ///     The score of a prefix match in each field, in the order of <see cref="FieldNames"/>; zero for no prefix match.
     /// </summary>
-    private static readonly int[] PrefixScores = [20, 20, 12, 15, 0, 5];
+    private static readonly int[] PrefixScores = [20, 20, 12, 15, 0, 5, 4, 2];
+
+    /// <summary>
+    ///     The index of the first field that only gives a weak match; this field and the ones after it are the headings
+    ///     and the body, which are reported only for a token that matched nowhere better.
+    /// </summary>
+    private const int FirstWeakField = 6;
+
+    /// <summary>
+    ///     The index of the heading field in <see cref="FieldNames"/>.
+    /// </summary>
+    private const int HeadingField = 6;
+
+    /// <summary>
+    ///     The index of the body field in <see cref="FieldNames"/>.
+    /// </summary>
+    private const int BodyField = 7;
 
     /// <summary>
     ///     The least length of a query token that may match as a prefix.
@@ -53,19 +76,14 @@ internal sealed partial class SearchIndex
     private const int WholeQueryBonus = 100;
 
     /// <summary>
-    ///     The least length of a word that may lose a plural <c>s</c>.
-    /// </summary>
-    private const int StemLength = 4;
-
-    /// <summary>
     ///     The indexed cards by global id.
     /// </summary>
     private readonly Dictionary<string, IndexedCard> _cards;
 
     /// <summary>
-    ///     Whether English plurals are stemmed.
+    ///     Whether the English stop words and stemming rules apply.
     /// </summary>
-    private readonly bool _stem;
+    private readonly bool _english;
 
     /// <summary>
     ///     Creates an index over the cards of the data.
@@ -73,9 +91,9 @@ internal sealed partial class SearchIndex
     /// <param name="data">The data. Must not be null.</param>
     private SearchIndex(CatalogData data)
     {
-        // The plural rule is English; other cultures keep their words as they are written
+        // The stop words and the stemming rules are English; other cultures keep their words as they are written
         var language = data.Culture.TwoLetterISOLanguageName;
-        _stem = language.Length == 0 || language == "iv" || string.Equals(language, "en", StringComparison.OrdinalIgnoreCase);
+        _english = language.Length == 0 || language == "iv" || string.Equals(language, "en", StringComparison.OrdinalIgnoreCase);
         _cards = data.Cards.ToDictionary(node => node.Id, node => Index(node), StringComparer.Ordinal);
     }
 
@@ -98,7 +116,7 @@ internal sealed partial class SearchIndex
     /// <param name="query">The query. Must not be null.</param>
     /// <returns>
     ///     The cards with a score above zero, by score descending, then local depth ascending, then global id in
-    ///     ordinal order; empty when the query has no token.
+    ///     ordinal order, each marked weak or not; empty when the query has no token.
     /// </returns>
     /// <exception cref="ArgumentNullException">Thrown when an argument is null.</exception>
     public IReadOnlyList<HelpSearchResult> Search(IEnumerable<CardNode> cards, string query)
@@ -107,7 +125,7 @@ internal sealed partial class SearchIndex
         ArgumentNullException.ThrowIfNull(query);
 
         // A repeated word must not count twice
-        var tokens = Tokenize(query).Distinct(StringComparer.Ordinal).ToList();
+        var tokens = TokenizeQuery(query);
         if (tokens.Count == 0)
         {
             return [];
@@ -187,14 +205,37 @@ internal sealed partial class SearchIndex
     }
 
     /// <summary>
-    ///     Splits text into tokens and removes the plural <c>s</c> of the words that have one.
+    ///     Splits the text of a card into tokens and stems them by the rules of the culture.
     /// </summary>
     /// <param name="text">The text.</param>
     /// <returns>The tokens in order.</returns>
     private IEnumerable<string> Tokenize(string text)
     {
-        return Split(text).Select(token =>
-            _stem && token.Length >= StemLength && token[^1] == 's' ? token[..^1] : token);
+        return _english ? Split(text).Select(Stem) : Split(text);
+    }
+
+    /// <summary>
+    ///     Splits a query into its distinct tokens: without the stop words, unless the query has nothing else, and
+    ///     stemmed by the same rules as the cards.
+    /// </summary>
+    /// <param name="query">The query.</param>
+    /// <returns>The distinct tokens in order of first appearance; empty when the query has no word.</returns>
+    private List<string> TokenizeQuery(string query)
+    {
+        var words = Split(query).ToList();
+        if (!_english)
+        {
+            return words.Distinct(StringComparer.Ordinal).ToList();
+        }
+
+        // A query of stop words only is still searched for, so "do" can find a card about "do"
+        var content = words.Where(word => !IsStopWord(word)).ToList();
+        if (content.Count > 0)
+        {
+            words = content;
+        }
+
+        return words.Select(Stem).Distinct(StringComparer.Ordinal).ToList();
     }
 
     /// <summary>
@@ -204,15 +245,24 @@ internal sealed partial class SearchIndex
     /// <returns>The indexed card.</returns>
     private IndexedCard Index(CardNode node)
     {
+        // The body is split once into the text of its headings and the rest; example descriptions count as body
+        var (headings, body) = SplitBody(node);
+        foreach (var example in node.Examples)
+        {
+            body.Append(example.Description).Append('\n');
+        }
+
         // The local id has no mount prefix, so the name of a mount does not boost the cards below it
         var fields = new[]
         {
-            node.Aliases.SelectMany(Tokenize).ToArray(),
-            Tokenize(node.LocalId).ToArray(),
-            node.Examples.SelectMany(example => Tokenize(example.Name)).ToArray(),
-            Tokenize(node.Title).ToArray(),
-            node.Tags.SelectMany(Tokenize).ToArray(),
-            Tokenize(node.Summary).ToArray(),
+            Sorted(node.Aliases.SelectMany(Tokenize)),
+            Sorted(Tokenize(node.LocalId)),
+            Sorted(node.Examples.SelectMany(example => Tokenize(example.Name))),
+            Sorted(Tokenize(node.Title)),
+            Sorted(node.Tags.SelectMany(Tokenize)),
+            Sorted(Tokenize(node.Summary)),
+            Sorted(Tokenize(headings.ToString())),
+            Sorted(Tokenize(body.ToString())),
         };
         var names = new List<string> { node.Id.ToLowerInvariant(), node.LocalId.ToLowerInvariant(), node.Name.ToLowerInvariant() };
         names.AddRange(node.Aliases.Select(alias => alias.ToLowerInvariant()));
@@ -221,8 +271,83 @@ internal sealed partial class SearchIndex
     }
 
     /// <summary>
+    ///     Separates the body of a card into the text of its headings and the remaining text.
+    /// </summary>
+    /// <remarks>
+    ///     The body is read as written, with the text of each link that has one; the title of a linked card is not
+    ///     indexed, because it belongs to the other card. A line is a heading when it is an ATX heading outside a
+    ///     fenced code block. The lines that open and close a fence are left out, and the code inside a fence is body
+    ///     text, because readers search for the names that appear in code.
+    /// </remarks>
+    /// <param name="node">The card.</param>
+    /// <returns>The text of the headings and the remaining text, each line ended by a line feed.</returns>
+    private static (StringBuilder Headings, StringBuilder Body) SplitBody(CardNode node)
+    {
+        var text = string.Concat(node.Body.Select(part => part.Text ?? part.Link?.Text ?? string.Empty));
+        var headings = new StringBuilder();
+        var body = new StringBuilder();
+        string? fence = null;
+        foreach (var line in text.Split('\n'))
+        {
+            // A fence is closed by a line of the same character that is at least as long as the opening
+            var match = FencePattern().Match(line);
+            if (match.Success)
+            {
+                var marker = match.Groups["fence"].Value;
+                if (fence is null)
+                {
+                    fence = marker;
+                    continue;
+                }
+
+                if (marker[0] == fence[0] && marker.Length >= fence.Length && line.Trim().Length == marker.Length)
+                {
+                    fence = null;
+                    continue;
+                }
+            }
+
+            var target = fence is null && HeadingPattern().IsMatch(line) ? headings : body;
+            target.Append(line).Append('\n');
+        }
+
+        return (headings, body);
+    }
+
+    /// <summary>
+    ///     Matches an ATX heading line of Markdown: up to three spaces, one to six number signs, and a space or the end.
+    /// </summary>
+    /// <returns>The pattern.</returns>
+    [GeneratedRegex(@"^ {0,3}#{1,6}(?:[ \t]|$)", RegexOptions.CultureInvariant, 1000)]
+    private static partial Regex HeadingPattern();
+
+    /// <summary>
+    ///     Matches the line that opens or closes a fenced code block: up to three spaces and three backticks or tildes.
+    /// </summary>
+    /// <returns>The pattern.</returns>
+    [GeneratedRegex(@"^ {0,3}(?<fence>`{3,}|~{3,})", RegexOptions.CultureInvariant, 1000)]
+    private static partial Regex FencePattern();
+
+    /// <summary>
+    ///     Sorts tokens in ordinal order without repeats, for lookup by binary search.
+    /// </summary>
+    /// <param name="tokens">The tokens.</param>
+    /// <returns>The distinct tokens in ordinal order.</returns>
+    private static string[] Sorted(IEnumerable<string> tokens)
+    {
+        var sorted = tokens.Distinct(StringComparer.Ordinal).ToArray();
+        Array.Sort(sorted, StringComparer.Ordinal);
+        return sorted;
+    }
+
+    /// <summary>
     ///     Scores one card for the tokens of a query.
     /// </summary>
+    /// <remarks>
+    ///     For each token the best field counts. Every field among alias, id, example, title, tag, and summary that
+    ///     matched the token is reported; the heading and the body are reported only for a token whose best field
+    ///     they are, so that a card found by its title does not also list the body that repeats the word.
+    /// </remarks>
     /// <param name="indexed">The card.</param>
     /// <param name="tokens">The distinct tokens of the query.</param>
     /// <param name="whole">The normalized whole query.</param>
@@ -231,25 +356,46 @@ internal sealed partial class SearchIndex
     {
         var total = 0;
         var matched = 0;
+        var strong = false;
         var fieldMatched = new bool[FieldNames.Length];
         foreach (var token in tokens)
         {
-            // For one token the best field counts, but every field that matched is reported
             var best = 0;
+            var bestField = -1;
             for (var field = 0; field < FieldNames.Length; field++)
             {
                 var score = ScoreField(indexed.Fields[field], token, field);
-                if (score > 0)
+                if (score <= 0)
+                {
+                    continue;
+                }
+
+                if (field < FirstWeakField)
                 {
                     fieldMatched[field] = true;
-                    best = Math.Max(best, score);
+                }
+
+                if (score > best)
+                {
+                    best = score;
+                    bestField = field;
                 }
             }
 
-            if (best > 0)
+            if (best == 0)
             {
-                total += best;
-                matched++;
+                continue;
+            }
+
+            total += best;
+            matched++;
+            if (bestField is HeadingField or BodyField)
+            {
+                fieldMatched[bestField] = true;
+            }
+            else
+            {
+                strong = true;
             }
         }
 
@@ -271,25 +417,32 @@ internal sealed partial class SearchIndex
 
         var matchedOn = FieldNames.Where((_, field) => fieldMatched[field]);
         var node = indexed.Node;
-        return new HelpSearchResult(node.Id, node.Title, node.Summary, node.SourceName, total, CardNode.Freeze(matchedOn));
+        return new HelpSearchResult(node.Id, node.Title, node.Summary, node.SourceName, total, CardNode.Freeze(matchedOn))
+        {
+            IsWeak = !strong || matched < tokens.Count,
+        };
     }
 
     /// <summary>
     ///     Scores one token against the tokens of one field.
     /// </summary>
-    /// <param name="fieldTokens">The tokens of the field.</param>
+    /// <param name="fieldTokens">The distinct tokens of the field in ordinal order.</param>
     /// <param name="token">The query token.</param>
     /// <param name="field">The index of the field.</param>
     /// <returns>The exact score, else the prefix score, else zero.</returns>
     private static int ScoreField(string[] fieldTokens, string token, int field)
     {
-        if (fieldTokens.Contains(token, StringComparer.Ordinal))
+        var position = Array.BinarySearch(fieldTokens, token, StringComparer.Ordinal);
+        if (position >= 0)
         {
             return ExactScores[field];
         }
 
+        // The tokens that start with the query token sort directly after it, so only the next token needs a look
+        var next = ~position;
         return token.Length >= MinimumPrefixLength
-            && fieldTokens.Any(candidate => candidate.StartsWith(token, StringComparison.Ordinal))
+            && next < fieldTokens.Length
+            && fieldTokens[next].StartsWith(token, StringComparison.Ordinal)
                 ? PrefixScores[field]
                 : 0;
     }
@@ -298,7 +451,7 @@ internal sealed partial class SearchIndex
     ///     A card with its tokens by field.
     /// </summary>
     /// <param name="Node">The card.</param>
-    /// <param name="Fields">The tokens of each field in the order of the field names.</param>
+    /// <param name="Fields">The distinct tokens of each field in ordinal order, in the order of the field names.</param>
     /// <param name="Names">The lower-case global id, local id, name, and aliases of the card.</param>
     /// <param name="Depth">The depth of the local id, zero for a root of its source.</param>
     private sealed record IndexedCard(CardNode Node, string[][] Fields, IReadOnlyList<string> Names, int Depth);

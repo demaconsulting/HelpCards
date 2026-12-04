@@ -126,8 +126,28 @@ public partial class JsonDocumentWriterTests
         Assert.Equal(
             "{\"helpSchemaVersion\":1,\"ok\":true,\"kind\":\"search\",\"query\":\"tags\",\"results\":[{\"id\":\"requirements/tags\","
             + "\"title\":\"Tags\",\"summary\":\"Root tags.\",\"source\":\"reqstream\",\"score\":90,"
-            + "\"matchedOn\":[\"id\",\"title\"],\"command\":\"reqstream help requirements tags\"}]}",
+            + "\"matchedOn\":[\"id\",\"title\"],\"weak\":false,\"command\":\"reqstream help requirements tags\"}]}",
             json);
+    }
+
+    /// <summary>
+    ///     Proves that a weak search result is written with <c>weak</c> set to true, after <c>matchedOn</c>.
+    /// </summary>
+    [Fact]
+    public void JsonDocumentWriter_WriteSearch_WeakResult_WritesWeakTrue()
+    {
+        // Arrange
+        var context = RenderContext.Create(RenderSources.Examples(), CommandJson);
+        IReadOnlyList<HelpSearchResult> results =
+        [
+            new("requirements/tags", "Tags", "Root tags.", "reqstream", 54, ["body"]) { IsWeak = true },
+        ];
+
+        // Act
+        var json = JsonDocumentWriter.WriteSearch(context, "stale", results);
+
+        // Assert
+        Assert.Contains("\"matchedOn\":[\"body\"],\"weak\":true,\"command\":", json, StringComparison.Ordinal);
     }
 
     /// <summary>

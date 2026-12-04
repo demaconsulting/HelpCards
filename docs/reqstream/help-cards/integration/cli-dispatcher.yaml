@@ -97,12 +97,14 @@ sections:
               - id: HelpCards-Integration-CliDispatcher-Search
                 title: >-
                   The dispatcher shall answer a search with the ranked cards as commands with summaries, restricted by
-                  tags and sources, and with a sentence and exit code 0 when nothing matches.
+                  tags and sources, with the weak flag of each card in JSON and a note in text when every card is a weak
+                  match, and with a sentence and exit code 0 when nothing matches.
                 justification: |
                   Search is how a reader finds a card without knowing its path.
                 tests:
                   - CliDispatcher_Run_Search_ListsRankedCards
                   - CliDispatcher_Run_SearchWithTagsAndSources_RestrictsTheCards
+                  - CliDispatcher_Run_SearchMultiWord_RanksAndMarksWeak
 
               - id: HelpCards-Integration-CliDispatcher-Tags
                 title: >-

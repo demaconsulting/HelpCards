@@ -1131,7 +1131,7 @@ public class HelpCardsTests
             "DemaConsulting.HelpCards.Catalog.HelpPathResolution: Card, ParentId, Suggestion, UnknownSegment, ValidNames",
             "DemaConsulting.HelpCards.Catalog.HelpProblem: .ctor, File, Line, Message, RuleId, Severity, SourceName",
             "DemaConsulting.HelpCards.Catalog.HelpSearchOptions: .ctor, MaxResults, Sources, Tags",
-            "DemaConsulting.HelpCards.Catalog.HelpSearchResult: Id, MatchedOn, Score, SourceName, Summary, Title",
+            "DemaConsulting.HelpCards.Catalog.HelpSearchResult: Id, IsWeak, MatchedOn, Score, SourceName, Summary, Title",
             "DemaConsulting.HelpCards.Catalog.HelpSeverity: Error, Info, Warning",
             "DemaConsulting.HelpCards.Catalog.HelpSourceInfo: Language, Mount, Name, Schema, Summary, Title",
             "DemaConsulting.HelpCards.Composition.HelpCatalogBuilder: AddMountedSource, AddSource, Culture, ExpectedRoots, TagVocabulary, ToolName, ToolVersion",
@@ -1425,6 +1425,26 @@ public class HelpCardsTests
     }
 
     /// <summary>
+    ///     Proves that a search finds a card by an inflected word and by a word of its body text, and marks a card found
+    ///     only by its body as a weak match.
+    /// </summary>
+    [Fact]
+    public void HelpCards_Search_InflectedAndBodyWords_FindCardsAndFlagWeakMatches()
+    {
+        // Arrange
+        var catalog = CatalogBuilding.Create(CatalogBuilding.Fixture("search"));
+
+        // Act
+        var inflected = catalog.Search("suppressing");
+        var body = catalog.Search("mappings");
+
+        // Assert
+        Assert.Equal(("suppression", false), (inflected[0].Id, inflected[0].IsWeak));
+        Assert.Equal(("test-linking", true), (body[0].Id, body[0].IsWeak));
+        Assert.Equal(["body"], body[0].MatchedOn);
+    }
+
+    /// <summary>
     ///     Proves that a search is limited by count, source, and tag, and never returns a card that a view hides.
     /// </summary>
     [Fact]
@@ -1448,7 +1468,8 @@ public class HelpCardsTests
         Assert.NotEmpty(tagged);
         Assert.All(tagged, result => Assert.Contains("quality", catalog.Find(result.Id)!.Tags));
         Assert.Contains(everything, result => !catalog.Find(result.Id)!.Tags.Contains("quality"));
-        Assert.Equal(["lib-b/chart"], fromSource.Select(result => result.Id));
+        Assert.Equal("lib-b/chart", fromSource[0].Id);
+        Assert.All(fromSource, result => Assert.Equal("lib-b", result.SourceName));
         Assert.Contains(libraries.Search("draw"), result => result.SourceName == "lib-a");
 
         // Assert: a card that a view hides is not found
@@ -1610,7 +1631,9 @@ public class HelpCardsTests
         Assert.Equal((0, 0, 0), (bySourceCode, searchedCode, taggedCode));
         Assert.Contains("lib-b  Chart cards", bySource.Output.ToString(), StringComparison.Ordinal);
         Assert.DoesNotContain("lib-a", bySource.Output.ToString(), StringComparison.Ordinal);
-        Assert.Equal("tool help lib-b chart  Draw a chart in the blue palette.", searched.Output.ToString().TrimEnd('\n'));
+        Assert.Equal(
+            "tool help lib-b chart  Draw a chart in the blue palette.\ntool help lib-b        Chart cards of the second fixture library.",
+            searched.Output.ToString().TrimEnd('\n'));
         Assert.Contains("tool help lib-a shapes  Draw circles and rectangles.", tagged.Output.ToString(), StringComparison.Ordinal);
         Assert.DoesNotContain("chart", tagged.Output.ToString(), StringComparison.Ordinal);
         Assert.Equal(2, unknownCode);

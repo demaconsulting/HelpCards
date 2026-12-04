@@ -39,7 +39,11 @@ see the same result.
   a null callback, an unknown id, an unknown source, and a null path are argument errors.
 - **Problems**: problem records compare by value, the exception message is one sentence, and the severities are ordered.
 - **Search**: the twelve-card fixture is ranked, limited by count, restricted by tag, and searched through a view that
-  hides a card.
+  hides a card. Over the `search` fixture, short excerpts of the LintMark, ReqStream, and ReviewMark cards, the words
+  `suppressed`, `suppressing`, `suppression`, `MD013`, `mappings`, and `CppUnitTest` rank the intended card first;
+  `stale`, which only the bodies of two cards have, finds both first as weak matches; a card named by an alias ranks
+  above a card that only mentions the word; and a query of two words ranks the card with both above the weak card
+  with one.
 - **Suggestions**: a misspelled alias and a misspelled path segment get the closest visible name, and a hidden card is
   never suggested.
 - **Concurrency**: one hundred workers use one catalog, make views, and read bodies; every result is the same and every

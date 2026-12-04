@@ -396,6 +396,7 @@ reviews:
       - "docs/verification/help-cards/catalog.md"                   # subsystem verification
       - "src/DemaConsulting.HelpCards/Catalog/NamespaceDoc.cs"  # namespace documentation and usage example
       - "test/DemaConsulting.HelpCards.Tests/Catalog/CatalogTests.cs"  # subsystem tests
+      - "test/DemaConsulting.HelpCards.Tests/Fixtures/search/**"  # excerpts of real tool cards the search tests probe
 
   # HelpCards-Catalog-HelpCatalog Review (one per unit)
   - id: HelpCards-Catalog-HelpCatalog

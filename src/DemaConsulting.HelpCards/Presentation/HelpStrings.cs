@@ -209,6 +209,16 @@ internal static class HelpStrings
     }
 
     /// <summary>
+    ///     Gets the note written after search results that are all weak matches.
+    /// </summary>
+    /// <param name="query">The query that was searched for.</param>
+    /// <returns>The sentence.</returns>
+    public static string WeakMatchesNote(string query)
+    {
+        return $"None of these cards is a strong match for '{query}'.";
+    }
+
+    /// <summary>
     ///     Gets the label of a labeled line, in plain text or in Markdown with a bold label.
     /// </summary>
     /// <param name="label">The label without a colon.</param>

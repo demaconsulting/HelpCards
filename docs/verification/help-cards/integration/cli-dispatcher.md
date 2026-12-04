@@ -31,7 +31,8 @@ exit code of the contract.
   every name, and ten are listed; the hint tells how to search, in text and in the JSON hint, with the typed words for
   several words or one far word and with the placeholder for a misspelled name.
 - **Search and tags**: ranked results with and without matches, restriction by tag and source, an unknown tag, and a
-  catalog without tags.
+  catalog without tags; a search of two words ranks the card with both first and marks the card with one weak in
+  JSON, and a search whose results are all weak ends with the note in text.
 - **Sources**: the index restricted by source, an unknown source, and the filter of the JSON tag listing.
 - **Failures and channels**: usage errors in text and JSON, a defective catalog, a factory that returns nothing, and
   line feeds only.

@@ -25,7 +25,7 @@ but cannot build or copy one with changed values):
 | `HelpLink` | A link to a visible target: ids, example name, title, display text, and source |
 | `HelpSourceInfo` | Name, mount, title, summary, language, and schema of a source (a record) |
 | `HelpPathResolution` | The card, or the failing parent, segment, valid names, and a suggestion |
-| `HelpSearchResult` | Id, title, summary, source, score, and matched fields; compares matched fields by item |
+| `HelpSearchResult` | Id, title, summary, source, score, matched fields, `IsWeak`; compares matched fields by item |
 | `BodyPiece` (internal) | Literal text or a `HelpLink`, after the hiding rules of the view |
 
 The kinds of an example are `command`, `source`, and `snippet`. The suggestion of a path resolution is the closest name

@@ -163,7 +163,7 @@ namespace DemaConsulting.HelpCards.Integration;
 /// [answered: True, exit code: 0]
 ///
 /// $ tool help --search install --json
-/// {"helpSchemaVersion":1,"ok":true,"kind":"search","query":"install","results":[{"id":"getting-started/install","title":"Install","summary":"Install the tool with the dotnet CLI.","source":"demo","score":190,"matchedOn":["id","title","summary"],"command":"tool help getting-started install"},{"id":"getting-started","title":"Getting started","summary":"Install the tool and run it for the first time.","source":"demo","score":60,"matchedOn":["summary"],"command":"tool help getting-started"}]}
+/// {"helpSchemaVersion":1,"ok":true,"kind":"search","query":"install","results":[{"id":"getting-started/install","title":"Install","summary":"Install the tool with the dotnet CLI.","source":"demo","score":190,"matchedOn":["id","title","summary"],"weak":false,"command":"tool help getting-started install"},{"id":"getting-started","title":"Getting started","summary":"Install the tool and run it for the first time.","source":"demo","score":60,"matchedOn":["summary"],"weak":false,"command":"tool help getting-started"}]}
 /// [answered: True, exit code: 0]
 ///
 /// $ tool help nothing

@@ -24,6 +24,7 @@ sections:
                   - JsonDocumentWriter_WriteExamplesDocument_ContractFixture_IsWrittenVerbatim
                   - JsonDocumentWriter_WriteExampleDocument_ContractFixture_IsWrittenVerbatim
                   - JsonDocumentWriter_WriteSearch_ContractFixture_IsWrittenVerbatim
+                  - JsonDocumentWriter_WriteSearch_WeakResult_WritesWeakTrue
                   - JsonDocumentWriter_WriteCardList_ContractFixture_IsWrittenVerbatim
                   - JsonDocumentWriter_WriteError_ContractFixture_IsWrittenVerbatim
 

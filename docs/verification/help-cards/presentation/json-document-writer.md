@@ -19,6 +19,7 @@ All tests in the two files pass; the contract documents are equal to the specifi
 
 #### Test Scenarios
 
+- **Weak flag**: a weak search result is written with `weak` true after `matchedOn`.
 - **Contract documents**: `index`, `card`, `examples`, `example`, `search`, `cards`, and `error` as in the
   specification.
 - **Golden files**: the card, the index, and the examples document of the `simple` fixture.

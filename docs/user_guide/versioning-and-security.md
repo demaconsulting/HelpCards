@@ -101,8 +101,11 @@ The `schema` key of `_source.md` is the major version of the card format. Omitti
 ## JSON Compatibility
 
 The JSON documents carry `helpSchemaVersion`, now 1. Within version 1, new keys appear only at the end of an object and
-keys are never removed or reordered. A reader should ignore keys it does not know. With the default settings the
-documents of the command-line helper and of the catalog are the same contract. A tool that sets
+keys are never removed or reordered. A reader should ignore keys it does not know. Some values are open by design: the
+`matchedOn` names of a search result may gain new names in a minor release (1.0 added `heading` and `body`, together
+with the key `weak`), and `score` is relative: it only orders the results of one search, and the weights behind it may
+change in any release, so a reader compares results by their order and never stores or compares scores. With the default
+settings the documents of the command-line helper and of the catalog are the same contract. A tool that sets
 `HelpCliOptions.JsonEnvelope` or `JsonError` (0.1.0-beta.4) replaces the top-level object or the body of the errors of
 the helper with its own contract; the documents of such a helper follow the contract of the tool, not
 `helpSchemaVersion`, and differ from the documents that the catalog renders. The helper then also maps the exit codes

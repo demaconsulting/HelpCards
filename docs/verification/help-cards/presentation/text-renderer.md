@@ -39,5 +39,6 @@ All tests in the three files pass; every golden comparison is exact.
   summary; an empty catalog view; at a width of 40, labels too long for two columns stacked with each summary below its
   label (also in the command golden at a width of 50), while Markdown keeps two columns.
 - **Lists**: a card list and search results in the plain and command styles, and no results; search results with a
-  command label too long for two columns at a width of 40 are stacked.
+  command label too long for two columns at a width of 40 are stacked; search results that are all weak are followed
+  by the note, and mixed results are not.
 - **Arguments**: null arguments throw.

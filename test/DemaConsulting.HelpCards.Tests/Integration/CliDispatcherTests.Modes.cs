@@ -469,6 +469,33 @@ public partial class CliDispatcherTests
     }
 
     /// <summary>
+    ///     Proves that a search of several words ranks the card that matches every word first, marks the card that
+    ///     matches only some of them weak in JSON, and notes in text when no card is a strong match.
+    /// </summary>
+    [Fact]
+    public void CliDispatcher_Run_SearchMultiWord_RanksAndMarksWeak()
+    {
+        // Arrange
+        var catalog = CatalogBuilding.Create(CatalogBuilding.Fixture("search"));
+        var json = new CliHarness(catalog);
+        var text = new CliHarness(catalog);
+
+        // Act
+        var jsonCode = json.Run("--search", "wrap", "suppressed", "--json");
+        var textCode = text.Run("--search", "stale");
+
+        // Assert
+        Assert.Equal((0, 0), (jsonCode, textCode));
+        using var document = System.Text.Json.JsonDocument.Parse(json.Output.ToString());
+        var results = document.RootElement.GetProperty("results").EnumerateArray().ToList();
+        Assert.Equal("wrapping", results[0].GetProperty("id").GetString());
+        Assert.False(results[0].GetProperty("weak").GetBoolean());
+        Assert.Equal("suppression", results[1].GetProperty("id").GetString());
+        Assert.True(results[1].GetProperty("weak").GetBoolean());
+        Assert.EndsWith("None of these cards is a strong match for 'stale'.\n", text.Output.ToString(), StringComparison.Ordinal);
+    }
+
+    /// <summary>
     ///     Proves that a search may be restricted by tags and by sources, which repeat.
     /// </summary>
     [Fact]

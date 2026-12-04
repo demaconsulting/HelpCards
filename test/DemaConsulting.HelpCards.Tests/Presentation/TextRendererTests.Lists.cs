@@ -172,6 +172,26 @@ public partial class TextRendererTests
     }
 
     /// <summary>
+    ///     Proves that a note follows the results when every result is a weak match, and only then.
+    /// </summary>
+    [Fact]
+    public void TextRenderer_RenderSearch_AllWeak_WritesNote()
+    {
+        // Arrange
+        var context = RenderContext.Create(Tree(), null);
+        var weak = new HelpSearchResult("c", "C", "Related.", "test", 54, ["body"]) { IsWeak = true };
+        var strong = new HelpSearchResult("a/b", "B", "The child.", "test", 90, ["id", "title"]);
+
+        // Act
+        var allWeak = TextRenderer.RenderSearch(context, "stale", [weak]);
+        var mixed = TextRenderer.RenderSearch(context, "stale", [strong, weak]);
+
+        // Assert
+        Assert.Equal("c  Related.\n\nNone of these cards is a strong match for 'stale'.", allWeak);
+        Assert.Equal("a/b  The child.\nc    Related.", mixed);
+    }
+
+    /// <summary>
     ///     Proves that null arguments of the list renderers are rejected.
     /// </summary>
     [Fact]

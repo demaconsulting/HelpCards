@@ -160,6 +160,10 @@ lower-case ASCII letters and digits in groups separated by single hyphens, 1 to 
 may use any Unicode lower-case letters (and other letters) and digits in groups separated by single hyphens, 1 to 48
 characters, and is normalized to Unicode form NFC; it never contains `/`, `:`, `#`, `|`, or white space.
 
+Search ranks a card first by its aliases, name, example names, title, tags, and summary, and only then by its `##`
+headings and body text, so put the words readers search for (the name of a rule, an error, or an option) in the title,
+an alias, or the summary of the card that is about them. A card found only by its body is marked as a weak match.
+
 Tags group cards across the tree. They are free-form segments by default. A catalog can declare a closed vocabulary
 and a set of tags that every card must have at least one of; see the chapter *Composing Sources*. Readers filter by
 tag with `catalog.Filter(...)` and with the option `--tag` of the command-line helper.
