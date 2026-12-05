@@ -170,7 +170,7 @@ public partial class CardReaderTests
     public void CardReader_Read_RegionTranslationAvailable_PrefersRegion()
     {
         // Arrange
-        var swiss = GermanCard.Replace("Translated title", "Translated title CH", StringComparison.Ordinal);
+        var swiss = GermanCard.Replace("Translated title", "Translated title CH");
 
         // Act
         var source = ReadFor("de-CH", ("a.md", NeutralCard), ("a.de.md", GermanCard), ("a.de-CH.md", swiss));

@@ -4,8 +4,10 @@
   <Import Project="..\..\src\DemaConsulting.HelpCards\build\DemaConsulting.HelpCards.props" />
 
   <PropertyGroup>
-    <!-- Build Configuration -->
-    <TargetFrameworks>net8.0;net9.0;net10.0;net11.0</TargetFrameworks>
+    <!-- Build Configuration: net481 runs the tests against the netstandard2.0 build of the library on Windows,
+         where .NET Framework 4.8.1 is available -->
+    <TargetFrameworks Condition="$([MSBuild]::IsOSPlatform('Windows'))">net481;net8.0;net9.0;net10.0;net11.0</TargetFrameworks>
+    <TargetFrameworks Condition="!$([MSBuild]::IsOSPlatform('Windows'))">net8.0;net9.0;net10.0;net11.0</TargetFrameworks>
     <LangVersion>latest</LangVersion>
     <ImplicitUsings>enable</ImplicitUsings>
     <Nullable>enable</Nullable>
@@ -27,6 +29,8 @@
 
   <!-- Implicit Usings -->
   <ItemGroup>
+    <!-- The polyfills of the netstandard2.0 build of the library, visible through InternalsVisibleTo -->
+    <Using Include="Polyfills" Condition="'$(TargetFrameworkIdentifier)' == '.NETFramework'" />
     <Using Include="Xunit" />
   </ItemGroup>
 
@@ -45,6 +49,8 @@
     <PackageReference Include="Microsoft.NET.Test.Sdk" Version="18.11.0" />
     <PackageReference Include="Microsoft.Testing.Extensions.TrxReport" Version="2.5.2" />
     <PackageReference Include="xunit.v3" Version="4.0.3" />
+    <!-- .NET Framework has no System.Text.Json; the tests read the JSON documents with the package (the library does not) -->
+    <PackageReference Include="System.Text.Json" Version="10.0.14" Condition="'$(TargetFrameworkIdentifier)' == '.NETFramework'" />
     <PackageReference Include="xunit.runner.visualstudio" Version="4.0.1">
       <PrivateAssets>all</PrivateAssets>
       <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>

@@ -12,6 +12,14 @@ what to send instead. It is the only place that knows the argument schema.
 The class is static and stateless. Its results are `AgentArguments` (topic, example, query, source, tag, a result
 maximum, and an offset, each possibly absent) and `AgentReadResult` (the arguments or the message).
 
+The .NET 8 and later builds parse with `System.Text.Json`. The package has no dependencies and .NET Standard 2.0 has no
+`System.Text.Json`, so the netstandard2.0 build parses with nested `JsonDocument`, `JsonElement`, and `JsonProperty`
+types of its own (`AgentArgumentReader.Json.cs`, compiled for that target only) that have the members `Read` uses. They
+accept and reject the same text (strict JSON, no comments or trailing commas, at most 64 levels, repeated names
+allowed), report the same reason with the same line number and byte position, read an integer the same way, and throw
+the same exceptions for lone surrogates; a rejection is a `FormatException`, which `Read` catches under the name
+`JsonException`.
+
 #### Key Methods
 
 - **`Read(argumentsJson)`** returns empty arguments for null, empty, or white-space text, JSON `null`, and an empty

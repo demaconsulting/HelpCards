@@ -326,6 +326,7 @@ public partial class PresentationTests
         var catalog = RenderSources.Card();
         var requirements = catalog.Find("requirements")!;
         var options = new HelpRenderOptions { Format = HelpFormat.Json, LinkStyle = HelpLinkStyle.Command };
+#if NET
         var enveloped = new HelpRenderOptions
         {
             Format = HelpFormat.Json,
@@ -343,6 +344,7 @@ public partial class PresentationTests
                 return System.Text.Encoding.UTF8.GetString(stream.ToArray());
             },
         };
+#endif
 
         // A catalog whose texts hold non-ASCII characters, with a link, an example, and a child
         var unicode = CatalogBuilding.FromFiles(
@@ -359,7 +361,9 @@ public partial class PresentationTests
 
         // Act
         var card = catalog.Render(requirements, options);
+#if NET
         var custom = catalog.Render(requirements, enveloped);
+#endif
         var documents = new Dictionary<string, string>
         {
             ["card"] = unicode.Render(a, jsonOptions),
@@ -369,14 +373,20 @@ public partial class PresentationTests
             ["search"] = unicode.RenderSearch("over", unicode.Search("over"), jsonOptions),
             ["cards"] = unicode.RenderCardList(unicode.Cards, jsonOptions),
             ["error"] = JsonDocumentWriter.WriteError(jsonOptions, JsonDocumentWriter.NotFoundCode, $"Unknown {Umlaut}.", null, ["a"]),
+#if NET
             ["custom"] = unicode.Render(a, new HelpRenderOptions { Format = HelpFormat.Json, JsonEnvelope = enveloped.JsonEnvelope }),
+#endif
         };
 
         // Assert: the contract fixture for this card, then the replaced envelope
         Assert.StartsWith("{\"helpSchemaVersion\":1,\"ok\":true,\"kind\":\"card\",\"id\":\"requirements\"", card, StringComparison.Ordinal);
         Assert.Contains("\"body\":\"Write one file per section.\\n\\nSee `reqstream help tests`.\"", card, StringComparison.Ordinal);
+#if NET
         Assert.StartsWith("{\"type\":\"card\",\"id\":\"requirements\"", custom, StringComparison.Ordinal);
         Assert.DoesNotContain("null", card + custom, StringComparison.Ordinal);
+#else
+        Assert.DoesNotContain("null", card, StringComparison.Ordinal);
+#endif
 
         // Every kind is one line of ASCII that parses, has the contract version, and holds no JSON null
         foreach (var (kind, document) in documents)
@@ -395,7 +405,9 @@ public partial class PresentationTests
 
         Assert.Contains("\\u00fc over view", documents["card"], StringComparison.OrdinalIgnoreCase);
         Assert.Equal("not-found", JsonDocument.Parse(documents["error"]).RootElement.GetProperty("code").GetString());
+#if NET
         Assert.StartsWith("{\"type\":\"card\"", documents["custom"], StringComparison.Ordinal);
+#endif
 
         // The four error codes are the only ones that can be written
         foreach (var code in new[] { JsonDocumentWriter.UsageErrorCode, JsonDocumentWriter.NotFoundCode, JsonDocumentWriter.AmbiguousCode, JsonDocumentWriter.CatalogErrorCode })
@@ -407,6 +419,7 @@ public partial class PresentationTests
         Assert.Throws<ArgumentException>(() => JsonDocumentWriter.WriteError(null, "oops", "m"));
     }
 
+#if NET
     /// <summary>
     ///     Proves that the caller can replace the members of an error document, inside the default envelope and inside
     ///     the envelope that the options give, while the document stays one line of ASCII.
@@ -450,6 +463,7 @@ public partial class PresentationTests
         Assert.All(plain + wrapped, character => Assert.True(character < 0x80));
         Assert.Throws<ArgumentException>(() => JsonDocumentWriter.WriteError(null, "oops", "m", null, null, Body));
     }
+#endif
 
     /// <summary>
     ///     Determines whether a JSON value holds a null anywhere.

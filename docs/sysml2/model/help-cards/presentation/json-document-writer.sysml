@@ -11,11 +11,13 @@ package HelpCards_JsonDocumentWriter {
             sourceFiles = (
                 "src/DemaConsulting.HelpCards/Presentation/JsonDocumentWriter.cs",
                 "src/DemaConsulting.HelpCards/Presentation/JsonDocumentWriter.Cards.cs",
-                "src/DemaConsulting.HelpCards/Presentation/JsonDocumentWriter.Lists.cs"
+                "src/DemaConsulting.HelpCards/Presentation/JsonDocumentWriter.Lists.cs",
+                "src/DemaConsulting.HelpCards/Presentation/JsonDocumentWriter.Utf8JsonWriter.cs"
             );
             testFiles = (
                 "test/DemaConsulting.HelpCards.Tests/Presentation/JsonDocumentWriterTests.cs",
                 "test/DemaConsulting.HelpCards.Tests/Presentation/JsonDocumentWriterTests.Contract.cs",
+                "test/DemaConsulting.HelpCards.Tests/Presentation/JsonDocumentWriterTests.Escaping.cs",
                 "test/DemaConsulting.HelpCards.Tests/TestSupport/CatalogBuilding.cs",
                 "test/DemaConsulting.HelpCards.Tests/TestSupport/SourceReading.cs",
                 "test/DemaConsulting.HelpCards.Tests/TestSupport/RenderSources.cs",

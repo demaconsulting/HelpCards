@@ -14,6 +14,14 @@ The class is static, stateless, and partial: `JsonDocumentWriter.cs` holds the e
 document; `.Cards.cs` holds the card, examples, and example documents; `.Lists.cs` holds the index, search, and card
 list documents. Documents are written with `Utf8JsonWriter` into a buffer.
 
+The package has no dependencies, and `System.Text.Json` is not part of .NET Standard 2.0, so the netstandard2.0 build
+writes with a nested `Utf8JsonWriter` of its own (`.Utf8JsonWriter.cs`, compiled for that target only). It has the
+members the documents use and produces the same text as `System.Text.Json` with the relaxed encoder followed by the
+ASCII escaping: printable ASCII as it is, `"` and `\` after a backslash, the five short escapes, every other character
+as an upper-case `\uXXXX`, a surrogate pair as two escapes, and a lone surrogate as the escape of the replacement
+character. The `JsonEnvelope` callback hands the caller a `System.Text.Json` writer, so it exists on .NET 8 and later
+only; the netstandard2.0 build always writes the default envelope.
+
 | Document | Fields after `helpSchemaVersion`, `ok`, `kind` |
 | --- | --- |
 | `index` | `tool`, `version` (only when set), `usage` (only when supplied), `sources`, `cards` with `depth` |

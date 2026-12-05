@@ -627,7 +627,7 @@ public partial class CliDispatcherTests
         var files = new[]
         {
             ("a.md", SourceReading.Card(title: "A", extraFrontMatter: example)),
-            ("b.md", SourceReading.Card(title: "B", extraFrontMatter: example.Replace("tool x", "tool y", StringComparison.Ordinal))),
+            ("b.md", SourceReading.Card(title: "B", extraFrontMatter: example.Replace("tool x", "tool y"))),
         };
         var source = HelpSource.FromFiles(SourceReading.Files(files), "lib");
         var catalog = HelpCatalog.Create(builder => builder.AddMountedSource(source, "m"));
@@ -662,7 +662,7 @@ public partial class CliDispatcherTests
         const string example = "examples:\n  - name: x\n    kind: command\n    language: shell\n    content: tool x\n    description: An example.\n";
         var catalog = CatalogBuilding.FromFiles(
             ("a.md", SourceReading.Card(title: "A", extraFrontMatter: example)),
-            ("a/b.md", SourceReading.Card(title: "B", extraFrontMatter: example.Replace("tool x", "tool y", StringComparison.Ordinal))));
+            ("a/b.md", SourceReading.Card(title: "B", extraFrontMatter: example.Replace("tool x", "tool y"))));
         var parent = new CliHarness(catalog);
         var child = new CliHarness(catalog);
 

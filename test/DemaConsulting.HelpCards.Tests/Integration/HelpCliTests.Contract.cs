@@ -9,6 +9,7 @@ namespace DemaConsulting.HelpCards.Tests.Integration;
 /// </summary>
 public partial class HelpCliTests
 {
+#if NET
     /// <summary>
     ///     Proves that an exception of the error body callback of the tool is not caught: it propagates out of
     ///     <see cref="HelpCli.Run"/> and <see cref="HelpCli.TryRun"/> and nothing is written.
@@ -27,7 +28,9 @@ public partial class HelpCliTests
         Assert.Throws<InvalidOperationException>(() => harness.Cli.TryRun(["help", "qqqqqqqq", "--json"], out _));
         Assert.Empty(harness.Output.ToString());
     }
+#endif
 
+#if NET
     /// <summary>
     ///     Proves that an exception of the envelope callback of the tool propagates, for a document and for an error,
     ///     and that an envelope that returns null gives an argument exception.
@@ -47,6 +50,7 @@ public partial class HelpCliTests
         Assert.Throws<ArgumentException>(() => returningNull.Cli.Run(["guide", "--json"]));
         Assert.Throws<ArgumentException>(() => returningNull.Cli.Run(["qqqqqqqq", "--json"]));
     }
+#endif
 
     /// <summary>
     ///     Proves that the exit codes are checked when they are set: from 0 to 255, and the mapping is never null.
@@ -62,6 +66,7 @@ public partial class HelpCliTests
         Assert.Throws<ArgumentNullException>(() => new HelpCliOptions { ToolName = "t", ExitCodes = null! });
     }
 
+#if NET
     /// <summary>
     ///     Proves that the envelope callback, the error body callback, and the exit codes are returned as they were set.
     /// </summary>
@@ -87,6 +92,7 @@ public partial class HelpCliTests
         Assert.Same(envelope, options.JsonEnvelope);
         Assert.Same(body, options.JsonError);
     }
+#endif
 
     /// <summary>
     ///     Proves that the exit codes default to 0, 2, and 70 and that the options default to no envelope and no error
@@ -100,7 +106,9 @@ public partial class HelpCliTests
 
         // Assert
         Assert.Equal((0, 2, 70), (options.ExitCodes.Success, options.ExitCodes.UsageError, options.ExitCodes.InternalError));
+#if NET
         Assert.Null(options.JsonEnvelope);
         Assert.Null(options.JsonError);
+#endif
     }
 }

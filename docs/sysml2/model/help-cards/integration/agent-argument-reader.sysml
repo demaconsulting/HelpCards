@@ -7,10 +7,14 @@ package HelpCards_AgentArgumentReader {
         metadata info : SoftwareInfo {
             sourceFiles = (
                 "src/DemaConsulting.HelpCards/Integration/AgentArgumentReader.cs",
+                "src/DemaConsulting.HelpCards/Integration/AgentArgumentReader.Json.cs",
                 "src/DemaConsulting.HelpCards/Integration/AgentArguments.cs",
                 "src/DemaConsulting.HelpCards/Integration/AgentReadResult.cs"
             );
-            testFiles = ("test/DemaConsulting.HelpCards.Tests/Integration/AgentArgumentReaderTests.cs");
+            testFiles = (
+                "test/DemaConsulting.HelpCards.Tests/Integration/AgentArgumentReaderTests.cs",
+                "test/DemaConsulting.HelpCards.Tests/Integration/AgentArgumentReaderTests.Json.cs"
+            );
             designFiles = ("docs/design/help-cards/integration/agent-argument-reader.md");
             verificationFiles = ("docs/verification/help-cards/integration/agent-argument-reader.md");
             requirementFiles = ("docs/reqstream/help-cards/integration/agent-argument-reader.yaml");

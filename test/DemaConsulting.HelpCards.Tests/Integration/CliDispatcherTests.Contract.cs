@@ -25,6 +25,7 @@ public partial class CliDispatcherTests
             exitCodes: ToolContract.ExitCodes);
     }
 
+#if NET
     /// <summary>
     ///     Proves that the envelope of the tool wraps every kind of JSON document of the helper, each with <c>ok</c> true
     ///     and the contract of the tool and not the default envelope.
@@ -60,7 +61,9 @@ public partial class CliDispatcherTests
             Assert.Equal(kind, document.RootElement.GetProperty("kind").GetString());
         }
     }
+#endif
 
+#if NET
     /// <summary>
     ///     Proves that a usage error is written in the error shape of the tool inside its envelope, to the output, and
     ///     exits with the exit code of the tool.
@@ -82,7 +85,9 @@ public partial class CliDispatcherTests
             harness.Output.ToString());
         Assert.Empty(harness.Error.ToString());
     }
+#endif
 
+#if NET
     /// <summary>
     ///     Proves that a name that is not found is written with its hint in the error shape of the tool, and that the
     ///     error body receives the candidates of the failure.
@@ -118,7 +123,9 @@ public partial class CliDispatcherTests
         Assert.Equal("not-found", received.Code);
         Assert.Equal(["guide#run", "guide#settings", "guide#fragment", "guide/setup#check"], received.Candidates);
     }
+#endif
 
+#if NET
     /// <summary>
     ///     Proves that the error body receives the code, the message, and the hint of every kind of failure, and an
     ///     empty list of candidates for the codes that have none, including a catalog that was not created.
@@ -154,7 +161,9 @@ public partial class CliDispatcherTests
         Assert.Empty(received[2].Candidates);
         Assert.StartsWith("{\"helpSchemaVersion\":1,\"ok\":false,\"kind\":\"error\",\"error\":{\"code\":\"usage-error\"", usage.Output.ToString(), StringComparison.Ordinal);
     }
+#endif
 
+#if NET
     /// <summary>
     ///     Proves that the error body of the tool and the envelope of the tool are independent settings: each works
     ///     without the other, and the default body stays inside a custom envelope.
@@ -183,7 +192,9 @@ public partial class CliDispatcherTests
                 + "\"error\":{\"code\":\"usage-error\",\"message\":\"options '--examples' and '--search' cannot be combined.\"}}\n",
             bodyOnly.Output.ToString());
     }
+#endif
 
+#if NET
     /// <summary>
     ///     Proves that the error body receives the code, the message, and the hint of an ambiguous example name and the
     ///     qualified names as candidates.
@@ -196,7 +207,7 @@ public partial class CliDispatcherTests
         var files = new[]
         {
             ("a.md", SourceReading.Card(title: "A", extraFrontMatter: example)),
-            ("b.md", SourceReading.Card(title: "B", extraFrontMatter: example.Replace("tool x", "tool y", StringComparison.Ordinal))),
+            ("b.md", SourceReading.Card(title: "B", extraFrontMatter: example.Replace("tool x", "tool y"))),
         };
         var source = HelpSource.FromFiles(SourceReading.Files(files), "lib");
         var catalog = HelpCatalog.Create(builder => builder.AddMountedSource(source, "m"));
@@ -215,7 +226,9 @@ public partial class CliDispatcherTests
         Assert.Equal(["m/a#x", "m/b#x"], received.Candidates);
         Assert.Contains("\"error\":{\"code\":\"ambiguous\"", harness.Output.ToString(), StringComparison.Ordinal);
     }
+#endif
 
+#if NET
     /// <summary>
     ///     Proves that the error body receives the known sources as candidates for a source that does not exist.
     /// </summary>
@@ -239,7 +252,9 @@ public partial class CliDispatcherTests
         Assert.Equal(["lib-a", "lib-b"], received.Candidates);
         Assert.Contains("\"error\":{\"code\":\"not-found\"", harness.Output.ToString(), StringComparison.Ordinal);
     }
+#endif
 
+#if NET
     /// <summary>
     ///     Proves that the error body receives the known tags as candidates for a tag that does not exist.
     /// </summary>
@@ -265,7 +280,9 @@ public partial class CliDispatcherTests
         Assert.Equal(["build", "quality", "release"], received.Candidates);
         Assert.Contains("\"error\":{\"code\":\"not-found\"", harness.Output.ToString(), StringComparison.Ordinal);
     }
+#endif
 
+#if NET
     /// <summary>
     ///     Proves that <c>--format json</c> asks for the contract of the tool exactly like <c>--json</c>, for a usage
     ///     error that is reported before any catalog exists and for a name that is not found.
@@ -288,6 +305,7 @@ public partial class CliDispatcherTests
         Assert.Empty(usage.Error.ToString());
         Assert.Empty(notFound.Error.ToString());
     }
+#endif
 
     /// <summary>
     ///     Proves that the error body does not change the text and Markdown errors, which are not JSON.
@@ -338,7 +356,12 @@ public partial class CliDispatcherTests
         // Assert
         Assert.Equal(0, success);
         Assert.Equal([1, 1, 1, 1, 1, 1], new[] { usage, notFound, exampleMissing, defectiveText, defectiveJson, withoutCatalog });
+#if NET
         Assert.Contains("\"error\":{\"code\":\"catalog-error\",\"message\":\"Help is unavailable: Help card 'a.md'", defective.Output.ToString(), StringComparison.Ordinal);
+#else
+        // .NET Standard 2.0 has no error body callback: the default body is written
+        Assert.Contains("\"code\":\"catalog-error\",\"message\":\"Help is unavailable: Help card 'a.md'", defective.Output.ToString(), StringComparison.Ordinal);
+#endif
     }
 
     /// <summary>

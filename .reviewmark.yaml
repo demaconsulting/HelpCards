@@ -804,10 +804,10 @@ reviews:
       - "docs/reqstream/help-cards/integration/agent-argument-reader.yaml"   # unit requirements
       - "docs/design/help-cards/integration/agent-argument-reader.md"   # unit design
       - "docs/verification/help-cards/integration/agent-argument-reader.md"   # unit verification
-      - "src/DemaConsulting.HelpCards/Integration/AgentArgumentReader.cs"   # unit source
+      - "src/DemaConsulting.HelpCards/Integration/AgentArgumentReader*.cs"   # unit source (partial files)
       - "src/DemaConsulting.HelpCards/Integration/AgentArguments.cs"   # unit source
       - "src/DemaConsulting.HelpCards/Integration/AgentReadResult.cs"   # unit source
-      - "test/DemaConsulting.HelpCards.Tests/Integration/AgentArgumentReaderTests.cs"   # unit tests
+      - "test/DemaConsulting.HelpCards.Tests/Integration/AgentArgumentReaderTests*.cs"   # unit tests
 
   # HelpCards-Integration-AgentDispatcher Review (one per unit)
   - id: HelpCards-Integration-AgentDispatcher

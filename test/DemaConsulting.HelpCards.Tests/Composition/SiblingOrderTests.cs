@@ -40,7 +40,7 @@ public class SiblingOrderTests
     {
         var problems = new List<HelpProblem>();
         var located = listed.Select((name, index) => new LocatedValue(name, "_source.md", index + 3)).ToList();
-        var ordered = SiblingOrder.Order(siblings, parentId, located, suppressed.ToHashSet(StringComparer.Ordinal), "test", problems);
+        var ordered = SiblingOrder.Order(siblings, parentId, located, new HashSet<string>(suppressed, StringComparer.Ordinal), "test", problems);
         return (ordered.Select(SiblingOrder.NameOf).ToList(), problems);
     }
 

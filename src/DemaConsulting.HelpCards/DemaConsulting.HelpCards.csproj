@@ -1,10 +1,19 @@
 <Project Sdk="Microsoft.NET.Sdk">
 
   <PropertyGroup>
-    <TargetFrameworks>net8.0;net9.0;net10.0;net11.0</TargetFrameworks>
+    <!-- netstandard2.0 serves .NET Framework, MSBuild tasks and other .NET Standard consumers; it is listed last
+         because ApiMark documents the first target framework, and the .NET 8+ surface is the complete one (the
+         netstandard2.0 build lacks the System.Text.Json callbacks, see README.md). -->
+    <TargetFrameworks>net8.0;net9.0;net10.0;net11.0;netstandard2.0</TargetFrameworks>
     <LangVersion>latest</LangVersion>
     <ImplicitUsings>enable</ImplicitUsings>
     <Nullable>enable</Nullable>
+
+    <!-- .NET Standard 2.0 has no nullable annotations on its own API (string.IsNullOrEmpty and the like), so its
+         build reports false null warnings (CS8602, CS8604) about values that the annotated .NET 8+ builds of the
+         same source prove; those builds keep the checks. Its documentation file likewise cannot resolve references
+         to the .NET 8+ only members (CS1574), which the .NET 8+ builds check. -->
+    <NoWarn Condition="'$(TargetFramework)' == 'netstandard2.0'">$(NoWarn);CS1574;CS8602;CS8604</NoWarn>
 
     <!-- NuGet Package Configuration -->
     <PackageId>DemaConsulting.HelpCards</PackageId>
@@ -36,6 +45,9 @@
     <EnableNETAnalyzers>true</EnableNETAnalyzers>
     <AnalysisLevel>latest</AnalysisLevel>
 
+    <!-- Polyfill Configuration -->
+    <PolyArgumentExceptions>true</PolyArgumentExceptions>
+
     <!-- SBOM Configuration -->
     <GenerateSBOM>true</GenerateSBOM>
     <SBOMPackageName>$(PackageId)</SBOMPackageName>
@@ -46,8 +58,8 @@
     <!-- ApiMark turns this project's XML doc comments into gradually-disclosed Markdown API
          reference (api.md index -> namespace -> type -> member) for coding agents and developers.
          - Output defaults to $(MSBuildProjectDirectory)\api (git-ignored, regenerated on every build).
-         - Generation runs once per build for the first target framework only, which is correct
-           because the public surface is identical across target frameworks.
+         - Generation runs once per build for the first target framework only (net8.0), whose public surface is
+           the complete one: the netstandard2.0 surface is the same apart from the System.Text.Json callbacks.
          - ApiMarkPackDocs ships the generated api/ tree inside the NuGet package.
          - ApiMarkLibraryDescription is the landing text of api.md (before the namespace table): the
            install line, target frameworks, a runnable hello-world and where to start. Keep the
@@ -57,7 +69,7 @@
     <ApiMarkPackDocs>true</ApiMarkPackDocs>
     <ApiMarkLibraryDescription>Markdown help and knowledge cards for .NET: author help as Markdown cards, embed them in assemblies, serve them as command-line help for people and as a searchable knowledge tool for AI agents.
 
-Install: `dotnet add package DemaConsulting.HelpCards` (targets net8.0, net9.0, net10.0 and net11.0).
+Install: `dotnet add package DemaConsulting.HelpCards` (targets netstandard2.0, net8.0, net9.0, net10.0 and net11.0).
 
 Hello help, with one in-memory card. A real project keeps its cards in a `Help` folder with a `_source.md` whose `name:` line names the source (every source needs a name), and exposes them with `HelpSource.FromAssembly`.
 
@@ -85,7 +97,10 @@ Where to start: write cards and embed them (card format, MSBuild properties): [L
   <ItemGroup>
     <PackageReference Include="DemaConsulting.ApiMark.MSBuild" Version="0.5.12" PrivateAssets="All" />
     <PackageReference Include="Microsoft.Sbom.Targets" Version="4.1.13" PrivateAssets="All" />
-    <PackageReference Include="Microsoft.SourceLink.GitHub" Version="10.0.403" PrivateAssets="All" />
+    <!-- Source-only polyfills for .NET Standard 2.0, compiled into the assembly (no package dependency); the .NET 8+
+         builds need none, so they stay exactly as they were -->
+    <PackageReference Include="Polyfill" Version="11.4.5" PrivateAssets="All" Condition="'$(TargetFramework)' == 'netstandard2.0'" />
+    <PackageReference Include="Microsoft.SourceLink.GitHub" Version="10.0.403" PrivateAssets="All" IncludeAssets="build; buildMultitargeting; buildTransitive" />
   </ItemGroup>
 
   <!-- Code Analysis Dependencies -->
@@ -137,6 +152,22 @@ Where to start: write cards and embed them (card format, MSBuild properties): [L
     <None Include="..\..\README.md" Pack="true" PackagePath="\" />
     <None Include="..\..\Icon.png" Pack="true" PackagePath="\" />
   </ItemGroup>
+
+  <!-- Dependency Guard: the package ships without dependencies, so the netstandard2.0 build must compile against
+       .NET Standard 2.0 alone. A build-only package can still pass a library such as System.Memory into the compile
+       references (SourceLink brings it through System.IO.Hashing, hence its IncludeAssets above); code that used it
+       would fail at run time in a consumer, because the package does not declare it. This check fails the build
+       instead. -->
+  <Target Name="HelpCardsCheckNetStandardReferences"
+          AfterTargets="ResolveAssemblyReferences"
+          Condition="'$(TargetFramework)' == 'netstandard2.0'">
+    <ItemGroup>
+      <_HelpCardsPackageReference Include="@(ReferencePath)"
+                                  Condition="'%(ReferencePath.NuGetPackageId)' != '' and '%(ReferencePath.NuGetPackageId)' != 'NETStandard.Library'" />
+    </ItemGroup>
+    <Error Condition="'@(_HelpCardsPackageReference)' != ''"
+           Text="The netstandard2.0 build must not compile against package libraries: @(_HelpCardsPackageReference->'%(Filename)')." />
+  </Target>
 
   <!-- Packaged MSBuild Files: the props and targets that embed help cards in consuming projects
        ship under build\ (not buildTransitive\) so only projects that reference HelpCards directly

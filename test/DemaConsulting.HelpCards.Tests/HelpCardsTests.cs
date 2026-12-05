@@ -276,8 +276,8 @@ public class HelpCardsTests
         var twoNames = two.Find("check")!.Examples.Where(example => example.Kind == HelpExample.SourceKind).Select(example => example.FileName);
         var oneNames = one.Find("guide")!.Examples.Where(example => example.Kind != HelpExample.CommandKind).Select(example => example.FileName);
         var missingSaveAs = Assert.Single(Errors("schema: 2\n", Inline));
-        var both = Assert.Single(Errors("schema: 2\n", Inline.Replace("    content", "    file: a.yaml\n    save-as: a.yaml\n    content", StringComparison.Ordinal)));
-        var schema1 = Assert.Single(Errors(string.Empty, Inline.Replace("    content", "    file: a.yaml\n    save-as: a.yaml\n    content", StringComparison.Ordinal)));
+        var both = Assert.Single(Errors("schema: 2\n", Inline.Replace("    content", "    file: a.yaml\n    save-as: a.yaml\n    content")));
+        var schema1 = Assert.Single(Errors(string.Empty, Inline.Replace("    content", "    file: a.yaml\n    save-as: a.yaml\n    content")));
 
         // Assert: schema 2 names, schema 1 names (the whole path of the file), and the three messages
         Assert.Equal(["check/config.yaml", "limits.yaml", "notes.txt"], twoNames);
@@ -625,7 +625,7 @@ public class HelpCardsTests
             ("q/s.md", SourceReading.Card(extraFrontMatter: Own("s"))),
             ("q.md", SourceReading.Card()));
         var repeated = Assert.Throws<HelpCatalogException>(() => CatalogBuilding.FromFiles(
-            ("a.md", SourceReading.Card(extraFrontMatter: Own("one") + Own("two").Replace("examples:\n", string.Empty, StringComparison.Ordinal)))));
+            ("a.md", SourceReading.Card(extraFrontMatter: Own("one") + Own("two").Replace("examples:\n", string.Empty)))));
         var ambiguous = Assert.Throws<HelpCatalogException>(() => CatalogBuilding.FromFiles(
             ("q.md", SourceReading.Card(body: "Run [[#same]].")),
             ("q/r.md", SourceReading.Card(extraFrontMatter: Own("r"))),
@@ -1143,12 +1143,20 @@ public class HelpCardsTests
             "DemaConsulting.HelpCards.Integration.HelpCliAnswer: .ctor, ExitCode, Text",
             "DemaConsulting.HelpCards.Integration.HelpCliError: Candidates, Code, Hint, Message",
             "DemaConsulting.HelpCards.Integration.HelpCliExitCodes: .ctor, InternalError, Success, UsageError",
+#if NET
             "DemaConsulting.HelpCards.Integration.HelpCliOptions: .ctor, CatalogFactory, CommandTemplate, ConfigureCatalog, DefaultWidth, EnableLanguageOption [HELPCARDS002], Error, ErrorProvider, ExitCodes, FallbackResolver, GetCatalogConfiguration, IndexPreamble, IndexSections, JsonEnvelope, JsonError, Output, OutputProvider, OutputWidthProvider [HELPCARDS003], ToolName, UsageLines, Verb, Version",
+#else
+            "DemaConsulting.HelpCards.Integration.HelpCliOptions: .ctor, CatalogFactory, CommandTemplate, ConfigureCatalog, DefaultWidth, EnableLanguageOption [HELPCARDS002], Error, ErrorProvider, ExitCodes, FallbackResolver, GetCatalogConfiguration, IndexPreamble, IndexSections, Output, OutputProvider, OutputWidthProvider [HELPCARDS003], ToolName, UsageLines, Verb, Version",
+#endif
             "DemaConsulting.HelpCards.Integration.HelpCliSection: .ctor, Heading, Lines",
             "DemaConsulting.HelpCards.Loading.HelpSource: FromAssembly, FromFiles, Imports, WithName, WithTokens",
             "DemaConsulting.HelpCards.Presentation.HelpFormat: Json, Markdown, Text",
             "DemaConsulting.HelpCards.Presentation.HelpLinkStyle: Command, Markdown, Plain",
+#if NET
             "DemaConsulting.HelpCards.Presentation.HelpRenderOptions: .ctor, CommandTemplate, Format, IncludeExampleContent, IncludeTags, JsonEnvelope, LinkFormatter, LinkStyle, Width",
+#else
+            "DemaConsulting.HelpCards.Presentation.HelpRenderOptions: .ctor, CommandTemplate, Format, IncludeExampleContent, IncludeTags, LinkFormatter, LinkStyle, Width",
+#endif
             "DemaConsulting.HelpCards.Testing.ExampleCommandLine: TryParse",
             "DemaConsulting.HelpCards.Testing.HelpCardMarkdown [HELPCARDS007]: Bullets, GetSection, Headings",
             "DemaConsulting.HelpCards.Testing.HelpCardValidator: AssertValid, CompareToDirectory [HELPCARDS004], Validate",
@@ -1704,6 +1712,7 @@ public class HelpCardsTests
         }));
     }
 
+#if NET
     /// <summary>
     ///     Proves that a tool with an established JSON contract uses the help command end to end: its envelope wraps every
     ///     document, its error shape is written inside that envelope, its exit code is used for every failure, and the
@@ -1745,6 +1754,7 @@ public class HelpCardsTests
             usageDocument);
         Assert.StartsWith("Error: Unknown help card 'nothing'.", errors.ToString(), StringComparison.Ordinal);
     }
+#endif
 
     /// <summary>
     ///     Proves that the help command of a tool that sets none of the contract settings keeps the default envelope,

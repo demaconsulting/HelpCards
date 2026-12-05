@@ -62,8 +62,8 @@ Install the library using the .NET CLI:
 dotnet add package DemaConsulting.HelpCards
 ```
 
-The package targets net8.0, net9.0, net10.0, and net11.0. Its build files embed your cards automatically when your
-project references the package.
+The package targets netstandard2.0, net8.0, net9.0, net10.0, and net11.0. Its build files embed your cards automatically
+when your project references the package.
 
 ## Quick Start
 
@@ -318,7 +318,12 @@ card, not within a family of cards; a card that has none of a name is searched b
 
 ## Target frameworks
 
-HelpCards targets net8.0, net9.0, net10.0, and net11.0. It does not target .NET Standard or .NET Framework.
+HelpCards targets netstandard2.0, net8.0, net9.0, net10.0, and net11.0, and the package has no dependencies on any of
+them. The netstandard2.0 build serves .NET Framework (tested on 4.8.1), MSBuild tasks, and other .NET Standard 2.0
+libraries; it behaves like the others, with one exception: `HelpRenderOptions.JsonEnvelope`,
+`HelpCliOptions.JsonEnvelope`, and `HelpCliOptions.JsonError` hand the caller a `System.Text.Json` writer, which .NET
+Standard 2.0 does not have, so they exist on .NET 8 and later only and the netstandard2.0 build always writes the
+default JSON envelope and error.
 
 ## Building
 

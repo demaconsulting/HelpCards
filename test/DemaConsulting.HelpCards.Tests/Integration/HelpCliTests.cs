@@ -291,7 +291,7 @@ public partial class HelpCliTests
         var handled = cli.TryRun(["help", "guide"], out var exitCode);
 
         // Assert
-        Assert.Equal("Run 'tool help' for topics and examples.", footer.Replace("mytool", "tool", StringComparison.Ordinal));
+        Assert.Equal("Run 'tool help' for topics and examples.", footer.Replace("mytool", "tool"));
         Assert.False(other);
         Assert.Equal(0, afterGate);
         Assert.True(handled);
