@@ -561,10 +561,10 @@ public class SearchIndexTests
     }
 
     /// <summary>
-    ///     Proves that every strong result ranks above every weak result, even a weak result with a higher score.
+    ///     Proves that the weak flag is only a label: a weak result that scores more ranks above a strong result.
     /// </summary>
     [Fact]
-    public void SearchIndex_Search_WeakResults_RankAfterStrongResults()
+    public void SearchIndex_Search_WeakResult_RanksByScoreAmongStrongResults()
     {
         // Arrange: the body card has all three words in its body; the title card has one word in its title
         var catalog = CatalogBuilding.FromFiles(
@@ -574,10 +574,30 @@ public class SearchIndexTests
         // Act
         var results = SearchAll(catalog, "alpha beta gamma");
 
-        // Assert: the body card scores 4 * 3 + 50 = 62 and the title card 30 + 16 = 46, yet the strong card is first
+        // Assert: the body card scores 4 * 3 + 50 = 62 and the title card 30 + 16 = 46, so the weak card is first
         Assert.Equal(
-            [("title", 46, false), ("body", 62, true)],
+            [("body", 62, true), ("title", 46, false)],
             results.Select(result => (result.Id, result.Score, result.IsWeak)));
+    }
+
+    /// <summary>
+    ///     Proves that a card that matches every word of a query in its body ranks above the cards that match only a
+    ///     generic word of the query in their metadata.
+    /// </summary>
+    [Fact]
+    public void SearchIndex_Search_FullCoverageBodyMatch_RanksAbovePartialMetadataMatches()
+    {
+        // Arrange
+        var catalog = CatalogBuilding.GenericTitlesAndOneFullMatch();
+
+        // Act
+        var results = SearchAll(catalog, "render turbulence");
+
+        // Assert: the body card scores 4 + 4 + 50 = 58, each title card 30 + 25 = 55
+        Assert.Equal(("supported", 58, true), (results[0].Id, results[0].Score, results[0].IsWeak));
+        Assert.Equal(
+            Enumerable.Range(1, 9).Select(number => ($"options{number}", 55, false)),
+            results.Skip(1).Select(result => (result.Id, result.Score, result.IsWeak)));
     }
 
     /// <summary>

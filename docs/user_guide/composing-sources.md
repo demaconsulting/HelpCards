@@ -167,11 +167,12 @@ scores more than a prefix match, and a card gains a coverage bonus in proportion
 so cards that match more words rank higher. The result lists the id, the title, the summary, the score, the fields that
 matched, and `IsWeak`: true when none of the significant words of the query (the words left after the common English
 words are dropped) matched the id, aliases, title, summary, tags, or example names of the card, so the card was found
-only through its headings or body text. Strong results are always listed before weak ones. A weak result may be related
-but is not about the query, so treat it as a lead, not an answer; a result missing some words of the query is not weak
-if its metadata matched one of them, it only scores less. `HelpSearchOptions` limits the number of results, the sources,
-and the tags. `catalog.Suggest("instal")` returns up to three names, aliases, or ids that are within a small edit
-distance of the word.
+only through its headings or body text. The results are ordered by score alone: `IsWeak` does not move a result, so a
+weak card that matches every word of the query can rank above cards that match one word in their metadata. A weak
+result may be related but is not about the query, so treat it as a lead, not an answer; a result missing some words of
+the query is not weak if its metadata matched one of them, it only scores less. `HelpSearchOptions` limits the number of
+results, the sources, and the tags. `catalog.Suggest("instal")` returns up to three names, aliases, or ids that are
+within a small edit distance of the word.
 
 ## Problems and Exceptions
 

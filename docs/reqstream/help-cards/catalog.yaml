@@ -161,8 +161,8 @@ sections:
               The subsystem shall search the names, the metadata, and the text of the visible cards of a catalog view
               for a query in any common English inflection, rank the cards named by the query above the cards that only
               mention it and the cards that match more words above those that match fewer, then by depth within the
-              source, then by id, mark as weak the matches found only in headings or body text and list them after the
-              others, and limit the results by count, source, and tag.
+              source, then by id, mark as weak the matches found only in headings or body text without changing their
+              rank, and limit the results by count, source, and tag.
             justification: |
               Readers and agents find a card by the words they know, and a view must never find what it hides.
             children:
@@ -181,6 +181,7 @@ sections:
               - Catalog_Search_BodyOnlyWords_AreFoundAsWeakMatchesBelowNamedCards
               - Catalog_Search_SeveralWords_RankCardsThatMatchMoreWordsFirst
               - Catalog_Search_PartialQuestion_RanksMetadataMatchAboveBodyMatches
+              - Catalog_Search_GenericWordQuery_RanksTheFullMatchFirstEvenWhenWeak
 
           - id: HelpCards-Catalog-Suggestions
             title: >-

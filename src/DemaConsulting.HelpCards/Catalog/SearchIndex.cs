@@ -32,9 +32,10 @@ namespace DemaConsulting.HelpCards.Catalog;
 ///         tag, or summary), so that the card was found only by its headings or its body: the card may be related,
 ///         but it is not about the query. A card that matched only some tokens is not weak when one of them matched
 ///         its metadata; it only scores less. A metadata match counts even when a heading or the body scored more for
-///         the same token, so an exact heading word never hides a prefix of the summary. Strong results are ordered
-///         before weak results, so the metadata of a card outranks its headings and its body at the level of the
-///         ranking too, and a reader sees the weak results as one group after the others.
+///         the same token, so an exact heading word never hides a prefix of the summary. The weak flag is a label, not
+///         a rank: the results are ordered by score alone, so a weak card that matches every word of the query can rank
+///         above a strong card that matches one of them, and a caller that groups the weak results does so only after
+///         it has taken the best results.
 ///     </para>
 /// </remarks>
 internal sealed partial class SearchIndex
@@ -126,8 +127,8 @@ internal sealed partial class SearchIndex
     /// <param name="cards">The cards to search, in any order. Must not be null.</param>
     /// <param name="query">The query. Must not be null.</param>
     /// <returns>
-    ///     The cards with a score above zero: the strong results before the weak results, each group by score
-    ///     descending, then local depth ascending, then global id in ordinal order; empty when the query has no token.
+    ///     The cards with a score above zero by score descending, then local depth ascending, then global id in ordinal
+    ///     order, each marked weak or not; empty when the query has no token.
     /// </returns>
     /// <exception cref="ArgumentNullException">Thrown when an argument is null.</exception>
     public IReadOnlyList<HelpSearchResult> Search(IEnumerable<CardNode> cards, string query)
@@ -154,10 +155,9 @@ internal sealed partial class SearchIndex
             }
         }
 
-        // Strong results come first, so a card about the query is never listed after one that only mentions it
+        // The score alone orders the results; the weak flag is a label and never moves a result
         return CardNode.Freeze(scored
-            .OrderBy(entry => entry.Result.IsWeak)
-            .ThenByDescending(entry => entry.Result.Score)
+            .OrderByDescending(entry => entry.Result.Score)
             .ThenBy(entry => entry.Depth)
             .ThenBy(entry => entry.Result.Id, StringComparer.Ordinal)
             .Select(entry => entry.Result));

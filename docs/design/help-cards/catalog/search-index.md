@@ -85,21 +85,35 @@ not a tested one: the tests prove that a catalog of two hundred cards finds each
   title, tag, summary), so that the card was found only through its headings or its body; a card that matched only
   some tokens is not weak when one of them matched its metadata. A metadata match is tracked apart from the best
   score, so a prefix of a summary word keeps a card strong even when an exact heading word scored more for the same
-  token. The order is strong before weak, then score descending, depth ascending, global id ordinal.
+  token. The order is score descending, depth ascending, global id ordinal; `IsWeak` is a label and never changes the
+  order.
 
   **Why this ranking.** An earlier rule added a bonus of 50 only when every token matched and marked a card weak when
-  any token was missing. A connective such as `between` in `arrow between boxes` was a token that the card about
-  arrows lacks, so that card lost the bonus and was marked weak, while long cards that happened to contain all three
-  words in their body collected it and ranked first. Three changes fix that with the fewest rules: connectives are stop
-  words; the bonus is proportional to the share of the significant words that matched, so a card that names most of a
-  question keeps most of the bonus; and weak means "found only through headings or body", so a card about the query is
-  strong even when it lacks a word, and strong results are listed first, which states "metadata before headings
-  before body" at the level of the whole ranking and lets a reader treat the weak group as leads. For a one-word query
-  the coverage bonus is 50 exactly as before, so single-word scores, stemming, plural, and normalization behavior are
-  unchanged. The arithmetic is integer and every tie is broken by depth and ordinal id, so the order is deterministic
-  and the same on every target, including .NET Standard 2.0. Alternatives that were measured on the help of three
-  adopting tools and rejected: stop words alone left questions such as `camera angle for 3d model` weak, and an extra
-  term for the share of metadata matches added constants without improving any target query.
+  any token was missing. A connective such as `between` in `arrow between boxes` was a token that the card about arrows
+  lacks, so that card lost the bonus and was marked weak, while long cards that happened to contain all three words in
+  their body collected it and ranked first. Three changes fix that with the fewest rules: connectives are stop words;
+  the bonus is proportional to the share of the significant words that matched, so a card that names most of a question
+  keeps most of the bonus; and weak means "found only through headings or body", so a card about the query is strong
+  even when it lacks a word. For a one-word query the coverage bonus is 50 exactly as before, so single-word scores,
+  stemming, plural, and normalization behavior are unchanged. The arithmetic is integer and every tie is broken by depth
+  and ordinal id, so the order is deterministic and the same on every target, including .NET Standard 2.0. Alternatives
+  that were measured on the help of three adopting tools and rejected: stop words alone left questions such as
+  `camera angle for 3d model` weak, and an extra term for the share of metadata matches added constants without
+  improving any target query.
+
+  **Why the weak flag does not order the results.** A first version listed the strong results before the weak ones.
+  With the combined help of the CanvasNet viewer and tool (119 cards), `render turbulence` then put the nine cards with
+  `Render` in their title (30 + 25 = 55) before the one card that names both words in its body (4 + 4 + 50 = 58), and
+  the default limit of eight results dropped that card, so neither a reader nor an agent saw it. The score already
+  ranks metadata above body for each word and more words of the query above fewer, so the score alone orders the
+  results, the flag only labels them, and the text renderers group the weak results under `Possibly related:` only
+  after the search has taken the best results. Coverage weights of 100 and of the square of the share, an extra 25 when
+  every word matched, and half the weight below a majority of the words were measured on the same three catalogs and
+  rejected: each moved `transparent background png`, `junit test name with namespace`, or
+  `user drew circles on the picture` below its previous place. The margin is known and small: a card with both words of
+  a two-word query in its body (at least 58) always outranks a card with one of them in its title, tag, summary, or an
+  example name (at most 55), but not a card whose id or alias is one of the words (40 + 25 = 65); such a card is named
+  by that word, so it is a fair lead, and the full match still outranks every card that matched only title or summary.
 - **`Suggest(word, candidates, maxCount)`** compares the lower-cased word with each distinct candidate by Levenshtein
   distance and accepts a distance up to the larger of two and a third of the length of the word. A candidate whose
   length differs by more than that is skipped without computing, and the computation stops early once a whole row is

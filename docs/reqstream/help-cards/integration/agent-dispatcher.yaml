@@ -62,8 +62,8 @@ sections:
               - id: HelpCards-Integration-AgentDispatcher-Query
                 title: >-
                   The dispatcher shall answer a query with the best cards up to the limit of the call or of the options,
-                  restricted by source and tag, with the weak matches listed after the others under Possibly related,
-                  and with a sentence that points to the index when nothing matches.
+                  restricted by source and tag, with the weak matches among those best cards listed after the others
+                  under Possibly related, and with a sentence that points to the index when nothing matches.
                 justification: |
                   Search is how an agent finds a card it cannot name. Like the weak key of JSON search results, the
                   weak flag tells an agent which cards are leads rather than answers.
@@ -71,6 +71,7 @@ sections:
                   - AgentDispatcher_Answer_Query_ListsTheBestCardsUpToTheLimit
                   - AgentDispatcher_Answer_QueryWithSourceAndTag_IsRestricted
                   - AgentDispatcher_Answer_QueryWithWeakResults_NamesTheWeakCards
+                  - AgentDispatcher_Answer_QueryWhoseBestCardIsWeak_ListsItUnderPossiblyRelated
 
               - id: HelpCards-Integration-AgentDispatcher-Conflicts
                 title: >-

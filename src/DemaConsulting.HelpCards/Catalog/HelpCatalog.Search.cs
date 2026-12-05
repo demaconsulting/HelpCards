@@ -19,10 +19,12 @@ public sealed partial class HelpCatalog
     ///     summary, headings, or body text, in falling weights, more for a whole word than for the start of a word, plus
     ///     a coverage bonus in proportion to the share of the words that matched, and more when the whole query is its
     ///     name. A result is marked <see cref="HelpSearchResult.IsWeak"/> when no word matched its metadata, so it was
-    ///     found only in its headings or text. Strong results come before weak results; within each group results are
-    ///     ordered by score, then by how near the card is to the top of its source, then by id. Scores only compare the
-    ///     results of one search and may change between releases. The index is built once, on the first search of the
-    ///     catalog or any of its views.
+    ///     found only in its headings or text. Results are ordered by score, then by how near the card is to the top of
+    ///     its source, then by id; <see cref="HelpSearchResult.IsWeak"/> does not change the order, so a weak card that
+    ///     matches every word can come before cards that match only some words in their metadata, and
+    ///     <see cref="HelpSearchOptions.MaxResults"/> keeps the best results whether or not they are weak. Scores only
+    ///     compare the results of one search and may change between releases. The index is built once, on the first
+    ///     search of the catalog or any of its views.
     /// </remarks>
     /// <param name="query">The words to search for. Must not be null; a query without a word gives no result.</param>
     /// <param name="options">The options, or <see langword="null"/> for the defaults.</param>

@@ -138,6 +138,26 @@ internal static class CatalogBuilding
     }
 
     /// <summary>
+    ///     Creates the catalog of a search in which one word of the query is generic: nine cards
+    ///     (<c>options1</c> to <c>options9</c>) have <c>Render</c> in their title, and the card <c>supported</c> has
+    ///     both <c>render</c> and <c>turbulence</c> only in its body.
+    /// </summary>
+    /// <remarks>
+    ///     For the query <c>render turbulence</c> each title card scores 30 + 50 * 1 / 2 = 55 and is not weak, and the
+    ///     body card scores 4 + 4 + 50 = 58 and is weak, so the body card is the best result although it is weak, and
+    ///     there are more title cards than the eight results of a default search.
+    /// </remarks>
+    /// <returns>The catalog.</returns>
+    public static HelpCatalog GenericTitlesAndOneFullMatch()
+    {
+        var files = Enumerable.Range(1, 9)
+            .Select(number => ($"options{number}.md", SourceReading.Card(title: $"Render options {number}", summary: $"Size and background of format {number}.")))
+            .Append(("supported.md", SourceReading.Card(title: "Supported features", summary: "What is drawn and what is not.", body: "Render filters such as turbulence are drawn.")))
+            .ToArray();
+        return FromFiles(files);
+    }
+
+    /// <summary>
     ///     Composes in-memory files and returns every problem, whether or not composition succeeds.
     /// </summary>
     /// <param name="files">The path and text of each file.</param>

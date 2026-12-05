@@ -41,7 +41,8 @@ All tests in `SearchIndexTests.cs` pass, and the ranking report equals the golde
 - **Weak**: a body-only match is weak; a card whose metadata matches some of the words (`camera angle for 3d model`
   without `angle`) is not; a title match is not, and its body is not reported; a summary prefix below an exact heading
   word is not weak.
-- **Strong first**: a strong card that scores 46 is listed before a weak card that scores 62.
+- **Score order**: a weak card that scores 62 is listed before a strong card that scores 46, and a card with both words
+  of `render turbulence` in its body (58, weak) before nine cards with `Render` in their title (55, strong).
 - **Earlier wins**: questions shaped like `orphaned requirements` and `child requirement not found` keep the named
   card first and strong.
 - **Scale**: two hundred cards with a paragraph each find every card first by its own body word.

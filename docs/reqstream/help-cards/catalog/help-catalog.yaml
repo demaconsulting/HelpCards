@@ -267,14 +267,15 @@ sections:
               - id: HelpCards-Catalog-HelpCatalog-Search
                 title: >-
                   The catalog shall search its visible cards for a query and return at most the requested number of
-                  results, best first, each with the card data, the score, and the fields that matched, and never
-                  return a card that the view hides.
+                  best results, best first, whether or not they are weak, each with the card data, the score, and the
+                  fields that matched, and never return a card that the view hides.
                 justification: |
                   Search is how a reader finds a card without knowing where it is.
                 tests:
                   - HelpCatalog_Search_MaxResults_LimitsTheBestResults
                   - HelpCatalog_Search_Result_CarriesCardDataAndMatchedFields
                   - HelpCatalog_Search_View_ReturnsVisibleCardsOnly
+                  - HelpCatalog_Search_GenericWordInManyTitles_KeepsTheCardThatMatchesEveryWord
 
               - id: HelpCards-Catalog-HelpCatalog-SearchOptions
                 title: >-

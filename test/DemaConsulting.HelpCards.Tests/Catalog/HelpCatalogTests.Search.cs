@@ -41,6 +41,26 @@ public partial class HelpCatalogTests
     }
 
     /// <summary>
+    ///     Proves that the results are chosen by score before they are limited, so a weak card that matches every word
+    ///     of the query is kept even when more strong cards match only a generic word of it than the limit allows.
+    /// </summary>
+    [Fact]
+    public void HelpCatalog_Search_GenericWordInManyTitles_KeepsTheCardThatMatchesEveryWord()
+    {
+        // Arrange
+        var catalog = CatalogBuilding.GenericTitlesAndOneFullMatch();
+
+        // Act
+        var results = catalog.Search("render turbulence");
+
+        // Assert: eight results, the body card first and weak, then the first seven title cards
+        Assert.Equal(
+            Enumerable.Range(1, 7).Select(number => $"options{number}").Prepend("supported"),
+            results.Select(result => result.Id));
+        Assert.True(results[0].IsWeak);
+    }
+
+    /// <summary>
     ///     Proves that a search returns the data of the card with its source and matched fields.
     /// </summary>
     [Fact]

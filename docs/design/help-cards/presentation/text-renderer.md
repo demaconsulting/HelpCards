@@ -49,7 +49,8 @@ feed; the last line feed is removed when the document is finished.
   always has two columns. An empty list writes one sentence. `RenderSearch` lists the results that are not weak first
   and the weak results after a blank line under `Possibly related:` (bold in Markdown), deciding the label column and
   whether to stack from the labels of both groups, so the summaries line up; a list of weak results only is that group
-  alone.
+  alone. The results arrive ranked and limited by the search; the grouping keeps their order within each group and
+  drops none.
 - **`CreateFence`** returns a fence of at least three backticks and one more than the longest run in the content.
 
 #### Error Handling

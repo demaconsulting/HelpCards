@@ -244,6 +244,25 @@ public class CatalogTests
     }
 
     /// <summary>
+    ///     Proves that the weak flag does not change the rank of a result: a card that matches every word of a query
+    ///     only in its body ranks first and is kept within the limit, above the many cards that match only a generic
+    ///     word of the query in their titles.
+    /// </summary>
+    [Fact]
+    public void Catalog_Search_GenericWordQuery_RanksTheFullMatchFirstEvenWhenWeak()
+    {
+        // Arrange
+        var catalog = CatalogBuilding.GenericTitlesAndOneFullMatch();
+
+        // Act
+        var results = catalog.Search("render turbulence");
+
+        // Assert
+        Assert.Equal(("supported", true), (results[0].Id, results[0].IsWeak));
+        Assert.All(results.Skip(1), result => Assert.False(result.IsWeak));
+    }
+
+    /// <summary>
     ///     Proves that the card that matches more words of a query ranks above the card that matches fewer, and that
     ///     both are strong because each matched a word in its metadata.
     /// </summary>

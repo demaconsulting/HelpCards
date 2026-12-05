@@ -40,9 +40,10 @@ exit code of the contract.
   width of 30 wraps the error line with the same indent, at 80 keeps it on one line, and a usage
   error wraps at the default width of the options.
 - **Search and tags**: ranked results with and without matches, restriction by tag and source, an unknown tag, and a
-  catalog without tags; a search of two words ranks the card with both first and marks the card with one weak in
-  JSON, and a search whose results are all weak lists them only under `Possibly related:` in text; a text search lists
-  paths under a heading that shows the command, leaving at least 40 columns for the summaries at a width of 80.
+  catalog without tags; a search of two words ranks the card with both first and keeps the card with one word strong in
+  JSON, a search whose results are all weak lists them only under `Possibly related:` in text, and a search whose best
+  card is weak keeps it first in JSON with `weak` true and lists it under `Possibly related:` in text; a text search
+  lists paths under a heading that shows the command, leaving at least 40 columns for the summaries at a width of 80.
 - **Sources**: the index restricted by source, an unknown source, and the filter of the JSON tag listing.
 - **Failures and channels**: usage errors in text and JSON, a defective catalog, a factory that returns nothing, and
   line feeds only.

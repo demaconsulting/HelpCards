@@ -53,18 +53,18 @@ sections:
 
               - id: HelpCards-Catalog-SearchIndex-Ranking
                 title: >-
-                  The index shall leave out cards with a score of zero and order the others with the results that are
-                  not weak before the weak results, then by score descending, then by depth of the local id ascending,
-                  then by global id in ordinal order.
+                  The index shall leave out cards with a score of zero and order the others by score descending, then
+                  by depth of the local id ascending, then by global id in ordinal order, whether or not they are weak.
                 justification: |
-                  A complete order makes the results the same on every machine and in every run. A card about the
-                  query must never be listed after a card that only mentions it, so that a reader can treat the weak
-                  results as one group of leads.
+                  A complete order makes the results the same on every machine and in every run. Whether a result is
+                  weak is a label for the reader; it must not rank a card that matches one generic word of a query
+                  above the card that matches all of it, or a limited search loses the best card.
                 tests:
                   - SearchIndex_Search_EqualScores_OrderByDepthThenId
                   - SearchIndex_Search_BigFixtureQueries_MatchRankingGolden
                   - SearchIndex_Search_TitleMatch_RanksAboveBodyMatch
-                  - SearchIndex_Search_WeakResults_RankAfterStrongResults
+                  - SearchIndex_Search_WeakResult_RanksByScoreAmongStrongResults
+                  - SearchIndex_Search_FullCoverageBodyMatch_RanksAbovePartialMetadataMatches
                   - SearchIndex_Search_EarlierWins_StillRankFirst
 
               - id: HelpCards-Catalog-SearchIndex-Stemming

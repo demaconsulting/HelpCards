@@ -80,7 +80,8 @@ internal static partial class TextRenderer
     ///     follow after a blank line under the label <c>Possibly related:</c>, so that a reader sees which cards are
     ///     about the query and which only mention it, and never takes a weak card for the answer. When every result is
     ///     weak the document is only that group. Both groups share one label column, so the summaries line up. The
-    ///     search lists the strong results first, so the order of the results is kept within each group.
+    ///     results are grouped as given: the search has already chosen and ordered the best results by score, so the
+    ///     grouping keeps that order within each group and never changes which results are shown.
     /// </remarks>
     /// <param name="context">The settings of the call. Must not be null.</param>
     /// <param name="query">The query the results answer. Must not be null.</param>

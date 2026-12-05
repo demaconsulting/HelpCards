@@ -403,6 +403,27 @@ public class AgentDispatcherTests
     }
 
     /// <summary>
+    ///     Proves that a search answer keeps the best card when it is weak: the best cards are chosen first and only
+    ///     then grouped, so the weak card is listed under <c>Possibly related:</c> instead of being left out.
+    /// </summary>
+    [Fact]
+    public void AgentDispatcher_Answer_QueryWhoseBestCardIsWeak_ListsItUnderPossiblyRelated()
+    {
+        // Arrange
+        var tool = HelpAgentTool.Create(CatalogBuilding.GenericTitlesAndOneFullMatch());
+
+        // Act
+        var answer = tool.Invoke("{\"query\":\"render turbulence\"}");
+
+        // Assert: the default eight results are seven title cards and the body card
+        var strong = string.Concat(Enumerable.Range(1, 7).Select(number => $"options{number}   Size and background of format {number}.\n"));
+        Assert.Equal(
+            $"Cards matching 'render turbulence':\n\n{strong}\n**Possibly related:**\nsupported  What is drawn and what is not.\n\n"
+                + "Read one with the topic argument.",
+            answer);
+    }
+
+    /// <summary>
     ///     Proves that a query lists the best cards, limited by the options and by <c>maxResults</c>, and that a query
     ///     without a match says so.
     /// </summary>

@@ -1472,6 +1472,26 @@ public class HelpCardsTests
     }
 
     /// <summary>
+    ///     Proves that a search keeps the card that matches every word of a query when more cards match only a
+    ///     generic word of it in their metadata than a search returns, for the catalog and for the knowledge tool.
+    /// </summary>
+    [Fact]
+    public void HelpCards_Search_GenericWordQuery_KeepsTheCardThatMatchesEveryWord()
+    {
+        // Arrange
+        var catalog = CatalogBuilding.GenericTitlesAndOneFullMatch();
+        var tool = HelpAgentTool.Create(catalog);
+
+        // Act
+        var results = catalog.Search("render turbulence");
+        var answer = tool.Invoke("{\"query\":\"render turbulence\"}");
+
+        // Assert
+        Assert.Equal(("supported", true), (results[0].Id, results[0].IsWeak));
+        Assert.Contains("**Possibly related:**\nsupported", answer, StringComparison.Ordinal);
+    }
+
+    /// <summary>
     ///     Proves that a search is limited by count, source, and tag, and never returns a card that a view hides.
     /// </summary>
     [Fact]

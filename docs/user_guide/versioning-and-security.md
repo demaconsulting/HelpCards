@@ -105,9 +105,9 @@ keys are never removed or reordered. A reader should ignore keys it does not kno
 `matchedOn` names of a search result may gain new names in a minor release (1.0 added `heading` and `body`, together
 with the key `weak`), and `score` is relative: it only orders the results of one search, and the weights behind it may
 change in any release, so a reader compares results by their order and never stores or compares scores. In 0.1.0 the
-meaning of `weak` and the order of the results changed: `weak` now means that no significant word of the query matched
-the metadata of the card (it no longer also means that a word of the query was missing), and the results that are not
-weak are always listed before the weak results. With the default
+meaning of `weak` changed: it now means that no significant word of the query matched the metadata of the card (it no
+longer also means that a word of the query was missing). The results are still ordered by score, so a weak result can
+come before one that is not weak. With the default
 settings the documents of the command-line helper and of the catalog are the same contract. A tool that sets
 `HelpCliOptions.JsonEnvelope` or `JsonError` (0.1.0-beta.4) replaces the top-level object or the body of the errors of
 the helper with its own contract; the documents of such a helper follow the contract of the tool, not

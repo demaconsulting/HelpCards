@@ -85,7 +85,8 @@ With `--width auto`, the console width is clamped to 40 to 120 columns, and 78 i
 With `--search`, the words that are not options are part of the query in the order they were typed, so
 `tool help --search suppress a rule` searches for `suppress a rule` without quotes. In text and Markdown the results
 are listed as paths under a heading that shows the command once, like the topics of the index, and the weak matches
-(cards found only through their headings or body text) follow under `Possibly related:`:
+(cards found only through their headings or body text) among the best results follow under `Possibly related:`, so the
+best match can be in that group:
 
 ```text
 Help cards matching 'stale paragraph' (tool help <topic>):
@@ -282,9 +283,9 @@ The entries of the lists have these keys:
   of one search and may change between releases; compare results by their order, not by their scores.
   `weak` is `true` when none of the significant words of the query (the words left after the common English words
   are dropped) matched the card's id, aliases, title, summary, tags, or example names, so the card was found only
-  through its headings or body text. Strong results are always listed before weak ones. A weak result may be related
-  but is not about the query; a result missing some words of the query is not weak if its metadata matched one of
-  them, it only scores less.
+  through its headings or body text. The results are ordered by score; `weak` does not change the order. A weak result
+  may be related but is not about the query; a result missing some words of the query is not weak if its metadata
+  matched one of them, it only scores less.
 - `cards` of a tag listing: `id`, `title`, `summary`, `tags`, `source`, `command`.
 - `links` of a card: `cardId`, and `text`, `exampleName`, and `exampleCardId` when they apply.
 

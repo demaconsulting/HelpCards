@@ -595,6 +595,33 @@ public partial class CliDispatcherTests
     }
 
     /// <summary>
+    ///     Proves that a search lists the results by score with the weak flag as a label: in JSON the best card is
+    ///     first and marked weak, and in text the same eight results are shown with the weak card under
+    ///     <c>Possibly related:</c>.
+    /// </summary>
+    [Fact]
+    public void CliDispatcher_Run_SearchBestCardIsWeak_KeepsItAndLabelsIt()
+    {
+        // Arrange
+        var catalog = CatalogBuilding.GenericTitlesAndOneFullMatch();
+        var json = new CliHarness(catalog);
+        var text = new CliHarness(catalog);
+
+        // Act
+        var jsonCode = json.Run("--search", "render turbulence", "--json");
+        var textCode = text.Run("--search", "render turbulence", "--width", "80");
+
+        // Assert
+        Assert.Equal((0, 0), (jsonCode, textCode));
+        using var document = System.Text.Json.JsonDocument.Parse(json.Output.ToString());
+        var results = document.RootElement.GetProperty("results").EnumerateArray().ToList();
+        Assert.Equal(8, results.Count);
+        Assert.Equal(("supported", true), (results[0].GetProperty("id").GetString(), results[0].GetProperty("weak").GetBoolean()));
+        Assert.All(results.Skip(1), result => Assert.False(result.GetProperty("weak").GetBoolean()));
+        Assert.EndsWith("\n\nPossibly related:\nsupported  What is drawn and what is not.\n", text.Output.ToString(), StringComparison.Ordinal);
+    }
+
+    /// <summary>
     ///     Proves that a search may be restricted by tags and by sources, which repeat.
     /// </summary>
     [Fact]
