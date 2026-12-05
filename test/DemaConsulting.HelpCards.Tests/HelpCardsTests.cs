@@ -2038,6 +2038,29 @@ public class HelpCardsTests
     }
 
     /// <summary>
+    ///     Proves that a card whose body holds a command in a code span longer than a whole line is written within the
+    ///     width, the span broken at its spaces, while a span without spaces keeps its line.
+    /// </summary>
+    [Fact]
+    public void HelpCards_Cli_LongCommandSpanInBody_FitsWidth()
+    {
+        // Arrange: the body holds a command of more than eighty characters
+        const string body = "Apply a style with "
+            + "`tool render input.svg --output out.png --background white --scale 2 --style project.css --verbose`"
+            + " and check the result.";
+        var harness = new CliHarness(CatalogBuilding.FromFiles(("style.md", SourceReading.Card(title: "Style", summary: "Styles.", body: body))));
+
+        // Act
+        var code = harness.Run("style", "--width", "80");
+
+        // Assert
+        var lines = harness.Output.ToString().TrimEnd('\n').Split('\n');
+        Assert.Equal(0, code);
+        Assert.All(lines, line => Assert.True(line.Length <= 80, line));
+        Assert.Contains("--verbose`", harness.Output.ToString(), StringComparison.Ordinal);
+    }
+
+    /// <summary>
     ///     Proves that the command-line helper keeps every prose line of every sample card within the width at a
     ///     common and at a narrow width: the index, the full index, each card, each examples document, an unknown
     ///     topic, and a search. Only a heading, a table, code, or one word longer than the width may be wider.

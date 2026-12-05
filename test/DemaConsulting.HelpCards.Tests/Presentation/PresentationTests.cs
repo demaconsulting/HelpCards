@@ -272,6 +272,28 @@ public partial class PresentationTests
     }
 
     /// <summary>
+    ///     Proves that a text card whose body holds a code span longer than a whole line keeps every line within the
+    ///     width, the span broken only at its spaces, while Markdown keeps the span on one line.
+    /// </summary>
+    [Fact]
+    public void Presentation_BodyReflow_CodeSpanLongerThanALine_BreaksAtSpacesWithinWidth()
+    {
+        // Arrange
+        const string span = "`tool render input.svg --output out.png --scale 2`";
+        var catalog = CatalogBuilding.FromFiles(("a.md", SourceReading.Card(title: "A", summary: "A card.", body: $"Run {span} now.")));
+        var card = catalog.Find("a")!;
+
+        // Act
+        var text = catalog.Render(card, new HelpRenderOptions { Width = 40 });
+        var markdown = catalog.Render(card, new HelpRenderOptions { Format = HelpFormat.Markdown, Width = 40 });
+
+        // Assert
+        Assert.All(text.Split('\n'), line => Assert.True(line.Length <= 40, line));
+        Assert.Contains("Run `tool render input.svg --output\nout.png --scale 2` now.", text, StringComparison.Ordinal);
+        Assert.Contains(span, markdown, StringComparison.Ordinal);
+    }
+
+    /// <summary>
     ///     Proves that the Markdown and JSON formats keep the body exactly as the link formatter writes it, whatever the
     ///     width.
     /// </summary>

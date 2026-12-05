@@ -137,8 +137,8 @@ public sealed class HelpRenderOptions
     /// <remarks>
     ///     Wrapping applies only to the text format: to the lines the library generates and, after its links are
     ///     written, to the paragraphs and list items of a card body, so that every line of a card shares one width.
-    ///     Code blocks, tables, and headings of a body are never re-flowed, and a word or code span that is longer
-    ///     than the width sits on its own line. Markdown and JSON are never wrapped.
+    ///     Code blocks, tables, and headings of a body are never re-flowed; a code span longer than a line is broken at
+    ///     its spaces, and a word or code span without a space that is longer than the width sits on its own line. Markdown and JSON are never wrapped.
     /// </remarks>
     /// <exception cref="ArgumentOutOfRangeException">Thrown on initialization with a value that is neither 0 nor 20 to 500.</exception>
     public int Width

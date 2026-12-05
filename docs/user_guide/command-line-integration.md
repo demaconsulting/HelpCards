@@ -191,7 +191,8 @@ sentence of an error and of its hint starts at column 0, and a sentence wider th
 by two spaces, such as the `Valid options:` line of an unknown option. A tool that writes the hint itself (from
 `HelpCliError.Hint`, which has one unwrapped sentence per line) with a label such as `Hint: ` should indent the later
 lines by the width of that label. Every line of text output, including the lines of an error, fits the width; only a
-heading, code, a table, and one word, code span, or command that is longer than the width can be wider, because breaking
+heading, code, a table, and one word, code span without a space, or command that is longer than the width can be
+wider (a code span with spaces that is longer than a line is broken at its spaces), because breaking
 them would change them.
 
 ## Customizing the Helper

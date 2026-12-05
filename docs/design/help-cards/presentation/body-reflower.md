@@ -69,9 +69,14 @@ the culture of the machine.
   the inline code spans with the rule the loader used to decide what is not a link. A space or line feed outside code
   separates words. Inside a span the space belongs to the word and a line feed becomes one space, so a span, and with
   it every expanded command, is one word. A line that ends with two or more spaces or with a backslash is a hard break:
-  the spaces stay on the word before it and a new segment starts. Each segment is filled with `TextWrapper.AppendWords`
-  at the width, the first segment with the first-line prefix and the others with the hanging indent. A word that is
-  longer than the width stands on a line of its own.
+  the spaces stay on the word before it and a new segment starts. Before a segment is filled, a word that is longer
+  than the room of a line (the width minus the hanging indent) and holds the inner spaces of a code span is split at
+  each single space, so a command longer than a line never runs past the width; the backticks stay on the first and
+  the last piece, a run of spaces is not a break point, and the trailing spaces of a hard break stay on the last
+  piece. A span that fits a line still moves whole, and a span without a space stays whole. Each segment is filled
+  with `TextWrapper.AppendWords` at the width, the first segment with the first-line prefix and the others with the
+  hanging indent. A word that is still longer than the width stands on a line of its own. Re-flowing again reads the
+  line break inside a broken span as one space, so the span is rebuilt and broken the same way.
 - **Properties.** Short lines are joined, long lines are broken, and the prefix counts toward the width. Re-flowing a
   re-flowed body at the same width gives the same body, unless the first pass wrapped a word that reads as a list
   marker, such as `-` or `1.`, to the start of a line: the second pass reads that line as an item and indents the lines

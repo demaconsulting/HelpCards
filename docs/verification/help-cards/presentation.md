@@ -47,7 +47,9 @@ keep the body exactly as the links are written, and the output must not depend o
   (the embedded fixtures, including the `search` excerpts of real tool cards, and the default-embedding library) in
   text at widths 80 and 40 keep every line within the width, except headings, code, tables, and one word, code span, or
   command longer than the width; a second test proves that the audit tells these exceptions from a paragraph line.
-- **Body reflow**: a text card whose links expand to long commands fits the width with every command whole, its list
+- **Body reflow**: a text card whose body holds a code span longer than a line keeps every line within the width with
+  the span broken at its spaces, while Markdown keeps it on one line; a text card whose links expand to long commands
+  fits the width with every command whole, its list
   item aligned, and its words in order; the Markdown card and the JSON body equal the formatted body, and the JSON
   document is the same at the widths 20, 78, and 0.
 - **Options**: the defaults, and the argument errors for a width, a format, and a command template.

@@ -145,7 +145,8 @@ Most readers see a card as plain text in a terminal, and agents read it too, so 
 - Placeholders: write them in upper case, such as `FILE` or `N`. A placeholder like `<file>` disappears when the
   Markdown is rendered.
 - Wrapping: do not wrap text by hand around links. Text output re-flows paragraphs and list items after links are
-  expanded, at the width of the rest of the card, and never splits a code span. Code, tables, headings, and a line
+  expanded, at the width of the rest of the card. A code span that fits a line moves whole; one that is longer than a
+  line is broken at its spaces, never inside a word. Code, tables, headings, and a line
   that ends with two spaces or a backslash keep their line breaks. Markdown and JSON output keep the body as written.
 
 ## Names, Aliases, and Tags

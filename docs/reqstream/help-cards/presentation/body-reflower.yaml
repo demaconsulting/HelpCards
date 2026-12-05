@@ -48,13 +48,19 @@ sections:
 
               - id: HelpCards-Presentation-BodyReflower-Unbreakable
                 title: >-
-                  The reflower shall never break inside an inline code span, and shall put a span or a word that is
-                  longer than the width on a line of its own.
+                  The reflower shall move an inline code span that fits a line to the next line as a whole, break a
+                  span that is longer than a whole line only at its single inner spaces so that a second re-flow gives
+                  the same body, and put a span or a word without a space that is longer than the width on a line of
+                  its own.
                 justification: |
-                  Expanded commands are written as code spans and must stay copyable as one line.
+                  Expanded commands are written as code spans and must stay copyable as one line when they fit; a
+                  command longer than a line must not run past the width, and a token without a space would change
+                  if it were broken.
                 tests:
-                  - BodyReflower_Reflow_CodeSpanWithSpaces_IsNeverSplit
-                  - BodyReflower_Reflow_TokenLongerThanWidth_SitsOnItsOwnLine
+                  - BodyReflower_Reflow_CodeSpanThatFitsALine_MovesWhole
+                  - BodyReflower_Reflow_CodeSpanLongerThanALine_BreaksAtSpaces
+                  - BodyReflower_Reflow_CodeSpanWithoutSpaces_StaysWhole
+                  - BodyReflower_Reflow_BrokenCodeSpan_IsStableWhenReflowedAgain
 
               - id: HelpCards-Presentation-BodyReflower-Verbatim
                 title: >-

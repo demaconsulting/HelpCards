@@ -555,8 +555,8 @@ sections:
       - id: HelpCards-Cli-Width
         title: >-
           The help command shall keep every line it writes in text, including the lines of an error, within the width
-          of the command, except a heading, a line of code or of a table, and a line that holds one word, code span, or
-          command longer than the width.
+          of the command, except a heading, a line of code or of a table, and a line that holds one word, code span
+          without a space, or generated command longer than the width.
         tags: [system]
         justification: |
           A reader at a narrow terminal must be able to read every card of a tool without lines that run past the
@@ -566,6 +566,7 @@ sections:
           - HelpCards-Integration-CliExtensions
         tests:
           - HelpCards_Cli_EveryFixtureCard_FitsWidth
+          - HelpCards_Cli_LongCommandSpanInBody_FitsWidth
 
       - id: HelpCards-Cli-ExitCodes
         title: >-

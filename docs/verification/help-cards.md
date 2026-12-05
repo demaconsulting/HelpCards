@@ -380,12 +380,13 @@ with exit code 0, and a search of two unquoted words that finds its card.
 
 ### Command Line: Width
 
-**Tests**: `HelpCards_Cli_EveryFixtureCard_FitsWidth`
+**Tests**: `HelpCards_Cli_EveryFixtureCard_FitsWidth`, `HelpCards_Cli_LongCommandSpanInBody_FitsWidth`
 
-Runs the help command with `--width 80` and `--width 40` over every sample catalog (the embedded fixture sources and
-the default-embedding library): the index, the full index, every card, the examples of every card, an unknown topic,
-and a search. Every line of the output and of the error output must fit the width, except a heading, code, a table, or
-one word, code span, or command longer than the width.
+A card whose body holds a command of more than eighty characters in a code span is printed at `--width 80` with every
+line within the width. Runs the help command with `--width 80` and `--width 40` over every sample catalog (the embedded
+fixture sources and the default-embedding library): the index, the full index, every card, the examples of every card,
+an unknown topic, and a search. Every line of the output and of the error output must fit the width, except a heading,
+code, a table, or one word, code span, or command longer than the width.
 
 ### Command Line: Exit Codes and Extensions
 
