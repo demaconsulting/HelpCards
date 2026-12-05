@@ -34,10 +34,14 @@ here.
   and the line that names the weak results among strong ones.
 - **`TopicsHeading(command)`** writes the heading of the topics of the help index, such as
   `Help topics (tool help <topic>):`.
-- **`DidYouMean(suggestion)`**, **`ValidNames(parent, names)`**, **`ListHint(command)`**, **`NoSubtopics(parent)`**,
-  **`SearchHint(command)`**, and **`SearchCommand(helpCommand, words)`** write the lines of the hint of a path that
-  names nothing: the closest name, `Topics: a, b.` or `Subtopics of 'p': a, b.`, how to list them, that a card has no
-  subtopics, and how to search with the words quoted.
+- **`DidYouMean(suggestion)`**, **`ValidNames(parent, names, max)`**, **`ListHint(parent, command)`**,
+  **`NoSubtopics(parent)`**, **`SearchHint(command)`**, and **`SearchCommand(helpCommand, words)`** write the lines of
+  the hint of a path that names nothing: the command of the closest card, `Topics: a, b.` or
+  `Subtopics of 'p': a, b.` (at most `max` names, then `, and N more`), a line that names what it lists
+  (`List the topics with '...'.` or `List the subtopics of 'p' with '...'.`, so that it reads clearly after a
+  "Did you mean" line that names another card), that a card has no subtopics, and how to search with the words quoted.
+- **`ExampleNames(names, max)`** and **`ExamplesListHint(cardId, command)`** write the lines of the hint of an example
+  that does not exist: `Examples: a, b.` with the same cap and count, and `List the examples of 'c' with '...'.`.
 - **`Label(label, markdown)`** writes a label with its colon, in bold for Markdown.
 
 #### Error Handling

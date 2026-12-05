@@ -287,7 +287,7 @@ public partial class CliDispatcherTests
         Assert.Equal(
             "Error: The help card 'guide' has no example 'nope'.\n"
                 + "Examples: run, settings, fragment, guide/setup#check.\n"
-                + "Run 'tool help guide --examples' to see them.\n",
+                + "List the examples of 'guide' with 'tool help guide --examples'.\n",
             harness.Error.ToString());
         Assert.Equal(2, jsonCode);
         Assert.Contains("\"candidates\":[\"guide#run\",\"guide#settings\",\"guide#fragment\",\"guide/setup#check\"]", json.Output.ToString(), StringComparison.Ordinal);
@@ -320,7 +320,7 @@ public partial class CliDispatcherTests
         Assert.Equal(
             "Error: The help card 'p' has no example 'nope'.\n"
                 + "Examples: p/a#requirements, p/a#matrix, p/b#requirements, p/b#matrix.\n"
-                + "Run 'tool help p --examples' to see them.\n",
+                + "List the examples of 'p' with 'tool help p --examples'.\n",
             harness.Error.ToString());
     }
 
@@ -368,7 +368,7 @@ public partial class CliDispatcherTests
         // Assert
         Assert.Equal(
             "Error: Unknown help card 'qqqqqqqq'.\nTopics: guide, reference.\n"
-            + "List them with 'tool help'.\nSearch with 'tool help --search \"qqqqqqqq\"'.\n",
+            + "List the topics with 'tool help'.\nSearch with 'tool help --search \"qqqqqqqq\"'.\n",
             top.Error.ToString());
         Assert.Equal(
             "Error: Unknown help card 'x' under 'guide/usage'.\n'guide/usage' has no subtopics.\n"
@@ -378,14 +378,14 @@ public partial class CliDispatcherTests
     }
 
     /// <summary>
-    ///     Proves that the hint of an unknown topic leaves out a list of more than ten names, while the JSON candidates
-    ///     still hold all of them, and lists ten names.
+    ///     Proves that the hint of an unknown card lists the first ten names of the level and counts the others, while
+    ///     the JSON candidates hold all of them, and that ten names are listed without a count.
     /// </summary>
     [Fact]
-    public void CliDispatcher_Run_UnknownTopicWithManyNames_OmitsTheList()
+    public void CliDispatcher_Run_UnknownCardUnderManyChildren_ListsTenAndCountsTheRest()
     {
         // Arrange
-        var ids = Enumerable.Range(1, 11).Select(index => $"topic{index:00}").ToArray();
+        var ids = Enumerable.Range(1, 16).Select(index => $"topic{index:00}").ToArray();
         var many = new CliHarness(CatalogBuilding.FromIds(ids));
         var manyJson = new CliHarness(CatalogBuilding.FromIds(ids));
         var ten = new CliHarness(CatalogBuilding.FromIds(ids.Take(10).ToArray()));
@@ -395,11 +395,60 @@ public partial class CliDispatcherTests
         manyJson.Run("zzzzzzzz", "--json");
         ten.Run("zzzzzzzz");
 
+        // Assert: the wrapped hint reads as one sentence once its hanging indent is joined
+        var text = many.Error.ToString().Replace("\n  ", " ");
+        Assert.Contains(
+            "Topics: topic01, topic02, topic03, topic04, topic05, topic06, topic07, topic08, topic09, topic10, and 6 more.\n",
+            text,
+            StringComparison.Ordinal);
+        Assert.Contains("List the topics with 'tool help'.", text, StringComparison.Ordinal);
+        Assert.Contains("\"topic16\"]", manyJson.Output.ToString(), StringComparison.Ordinal);
+        Assert.Contains("topic09, topic10.\n", ten.Error.ToString().Replace("\n  ", " "), StringComparison.Ordinal);
+        Assert.DoesNotContain("more", ten.Error.ToString(), StringComparison.Ordinal);
+    }
+
+    /// <summary>
+    ///     Proves that the line that tells how to list the names says what it lists: the topics, or the subtopics of
+    ///     the card that was searched.
+    /// </summary>
+    [Fact]
+    public void CliDispatcher_Run_UnknownCard_ListHintNamesWhatItLists()
+    {
+        // Arrange
+        var top = new CliHarness(CatalogBuilding.Simple());
+        var child = new CliHarness(CatalogBuilding.Simple());
+
+        // Act
+        top.Run("guid");
+        child.Run("guide", "usages");
+
         // Assert
-        Assert.DoesNotContain("Topics:", many.Error.ToString(), StringComparison.Ordinal);
-        Assert.Contains("List them with 'tool help'.", many.Error.ToString(), StringComparison.Ordinal);
-        Assert.Contains("\"topic11\"]", manyJson.Output.ToString(), StringComparison.Ordinal);
-        Assert.Contains("Topics: topic01, topic02,", ten.Error.ToString(), StringComparison.Ordinal);
+        Assert.Contains("\nList the topics with 'tool help'.\n", top.Error.ToString(), StringComparison.Ordinal);
+        Assert.Contains("\nList the subtopics of 'guide' with 'tool help guide'.\n", child.Error.ToString(), StringComparison.Ordinal);
+    }
+
+    /// <summary>
+    ///     Proves that the hint of an example that does not exist lists the first ten example names and counts the
+    ///     others, and says how to list them all.
+    /// </summary>
+    [Fact]
+    public void CliDispatcher_Run_UnknownExampleOfManyExamples_ListsTenAndCountsTheRest()
+    {
+        // Arrange: a card with twelve examples
+        var examples = "examples:\n" + string.Concat(Enumerable.Range(1, 12).Select(index =>
+            $"  - name: e{index:00}\n    kind: command\n    language: shell\n    content: tool {index}\n    description: D.\n"));
+        var harness = new CliHarness(CatalogBuilding.FromFiles(("a.md", SourceReading.Card(title: "A", extraFrontMatter: examples))));
+
+        // Act
+        var code = harness.Run("a", "--example", "nope");
+
+        // Assert
+        Assert.Equal(2, code);
+        Assert.Equal(
+            "Error: The help card 'a' has no example 'nope'.\n"
+                + "Examples: e01, e02, e03, e04, e05, e06, e07, e08, e09, e10, and 2 more.\n"
+                + "List the examples of 'a' with 'tool help a --examples'.\n",
+            harness.Error.ToString());
     }
 
     /// <summary>

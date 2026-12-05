@@ -39,7 +39,9 @@ examples. `CliOutcome` is the text or the `CliFailure` (code, message, hint, can
   `The name '{name}' matches several help cards.` with the hint `Use one of: {ids}.` and the global ids as candidates.
   Otherwise an unknown card is `not-found` with a hint of one sentence per line: `Did you mean '{command}'?` with the
   command that prints the suggested card (the closest visible card of the whole catalog) when one is close, the names at
-  that level when there are at most ten (`Topics: ...` or `Subtopics of '{parent}': ...`), `List them with '{command}'.`
+  that level, the first ten of them followed by `, and N more` when there are more (`Topics: ...` or
+  `Subtopics of '{parent}': ...`), a line that names what it lists (`List the topics with '{command}'.` or
+  `List the subtopics of '{parent}' with '{command}'.`)
   (built from the command template, also at the first level), or that the parent has no subtopics, and
   `Search with '{command} --search "<words>"'.`, where `{command}` is the command template with an empty path and its
   runs of spaces collapsed (`tool help` by default, `tool man` for `{tool} man {path}`), so the search hint runs with
@@ -48,7 +50,8 @@ examples. `CliOutcome` is the text or the `CliFailure` (code, message, hint, can
   two spaces; in JSON they are joined by line feeds and the candidates hold every name. An example name is searched in
   the card and below it with `FindExamples`, which returns only the card's own example when it has one of the name; none
   is `not-found` with the example names (the card's own by name and those of the cards below as `card#name`, each once,
-  left out above ten, and wrapped like the not-found hint) and the command that prints them, several (in cards below a
+  the first ten followed by `, and N more`, and wrapped like the not-found hint) and
+  `List the examples of '{card}' with '{command} --examples'.`, several (in cards below a
   card that has none) is `ambiguous` with the qualified names.
 - **Search and tags** validate the sources and tags against the catalog (an unknown one is `not-found` with the known
   ones), then call `Search` or filter by tag; the sources restrict the view first.
@@ -62,7 +65,9 @@ Failures are values (`CliFailure`) with a code; `usage-error`, `not-found`, and 
 code of the options (2 by default) and `catalog-error` with the internal error code (70 by default); success exits with
 the success code (0 by default), and the exit code of a fallback answer is never mapped. Text and Markdown errors go to
 the error writer as `Error: {message}` and the lines of the optional hint, where a line wider than the wrap width of the
-request (the default width of the options for a usage error) is wrapped without an indent and a line that fits is kept
+request (the default width of the options for a usage error) is wrapped with a hanging indent of two spaces, so every
+sentence starts at column 0 and its continuation lines are indented like those of the hints, and a line that fits is
+kept
 as it is; JSON errors are the error document on the output, written through the `JsonEnvelope` callback of the options
 when there is one and, when `JsonError` is set, with the members that the callback writes (given a `HelpCliError` with
 the code, message, hint, and candidates, which are empty for the codes that have none) in place of the default members.

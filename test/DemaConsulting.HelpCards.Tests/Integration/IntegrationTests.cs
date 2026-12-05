@@ -127,7 +127,7 @@ public class IntegrationTests
 
         // Assert
         Assert.Equal((2, 2, 70, 2), (usageCode, unknownCode, defectiveCode, jsonCode));
-        Assert.StartsWith("Error: option '--tag' needs a value.", usage.Error.ToString(), StringComparison.Ordinal);
+        Assert.StartsWith("Error: Option '--tag' needs a value.", usage.Error.ToString(), StringComparison.Ordinal);
         Assert.StartsWith("Error: Unknown help card 'nope'.", unknown.Error.ToString(), StringComparison.Ordinal);
         Assert.StartsWith("Error: Help is unavailable: ", defective.Error.ToString(), StringComparison.Ordinal);
         Assert.All(new[] { usage, unknown, defective }, harness => Assert.Empty(harness.Output.ToString()));

@@ -38,6 +38,7 @@ sections:
               - HelpCards-Integration-CliArgumentParser-Words
               - HelpCards-Integration-CliArgumentParser-Format
               - HelpCards-Integration-CliArgumentParser-Values
+              - HelpCards-Integration-CliArgumentParser-Messages
               - HelpCards-Integration-CliArgumentParser-Repeats
               - HelpCards-Integration-CliArgumentParser-Modes
               - HelpCards-Integration-CliArgumentParser-Conflicts

@@ -1624,15 +1624,15 @@ public class HelpCardsTests
         var libraries = MountedLibraries();
         (string[] Arguments, string Message)[] conflicts =
         [
-            (["guide", "--examples", "--tag", "x"], "options '--examples' and '--tag' cannot be combined."),
-            (["guide", "--examples", "--all"], "options '--examples' and '--all' cannot be combined."),
-            (["guide", "--examples", "--example", "check"], "options '--examples' and '--example' cannot be combined."),
-            (["guide", "--example", "check", "--search", "x"], "options '--example' and '--search' cannot be combined."),
-            (["--search", "x", "--all"], "options '--search' and '--all' cannot be combined."),
-            (["--tag", "tutorial", "--all"], "options '--tag' and '--all' cannot be combined."),
-            (["guide", "--tag", "tutorial"], "option '--tag' cannot be used with a card path."),
-            (["guide", "--source", "test"], "option '--source' cannot be used with a card path."),
-            (["guide", "--all"], "option '--all' cannot be used with a card path."),
+            (["guide", "--examples", "--tag", "x"], "Options '--examples' and '--tag' cannot be combined."),
+            (["guide", "--examples", "--all"], "Options '--examples' and '--all' cannot be combined."),
+            (["guide", "--examples", "--example", "check"], "Options '--examples' and '--example' cannot be combined."),
+            (["guide", "--example", "check", "--search", "x"], "Options '--example' and '--search' cannot be combined."),
+            (["--search", "x", "--all"], "Options '--search' and '--all' cannot be combined."),
+            (["--tag", "tutorial", "--all"], "Options '--tag' and '--all' cannot be combined."),
+            (["guide", "--tag", "tutorial"], "Option '--tag' cannot be used with a card path."),
+            (["guide", "--source", "test"], "Option '--source' cannot be used with a card path."),
+            (["guide", "--all"], "Option '--all' cannot be used with a card path."),
         ];
 
         // Act
@@ -1771,7 +1771,7 @@ public class HelpCardsTests
         Assert.StartsWith("{\"schemaVersion\":2,\"ok\":true,\"command\":\"help\",\"kind\":\"card\",", cardDocument, StringComparison.Ordinal);
         Assert.Equal(
             "{\"schemaVersion\":2,\"ok\":false,\"command\":\"help\",\"kind\":\"error\","
-                + "\"error\":{\"code\":\"usage-error\",\"message\":\"options '--examples' and '--search' cannot be combined.\"}}\n",
+                + "\"error\":{\"code\":\"usage-error\",\"message\":\"Options '--examples' and '--search' cannot be combined.\"}}\n",
             usageDocument);
         Assert.StartsWith("Error: Unknown help card 'nothing'.", errors.ToString(), StringComparison.Ordinal);
     }
@@ -1798,7 +1798,7 @@ public class HelpCardsTests
         Assert.Equal((0, 2, 70), (success, usage, internalError));
         Assert.StartsWith("{\"helpSchemaVersion\":1,\"ok\":true,\"kind\":\"card\",", harness.Output.ToString(), StringComparison.Ordinal);
         Assert.Contains(
-            "{\"helpSchemaVersion\":1,\"ok\":false,\"kind\":\"error\",\"code\":\"usage-error\",\"message\":\"options '--examples' and '--search' cannot be combined.\"}\n",
+            "{\"helpSchemaVersion\":1,\"ok\":false,\"kind\":\"error\",\"code\":\"usage-error\",\"message\":\"Options '--examples' and '--search' cannot be combined.\"}\n",
             harness.Output.ToString(),
             StringComparison.Ordinal);
         Assert.StartsWith("{\"helpSchemaVersion\":1,\"ok\":false,\"kind\":\"error\",\"code\":\"catalog-error\"", defective.Output.ToString(), StringComparison.Ordinal);

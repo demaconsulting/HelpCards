@@ -140,19 +140,20 @@ Markdown the helper leaves out the `Also known as:` and `Tags:` lines of a card;
 are searched, and the JSON card document keeps both. Examples are listed by name, with the file name in parentheses
 for an example that has one, such as `- settings (guide/settings.yaml): A settings file.`; the kind is in JSON.
 
-A path that does not exist gives a hint with one sentence per line: the command that prints the closest card anywhere
-in the help (also when you typed the name or an alias of a card at the wrong level, so `tool help matrix` suggests
-`tool help reports matrix`), the names at that level (only when there are at most ten; the JSON `candidates` always
-hold all of them), the command that lists them, and how to search
-instead. When the path was several words, or one word with no close name, the search command carries those words, so
-`tool help how to suppress` suggests `tool help --search "how to suppress"`; otherwise it shows `<words>`. Both commands
-follow `CommandTemplate`, so with `{tool} man {path}` the hint says `tool man --search ...`. For example:
+A path that does not exist gives a hint with one sentence per line: the command that prints the closest card anywhere in
+the help (also when you typed the name or an alias of a card at the wrong level, so `tool help matrix` suggests
+`tool help reports matrix`), the names at that level (the first ten, then `and N more`; the JSON `candidates` always
+hold all of them), a line that names what it lists (the topics, or the subtopics of a card) with the command that lists
+them, and how to search instead. When the path was several words, or one word with no close name, the search command
+carries those words, so `tool help how to suppress` suggests `tool help --search "how to suppress"`; otherwise it shows
+`<words>`. Both commands follow `CommandTemplate`, so with `{tool} man {path}` the hint says `tool man --search ...`.
+For example:
 
 ```text
 Error: Unknown help card 'usages' under 'guide'.
 Did you mean 'tool help guide usage'?
 Subtopics of 'guide': setup, usage.
-List them with 'tool help guide'.
+List the subtopics of 'guide' with 'tool help guide'.
 Search with 'tool help --search "guide usages"'.
 ```
 
@@ -164,13 +165,18 @@ stays not found, with that card as the suggestion, because paths are strict.
 `--examples` prints each example of the card in a fenced block, then a hint for printing one alone, and then lists the
 descendant cards with examples without printing their content. `--example run` prints exactly the content of that
 example and nothing else, so the output can be piped. An example name that does not exist exits with 2 and lists the
-examples that do: those of the card by name and those of the cards below as `card#name`. An example name that matches
+examples that do: those of the card by name and those of the cards below as `card#name`, the first ten followed by
+`and N more`, and then `List the examples of 'card' with 'tool help card --examples'.` An example name that matches
 several examples is ambiguous and exits with 2; use `card#name`.
 
 At a narrow `--width`, a list whose labels leave too little room for the summaries (the index with `--all`, search
-results, tag listings) puts each summary on the line below its label instead of squeezing it into a narrow column.
-Every line of text output, including the lines of an error, fits the width; only a heading, code, a table, and one
-word, code span, or command that is longer than the width can be wider, because breaking them would change them.
+results, tag listings) puts each summary on the line below its label instead of squeezing it into a narrow column. Each
+sentence of an error and of its hint starts at column 0, and a sentence wider than the width continues on lines indented
+by two spaces, such as the `Valid options:` line of an unknown option. A tool that writes the hint itself (from
+`HelpCliError.Hint`, which has one unwrapped sentence per line) with a label such as `Hint: ` should indent the later
+lines by the width of that label. Every line of text output, including the lines of an error, fits the width; only a
+heading, code, a table, and one word, code span, or command that is longer than the width can be wider, because breaking
+them would change them.
 
 ## Customizing the Helper
 
@@ -275,7 +281,7 @@ shows the card). A `card` document also has a `links` list of the visible link t
   "kind": "error",
   "code": "not-found",
   "message": "Unknown help card 'setups' under 'guide'.",
-  "hint": "Did you mean 'tool help guide setup'?\nSubtopics of 'guide': setup, usage.\nList them with 'tool help guide'.\nSearch with 'tool help --search \"guide setups\"'.",
+  "hint": "Did you mean 'tool help guide setup'?\nSubtopics of 'guide': setup, usage.\nList the subtopics of 'guide' with 'tool help guide'.\nSearch with 'tool help --search \"guide setups\"'.",
   "candidates": ["guide/setup", "guide/usage"]
 }
 ```

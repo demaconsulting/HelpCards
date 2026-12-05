@@ -64,7 +64,8 @@ sections:
                   The dispatcher shall print the examples of a card in full and only list the cards below it that have
                   examples, print one example as exactly its content, also by the qualified name, report an example
                   that does not exist with the examples that do (those of the card by name and those of the cards
-                  below by qualified name, each once, when there are at most ten), report a name that matches several
+                  below by qualified name, each once, the first ten followed by the count of the others) and the
+                  command that lists the examples of the card, report a name that matches several
                   examples below a card that has none of that name with the qualified names to choose from, and print
                   the card's own example when it has one.
                 justification: |
@@ -74,14 +75,17 @@ sections:
                   - CliDispatcher_Run_Example_PrintsExactlyTheContent
                   - CliDispatcher_Run_ExampleNotFound_ListsTheExamplesOfTheCardAndBelow
                   - CliDispatcher_Run_UnknownExampleWithDescendants_ListsQualifiedNamesOnce
+                  - CliDispatcher_Run_UnknownExampleOfManyExamples_ListsTenAndCountsTheRest
                   - CliDispatcher_Run_ExampleNameInTwoRootsBelowAMount_IsAmbiguous
                   - CliDispatcher_Example_OwnCardExample_BeatsDescendantWithSameName
 
               - id: HelpCards-Integration-CliDispatcher-NotFound
                 title: >-
                   The dispatcher shall report a card that does not exist by name, with a hint of one sentence per line:
-                  the command that prints the closest card of the whole catalog, the names at the level that failed when
-                  there are at most ten of them, the command that lists them, and the command that searches instead,
+                  the command that prints the closest card of the whole catalog on its own line, the names at the level
+                  that failed (the first ten followed by the count of the others), a line that names what it lists
+                  (the topics, or the subtopics of the parent) with the command that lists them, and the command that
+                  searches instead,
                   both built from the command template, with the words that were typed when there were several words or
                   one word with no close name, wrapped at the width in text, with every name in the JSON candidates.
                 justification: |
@@ -90,7 +94,8 @@ sections:
                 tests:
                   - CliDispatcher_Run_UnknownCard_SuggestsAndListsTheNamesAtThatLevel
                   - CliDispatcher_Run_UnknownCard_TopLevelFarNameAndLeafParent
-                  - CliDispatcher_Run_UnknownTopicWithManyNames_OmitsTheList
+                  - CliDispatcher_Run_UnknownCardUnderManyChildren_ListsTenAndCountsTheRest
+                  - CliDispatcher_Run_UnknownCard_ListHintNamesWhatItLists
                   - CliDispatcher_Run_UnknownTopic_SuggestsSearch
                   - CliDispatcher_Run_UnknownPathOfSeveralWords_SuggestsSearchWithTheWords
                   - CliDispatcher_Run_AliasOfDeeperCard_SuggestsItsCommand
@@ -185,8 +190,9 @@ sections:
               - id: HelpCards-Integration-CliDispatcher-Width
                 title: >-
                   The dispatcher shall wrap generated lines, including the lines of an error, at the width of the
-                  command, else at the default width of the options, use the console width between 40 and 120 or 78
-                  for auto, and ignore the width for JSON.
+                  command, else at the default width of the options, continuing each sentence of an error on lines
+                  indented by two spaces, use the console width between 40 and 120 or 78 for auto, and ignore the width
+                  for JSON.
                 justification: |
                   Output must fit the terminal of the reader.
                 tests:
@@ -195,6 +201,7 @@ sections:
                   - CliDispatcher_Run_AutoWidth_ClampsTheConsoleWidth
                   - CliDispatcher_Run_AutoWidthWithoutProvider_Is78ForAnyWriter
                   - CliDispatcher_Run_LongError_IsWrappedAtTheWidth
+                  - CliDispatcher_Run_LongUsageHint_WrapsWithHangingIndent
 
               - id: HelpCards-Integration-CliDispatcher-Template
                 title: >-

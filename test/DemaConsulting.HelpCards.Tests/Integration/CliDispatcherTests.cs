@@ -46,7 +46,7 @@ public partial class CliDispatcherTests
         // Assert
         Assert.Equal(2, code);
         Assert.Equal(
-            "{\"helpSchemaVersion\":1,\"ok\":false,\"kind\":\"error\",\"code\":\"usage-error\",\"message\":\"options '--examples' and '--search' cannot be combined.\"}\n",
+            "{\"helpSchemaVersion\":1,\"ok\":false,\"kind\":\"error\",\"code\":\"usage-error\",\"message\":\"Options '--examples' and '--search' cannot be combined.\"}\n",
             harness.Output.ToString());
         Assert.Empty(harness.Error.ToString());
     }
@@ -99,6 +99,28 @@ public partial class CliDispatcherTests
         Assert.Equal(
             "{\"helpSchemaVersion\":1,\"ok\":false,\"kind\":\"error\",\"code\":\"ambiguous\",\"message\":\"The name 'marks' matches several help cards.\",\"hint\":\"Use one of: x/marks, y/marks.\",\"candidates\":[\"x/marks\",\"y/marks\"]}\n",
             json.Output.ToString());
+    }
+
+    /// <summary>
+    ///     Proves that a hint line wider than the width, such as the valid options of an unknown option, continues on
+    ///     lines indented by two spaces, and that every line fits the width.
+    /// </summary>
+    [Fact]
+    public void CliDispatcher_Run_LongUsageHint_WrapsWithHangingIndent()
+    {
+        // Arrange
+        var harness = new CliHarness(CatalogBuilding.Simple());
+
+        // Act
+        harness.Run("--bogus");
+
+        // Assert: the first line of the options is at column 0 and every later line is a continuation
+        var lines = harness.Error.ToString().TrimEnd('\n').Split('\n');
+        Assert.Equal("Error: Unknown option '--bogus'.", lines[0]);
+        Assert.StartsWith("Valid options: ", lines[1], StringComparison.Ordinal);
+        Assert.True(lines.Length > 2);
+        Assert.All(lines.Skip(2), line => Assert.StartsWith("  ", line, StringComparison.Ordinal));
+        Assert.All(lines, line => Assert.True(line.Length <= 78, line));
     }
 
     /// <summary>
@@ -289,10 +311,10 @@ public partial class CliDispatcherTests
         usage.Run("--no-such-option");
 
         // Assert
-        Assert.StartsWith("Error: Unknown help card\n'no-such-topic'.\n", narrow.Error.ToString(), StringComparison.Ordinal);
+        Assert.StartsWith("Error: Unknown help card\n  'no-such-topic'.\n", narrow.Error.ToString(), StringComparison.Ordinal);
         Assert.All(narrow.Error.ToString().Split('\n'), line => Assert.True(line.Length <= 30, line));
         Assert.StartsWith("Error: Unknown help card 'no-such-topic'.\n", wide.Error.ToString(), StringComparison.Ordinal);
-        Assert.All(usage.Error.ToString().Split('\n'), line => Assert.True(line.Length <= 20 || !line.Contains(' ', StringComparison.Ordinal), line));
+        Assert.All(usage.Error.ToString().Split('\n'), line => Assert.True(line.Length <= 20 || !line.TrimStart().Contains(' ', StringComparison.Ordinal), line));
     }
 
     /// <summary>
@@ -395,8 +417,8 @@ public partial class CliDispatcherTests
         standard.Run("qqqqqqqq");
 
         // Assert
-        Assert.Contains("List them with 'tool manual'.", custom.Error.ToString(), StringComparison.Ordinal);
-        Assert.Contains("List them with 'tool help'.", standard.Error.ToString(), StringComparison.Ordinal);
+        Assert.Contains("List the topics with 'tool manual'.", custom.Error.ToString(), StringComparison.Ordinal);
+        Assert.Contains("List the topics with 'tool help'.", standard.Error.ToString(), StringComparison.Ordinal);
     }
 
     /// <summary>

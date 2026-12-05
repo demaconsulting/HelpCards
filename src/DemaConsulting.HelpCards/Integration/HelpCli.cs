@@ -170,7 +170,7 @@ namespace DemaConsulting.HelpCards.Integration;
 /// $ tool help nothing
 /// Error: Unknown help card 'nothing'.
 /// Topics: getting-started, reports.
-/// List them with 'tool help'.
+/// List the topics with 'tool help'.
 /// Search with 'tool help --search "nothing"'.
 /// [answered: True, exit code: 2]
 /// </code>

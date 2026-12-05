@@ -294,7 +294,7 @@ internal sealed class CliArgumentParser
             return false;
         }
 
-        Fail($"option '{option}' may be given only once.", null);
+        Fail($"Option '{option}' may be given only once.", null);
         return true;
     }
 
@@ -316,7 +316,7 @@ internal sealed class CliArgumentParser
         var value = valueIndex < _arguments.Count ? _arguments[valueIndex] : null;
         if (string.IsNullOrWhiteSpace(value) || value.StartsWith("--", StringComparison.Ordinal))
         {
-            Fail($"option '{option}' needs a value.", null);
+            Fail($"Option '{option}' needs a value.", null);
             return 0;
         }
 
@@ -434,7 +434,7 @@ internal sealed class CliArgumentParser
         var format = _format ?? HelpFormat.Text;
         if (jsonFlag && _format is not null and not HelpFormat.Json)
         {
-            Fail($"option '--json' cannot be combined with '--format {_format.ToString()!.ToLowerInvariant()}'.", null);
+            Fail($"Option '--json' cannot be combined with '--format {_format.ToString()!.ToLowerInvariant()}'.", null);
         }
         else if (jsonFlag)
         {
@@ -490,35 +490,35 @@ internal sealed class CliArgumentParser
         var all = _seen.Contains("--all");
         if (modes.Count > 1)
         {
-            Fail($"options '{modes[0]}' and '{modes[1]}' cannot be combined.", null);
+            Fail($"Options '{modes[0]}' and '{modes[1]}' cannot be combined.", null);
         }
         else if (modes.Count == 1 && modes[0] != "--search" && _tags.Count > 0)
         {
-            Fail($"options '{modes[0]}' and '--tag' cannot be combined.", null);
+            Fail($"Options '{modes[0]}' and '--tag' cannot be combined.", null);
         }
         else if (modes.Count == 1 && all)
         {
-            Fail($"options '{modes[0]}' and '--all' cannot be combined.", null);
+            Fail($"Options '{modes[0]}' and '--all' cannot be combined.", null);
         }
         else if (_tags.Count > 0 && all)
         {
-            Fail("options '--tag' and '--all' cannot be combined.", null);
+            Fail("Options '--tag' and '--all' cannot be combined.", null);
         }
         else if (modes.Count == 1 && modes[0] != "--search" && path.Count == 0)
         {
-            Fail($"option '{modes[0]}' needs a card path.", null);
+            Fail($"Option '{modes[0]}' needs a card path.", null);
         }
         else if (path.Count > 0 && _tags.Count > 0)
         {
-            Fail("option '--tag' cannot be used with a card path.", null);
+            Fail("Option '--tag' cannot be used with a card path.", null);
         }
         else if (path.Count > 0 && _sources.Count > 0)
         {
-            Fail("option '--source' cannot be used with a card path.", null);
+            Fail("Option '--source' cannot be used with a card path.", null);
         }
         else if (path.Count > 0 && all)
         {
-            Fail("option '--all' cannot be used with a card path.", null);
+            Fail("Option '--all' cannot be used with a card path.", null);
         }
     }
 

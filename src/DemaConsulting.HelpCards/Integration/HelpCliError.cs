@@ -41,6 +41,12 @@ public sealed record HelpCliError
     /// <summary>
     ///     Gets the hint for the reader, or <see langword="null"/> when there is none.
     /// </summary>
+    /// <remarks>
+    ///     The hint has one sentence per line, joined by line feeds, and is not wrapped. In text the helper writes each
+    ///     sentence at column 0 and continues a sentence that is wider than the width on lines indented by two spaces.
+    ///     A host that writes the hint itself with a label such as <c>Hint: </c> before the first line should indent
+    ///     every later line by the width of that label, so the sentences stay aligned under each other.
+    /// </remarks>
     public string? Hint { get; }
 
     /// <summary>

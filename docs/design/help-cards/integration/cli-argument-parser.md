@@ -44,7 +44,10 @@ flag, the name of a search or example, the tags and sources, the all flag, and t
 
 #### Error Handling
 
-Null arguments throw `ArgumentNullException`. Everything else is a usage error in the result. A culture name must be
+Null arguments throw `ArgumentNullException`. Everything else is a usage error in the result. Every message is a
+sentence that starts with a capital letter and ends with a period, naming the options in single quotes (such as
+`Option '--search' needs a value.` and `Options '--examples' and '--all' cannot be combined.`), so it reads like the
+other errors of the helper. A culture name must be
 two or three letters followed by subtags of 2 to 8 letters or digits (the grammar of a culture suffix, 6.1). It is
 not required to be known to the platform: a well-formed name that no file uses falls back to the neutral files, also
 under invariant globalization, where the platform cannot represent the name and the request carries the invariant
