@@ -113,15 +113,18 @@ sections:
 
               - id: HelpCards-Integration-CliDispatcher-Search
                 title: >-
-                  The dispatcher shall answer a search with the ranked cards as commands with summaries, restricted by
-                  tags and sources, with the weak flag of each card in JSON and a note in text when every card is a weak
-                  match, and with a sentence and exit code 0 when nothing matches.
+                  The dispatcher shall answer a search with the ranked cards, restricted by tags and sources, in text
+                  and Markdown as paths with summaries under a heading that names the query and shows the command
+                  once, with the weak matches under Possibly related, and in JSON with the command and the weak flag of
+                  each card, and with a sentence and exit code 0 when nothing matches.
                 justification: |
-                  Search is how a reader finds a card without knowing its path.
+                  Search is how a reader finds a card without knowing its path. Writing the command on every line
+                  squeezed the summaries into a narrow column at a width of 80.
                 tests:
                   - CliDispatcher_Run_Search_ListsRankedCards
                   - CliDispatcher_Run_SearchWithTagsAndSources_RestrictsTheCards
                   - CliDispatcher_Run_SearchMultiWord_RanksAndMarksWeak
+                  - CliDispatcher_Run_SearchText_ListsPathsUnderHeading
 
               - id: HelpCards-Integration-CliDispatcher-Tags
                 title: >-

@@ -518,8 +518,30 @@ public partial class CliDispatcherTests
     }
 
     /// <summary>
+    ///     Proves that a text search lists the cards as paths under a heading that shows the command once, so that at
+    ///     a width of 80 the summaries keep at least 40 columns beside the longest path.
+    /// </summary>
+    [Fact]
+    public void CliDispatcher_Run_SearchText_ListsPathsUnderHeading()
+    {
+        // Arrange: a path of 35 characters, as long as the longest path of a requirements tool
+        var harness = new CliHarness(CatalogBuilding.FromIds("troubleshooting", "troubleshooting/requirements-errors"));
+
+        // Act
+        var code = harness.Run("--search", "requirements", "errors", "--width", "80");
+
+        // Assert
+        var lines = harness.Output.ToString().TrimEnd('\n').Split('\n');
+        Assert.Equal(0, code);
+        Assert.Equal("Help cards matching 'requirements errors' (tool help <topic>):", lines[0]);
+        Assert.StartsWith("troubleshooting requirements-errors  The card", lines[1], StringComparison.Ordinal);
+        Assert.True(80 - lines[1].IndexOf("The card", StringComparison.Ordinal) >= 40, lines[1]);
+    }
+
+    /// <summary>
     ///     Proves that a search of several words ranks the card that matches every word first, keeps the card that
-    ///     matches only some of them in its metadata strong in JSON, and notes in text when no card is a strong match.
+    ///     matches only some of them in its metadata strong in JSON, and lists the cards only under
+    ///     <c>Possibly related:</c> in text when no card is a strong match.
     /// </summary>
     [Fact]
     public void CliDispatcher_Run_SearchMultiWord_RanksAndMarksWeak()
@@ -541,7 +563,7 @@ public partial class CliDispatcherTests
         Assert.False(results[0].GetProperty("weak").GetBoolean());
         Assert.Equal("suppression", results[1].GetProperty("id").GetString());
         Assert.False(results[1].GetProperty("weak").GetBoolean());
-        Assert.EndsWith("None of these cards is a strong match for 'stale'.\n", text.Output.ToString(), StringComparison.Ordinal);
+        Assert.StartsWith("Help cards matching 'stale' (tool help <topic>):\nPossibly related:\n", text.Output.ToString(), StringComparison.Ordinal);
     }
 
     /// <summary>
@@ -562,10 +584,10 @@ public partial class CliDispatcherTests
         restricted.Run("--search", "program", "--tag", "quality", "--json");
 
         // Assert
-        Assert.Contains("tool help test coverage", tagged.Output.ToString(), StringComparison.Ordinal);
-        Assert.Contains("tool help deploy production", tagged.Output.ToString(), StringComparison.Ordinal);
-        Assert.DoesNotContain("tool help build compile", tagged.Output.ToString(), StringComparison.Ordinal);
-        Assert.Contains("tool help graph", sourced.Output.ToString(), StringComparison.Ordinal);
+        Assert.Contains("\ntest coverage ", tagged.Output.ToString(), StringComparison.Ordinal);
+        Assert.Contains("\ndeploy production ", tagged.Output.ToString(), StringComparison.Ordinal);
+        Assert.DoesNotContain("build compile", tagged.Output.ToString(), StringComparison.Ordinal);
+        Assert.Contains("\ngraph ", sourced.Output.ToString(), StringComparison.Ordinal);
         Assert.Contains("\"source\":\"big\"", restricted.Output.ToString(), StringComparison.Ordinal);
     }
 

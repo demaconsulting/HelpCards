@@ -24,7 +24,7 @@ All tests in `AgentDispatcherTests.cs` pass; every miss says what to send instea
 - **Example**: one example with its fence, a fence that is longer than the backticks in the content, the topic that
   limits the search, an unknown topic, a missing example with suggestions, and several matches.
 - **Query**: the best cards, the limits of the call and of the options, restriction by source and tag, no match, and
-  the weak matches named after a mixed list or noted after a list of weak matches only.
+  the weak matches listed under `Possibly related:` after the strong ones, or alone when every match is weak.
 - **Conflicts**: a query that is ignored because of a topic, an example, or both.
 - **Errors**: wrong arguments answered through the tool.
 - **Continuation**: an example keeps its topic and name, a topic keeps the topic, a search keeps the query, source,

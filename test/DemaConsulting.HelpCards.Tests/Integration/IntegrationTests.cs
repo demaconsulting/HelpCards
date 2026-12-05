@@ -470,7 +470,7 @@ public class IntegrationTests
         Assert.Equal((0, 0, 0, 2), (helpCode, shortCode, searchCode, unknownCode));
         Assert.StartsWith("Help topics (tool help <topic>):", help.Output.ToString(), StringComparison.Ordinal);
         Assert.StartsWith("# Guide\n", shortHelp.Output.ToString(), StringComparison.Ordinal);
-        Assert.Contains("tool help guide setup", search.Output.ToString(), StringComparison.Ordinal);
+        Assert.Contains("\nguide setup ", search.Output.ToString(), StringComparison.Ordinal);
         Assert.EndsWith("Search with 'tool help --search \"first run\"'.\n", unknown.Error.ToString(), StringComparison.Ordinal);
     }
 

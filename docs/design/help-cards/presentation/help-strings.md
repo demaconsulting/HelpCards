@@ -30,8 +30,9 @@ here.
 - **`ExpectedExitCode(exitCode)`** and **`ExpectedOutputContains(fragment)`** write the lines that follow a command
   example with an expected result.
 - **`NoResults(query)`** writes the sentence for a search without results.
-- **`WeakMatchesNote(query)`** and **`WeakMatchesList(ids)`** write the note after search results that are all weak
-  and the line that names the weak results among strong ones.
+- **`PossiblyRelatedLabel`** is the label before the weak search results, and **`SearchHeading(query, command)`**
+  writes the heading of the search results of the help command, such as
+  `Help cards matching 'x' (tool help <topic>):`.
 - **`TopicsHeading(command)`** writes the heading of the topics of the help index, such as
   `Help topics (tool help <topic>):`.
 - **`DidYouMean(suggestion)`**, **`ValidNames(parent, names, max)`**, **`ListHint(parent, command)`**,

@@ -377,8 +377,8 @@ public class AgentDispatcherTests
     }
 
     /// <summary>
-    ///     Proves that a search answer flags weak matches like the <c>weak</c> key of JSON: the weak cards are named
-    ///     after a list that also has strong ones, and a list of weak cards only ends with the note that none is strong.
+    ///     Proves that a search answer flags weak matches like the <c>weak</c> key of JSON: the weak cards are listed
+    ///     under <c>Possibly related:</c> after the strong ones, and a list of weak cards only is that group alone.
     /// </summary>
     [Fact]
     public void AgentDispatcher_Answer_QueryWithWeakResults_NamesTheWeakCards()
@@ -393,9 +393,13 @@ public class AgentDispatcherTests
         var allWeak = tool.Invoke("{\"query\":\"old\"}");
 
         // Assert
-        Assert.Contains("\n\nWeak matches, related but not about the query: b.\n\nRead one with the topic argument.", mixed, StringComparison.Ordinal);
-        Assert.Contains("None of these cards is a strong match for 'old'.", allWeak, StringComparison.Ordinal);
-        Assert.DoesNotContain("Weak matches,", allWeak, StringComparison.Ordinal);
+        Assert.Equal(
+            "Cards matching 'stale':\n\na  Find stale review sets.\n\n**Possibly related:**\nb  The evidence of reviews.\n\n"
+                + "Read one with the topic argument.",
+            mixed);
+        Assert.Equal(
+            "Cards matching 'old':\n\n**Possibly related:**\nb  The evidence of reviews.\n\nRead one with the topic argument.",
+            allWeak);
     }
 
     /// <summary>

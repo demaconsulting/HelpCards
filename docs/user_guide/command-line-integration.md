@@ -83,8 +83,24 @@ path together with `--tag`, `--source`, or `--all`. `--search` may be combined w
 With `--width auto`, the console width is clamped to 40 to 120 columns, and 78 is used when the output is redirected.
 
 With `--search`, the words that are not options are part of the query in the order they were typed, so
-`tool help --search suppress a rule` searches for `suppress a rule` without quotes. `--help` and `-h` are accepted
-anywhere: `tool help --help` prints the index and `tool help guide -h` prints the card.
+`tool help --search suppress a rule` searches for `suppress a rule` without quotes. In text and Markdown the results
+are listed as paths under a heading that shows the command once, like the topics of the index, and the weak matches
+(cards found only through their headings or body text) follow under `Possibly related:`:
+
+```text
+Help cards matching 'stale paragraph' (tool help <topic>):
+wrapping         The line-length and wrap settings, and the line-length and
+                 paragraph-wrap rules.
+
+Possibly related:
+evidence         Record a review as a PDF, index the records, and say where
+                 the index is.
+plan-and-report  What the review plan and the review report show, and how to
+                 write them.
+```
+
+The JSON `results` keep the full `command` of each card. `--help` and `-h` are accepted anywhere: `tool help --help`
+prints the index and `tool help guide -h` prints the card.
 
 `--lang` takes a culture name of 2 or 3 letters followed by subtags of 2 to 8 letters or digits, such as `de` or
 `de-DE`; any other value is a usage error. A well-formed name for which no card has a translation is not an error: the

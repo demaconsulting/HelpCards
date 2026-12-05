@@ -172,23 +172,43 @@ public partial class TextRendererTests
     }
 
     /// <summary>
-    ///     Proves that a note follows the results when every result is a weak match, and only then.
+    ///     Proves that the weak results are listed after a blank line under <c>Possibly related:</c>, in one column
+    ///     width with the strong results, in text and with a bold label in Markdown.
     /// </summary>
     [Fact]
-    public void TextRenderer_RenderSearch_AllWeak_WritesNote()
+    public void TextRenderer_RenderSearch_WeakResults_ListedUnderPossiblyRelated()
+    {
+        // Arrange
+        var text = RenderContext.Create(Tree(), null);
+        var markdown = RenderContext.Create(Tree(), new HelpRenderOptions { Format = HelpFormat.Markdown });
+        var strong = new HelpSearchResult("c", "C", "Related.", "test", 90, ["id", "title"]);
+        var weak = new HelpSearchResult("a/b", "B", "The child.", "test", 54, ["body"]) { IsWeak = true };
+
+        // Act
+        var mixed = TextRenderer.RenderSearch(text, "stale", [strong, weak]);
+        var mixedMarkdown = TextRenderer.RenderSearch(markdown, "stale", [strong, weak]);
+
+        // Assert
+        Assert.Equal("c    Related.\n\nPossibly related:\na/b  The child.", mixed);
+        Assert.Equal("c    Related.\n\n**Possibly related:**\na/b  The child.", mixedMarkdown);
+    }
+
+    /// <summary>
+    ///     Proves that a search whose results are all weak lists them only under <c>Possibly related:</c>, so that a
+    ///     reader does not take the first card for the answer.
+    /// </summary>
+    [Fact]
+    public void TextRenderer_RenderSearch_AllWeak_OnlyPossiblyRelated()
     {
         // Arrange
         var context = RenderContext.Create(Tree(), null);
         var weak = new HelpSearchResult("c", "C", "Related.", "test", 54, ["body"]) { IsWeak = true };
-        var strong = new HelpSearchResult("a/b", "B", "The child.", "test", 90, ["id", "title"]);
 
         // Act
         var allWeak = TextRenderer.RenderSearch(context, "stale", [weak]);
-        var mixed = TextRenderer.RenderSearch(context, "stale", [strong, weak]);
 
         // Assert
-        Assert.Equal("c  Related.\n\nNone of these cards is a strong match for 'stale'.", allWeak);
-        Assert.Equal("a/b  The child.\nc    Related.", mixed);
+        Assert.Equal("Possibly related:\nc  Related.", allWeak);
     }
 
     /// <summary>

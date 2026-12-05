@@ -1609,7 +1609,7 @@ public class HelpCardsTests
         Assert.Equal((0, 0, 0), (helpExit, shortExit, searchCode));
         Assert.Equal(help.Output.ToString(), shortHelp.Output.ToString());
         Assert.StartsWith("Help topics (tool help <topic>):\n", help.Output.ToString(), StringComparison.Ordinal);
-        Assert.StartsWith("tool help reference limits", search.Output.ToString(), StringComparison.Ordinal);
+        Assert.StartsWith("Help cards matching 'limits enforces' (tool help <topic>):\nreference limits", search.Output.ToString(), StringComparison.Ordinal);
     }
 
     /// <summary>
@@ -1661,9 +1661,10 @@ public class HelpCardsTests
         Assert.Contains("lib-b  Chart cards", bySource.Output.ToString(), StringComparison.Ordinal);
         Assert.DoesNotContain("lib-a", bySource.Output.ToString(), StringComparison.Ordinal);
         Assert.Equal(
-            "tool help lib-b chart  Draw a chart in the blue palette.\ntool help lib-b        Chart cards of the second fixture library.",
+            "Help cards matching 'draw' (tool help <topic>):\nlib-b chart  Draw a chart in the blue palette.\n\nPossibly related:\n"
+                + "lib-b        Chart cards of the second fixture library.",
             searched.Output.ToString().TrimEnd('\n'));
-        Assert.Contains("tool help lib-a shapes  Draw circles and rectangles.", tagged.Output.ToString(), StringComparison.Ordinal);
+        Assert.Contains("\nlib-a shapes  Draw circles and rectangles.", tagged.Output.ToString(), StringComparison.Ordinal);
         Assert.DoesNotContain("chart", tagged.Output.ToString(), StringComparison.Ordinal);
         Assert.Equal(2, unknownCode);
         Assert.Contains("Unknown help source 'nope'.\nKnown sources: lib-a, lib-b, app.", unknown.Error.ToString(), StringComparison.Ordinal);

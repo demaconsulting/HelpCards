@@ -61,6 +61,11 @@ internal static class HelpStrings
     public const string OptionsLabel = "Options";
 
     /// <summary>
+    ///     The label before the weak results of a search, which may be related to the query but are not about it.
+    /// </summary>
+    public const string PossiblyRelatedLabel = "Possibly related";
+
+    /// <summary>
     ///     The placeholder for the words of a search in a hint.
     /// </summary>
     public const string SearchWordsPlaceholder = "<words>";
@@ -261,23 +266,14 @@ internal static class HelpStrings
     }
 
     /// <summary>
-    ///     Gets the note written after search results that are all weak matches.
+    ///     Gets the heading line of the search results of a help command, which shows how a result is typed.
     /// </summary>
     /// <param name="query">The query that was searched for.</param>
-    /// <returns>The sentence.</returns>
-    public static string WeakMatchesNote(string query)
+    /// <param name="command">The command that prints a card, with a placeholder for its path.</param>
+    /// <returns>The line without a line break, such as <c>Help cards matching 'x' (tool help &lt;topic&gt;):</c>.</returns>
+    public static string SearchHeading(string query, string command)
     {
-        return $"None of these cards is a strong match for '{query}'.";
-    }
-
-    /// <summary>
-    ///     Gets the note written after search results of which some, but not all, are weak matches, naming them.
-    /// </summary>
-    /// <param name="ids">The ids of the weak results, best first.</param>
-    /// <returns>The sentence.</returns>
-    public static string WeakMatchesList(IEnumerable<string> ids)
-    {
-        return $"Weak matches, related but not about the query: {string.Join(", ", ids)}.";
+        return $"Help cards matching '{query}' ({command}):";
     }
 
     /// <summary>
