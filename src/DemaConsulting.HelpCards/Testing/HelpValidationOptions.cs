@@ -1,3 +1,5 @@
+using System.Diagnostics.CodeAnalysis;
+
 namespace DemaConsulting.HelpCards.Testing;
 
 /// <summary>
@@ -178,7 +180,10 @@ public sealed class HelpValidationOptions
     /// <remarks>
     ///     Creating a catalog never fails for an absent source, because a library may link to a companion that
     ///     is not installed. A product that wants complete help sets this option.
+    ///     This member is experimental (diagnostic <c>HELPCARDS006</c>): it may change or be removed in a minor release,
+    ///     and a caller suppresses the diagnostic to use it.
     /// </remarks>
+    [Experimental("HELPCARDS006")]
     public bool RequireExternalSources { get; init; }
 
     /// <summary>

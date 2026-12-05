@@ -6,7 +6,8 @@
 
 `HelpCardMarkdown` reads the structure of a card body for parity tests, which compare the help with other documents
 such as a user guide, and gives the validator its classification of body lines. Fenced blocks are never searched for
-headings or bullets.
+headings or bullets. The type is public but experimental (diagnostic `HELPCARDS007`): it may change in a minor
+release until adopters prove its shape.
 
 #### Data Model
 

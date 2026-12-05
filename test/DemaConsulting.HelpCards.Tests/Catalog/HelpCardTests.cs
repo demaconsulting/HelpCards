@@ -237,7 +237,7 @@ public class HelpCardTests
 
         // Act / Assert
         Assert.Equal(first, second);
-        Assert.NotEqual(first, second with { Mount = "m" });
+        Assert.NotEqual(first, new HelpSourceInfo("a", "m", "A", "Summary.", "en", 1));
     }
 
     /// <summary>
@@ -256,13 +256,13 @@ public class HelpCardTests
         Assert.Equal(("a/b", "Title", "Summary.", "src", 90), (result.Id, result.Title, result.Summary, result.SourceName, result.Score));
         Assert.Equal(matched, result.MatchedOn);
         Assert.Equal(result, result with { });
-        Assert.NotEqual(result, result with { Score = 1 });
+        Assert.NotEqual(result, new HelpSearchResult("a/b", "Title", "Summary.", "src", 1, matched));
 
         // Equal values held in different list instances are equal; a different list is not
         var same = new HelpSearchResult("a/b", "Title", "Summary.", "src", 90, new List<string> { "id", "title" });
         Assert.Equal(result, same);
         Assert.Equal(result.GetHashCode(), same.GetHashCode());
-        Assert.NotEqual(result, result with { MatchedOn = new[] { "id" } });
+        Assert.NotEqual(result, new HelpSearchResult("a/b", "Title", "Summary.", "src", 90, new[] { "id" }));
     }
 
     /// <summary>

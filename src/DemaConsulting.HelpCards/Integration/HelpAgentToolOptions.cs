@@ -6,7 +6,7 @@ namespace DemaConsulting.HelpCards.Integration;
 /// <remarks>
 ///     <para>
 ///         Every setting has a default. The values are checked when the tool is created with
-///         <see cref="HelpAgentTools.Create"/>, not when they are set.
+///         <see cref="HelpAgentTool.Create"/>, not when they are set.
 ///     </para>
 ///     <para>
 ///         A host that registers the tool under a name of its own, such as <c>canvasnet_help</c>, sets
@@ -33,8 +33,14 @@ public sealed class HelpAgentToolOptions
     public int MaxResults { get; init; } = 8;
 
     /// <summary>
-    ///     Gets the most characters an answer holds before it is cut at a line end; 16000 unless set, from 1000 to 200000.
+    ///     Gets the most characters of any text the tool returns; 16000 unless set, from 1000 to 200000.
     /// </summary>
+    /// <remarks>
+    ///     The limit is a hard ceiling, counted in UTF-16 code units (<see cref="string.Length"/>): the line that ends a
+    ///     cut part with the call that continues it, the line that starts a later part, and the line that names an
+    ///     ignored query all count against it. An answer that does not fit is served in parts, each cut at a line end
+    ///     when one is within reach; the agent continues with the <c>offset</c> argument that the last line names.
+    /// </remarks>
     public int MaxOutputChars { get; init; } = 16000;
 
     /// <summary>

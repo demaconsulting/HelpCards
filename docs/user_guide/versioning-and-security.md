@@ -5,8 +5,73 @@
 The first release is `0.1.0-beta.1`. The public surface is the set of public types of the namespaces `Loading`,
 `Composition`, `Catalog`, `Presentation`, `Integration`, and `Testing` below `DemaConsulting.HelpCards`; everything else
 is internal and can change in any release. The surface is frozen at 1.0 after the first adopters ship: from then on
-members are only added, never removed or changed. `HelpSource` and `HelpCatalogBuilder` use only types of the Base Class
-Library in their signatures, so exposing a source never forces another package on your callers.
+members are only added, never removed or changed, except the experimental members below. `HelpSource` and
+`HelpCatalogBuilder` use only types of the Base Class Library in their signatures, so exposing a source never forces
+another package on your callers.
+
+The build enforces the surface. `PublicAPI.Shipped.txt` and `PublicAPI.Unshipped.txt` next to the library project record
+every public member with its full signature, its nullability, and the diagnostic id of an experimental member; a public
+member that is not recorded, or a recorded member that no longer exists, fails the build. Until 1.0.0 ships every line
+is unshipped; the release of 1.0.0 moves them to the shipped file, and from then on a line leaves the shipped file only
+in a major release. Package validation against the published 1.0.0 package is planned as a second check after 1.0.0 is
+on NuGet.
+
+## The 1.0 Contract
+
+These parts are frozen at 1.0 and change only in a major release:
+
+- **The public API**: every type and member recorded in the public API baseline, except the experimental members.
+- **The card format**: the front-matter keys, their scalar and block forms, the rules of schema 1 and schema 2, the
+  `x-` extension keys, and the path, alias, link, and token rules (see *Card Format Compatibility* below).
+- **The JSON contract**: `helpSchemaVersion` 1, its documents, and their keys and meanings; keys are only added at the
+  end of an object (see *JSON Compatibility* below).
+- **The agent tool schema**: the text of `HelpAgentTool.ParametersSchema`, byte for byte, and the meaning of each
+  argument.
+- **The agent tool protocol**: the meaning of each `HelpAgentErrorKind` and of `IsError`; the paging protocol, that is
+  offsets in characters of the full answer, the continuation call that a cut part names, `NextOffset`, the rule that a
+  part without a `[Truncated:` line is the last, and the hard ceiling of `MaxOutputChars`.
+
+These parts may change in a minor release, so do not compare them byte for byte in your tests:
+
+- **Text and Markdown layout and messages**: the rendered text and Markdown of cards, indexes, search results, and
+  errors, and the wording of the answers and messages of the agent tool, including the trailer and header lines of a
+  part (their protocol above stays). Test your own cards and behavior, not the chrome of the library.
+- **`matchedOn`**: the JSON field and `HelpSearchResult.MatchedOn` name an open set of fields; a minor release may add
+  names, for example when the search learns to read more of a card. Ignore names you do not know.
+- **`score`**: the score orders the results of one search; it is relative, not comparable between searches or
+  releases, and its values may change in any release.
+- **New error kinds**: a minor release may add values to `HelpAgentErrorKind`; treat a value you do not know as an
+  error.
+- **Experimental members**: they may change, be removed, or become stable (see *Experimental APIs*).
+
+## Experimental APIs
+
+A few public members are experimental: they work and are tested, but too few adopters use them to freeze their shape.
+Each is marked with the .NET `Experimental` attribute and a diagnostic id, so a call compiles only after you accept the
+risk:
+
+```xml
+<PropertyGroup>
+  <NoWarn>$(NoWarn);HELPCARDS004</NoWarn>
+</PropertyGroup>
+```
+
+A `#pragma warning disable HELPCARDS004` around the call works as well. The rules for experimental members:
+
+- An experimental member may change or be removed in a minor release; it is not part of the frozen surface.
+- The ids are `HELPCARDS` and three digits, assigned in order to one feature each (all members of a feature share the
+  id, so they become stable together) and never reused.
+- When a member becomes stable, a minor release removes its attribute; the diagnostic id is then no longer needed.
+
+| Id | Member | Why it is experimental |
+| --- | --- | --- |
+| `HELPCARDS001` | `HelpCatalog.FilterSource` | Overlaps `Filter` and `Where`; no adopter uses it yet |
+| `HELPCARDS002` | `HelpCliOptions.EnableLanguageOption` | Translated cards are not proven in a product yet |
+| `HELPCARDS003` | `HelpCliOptions.OutputWidthProvider` | Console width detection may change its shape |
+| `HELPCARDS004` | `HelpCardValidator.CompareToDirectory` | A packaging check without an adopter yet |
+| `HELPCARDS005` | `HelpExampleRunner.Materialize` | `Run` covers the common need; no adopter yet |
+| `HELPCARDS006` | `HelpValidationOptions.RequireExternalSources` | No adopter uses it yet |
+| `HELPCARDS007` | `HelpCardMarkdown` (the type) | Parity-test helper without an adopter yet |
 
 ## Card Format Compatibility
 

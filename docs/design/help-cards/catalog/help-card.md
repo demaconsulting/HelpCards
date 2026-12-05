@@ -15,7 +15,8 @@ computed from the scope when the card is created: the nearest visible ancestor, 
 visible see-also ids. The other properties read the node. The body and the body pieces are `Lazy` values with
 `ExecutionAndPublication`, so they are computed once even under concurrent access.
 
-Supporting types, all immutable and created only by the catalog:
+Supporting types, all immutable and created only by the catalog (their constructors are internal, so a caller reads them
+but cannot build or copy one with changed values):
 
 | Type | Meaning |
 | --- | --- |

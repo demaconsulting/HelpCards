@@ -6,9 +6,9 @@ This document describes how the Integration subsystem is verified.
 
 The subsystem is verified by integration tests in `IntegrationTests.cs` that create catalogs with the builder of the
 Composition subsystem from the embedded fixtures and from in-memory sources, create the command-line helper and the
-knowledge tool over them, and then use only their public faces: `HelpCli`, `HelpCliOptions`, `HelpAgentTools`, and
-`HelpAgentTool`. The helper writes to in-memory writers and a counting catalog factory records when the catalog is
-created; a counting file provider records every listing and read. Nothing is mocked. The golden files of the `cli`
+knowledge tool over them, and then use only their public faces: `HelpCli`, `HelpCliOptions`, `HelpAgentTool`, and
+`HelpAgentToolOptions`. The helper writes to in-memory writers and a counting catalog factory records when the catalog
+is created; a counting file provider records every listing and read. Nothing is mocked. The golden files of the `cli`
 fixture are compared at unit level and in the system tests.
 
 ### Test Environment
@@ -50,6 +50,10 @@ wrong argument of the tool must be answered with text; and no answer may be long
   search with a limit.
 - **Tool arguments**: invalid JSON, a non-object, an unknown property, a wrong type, an out-of-range maximum, unknown
   names, and a lone surrogate are all answered with text and never throw.
-- **Budget**: a long card is cut at a line end with the notice of the omitted characters; using the tool reads no file
-  after the catalog is created and hostile text never makes it throw. The exceptions of the tool boundary and the
+- **Budget**: a long card is cut at a line end within the limit with the trailer that names the next call, and
+  following the next offsets reads the card in parts that each fit the limit to its last line, with an offset past the
+  end answered as invalid arguments; using the tool reads no file after the catalog is created and hostile text never
+  makes it throw. The exceptions of the tool boundary and the
   pass-through of unrecoverable ones are verified at the unit level (`HelpAgentTool`).
+- **Structured result**: over two mounted libraries, the index and a search without results are answers, an unknown
+  property is invalid arguments, an unknown topic and source are not found, and each text equals the plain answer.

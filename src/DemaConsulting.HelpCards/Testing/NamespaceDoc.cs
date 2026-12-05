@@ -5,8 +5,11 @@ namespace DemaConsulting.HelpCards.Testing;
 ///     that the embedded files match what you ship: <c>HelpCardValidator</c> (with <c>HelpValidationOptions</c>
 ///     and your own <c>IHelpCardRule</c> rules), <c>HelpExamples</c>, <c>ExampleCommandLine</c>, <c>HelpExampleRunner</c>
 ///     (which runs your command examples through your own delegate and compares the result they state) and
-///     <c>HelpCardMarkdown</c>. Start at <c>HelpCardValidator.AssertValid</c>. The helpers do not depend on a test
-///     framework.
+///     <c>HelpCardMarkdown</c> (experimental, <c>HELPCARDS007</c>). Start at <c>HelpCardValidator.AssertValid</c>. The
+///     helpers do not depend on a test framework. <c>CompareToDirectory</c> (<c>HELPCARDS004</c>),
+///     <c>HelpExampleRunner.Materialize</c> (<c>HELPCARDS005</c>), and <c>HelpValidationOptions.RequireExternalSources</c>
+///     (<c>HELPCARDS006</c>) are experimental as well: they may change in a minor release, and a caller suppresses the
+///     diagnostic to use them.
 /// </summary>
 /// <remarks>
 ///     <para>

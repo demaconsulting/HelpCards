@@ -23,8 +23,8 @@ sections:
               - id: HelpCards-Integration-AgentArgumentReader-Properties
                 title: >-
                   The reader shall read the text properties trimmed, treat a null, empty, or white-space property as
-                  absent, accept a maximum of results from 1 to 20 inclusive, and let the last of a repeated property
-                  count.
+                  absent, accept a maximum of results from 1 to 20 inclusive and an offset of 0 or more, and let the
+                  last of a repeated property count.
                 justification: |
                   Agents often send empty strings for what they do not need.
                 tests:
@@ -35,7 +35,8 @@ sections:
               - id: HelpCards-Integration-AgentArgumentReader-InvalidJson
                 title: >-
                   The reader shall answer text that is not valid JSON, including a document that is too deeply
-                  nested, with the reason and an example of an object to send, without the position.
+                  nested, with the reason and two objects to send that are valid in every catalog (one for the index and
+                  one for a search), without the position.
                 justification: |
                   The agent corrects its call from the message.
                 tests:
@@ -62,8 +63,8 @@ sections:
 
               - id: HelpCards-Integration-AgentArgumentReader-Types
                 title: >-
-                  The reader shall answer a text property that is not a string, and a maximum that is not an integer
-                  from 1 to 20, with a message that names the argument.
+                  The reader shall answer a text property that is not a string, a maximum that is not an integer from 1
+                  to 20, and an offset that is not an integer of 0 or more, with a message that names the argument.
                 justification: |
                   The agent must know which argument to correct.
                 tests:

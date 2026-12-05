@@ -255,8 +255,8 @@ public class IntegrationTests
     public void Integration_Agent_Creation_NameSchemaAndDescription()
     {
         // Arrange / Act
-        var tool = HelpAgentTools.Create(CatalogBuilding.Simple());
-        var named = HelpAgentTools.Create(CatalogBuilding.Simple(), new HelpAgentToolOptions { Name = "canvasnet_help" });
+        var tool = HelpAgentTool.Create(CatalogBuilding.Simple());
+        var named = HelpAgentTool.Create(CatalogBuilding.Simple(), new HelpAgentToolOptions { Name = "canvasnet_help" });
 
         // Assert
         Assert.Equal("help", tool.Name);
@@ -275,7 +275,7 @@ public class IntegrationTests
         // Arrange
         var simple = CatalogBuilding.Fixture("simple", new Dictionary<string, string> { ["limit"] = "42" });
         var catalog = HelpCatalog.Create(builder => builder.AddSource(simple).AddSource(CatalogBuilding.LibB()));
-        var tool = HelpAgentTools.Create(catalog);
+        var tool = HelpAgentTool.Create(catalog);
 
         // Act
         var index = tool.Invoke("{}");
@@ -299,7 +299,7 @@ public class IntegrationTests
     public void Integration_Agent_Arguments_AreAnsweredAsTextAndNeverThrow()
     {
         // Arrange
-        var tool = HelpAgentTools.Create(CatalogBuilding.Simple());
+        var tool = HelpAgentTool.Create(CatalogBuilding.Simple());
         string[] sent = ["{", "[]", "{\"x\":1}", "{\"topic\":1}", "{\"maxResults\":99}", "{\"topic\":\"nope\"}", "{\"example\":\"nope\"}", "{\"query\":\"qqq\"}", "\uD800", "{\"source\":\"nope\"}"];
 
         // Act
@@ -312,6 +312,35 @@ public class IntegrationTests
         Assert.StartsWith("No help card matches 'nope'.", answers[5], StringComparison.Ordinal);
         Assert.StartsWith("No example named 'nope'", answers[6], StringComparison.Ordinal);
         Assert.Equal("No cards match 'qqq'. Call with no arguments for the index.", answers[7]);
+    }
+
+    /// <summary>
+    ///     Proves that the structured result of every kind of call says whether and why it failed, with the same text
+    ///     as the plain answer.
+    /// </summary>
+    [Fact]
+    public void Integration_Agent_Result_ClassifiesEveryKindOfAnswer()
+    {
+        // Arrange
+        var catalog = HelpCatalog.Create(builder => builder
+            .AddMountedSource(CatalogBuilding.LibA())
+            .AddMountedSource(CatalogBuilding.LibB()));
+        var tool = HelpAgentTool.Create(catalog);
+        var calls = new (string Json, HelpAgentErrorKind Kind)[]
+        {
+            ("{}", HelpAgentErrorKind.None),
+            ("{\"query\":\"qqq\"}", HelpAgentErrorKind.None),
+            ("{\"x\":1}", HelpAgentErrorKind.InvalidArguments),
+            ("{\"topic\":\"nope\"}", HelpAgentErrorKind.NotFound),
+            ("{\"source\":\"nope\"}", HelpAgentErrorKind.NotFound),
+        };
+
+        // Act
+        var results = calls.Select(call => tool.InvokeResult(call.Json)).ToList();
+
+        // Assert
+        Assert.Equal(calls.Select(call => call.Kind), results.Select(result => result.ErrorKind));
+        Assert.Equal(calls.Select(call => tool.Invoke(call.Json)), results.Select(result => result.Text));
     }
 
     /// <summary>
@@ -402,11 +431,11 @@ public class IntegrationTests
         var catalog = CatalogBuilding.Simple();
 
         // Act / Assert
-        Assert.Throws<ArgumentException>(() => HelpAgentTools.Create(catalog, new HelpAgentToolOptions { Name = "Bad Name" }));
-        Assert.ThrowsAny<ArgumentException>(() => HelpAgentTools.Create(catalog, new HelpAgentToolOptions { MaxResults = 0 }));
-        Assert.ThrowsAny<ArgumentException>(() => HelpAgentTools.Create(catalog, new HelpAgentToolOptions { MaxOutputChars = 10 }));
-        Assert.ThrowsAny<ArgumentException>(() => HelpAgentTools.Create(catalog, new HelpAgentToolOptions { IndexDepth = 9 }));
-        Assert.Throws<ArgumentNullException>(() => HelpAgentTools.Create(null!));
+        Assert.Throws<ArgumentException>(() => HelpAgentTool.Create(catalog, new HelpAgentToolOptions { Name = "Bad Name" }));
+        Assert.ThrowsAny<ArgumentException>(() => HelpAgentTool.Create(catalog, new HelpAgentToolOptions { MaxResults = 0 }));
+        Assert.ThrowsAny<ArgumentException>(() => HelpAgentTool.Create(catalog, new HelpAgentToolOptions { MaxOutputChars = 10 }));
+        Assert.ThrowsAny<ArgumentException>(() => HelpAgentTool.Create(catalog, new HelpAgentToolOptions { IndexDepth = 9 }));
+        Assert.Throws<ArgumentNullException>(() => HelpAgentTool.Create(null!));
     }
 
     /// <summary>
@@ -418,7 +447,7 @@ public class IntegrationTests
     {
         // Arrange
         var files = new CountingFileProvider(SourceReading.Files(("a.md", SourceReading.Card())));
-        var tool = HelpAgentTools.Create(CatalogBuilding.Create(HelpSource.FromProvider(files, "test")));
+        var tool = HelpAgentTool.Create(CatalogBuilding.Create(HelpSource.FromProvider(files, "test")));
         var before = (files.ListCount, files.ReadCount);
         string[] sent = [null!, string.Empty, "{\"topic\":\"a\"}", "{\"query\":\"x\"}", "{\"topic\":\"\\uD800\"}", "\uD800", "{\"topic\":\"../../etc/passwd\"}"];
 
@@ -439,14 +468,42 @@ public class IntegrationTests
         // Arrange
         var body = string.Join("\n", Enumerable.Range(1, 300).Select(number => $"Line {number} of a long card body."));
         var catalog = CatalogBuilding.FromFiles(("long.md", SourceReading.Card(title: "Long", body: body)));
-        var tool = HelpAgentTools.Create(catalog, new HelpAgentToolOptions { MaxOutputChars = 1000 });
+        var tool = HelpAgentTool.Create(catalog, new HelpAgentToolOptions { MaxOutputChars = 1000 });
 
         // Act
         var answer = tool.Invoke("{\"topic\":\"long\"}");
 
         // Assert
-        Assert.Matches(@"\n\n\[Truncated: \d+ characters omitted\. Ask for a narrower topic or an example\.\]$", answer);
-        Assert.True(answer.IndexOf("\n\n[Truncated", StringComparison.Ordinal) <= 1000);
+        Assert.Matches(@"\n\n\[Truncated: \d+ of \d+ characters remain\. Continue with: \{""topic"":""long"",""offset"":\d+\}\]$", answer);
+        Assert.True(answer.Length <= 1000);
+        Assert.Matches(@"\.\n\n\[Truncated", answer);
+    }
+
+    /// <summary>
+    ///     Proves that the offset argument reads a long card in parts that each fit the limit, that each part after the
+    ///     first says where it continues, and that the last part has no trailer.
+    /// </summary>
+    [Fact]
+    public void Integration_Agent_Paging_ReadsALongCardInParts()
+    {
+        // Arrange
+        var body = string.Join("\n", Enumerable.Range(1, 300).Select(number => $"Line {number} of a long card body."));
+        var catalog = CatalogBuilding.FromFiles(("long.md", SourceReading.Card(title: "Long", body: body)));
+        var tool = HelpAgentTool.Create(catalog, new HelpAgentToolOptions { MaxOutputChars = 1000 });
+        var parts = new List<HelpAgentResult> { tool.InvokeResult("{\"topic\":\"long\"}") };
+
+        // Act
+        while (parts[^1].NextOffset is { } next)
+        {
+            parts.Add(tool.InvokeResult($"{{\"topic\":\"long\",\"offset\":{next}}}"));
+            Assert.True(parts.Count < 100);
+        }
+
+        // Assert
+        Assert.All(parts, part => Assert.True(part.Text.Length <= 1000));
+        Assert.All(parts.Skip(1), part => Assert.StartsWith("[Continued from character ", part.Text, StringComparison.Ordinal));
+        Assert.EndsWith("Line 300 of a long card body.", parts[^1].Text, StringComparison.Ordinal);
+        Assert.Equal(HelpAgentErrorKind.InvalidArguments, tool.InvokeResult("{\"topic\":\"long\",\"offset\":999999}").ErrorKind);
     }
 
     /// <summary>

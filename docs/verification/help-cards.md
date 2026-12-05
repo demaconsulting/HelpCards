@@ -295,8 +295,9 @@ Reads the assemblies that the library assembly references and asserts that each 
 **Test**: `HelpCards_PublicApi_ExportedTypes_MatchTheFrozenSurface`
 
 Lists every exported type of the library assembly with the names of its public members, without the members that the
-compiler writes, and compares the list exactly with the documented surface of this release.
-A type or member that becomes public by accident, or one that is missing, fails the test.
+compiler writes, and compares the list exactly with the documented surface of this release. Each experimental type or
+member is listed with its diagnostic id (such as `[HELPCARDS001]`), so a member that loses or gains the experimental
+marking also fails the test. A type or member that becomes public by accident, or one that is missing, fails the test.
 
 ### Cultures: Catalog
 
@@ -413,6 +414,22 @@ schema with the text of the contract; cuts a long card at the output limit and s
 not an object, and values of the wrong type, asserting that every call is answered with text. Asks over two mounted
 libraries for the index and a search restricted by\nsource and by tag, for an unknown source and tag, and for an example
 scoped by a topic, and asserts the cards that appear\nand the valid values that the answers name.
+
+### Agent Tool: Long Answers in Parts
+
+**Test**: `HelpCards_AgentTool_LongCard_IsReadCompletelyInParts`
+
+Creates the tool with an output limit of 1000 over a card of 300 lines and follows, as an agent does, the call that each
+trailer names until an answer has none; asserts that every answer fits the limit and that every line of the card
+appears in exactly one answer.
+
+### Agent Tool: Structured Result
+
+**Test**: `HelpCards_AgentTool_Result_TellsTheHostWhetherAndWhyACallFailed`
+
+Over the mounted libraries and the application, asks for a card, a search without results, a maximum out of range, and
+an unknown topic through the structured result, and asserts that the first two are answers and the others are invalid
+arguments and not found, with the same text as the plain answer.
 
 ### Platforms
 

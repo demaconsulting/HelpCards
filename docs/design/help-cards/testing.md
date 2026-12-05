@@ -23,20 +23,21 @@ The subsystem contains these units:
 - **HelpExampleRunner** (public, static) saves the source examples of a card to a folder and runs its command examples
   through a delegate of the product, comparing each result with the exit code and the output that the example states.
   With it go the public `HelpExampleInvocation`, `HelpExampleOutcome`, and `HelpExampleRunReport`.
-- **HelpCardMarkdown** (public, static) reads the headings, sections, and bullets of a card body, and classifies the
-  lines of a body for the validator. With it go the internal `MarkdownLine` and `MarkdownLineKind`.
+- **HelpCardMarkdown** (public, static, experimental `HELPCARDS007`) reads the headings, sections, and bullets of a card
+  body, and classifies the lines of a body for the validator. With it go the internal `MarkdownLine` and
+  `MarkdownLineKind`.
 
 ### Interfaces
 
 | Interface | Direction | Purpose |
 | --- | --- | --- |
 | `Validate`, `AssertValid` | Inbound (adopters) | Get the problems of a source, or fail a test |
-| `CompareToDirectory` | Inbound (adopters) | Compare embedded resources with a folder (packaging check) |
+| `CompareToDirectory` (experimental) | Inbound (adopters) | Compare embedded resources with a folder (packaging) |
 | `HelpValidationOptions`, `IHelpCardRule` | Inbound (adopters) | Set limits, add product rules |
 | `HelpExamples.Enumerate` | Inbound (adopters) | List examples with their cards |
 | `ExampleCommandLine.TryParse` | Inbound (adopters) | Read the arguments of a command |
-| `HelpExampleRunner.Materialize`, `Run` | Inbound (adopters) | Save the files of a card and run its commands |
-| `HelpCardMarkdown` | Inbound (adopters) | Read headings, sections, and bullets |
+| `HelpExampleRunner.Materialize` (experimental), `Run` | Inbound (adopters) | Save files and run commands |
+| `HelpCardMarkdown` (experimental) | Inbound (adopters) | Read headings, sections, and bullets |
 | `HelpCatalogBuilder.Compose`, `Sources` | Outbound (Composition) | Compose without an exception |
 | `HelpCatalog.FromData`, `Render` | Outbound (Catalog) | Read the cards as adopters see them |
 | `BodyParser` fences, `FindNames` | Outbound (Loading) | Agree with the loader on code and tokens |

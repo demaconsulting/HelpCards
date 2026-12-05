@@ -37,10 +37,10 @@ subsystem. All lists are read-only collections.
 - **`FindExamples(name, scopeCardId)`**, **`FindExample(card, name)`** use `ExampleResolver`; an unknown or hidden card
   gives no result. An example name is unique within a card, so a limiting card that owns the name gives only its own
   example from `FindExamples`, and `FindExample` finds a card's own example first.
-- **`Filter`**, **`FilterSource`**, **`Where`**, **`Without`** each restrict the scope and return a new catalog.
-  `Filter` and `FilterSource` compare ignoring case, treat an empty include list as no restriction, and reject empty
-  entries, tags outside a closed vocabulary, and unknown source names. `Where` calls the predicate once per card, in
-  `Cards` order, at once. `Without` hides exactly the listed ids and rejects unknown ones.
+- **`Filter`**, **`FilterSource`** (experimental, `HELPCARDS001`), **`Where`**, **`Without`** each restrict the scope
+  and return a new catalog. `Filter` and `FilterSource` compare ignoring case, treat an empty include list as no
+  restriction, and reject empty entries, tags outside a closed vocabulary, and unknown source names. `Where` calls the
+  predicate once per card, in `Cards` order, at once. `Without` hides exactly the listed ids and rejects unknown ones.
 - **`Search(query, options)`** applies the source and tag restrictions of the options as views (so an unknown source or
   a tag outside a closed vocabulary is an argument error), asks the shared index to score the cards of that view, and
   returns the first `MaxResults` results; a maximum below one is rejected.

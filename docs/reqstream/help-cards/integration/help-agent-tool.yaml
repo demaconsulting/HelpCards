@@ -13,8 +13,9 @@ sections:
             requirements:
               - id: HelpCards-Integration-HelpAgentTool-Schema
                 title: >-
-                  The tool shall give the JSON schema of its arguments as the one-line text of the contract, with the
-                  properties topic, example, query, source, tag, and maxResults and no additional property.
+                  The tool shall give the JSON schema of its arguments as the one-line text of the contract, the same
+                  for every catalog, with generic descriptions that name no card, with the properties topic, example,
+                  query, source, tag, maxResults, and offset and no additional property.
                 justification: |
                   A host registers the schema with its agent framework, so the text must not drift.
                 tests:
@@ -27,7 +28,7 @@ sections:
                 justification: |
                   Hosts register the tool under a name of their own, such as canvasnet_help.
                 tests:
-                  - HelpAgentTools_Create_Name_DefaultsToHelpAndAcceptsAHostName
+                  - HelpAgentTool_Create_Name_DefaultsToHelpAndAcceptsAHostName
 
               - id: HelpCards-Integration-HelpAgentTool-Creation
                 title: >-
@@ -37,7 +38,7 @@ sections:
                 justification: |
                   Options are checked where they are given, not where they fail.
                 tests:
-                  - HelpAgentTools_Create_InvalidArguments_Throw
+                  - HelpAgentTool_Create_InvalidArguments_Throw
 
               - id: HelpCards-Integration-HelpAgentTool-Description
                 title: >-
@@ -46,20 +47,39 @@ sections:
                 justification: |
                   The agent chooses the tool from its description.
                 tests:
-                  - HelpAgentTools_Create_Description_ListsSourcesAndUsageOrIsTheGivenText
+                  - HelpAgentTool_Create_Description_ListsSourcesAndUsageOrIsTheGivenText
 
               - id: HelpCards-Integration-HelpAgentTool-Budget
                 title: >-
-                  The tool shall cut an answer longer than the output limit at the last line end at or before the
-                  limit, or at the limit without splitting a surrogate pair when there is none, and append the number of
-                  omitted characters, and shall keep the line that names an ignored query after the cut.
+                  The tool shall return no text longer than the output limit, the lines that end, start, and follow a
+                  part included, cut an answer at the last line end within reach, or without one at the room of the
+                  part without splitting a surrogate pair, keep the line that names an ignored query in the first part,
+                  and cut a failure message that is too long with the number of omitted characters.
                 justification: |
-                  An agent has a limited context and must be told when text was left out and when part of its call was
-                  not used.
+                  A host sizes the context of its agent on the limit, so the limit must hold for every text, and the
+                  agent must be told when part of its call was not used.
                 tests:
-                  - HelpAgentTool_Invoke_LongAnswer_IsCutAtALineEndWithTheOmittedCount
-                  - HelpAgentTool_Invoke_LongAnswerWithIgnoredQuery_KeepsTheNoticeAfterTheCut
-                  - HelpAgentTool_Invoke_LongSingleLine_IsCutAtTheLimitWithoutSplittingAPair
+                  - HelpAgentTool_Invoke_LongAnswer_IsCutAtALineEndWithinTheLimit
+                  - HelpAgentTool_Invoke_LongAnswerWithIgnoredQuery_KeepsTheNoticeWithinTheLimit
+                  - HelpAgentTool_Invoke_LongSingleLine_IsCutWithoutSplittingAPair
+                  - HelpAgentTool_Invoke_AnyBudgetAndAnswer_NeverExceedsTheLimit
+                  - HelpAgentTool_Invoke_LongFailure_IsCutWithTheOmittedCount
+
+              - id: HelpCards-Integration-HelpAgentTool-Paging
+                title: >-
+                  The tool shall end every part of a long answer that is not the last with the remaining and total
+                  characters and the exact call that gives the next part (or only its offset when the call is longer
+                  than a quarter of the limit), start every later part with its offset and the total, give the next
+                  offset with the result, serve the parts without gap or overlap, and answer an offset at or past the
+                  end as invalid arguments.
+                justification: |
+                  An agent must be able to read an answer that is longer than its budget, by copying the next call.
+                tests:
+                  - HelpAgentTool_Invoke_ContinuationCalls_ReadTheWholeAnswerWithoutGapOrOverlap
+                  - HelpAgentTool_Invoke_TruncatedAnswer_NamesTheExactContinuationCall
+                  - HelpAgentTool_Invoke_LongArguments_UseTheShortContinuationForm
+                  - HelpAgentTool_Invoke_OffsetPastTheEnd_IsInvalidArguments
+                  - HelpAgentTool_InvokeResult_CutAnswer_GivesTheNextOffset
 
               - id: HelpCards-Integration-HelpAgentTool-Boundary
                 title: >-
@@ -72,6 +92,17 @@ sections:
                   - HelpAgentTool_Invoke_RecoverableExceptions_BecomeAMessageWithoutTheirText
                   - HelpAgentTool_Invoke_NonRecoverableExceptions_Propagate
                   - HelpAgentTool_Invoke_HostileText_NeverThrows
+
+              - id: HelpCards-Integration-HelpAgentTool-Result
+                title: >-
+                  The tool shall answer every call also as a result that holds the text of the plain answer, the kind
+                  of the answer, and whether the call failed, with invalid arguments for arguments the reader rejects,
+                  the kind of the dispatcher for an answer or a miss, and an internal error for a recoverable exception.
+                justification: |
+                  A host must tell an answer from a mistake of the model or a failure of the tool without parsing text.
+                tests:
+                  - HelpAgentTool_InvokeResult_Kinds_ComeFromTheReaderDispatcherAndBoundary
+                  - HelpAgentTool_InvokeResult_Text_EqualsInvoke
 
               - id: HelpCards-Integration-HelpAgentTool-NoIo
                 title: >-

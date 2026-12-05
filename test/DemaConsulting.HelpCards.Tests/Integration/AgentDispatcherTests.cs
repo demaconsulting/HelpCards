@@ -17,7 +17,7 @@ public class AgentDispatcherTests
     /// <returns>The tool.</returns>
     private static HelpAgentTool SimpleTool()
     {
-        return HelpAgentTools.Create(CatalogBuilding.Simple());
+        return HelpAgentTool.Create(CatalogBuilding.Simple());
     }
 
     /// <summary>
@@ -27,7 +27,7 @@ public class AgentDispatcherTests
     /// <returns>The tool.</returns>
     private static HelpAgentTool BigTool(HelpAgentToolOptions? options = null)
     {
-        return HelpAgentTools.Create(CatalogBuilding.Create(CatalogBuilding.Fixture("big")), options);
+        return HelpAgentTool.Create(CatalogBuilding.Create(CatalogBuilding.Fixture("big")), options);
     }
 
     /// <summary>
@@ -50,8 +50,8 @@ public class AgentDispatcherTests
     public void AgentDispatcher_Answer_NoArguments_IsTheIndexToTheConfiguredDepth()
     {
         // Arrange
-        var shallow = HelpAgentTools.Create(CatalogBuilding.Simple(), new HelpAgentToolOptions { IndexDepth = 0 });
-        var deep = HelpAgentTools.Create(CatalogBuilding.Simple(), new HelpAgentToolOptions { IndexDepth = 1 });
+        var shallow = HelpAgentTool.Create(CatalogBuilding.Simple(), new HelpAgentToolOptions { IndexDepth = 0 });
+        var deep = HelpAgentTool.Create(CatalogBuilding.Simple(), new HelpAgentToolOptions { IndexDepth = 1 });
 
         // Act
         var roots = shallow.Invoke(null);
@@ -74,7 +74,7 @@ public class AgentDispatcherTests
     {
         // Arrange
         var catalog = HelpCatalog.Create(builder => builder.AddSource(CatalogBuilding.Fixture("big")).AddSource(CatalogBuilding.LibA()));
-        var tool = HelpAgentTools.Create(catalog);
+        var tool = HelpAgentTool.Create(catalog);
 
         // Act
         var all = tool.Invoke(null);
@@ -120,7 +120,7 @@ public class AgentDispatcherTests
     public void AgentDispatcher_Answer_TagInCatalogWithoutTags_SaysThereAreNone()
     {
         // Arrange
-        var tool = HelpAgentTools.Create(CatalogBuilding.FromIds("a", "b"));
+        var tool = HelpAgentTool.Create(CatalogBuilding.FromIds("a", "b"));
 
         // Act
         var index = tool.Invoke("{\"tag\":\"x\"}");
@@ -178,8 +178,8 @@ public class AgentDispatcherTests
     public void AgentDispatcher_Answer_LocalId_IsFoundWhenUnambiguousAndListedWhenNot()
     {
         // Arrange
-        var mounted = HelpAgentTools.Create(HelpCatalog.Create(builder => builder.AddMountedSource(CatalogBuilding.Fixture("big"), "lib")));
-        var two = HelpAgentTools.Create(TwoMounts());
+        var mounted = HelpAgentTool.Create(HelpCatalog.Create(builder => builder.AddMountedSource(CatalogBuilding.Fixture("big"), "lib")));
+        var two = HelpAgentTool.Create(TwoMounts());
 
         // Act
         var found = mounted.Invoke("{\"topic\":\"build/clean\"}");
@@ -222,7 +222,7 @@ public class AgentDispatcherTests
     {
         // Arrange
         const string front = "examples:\n  - name: ticks\n    kind: snippet\n    language: markdown\n    file: ticks.txt\n    content: |\n      Use ``` to fence.\n    description: Shows a fence.\n";
-        var ticks = HelpAgentTools.Create(CatalogBuilding.FromFiles(("t.md", SourceReading.Card(title: "T", extraFrontMatter: front))));
+        var ticks = HelpAgentTool.Create(CatalogBuilding.FromFiles(("t.md", SourceReading.Card(title: "T", extraFrontMatter: front))));
         var tool = SimpleTool();
 
         // Act
@@ -287,7 +287,7 @@ public class AgentDispatcherTests
     public void AgentDispatcher_Answer_ExampleInSeveralCards_ListsTheChoices()
     {
         // Arrange
-        var tool = HelpAgentTools.Create(TwoMounts());
+        var tool = HelpAgentTool.Create(TwoMounts());
 
         // Act
         var several = tool.Invoke("{\"example\":\"go\"}");
@@ -310,7 +310,7 @@ public class AgentDispatcherTests
         var catalog = CatalogBuilding.FromFiles(
             ("p.md", SourceReading.Card(title: "P", extraFrontMatter: string.Format(System.Globalization.CultureInfo.InvariantCulture, example, "parent"))),
             ("p/c.md", SourceReading.Card(title: "C", extraFrontMatter: string.Format(System.Globalization.CultureInfo.InvariantCulture, example, "child"))));
-        var tool = HelpAgentTools.Create(catalog);
+        var tool = HelpAgentTool.Create(catalog);
 
         // Act
         var own = tool.Invoke("{\"example\":\"go\",\"topic\":\"p\"}");
@@ -370,7 +370,7 @@ public class AgentDispatcherTests
     {
         // Arrange
         var catalog = HelpCatalog.Create(builder => builder.AddSource(CatalogBuilding.Fixture("big")).AddSource(CatalogBuilding.LibA()));
-        var tool = HelpAgentTools.Create(catalog);
+        var tool = HelpAgentTool.Create(catalog);
 
         // Act
         var tagged = tool.Invoke("{\"query\":\"program\",\"tag\":\"release\"}");
@@ -410,6 +410,72 @@ public class AgentDispatcherTests
     }
 
     /// <summary>
+    ///     Proves that the dispatcher gives every reply its kind: answers and empty searches are none, names that match
+    ///     nothing are not found, and names that match several are ambiguous.
+    /// </summary>
+    [Fact]
+    public void AgentDispatcher_Answer_Failures_AreClassifiedByKind()
+    {
+        // Arrange
+        var options = new HelpAgentToolOptions();
+        var mounts = new AgentDispatcher(TwoMounts(), options);
+        var simple = new AgentDispatcher(CatalogBuilding.Simple(), options);
+        static AgentArguments Args(string? topic = null, string? example = null, string? query = null, string? source = null, string? tag = null) =>
+            new(topic, example, query, source, tag, null);
+
+        // Act
+        var kinds = new[]
+        {
+            simple.Answer(Args()).Kind,
+            simple.Answer(Args(topic: "guide")).Kind,
+            simple.Answer(Args(example: "run")).Kind,
+            simple.Answer(Args(query: "setup")).Kind,
+            simple.Answer(Args(query: "qqq")).Kind,
+            simple.Answer(Args(topic: "nothing")).Kind,
+            simple.Answer(Args(example: "nothing")).Kind,
+            simple.Answer(Args(source: "nothing")).Kind,
+            simple.Answer(Args(query: "setup", tag: "nothing")).Kind,
+            simple.Answer(Args(topic: "nothing", example: "run")).Kind,
+            mounts.Answer(Args(topic: "x")).Kind,
+            mounts.Answer(Args(example: "go")).Kind,
+        };
+
+        // Assert
+        Assert.Equal(
+            new[]
+            {
+                HelpAgentErrorKind.None, HelpAgentErrorKind.None, HelpAgentErrorKind.None, HelpAgentErrorKind.None,
+                HelpAgentErrorKind.None, HelpAgentErrorKind.NotFound, HelpAgentErrorKind.NotFound,
+                HelpAgentErrorKind.NotFound, HelpAgentErrorKind.NotFound, HelpAgentErrorKind.NotFound,
+                HelpAgentErrorKind.Ambiguous, HelpAgentErrorKind.Ambiguous,
+            },
+            kinds);
+    }
+
+    /// <summary>
+    ///     Proves that the call that continues a long answer repeats only the arguments that shaped the answer, in the
+    ///     order of the choice of the answer, and never an ignored query or an offset.
+    /// </summary>
+    [Fact]
+    public void AgentDispatcher_ContinuationArguments_KeepOnlyTheArgumentsThatShapeTheAnswer()
+    {
+        // Arrange
+        var example = new AgentArguments("guide", "run", "q", "s", "t", 3, 100);
+        var topic = new AgentArguments("guide", null, "q", "s", "t", 3, 100);
+        var query = new AgentArguments(null, null, "q", "s", "t", 3, 100);
+        var index = new AgentArguments(null, null, null, "s", "t", 3, 100);
+
+        // Act
+        var kept = new[] { example, topic, query, index }.Select(AgentDispatcher.ContinuationArguments).ToList();
+
+        // Assert
+        Assert.Equal(new AgentArguments("guide", "run", null, null, null, null), kept[0]);
+        Assert.Equal(new AgentArguments("guide", null, null, null, null, null), kept[1]);
+        Assert.Equal(new AgentArguments(null, null, "q", "s", "t", 3), kept[2]);
+        Assert.Equal(new AgentArguments(null, null, null, "s", "t", null), kept[3]);
+    }
+
+    /// <summary>
     ///     Proves that argument errors are answered as the table says, through the whole tool.
     /// </summary>
     [Fact]
@@ -421,7 +487,7 @@ public class AgentDispatcherTests
         // Act / Assert
         Assert.StartsWith("The arguments are not valid JSON (", tool.Invoke("{"), StringComparison.Ordinal);
         Assert.Equal("The arguments must be a JSON object.", tool.Invoke("[1]"));
-        Assert.Equal("Unknown argument 'shape'. Valid arguments: topic, example, query, source, tag, maxResults.", tool.Invoke("{\"shape\":1}"));
+        Assert.Equal("Unknown argument 'shape'. Valid arguments: topic, example, query, source, tag, maxResults, offset.", tool.Invoke("{\"shape\":1}"));
         Assert.Equal("The argument 'topic' must be a string.", tool.Invoke("{\"topic\":1}"));
         Assert.Equal("The argument 'maxResults' must be an integer from 1 to 20.", tool.Invoke("{\"maxResults\":0}"));
     }

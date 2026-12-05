@@ -14,10 +14,10 @@ internal sealed partial class AgentDispatcher
     /// </summary>
     /// <param name="topic">The card id or path, or an unqualified local id.</param>
     /// <returns>The card with the content of its examples, or the message.</returns>
-    private string AnswerTopic(string topic)
+    private AgentReply AnswerTopic(string topic)
     {
         var (card, candidates) = ResolveTopic(topic);
-        return card is not null ? _catalog.Render(card, MarkdownOptions()) : TopicFailure(topic, candidates);
+        return card is not null ? Found(_catalog.Render(card, MarkdownOptions())) : TopicFailure(topic, candidates);
     }
 
     /// <summary>
@@ -44,17 +44,17 @@ internal sealed partial class AgentDispatcher
     /// </summary>
     /// <param name="topic">The topic.</param>
     /// <param name="candidates">The ids of the cards it could mean when it is ambiguous.</param>
-    /// <returns>The message.</returns>
-    private string TopicFailure(string topic, IReadOnlyList<string> candidates)
+    /// <returns>The message: ambiguous when the topic matches several cards, not found otherwise.</returns>
+    private AgentReply TopicFailure(string topic, IReadOnlyList<string> candidates)
     {
         if (candidates.Count > 1)
         {
-            return $"The topic '{topic}' matches several cards: {string.Join(", ", candidates)}. Ask for one of these ids.";
+            return Ambiguous($"The topic '{topic}' matches several cards: {string.Join(", ", candidates)}. Ask for one of these ids.");
         }
 
         var suggestions = _catalog.Suggest(topic, SuggestionCount);
         var didYouMean = suggestions.Count == 0 ? string.Empty : $" Did you mean: {string.Join(", ", suggestions)}?";
-        return $"No help card matches '{topic}'.{didYouMean} Call with no arguments for the index.";
+        return NotFound($"No help card matches '{topic}'.{didYouMean} Call with no arguments for the index.");
     }
 
     /// <summary>
@@ -62,7 +62,7 @@ internal sealed partial class AgentDispatcher
     /// </summary>
     /// <param name="arguments">The arguments; the example is set and the topic, if any, limits the search.</param>
     /// <returns>The answer.</returns>
-    private string AnswerExample(AgentArguments arguments)
+    private AgentReply AnswerExample(AgentArguments arguments)
     {
         var name = arguments.Example!;
         string? scope = null;
@@ -80,16 +80,16 @@ internal sealed partial class AgentDispatcher
         var matches = _catalog.FindExamples(name, scope);
         if (matches.Count == 0)
         {
-            return NoExample(name, scope);
+            return NotFound(NoExample(name, scope));
         }
 
         if (matches.Count > 1)
         {
             var choices = matches.Select(match => $"{match.CardId}#{match.Example.Name}");
-            return $"The example name '{name}' matches several examples. Use one of: {string.Join(", ", choices)}.";
+            return Ambiguous($"The example name '{name}' matches several examples. Use one of: {string.Join(", ", choices)}.");
         }
 
-        return DescribeExample(matches[0]);
+        return Found(DescribeExample(matches[0]));
     }
 
     /// <summary>
@@ -152,23 +152,23 @@ internal sealed partial class AgentDispatcher
     ///     Answers a search with the best cards, or says that nothing matched.
     /// </summary>
     /// <param name="arguments">The arguments; the query is set.</param>
-    /// <returns>The answer.</returns>
-    private string AnswerQuery(AgentArguments arguments)
+    /// <returns>The answer; a search that finds nothing is an answer too, not a failure.</returns>
+    private AgentReply AnswerQuery(AgentArguments arguments)
     {
         var view = Restrict(arguments, out var failure);
         if (view is null)
         {
-            return failure!;
+            return NotFound(failure!);
         }
 
         var query = arguments.Query!;
         var results = view.Search(query, new HelpSearchOptions { MaxResults = arguments.MaxResults ?? _options.MaxResults });
         if (results.Count == 0)
         {
-            return $"No cards match '{query}'. Call with no arguments for the index.";
+            return Found($"No cards match '{query}'. Call with no arguments for the index.");
         }
 
         var options = new HelpRenderOptions { Format = HelpFormat.Markdown, LinkStyle = HelpLinkStyle.Plain };
-        return $"Cards matching '{query}':\n\n{view.RenderSearch(query, results, options)}\n\nRead one with the topic argument.";
+        return Found($"Cards matching '{query}':\n\n{view.RenderSearch(query, results, options)}\n\nRead one with the topic argument.");
     }
 }

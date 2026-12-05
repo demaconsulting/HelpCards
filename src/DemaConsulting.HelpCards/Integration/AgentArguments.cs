@@ -13,10 +13,15 @@ namespace DemaConsulting.HelpCards.Integration;
 /// <param name="Source">The source to restrict to, or <see langword="null"/>.</param>
 /// <param name="Tag">The tag to restrict to, or <see langword="null"/>.</param>
 /// <param name="MaxResults">The most search results to return, from 1 to 20, or <see langword="null"/>.</param>
+/// <param name="Offset">
+///     Where a long answer continues, in characters of the full answer, 0 or more, or <see langword="null"/> for the
+///     beginning.
+/// </param>
 internal sealed record AgentArguments(
     string? Topic,
     string? Example,
     string? Query,
     string? Source,
     string? Tag,
-    int? MaxResults);
+    int? MaxResults,
+    int? Offset = null);

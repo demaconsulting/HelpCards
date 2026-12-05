@@ -1,3 +1,4 @@
+using System.Diagnostics.CodeAnalysis;
 using System.Globalization;
 using System.Text.Json;
 using DemaConsulting.HelpCards.Catalog;
@@ -255,7 +256,10 @@ public sealed class HelpCliOptions
     ///     When it is <see langword="false"/>, <c>--lang</c> is rejected like any unknown option (usage error, exit code
     ///     2 unless <see cref="ExitCodes"/> says otherwise) and the catalog is built without a culture from the option. When it is <see langword="true"/>,
     ///     <c>--lang de-DE</c> passes that culture to <see cref="ConfigureCatalog"/> or <see cref="CatalogFactory"/>.
+    ///     This member is experimental (diagnostic <c>HELPCARDS002</c>): it may change or be removed in a minor release,
+    ///     and a caller suppresses the diagnostic to use it.
     /// </remarks>
+    [Experimental("HELPCARDS002")]
     public bool EnableLanguageOption { get; init; }
 
     /// <summary>
@@ -264,6 +268,11 @@ public sealed class HelpCliOptions
     ///     no width otherwise. It returns <see langword="null"/> when
     ///     there is no console width, for example when the output is redirected.
     /// </summary>
+    /// <remarks>
+    ///     This member is experimental (diagnostic <c>HELPCARDS003</c>): it may change or be removed in a minor release,
+    ///     and a caller suppresses the diagnostic to use it.
+    /// </remarks>
+    [Experimental("HELPCARDS003")]
     public Func<int?>? OutputWidthProvider { get; init; }
 
     /// <summary>

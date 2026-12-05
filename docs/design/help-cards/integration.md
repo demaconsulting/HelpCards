@@ -20,7 +20,7 @@ The subsystem contains these units:
   the mode, and writes it with the exit code. It is a partial class: the flow, the answers of the modes, and the
   lookups. The internal `CliOutcome` and `CliFailure` are its supporting types.
 - **HelpAgentTool** (public) is the knowledge tool for AI agents: name, description, JSON schema, and `Invoke`. With it
-  go the public `HelpAgentToolOptions` and the static factory `HelpAgentTools`.
+  go the public `HelpAgentToolOptions` and the static factory `HelpAgentTool.Create`.
 - **AgentArgumentReader** (internal) reads the JSON arguments of a call and checks them against the schema.
   `AgentArguments` and `AgentReadResult` are its supporting types.
 - **AgentDispatcher** (internal) answers one call from checked arguments: the index, a card, an example, or search
@@ -38,9 +38,10 @@ The subsystem contains these units:
 | `HelpCliOptions.JsonEnvelope`, `JsonError`, `ExitCodes` | Outbound (tools) | Use the JSON and exit codes of the tool |
 | `HelpCatalogBuilder` members | Outbound (Composition) | Set name, version, and culture of the catalog |
 | `HelpCliOptions.FallbackResolver` | Outbound (tools) | Let a tool answer subjects of its own |
-| `HelpAgentTools.Create(catalog, options)` | Inbound (hosts) | Create the knowledge tool for a catalog |
+| `HelpAgentTool.Create(catalog, options)` | Inbound (hosts) | Create the knowledge tool for a catalog |
 | `HelpAgentTool.Name`, `Description`, `ParametersSchema` | Outbound (hosts) | Register the tool with a framework |
 | `HelpAgentTool.Invoke(json)` | Inbound (hosts) | Answer one call |
+| `HelpAgentTool.InvokeResult(json)` | Inbound (hosts) | Answer one call with its `HelpAgentErrorKind` |
 | `HelpCatalog` members | Outbound (Catalog, Presentation) | Look up, search, suggest, and render the help |
 
 The Integration subsystem depends on the Catalog subsystem for lookup, views, search, and suggestions, on the
@@ -90,7 +91,8 @@ argument. The first rule that applies decides an answer: an example, else a topi
 miss says what to send instead, with suggestions, and every wrong argument is a plain-text message, because an agent
 corrects itself from the text.
 
-**Budget and boundary.** An answer over the output limit is cut at a line end and says how much was left out. `Invoke`
+**Budget and boundary.** No text of the tool is longer than the output limit, markers included; a longer answer is
+served in parts that end at line ends with the exact call that continues them. `Invoke`
 catches the recoverable exceptions (catalog, argument, invalid operation, key not found, format, and JSON) and answers
 with the name of the exception type only, never its text, which could hold what the agent sent. It does not catch
 out-of-memory, cancellation, or other conditions of the process. Argument text is compared with names only and is never

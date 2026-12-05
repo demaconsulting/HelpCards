@@ -28,7 +28,7 @@ system is organized into six subsystems that follow the life of a card from file
 - **Presentation** renders cards, indexes, examples, search results, and card lists as text,
   Markdown, or JSON with three link styles. Its public face is `HelpRenderOptions`.
 - **Integration** connects the catalog to its readers: `HelpCli` gives a tool a help command for people (index, card,
-  examples, example, search, and tags, in text, Markdown, and JSON), and `HelpAgentTools` gives an AI agent one
+  examples, example, search, and tags, in text, Markdown, and JSON), and `HelpAgentTool` gives an AI agent one
   provider-neutral knowledge tool. Neither creates the catalog or reads a resource before it is needed.
 - **Testing** gives adopters a collect-all validator, example helpers, and a runner that runs the command examples
   through the adopter's own delegate and compares the results the examples state, for their own test suites. It has no
@@ -49,7 +49,7 @@ below) are part of the NuGet package and run in the consuming project's build, n
 | `HelpCatalog.Search`, `Suggest` | Outbound | Ranked results and names | Thread-safe; ordinal order |
 | `HelpRenderOptions` | Inbound | Options object | `Width` 0 or 20 to 500 |
 | `HelpCli` | Inbound | Command-line arguments | Factory only for the help verb; exit codes 0, 2, 70 (mappable) |
-| `HelpAgentTools`, `HelpAgentTool` | Inbound | JSON arguments, text answers | Exact schema; never throws for input |
+| `HelpAgentTool` | Inbound | JSON arguments, text answers | Exact schema; never throws for input |
 | `HelpCardValidator` and helpers | Outbound | Problem lists and values | No test-framework reference |
 | Packaged props and targets | Inbound | MSBuild properties | `HelpCardsEnabled`, `HelpCardsDirectory` |
 
@@ -60,6 +60,26 @@ tool; `HelpCardValidator` and helpers stand for the validator,
 `HelpExampleInvocation`, `HelpExampleOutcome`, and `HelpExampleRunReport`), and `HelpCardMarkdown`.
 Everything else is `internal`. The signature closure of `HelpSource` and `HelpCatalogBuilder`
 contains only Base Class Library types.
+
+### Public API Baseline
+
+The public surface is recorded, with full signatures and nullability, in `PublicAPI.Shipped.txt` and
+`PublicAPI.Unshipped.txt` next to the library project, and the build checks it with the public API analyzer: a public
+member that is not recorded (RS0016) or a recorded member that no longer exists (RS0017) fails the build. One pair of
+files serves every target framework because the surface is the same for all of them. Until 1.0.0 ships every line is
+unshipped; the release of 1.0.0 moves them to the shipped file. The analyzer is a build-only reference, so the package
+stays free of dependencies. The rules against several public overloads with optional parameters (RS0026, RS0027) are
+suppressed only on the shipped overloads of `HelpCardValidator.Validate`, `HelpCardValidator.AssertValid`, and
+`HelpExampleRunner.Run`, so they still apply to every new member.
+
+Members whose shape is not yet proven by adopters are public but experimental: they carry the .NET `Experimental`
+attribute with a diagnostic id `HELPCARDS` and three digits, one id per feature, never reused, and the baseline records
+the id in front of each of their lines. The registry is `HELPCARDS001` `HelpCatalog.FilterSource`, `HELPCARDS002`
+`HelpCliOptions.EnableLanguageOption`, `HELPCARDS003` `HelpCliOptions.OutputWidthProvider`, `HELPCARDS004`
+`HelpCardValidator.CompareToDirectory`, `HELPCARDS005` `HelpExampleRunner.Materialize`, `HELPCARDS006`
+`HelpValidationOptions.RequireExternalSources`, and `HELPCARDS007` the type `HelpCardMarkdown`. An experimental member
+may change or be removed in a minor release; a minor release that makes it stable removes the attribute. The library
+and its tests use these members themselves and therefore suppress the seven ids in their project files.
 
 ### Resource Embedding
 

@@ -9,6 +9,7 @@ needs-review:
   - "README.md"                   # Root README file
   - "requirements.yaml"           # Root requirements file
   - "**/*.cs"                     # All C# source and test files
+  - "src/**/PublicAPI.*.txt"      # Public API baseline (the recorded public surface)
   - "docs/reqstream/**/*.yaml"    # Requirements files
   - "docs/design/**/*.md"         # Design documentation files
   - "docs/verification/**/*.md"  # Verification documentation files
@@ -69,6 +70,7 @@ reviews:
       - "docs/verification/help-cards.md"                        # system verification
       - "test/DemaConsulting.HelpCards.Tests/HelpCardsTests.cs"  # integration tests
       - "test/DemaConsulting.HelpCards.Tests/TestSupport/*.cs"   # helpers used by the integration tests
+      - "src/DemaConsulting.HelpCards/PublicAPI.*.txt"         # public API baseline
 
   # HelpCards-Design Review (one per system)
   - id: HelpCards-Design
@@ -777,8 +779,10 @@ reviews:
       - "docs/design/help-cards/integration/help-agent-tool.md"   # unit design
       - "docs/verification/help-cards/integration/help-agent-tool.md"   # unit verification
       - "src/DemaConsulting.HelpCards/Integration/HelpAgentTool.cs"   # unit source
+      - "src/DemaConsulting.HelpCards/Integration/HelpAgentTool.Paging.cs"   # unit source
       - "src/DemaConsulting.HelpCards/Integration/HelpAgentToolOptions.cs"   # unit source
-      - "src/DemaConsulting.HelpCards/Integration/HelpAgentTools.cs"   # unit source
+      - "src/DemaConsulting.HelpCards/Integration/HelpAgentResult.cs"   # unit source
+      - "src/DemaConsulting.HelpCards/Integration/HelpAgentErrorKind.cs"   # unit source
       - "test/DemaConsulting.HelpCards.Tests/Integration/HelpAgentToolTests.cs"   # unit tests
       - "test/DemaConsulting.HelpCards.Tests/TestSupport/CountingFileProvider.cs"   # test support
       - "test/DemaConsulting.HelpCards.Tests/TestSupport/CatalogBuilding.cs"   # test support
@@ -814,6 +818,7 @@ reviews:
       - "docs/design/help-cards/integration/agent-dispatcher.md"   # unit design
       - "docs/verification/help-cards/integration/agent-dispatcher.md"   # unit verification
       - "src/DemaConsulting.HelpCards/Integration/AgentDispatcher*.cs"   # unit source
+      - "src/DemaConsulting.HelpCards/Integration/AgentReply.cs"   # unit source
       - "test/DemaConsulting.HelpCards.Tests/Integration/AgentDispatcherTests.cs"   # unit tests
       - "test/DemaConsulting.HelpCards.Tests/TestSupport/CatalogBuilding.cs"   # test support
       - "test/DemaConsulting.HelpCards.Tests/TestSupport/SourceReading.cs"   # test support

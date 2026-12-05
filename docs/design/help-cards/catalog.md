@@ -36,7 +36,7 @@ The subsystem contains these units:
 | `Find`, `Resolve`, `GetChildren`, `GetSeeAlso` | Inbound | Look up cards |
 | `FindExamples`, `FindExample` | Inbound | Look up examples |
 | `Search`, `Suggest` | Inbound | Rank cards for a query, and suggest names close to a word |
-| `Filter`, `FilterSource`, `Where`, `Without` | Inbound | Make views |
+| `Filter`, `FilterSource` (experimental), `Where`, `Without` | Inbound | Make views |
 | `Render*`, `FormatBody` | Inbound | Render the view (bodies in the Presentation subsystem) |
 | `HelpCatalogBuilder.Compose()` | Outbound (Composition) | Obtain the frozen data |
 | `HelpCard.BodyPieces`, `HelpCatalog.Scope` | Inbound (Presentation) | Render cards in several styles |

@@ -4,25 +4,64 @@ namespace DemaConsulting.HelpCards.Catalog;
 ///     One hit of a search over a catalog.
 /// </summary>
 /// <remarks>
-///     One hit of a search over a catalog. The record is immutable and compares by value, including the fields that
-///     <see cref="MatchedOn"/> lists (two results are equal when their fields and the listed names are equal). The ranking and the
-///     matched field names are defined by <see cref="HelpCatalog.Search"/>; a caller may also build results itself
-///     to have them rendered.
+///     The record is immutable and compares by value, including the fields that <see cref="MatchedOn"/> lists (two results
+///     are equal when their fields and the listed names are equal). The ranking and the matched field names are defined by
+///     <see cref="HelpCatalog.Search"/>. Results are produced by the search only: the constructor is internal, so a result
+///     always describes a real hit of a catalog.
 /// </remarks>
-/// <param name="Id">The global id of the card that matched.</param>
-/// <param name="Title">The title of the card.</param>
-/// <param name="Summary">The summary of the card.</param>
-/// <param name="SourceName">The name of the source of the card.</param>
-/// <param name="Score">The relevance score; higher is better.</param>
-/// <param name="MatchedOn">The names of the fields that matched, such as <c>id</c> or <c>title</c>.</param>
-public sealed record HelpSearchResult(
-    string Id,
-    string Title,
-    string Summary,
-    string SourceName,
-    int Score,
-    IReadOnlyList<string> MatchedOn)
+public sealed record HelpSearchResult
 {
+    /// <summary>
+    ///     Creates a result.
+    /// </summary>
+    /// <param name="id">The global id of the card that matched.</param>
+    /// <param name="title">The title of the card.</param>
+    /// <param name="summary">The summary of the card.</param>
+    /// <param name="sourceName">The name of the source of the card.</param>
+    /// <param name="score">The relevance score; higher is better.</param>
+    /// <param name="matchedOn">The names of the fields that matched, such as <c>id</c> or <c>title</c>.</param>
+    internal HelpSearchResult(string id, string title, string summary, string sourceName, int score, IReadOnlyList<string> matchedOn)
+    {
+        Id = id;
+        Title = title;
+        Summary = summary;
+        SourceName = sourceName;
+        Score = score;
+        MatchedOn = matchedOn;
+    }
+
+    /// <summary>
+    ///     Gets the global id of the card that matched.
+    /// </summary>
+    public string Id { get; }
+
+    /// <summary>
+    ///     Gets the title of the card.
+    /// </summary>
+    public string Title { get; }
+
+    /// <summary>
+    ///     Gets the summary of the card.
+    /// </summary>
+    public string Summary { get; }
+
+    /// <summary>
+    ///     Gets the name of the source of the card.
+    /// </summary>
+    public string SourceName { get; }
+
+    /// <summary>
+    ///     Gets the relevance score; higher is better. Scores order the results of one search; they are not comparable
+    ///     between searches or releases.
+    /// </summary>
+    public int Score { get; }
+
+    /// <summary>
+    ///     Gets the names of the fields that matched, such as <c>id</c> or <c>title</c>. The set of names is open: a minor
+    ///     release may add new names.
+    /// </summary>
+    public IReadOnlyList<string> MatchedOn { get; }
+
     /// <summary>
     ///     Determines whether another result has the same values, comparing <see cref="MatchedOn"/> by its items.
     /// </summary>

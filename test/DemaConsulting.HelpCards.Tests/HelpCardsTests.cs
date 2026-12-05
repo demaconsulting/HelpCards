@@ -1113,7 +1113,8 @@ public class HelpCardsTests
 
     /// <summary>
     ///     Proves that the public types and members of the library are exactly the part of the frozen surface of the
-    ///     specification that this release implements, so that nothing else becomes public by accident.
+    ///     specification that this release implements, so that nothing else becomes public by accident, and that the
+    ///     experimental types and members carry their diagnostic id.
     /// </summary>
     [Fact]
     public void HelpCards_PublicApi_ExportedTypes_MatchTheFrozenSurface()
@@ -1122,40 +1123,41 @@ public class HelpCardsTests
         string[] expected =
         [
             "DemaConsulting.HelpCards.Catalog.HelpCard: Aliases, Body, ChildIds, Culture, Examples, Extensions, Id, LocalId, Name, ParentId, SeeAlsoIds, SourceName, Summary, Tags, Title",
-            "DemaConsulting.HelpCards.Catalog.HelpCatalog: Cards, Create, Culture, Diagnostics, Filter, FilterSource, Find, FindExample, FindExamples, FormatBody, GetChildren, GetSeeAlso, Render, RenderCardList, RenderExample, RenderExamples, RenderIndex, RenderSearch, Resolve, Roots, Search, Sources, Suggest, TagNames, Where, Without",
+            "DemaConsulting.HelpCards.Catalog.HelpCatalog: Cards, Create, Culture, Diagnostics, Filter, FilterSource [HELPCARDS001], Find, FindExample, FindExamples, FormatBody, GetChildren, GetSeeAlso, Render, RenderCardList, RenderExample, RenderExamples, RenderIndex, RenderSearch, Resolve, Roots, Search, Sources, Suggest, TagNames, Where, Without",
             "DemaConsulting.HelpCards.Catalog.HelpCatalogException: Problems",
             "DemaConsulting.HelpCards.Catalog.HelpExample: CommandKind, Content, Description, ExitCode, Expect, FileName, Kind, Language, Name, SnippetKind, SourceKind, SourceName",
-            "DemaConsulting.HelpCards.Catalog.HelpExampleReference: .ctor, CardId, Example",
+            "DemaConsulting.HelpCards.Catalog.HelpExampleReference: CardId, Example",
             "DemaConsulting.HelpCards.Catalog.HelpLink: CardId, ExampleCardId, ExampleName, SourceName, Text, Title",
             "DemaConsulting.HelpCards.Catalog.HelpPathResolution: Card, ParentId, Suggestion, UnknownSegment, ValidNames",
             "DemaConsulting.HelpCards.Catalog.HelpProblem: .ctor, File, Line, Message, RuleId, Severity, SourceName",
             "DemaConsulting.HelpCards.Catalog.HelpSearchOptions: .ctor, MaxResults, Sources, Tags",
-            "DemaConsulting.HelpCards.Catalog.HelpSearchResult: .ctor, Id, MatchedOn, Score, SourceName, Summary, Title",
+            "DemaConsulting.HelpCards.Catalog.HelpSearchResult: Id, MatchedOn, Score, SourceName, Summary, Title",
             "DemaConsulting.HelpCards.Catalog.HelpSeverity: Error, Info, Warning",
-            "DemaConsulting.HelpCards.Catalog.HelpSourceInfo: .ctor, Language, Mount, Name, Schema, Summary, Title",
+            "DemaConsulting.HelpCards.Catalog.HelpSourceInfo: Language, Mount, Name, Schema, Summary, Title",
             "DemaConsulting.HelpCards.Composition.HelpCatalogBuilder: AddMountedSource, AddSource, Culture, ExpectedRoots, TagVocabulary, ToolName, ToolVersion",
-            "DemaConsulting.HelpCards.Integration.HelpAgentTool: Description, Invoke, Name, ParametersSchema",
+            "DemaConsulting.HelpCards.Integration.HelpAgentErrorKind: Ambiguous, InternalError, InvalidArguments, None, NotFound",
+            "DemaConsulting.HelpCards.Integration.HelpAgentResult: ErrorKind, IsError, NextOffset, Text",
+            "DemaConsulting.HelpCards.Integration.HelpAgentTool: Create, Description, Invoke, InvokeResult, Name, ParametersSchema",
             "DemaConsulting.HelpCards.Integration.HelpAgentToolOptions: .ctor, Description, IndexDepth, MaxOutputChars, MaxResults, Name, ToolName",
-            "DemaConsulting.HelpCards.Integration.HelpAgentTools: Create",
             "DemaConsulting.HelpCards.Integration.HelpCli: Create, Footer, Run, TryRun",
             "DemaConsulting.HelpCards.Integration.HelpCliAnswer: .ctor, ExitCode, Text",
-            "DemaConsulting.HelpCards.Integration.HelpCliError: .ctor, Candidates, Code, Hint, Message",
+            "DemaConsulting.HelpCards.Integration.HelpCliError: Candidates, Code, Hint, Message",
             "DemaConsulting.HelpCards.Integration.HelpCliExitCodes: .ctor, InternalError, Success, UsageError",
-            "DemaConsulting.HelpCards.Integration.HelpCliOptions: .ctor, CatalogFactory, CommandTemplate, ConfigureCatalog, DefaultWidth, EnableLanguageOption, Error, ErrorProvider, ExitCodes, FallbackResolver, GetCatalogConfiguration, IndexPreamble, IndexSections, JsonEnvelope, JsonError, Output, OutputProvider, OutputWidthProvider, ToolName, UsageLines, Verb, Version",
+            "DemaConsulting.HelpCards.Integration.HelpCliOptions: .ctor, CatalogFactory, CommandTemplate, ConfigureCatalog, DefaultWidth, EnableLanguageOption [HELPCARDS002], Error, ErrorProvider, ExitCodes, FallbackResolver, GetCatalogConfiguration, IndexPreamble, IndexSections, JsonEnvelope, JsonError, Output, OutputProvider, OutputWidthProvider [HELPCARDS003], ToolName, UsageLines, Verb, Version",
             "DemaConsulting.HelpCards.Integration.HelpCliSection: .ctor, Heading, Lines",
             "DemaConsulting.HelpCards.Loading.HelpSource: FromAssembly, FromFiles, Imports, WithName, WithTokens",
             "DemaConsulting.HelpCards.Presentation.HelpFormat: Json, Markdown, Text",
             "DemaConsulting.HelpCards.Presentation.HelpLinkStyle: Command, Markdown, Plain",
             "DemaConsulting.HelpCards.Presentation.HelpRenderOptions: .ctor, CommandTemplate, Format, IncludeExampleContent, IncludeTags, JsonEnvelope, LinkFormatter, LinkStyle, Width",
             "DemaConsulting.HelpCards.Testing.ExampleCommandLine: TryParse",
-            "DemaConsulting.HelpCards.Testing.HelpCardMarkdown: Bullets, GetSection, Headings",
-            "DemaConsulting.HelpCards.Testing.HelpCardValidator: AssertValid, CompareToDirectory, Validate",
+            "DemaConsulting.HelpCards.Testing.HelpCardMarkdown [HELPCARDS007]: Bullets, GetSection, Headings",
+            "DemaConsulting.HelpCards.Testing.HelpCardValidator: AssertValid, CompareToDirectory [HELPCARDS004], Validate",
             "DemaConsulting.HelpCards.Testing.HelpExampleInvocation: Arguments, Card, Example, WorkingDirectory",
             "DemaConsulting.HelpCards.Testing.HelpExampleOutcome: .ctor, ExitCode, Output",
             "DemaConsulting.HelpCards.Testing.HelpExampleRunReport: AssertSucceeded, CommandsRun, Problems, Succeeded",
-            "DemaConsulting.HelpCards.Testing.HelpExampleRunner: Materialize, Run",
+            "DemaConsulting.HelpCards.Testing.HelpExampleRunner: Materialize [HELPCARDS005], Run",
             "DemaConsulting.HelpCards.Testing.HelpExamples: Enumerate",
-            "DemaConsulting.HelpCards.Testing.HelpValidationOptions: .ctor, MaxCardChars, MaxFenceLineLength, MaxLineLength, MaxRootIndexChars, MaxRootSummaryChars, MaxSummaryChars, RequireExternalSources, Rules, WarningsAreErrors",
+            "DemaConsulting.HelpCards.Testing.HelpValidationOptions: .ctor, MaxCardChars, MaxFenceLineLength, MaxLineLength, MaxRootIndexChars, MaxRootSummaryChars, MaxSummaryChars, RequireExternalSources [HELPCARDS006], Rules, WarningsAreErrors",
             "DemaConsulting.HelpCards.Testing.IHelpCardRule: Check"
         ];
 
@@ -1168,7 +1170,8 @@ public class HelpCardsTests
 
     /// <summary>
     ///     Describes every exported type with the names of its public members, without the members that the compiler
-    ///     writes for records and for properties.
+    ///     writes for records and for properties. An experimental type or member is followed by its diagnostic id in
+    ///     brackets.
     /// </summary>
     /// <param name="assembly">The assembly.</param>
     /// <returns>One line per exported type in ordinal order of the type name.</returns>
@@ -1179,12 +1182,25 @@ public class HelpCardsTests
         {
             var members = type.GetMembers(BindingFlags.Public | BindingFlags.Instance | BindingFlags.Static | BindingFlags.DeclaredOnly)
                 .Where(member => member is not MethodBase { IsSpecialName: true } || member is ConstructorInfo)
-                .Select(member => member.Name)
-                .Where(name => !generated.Contains(name))
+                .Where(member => !generated.Contains(member.Name))
+                .Select(member => Mark(member, member.Name))
                 .Distinct(StringComparer.Ordinal)
                 .Order(StringComparer.Ordinal);
-            yield return $"{type.FullName}: {string.Join(", ", members)}";
+            yield return $"{Mark(type, type.FullName!)}: {string.Join(", ", members)}";
         }
+    }
+
+    /// <summary>
+    ///     Writes the name of a type or member, followed by its experimental diagnostic id in brackets when it has one.
+    /// </summary>
+    /// <param name="member">The type or member.</param>
+    /// <param name="name">The name to write.</param>
+    /// <returns>The name, marked when the type or member is experimental.</returns>
+    private static string Mark(MemberInfo member, string name)
+    {
+        var experimental = member.GetCustomAttributesData()
+            .FirstOrDefault(attribute => attribute.AttributeType.FullName == "System.Diagnostics.CodeAnalysis.ExperimentalAttribute");
+        return experimental is null ? name : $"{name} [{experimental.ConstructorArguments[0].Value}]";
     }
 
     /// <summary>
@@ -1791,7 +1807,7 @@ public class HelpCardsTests
     public void HelpCards_AgentTool_Calls_AnswerIndexCardExampleAndSearch()
     {
         // Arrange
-        var tool = HelpAgentTools.Create(CatalogBuilding.Simple(), new HelpAgentToolOptions { Name = "canvasnet_help" });
+        var tool = HelpAgentTool.Create(CatalogBuilding.Simple(), new HelpAgentToolOptions { Name = "canvasnet_help" });
 
         // Act
         var index = tool.Invoke(null);
@@ -1814,16 +1830,40 @@ public class HelpCardsTests
     public void HelpCards_AgentTool_Schema_IsTheSpecifiedText()
     {
         // Arrange
-        var tool = HelpAgentTools.Create(CatalogBuilding.Simple());
+        var tool = HelpAgentTool.Create(CatalogBuilding.Simple());
 
         // Act
         var schema = tool.ParametersSchema;
 
         // Assert
         Assert.Equal(
-            "{\"type\":\"object\",\"properties\":{\"topic\":{\"type\":\"string\",\"description\":\"Card id or path such as svg/framed-figure; names and aliases work, case does not matter.\"},\"example\":{\"type\":\"string\",\"description\":\"Example name, or card-id#name when several cards have an example of that name. With topic, only that card and the cards below it are searched.\"},\"query\":{\"type\":\"string\",\"description\":\"Words to search for in titles, summaries, tags, aliases, and ids.\"},\"source\":{\"type\":\"string\",\"description\":\"Restrict the index or the search to one source (library) name.\"},\"tag\":{\"type\":\"string\",\"description\":\"Restrict the index or the search to cards with this tag.\"},\"maxResults\":{\"type\":\"integer\",\"minimum\":1,\"maximum\":20,\"description\":\"The most search results to return.\"}},\"additionalProperties\":false}",
+            "{\"type\":\"object\",\"properties\":{\"topic\":{\"type\":\"string\",\"description\":\"Card id or path as listed by the index; names and aliases work, case does not matter.\"},\"example\":{\"type\":\"string\",\"description\":\"Example name, or card-id#name when several cards have an example of that name. With topic, only that card and the cards below it are searched.\"},\"query\":{\"type\":\"string\",\"description\":\"Words to search the cards for; they are matched against card ids, aliases, titles, summaries, tags, and example names.\"},\"source\":{\"type\":\"string\",\"description\":\"Restrict the index or the search to one source (library) name.\"},\"tag\":{\"type\":\"string\",\"description\":\"Restrict the index or the search to cards with this tag.\"},\"maxResults\":{\"type\":\"integer\",\"minimum\":1,\"maximum\":20,\"description\":\"The most search results to return.\"},\"offset\":{\"type\":\"integer\",\"minimum\":0,\"description\":\"Where to continue a long answer: copy the offset from the Truncated line of the previous answer. Omit it to start at the beginning.\"}},\"additionalProperties\":false}",
             schema);
         Assert.StartsWith("Unknown argument 'x'.", tool.Invoke("{\"x\":1}"), StringComparison.Ordinal);
+    }
+
+    /// <summary>
+    ///     Proves that the knowledge tool tells a host whether and why a call failed, so the host can refuse a mistake of
+    ///     the model and still give it the text that says what to send instead.
+    /// </summary>
+    [Fact]
+    public void HelpCards_AgentTool_Result_TellsTheHostWhetherAndWhyACallFailed()
+    {
+        // Arrange
+        var tool = HelpAgentTool.Create(MountedLibraries());
+
+        // Act
+        var answer = tool.InvokeResult("{\"topic\":\"lib-a\"}");
+        var noHits = tool.InvokeResult("{\"query\":\"qqq\"}");
+        var invalid = tool.InvokeResult("{\"maxResults\":99}");
+        var missing = tool.InvokeResult("{\"topic\":\"nope\"}");
+
+        // Assert
+        Assert.Equal((false, HelpAgentErrorKind.None), (answer.IsError, answer.ErrorKind));
+        Assert.Equal((false, HelpAgentErrorKind.None), (noHits.IsError, noHits.ErrorKind));
+        Assert.Equal((true, HelpAgentErrorKind.InvalidArguments), (invalid.IsError, invalid.ErrorKind));
+        Assert.Equal((true, HelpAgentErrorKind.NotFound), (missing.IsError, missing.ErrorKind));
+        Assert.Equal(tool.Invoke("{\"topic\":\"nope\"}"), missing.Text);
     }
 
     /// <summary>
@@ -1835,7 +1875,7 @@ public class HelpCardsTests
         // Arrange
         var body = string.Join("\n", Enumerable.Range(1, 300).Select(number => $"Line {number} of a long card body."));
         var catalog = CatalogBuilding.FromFiles(("long.md", SourceReading.Card(title: "Long", body: body)));
-        var tool = HelpAgentTools.Create(catalog, new HelpAgentToolOptions { MaxOutputChars = 1000 });
+        var tool = HelpAgentTool.Create(catalog, new HelpAgentToolOptions { MaxOutputChars = 1000 });
 
         // Act
         var cut = tool.Invoke("{\"topic\":\"long\"}");
@@ -1843,7 +1883,39 @@ public class HelpCardsTests
 
         // Assert
         Assert.Contains("[Truncated: ", cut, StringComparison.Ordinal);
+        Assert.True(cut.Length <= 1000);
         Assert.All(answers, answer => Assert.False(string.IsNullOrWhiteSpace(answer)));
+    }
+
+    /// <summary>
+    ///     Proves that an agent reads a card longer than the output limit completely by following the calls that the
+    ///     answers name, each part within the limit.
+    /// </summary>
+    [Fact]
+    public void HelpCards_AgentTool_LongCard_IsReadCompletelyInParts()
+    {
+        // Arrange
+        var body = string.Join("\n", Enumerable.Range(1, 300).Select(number => $"Line {number} of a long card body."));
+        var catalog = CatalogBuilding.FromFiles(("long.md", SourceReading.Card(title: "Long", body: body)));
+        var tool = HelpAgentTool.Create(catalog, new HelpAgentToolOptions { MaxOutputChars = 1000 });
+        var read = new List<string>();
+
+        // Act: follow the call that each trailer names, as an agent does
+        var call = "{\"topic\":\"long\"}";
+        while (call is not null)
+        {
+            var answer = tool.Invoke(call);
+            read.Add(answer);
+            var marker = answer.IndexOf("Continue with: ", StringComparison.Ordinal);
+            call = marker < 0 ? null : answer[(marker + "Continue with: ".Length)..^1];
+            Assert.True(read.Count < 100);
+        }
+
+        // Assert
+        Assert.True(read.Count > 3);
+        Assert.All(read, answer => Assert.True(answer.Length <= 1000));
+        Assert.All(Enumerable.Range(1, 300), number => Assert.Single(read, answer => answer.Contains($"Line {number} of", StringComparison.Ordinal)));
+        Assert.Contains("Line 300 of a long card body.", read[^1], StringComparison.Ordinal);
     }
 
     /// <summary>
@@ -1854,7 +1926,7 @@ public class HelpCardsTests
     public void HelpCards_AgentTool_SourceAndTag_RestrictIndexAndSearch()
     {
         // Arrange
-        var tool = HelpAgentTools.Create(MountedLibraries());
+        var tool = HelpAgentTool.Create(MountedLibraries());
 
         // Act
         var bySource = tool.Invoke("{\"source\":\"lib-b\"}");

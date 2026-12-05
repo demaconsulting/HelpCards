@@ -11,7 +11,10 @@ namespace DemaConsulting.HelpCards.Integration;
 ///         The first rule that applies decides the answer: an <c>example</c>, else a <c>topic</c>, else a <c>query</c>,
 ///         else the index. When two of these were given, the answer ends with one line that says which was ignored. Every
 ///         answer is plain text that is also valid Markdown, and every miss says what to send instead, so an agent can
-///         recover without a person.
+///         recover without a person. Every reply carries its kind: <see cref="HelpAgentErrorKind.None"/> for an answer
+///         (a search that found nothing included), <see cref="HelpAgentErrorKind.NotFound"/> for a topic, example,
+///         source, or tag that names nothing, and <see cref="HelpAgentErrorKind.Ambiguous"/> for a local id or example
+///         name that matches several.
 ///     </para>
 ///     <para>
 ///         The dispatcher reads the immutable catalog only and does no I/O. It holds no state besides the catalog and the
@@ -53,9 +56,9 @@ internal sealed partial class AgentDispatcher
     ///     Answers a call.
     /// </summary>
     /// <param name="arguments">The checked arguments. Must not be null.</param>
-    /// <returns>The answer text.</returns>
+    /// <returns>The full text of the answer and its kind.</returns>
     /// <exception cref="ArgumentNullException">Thrown when <paramref name="arguments"/> is null.</exception>
-    public string Answer(AgentArguments arguments)
+    public AgentReply Answer(AgentArguments arguments)
     {
         ArgumentNullException.ThrowIfNull(arguments);
         if (arguments.Example is not null)
@@ -102,6 +105,35 @@ internal sealed partial class AgentDispatcher
     }
 
     /// <summary>
+    ///     Gets the arguments that shaped an answer, which the call that continues a long answer repeats.
+    /// </summary>
+    /// <remarks>
+    ///     The rules follow the choice of the answer: an example keeps the topic (its scope) and the example; a topic keeps
+    ///     the topic; a query keeps the query, the source, the tag, and the maximum of results; the index keeps the source
+    ///     and the tag. An ignored query is dropped, so the parts after the first repeat no notice.
+    /// </remarks>
+    /// <param name="arguments">The arguments of the call. Must not be null.</param>
+    /// <returns>The arguments to repeat, without an offset.</returns>
+    /// <exception cref="ArgumentNullException">Thrown when <paramref name="arguments"/> is null.</exception>
+    public static AgentArguments ContinuationArguments(AgentArguments arguments)
+    {
+        ArgumentNullException.ThrowIfNull(arguments);
+        if (arguments.Example is not null)
+        {
+            return new AgentArguments(arguments.Topic, arguments.Example, null, null, null, null);
+        }
+
+        if (arguments.Topic is not null)
+        {
+            return new AgentArguments(arguments.Topic, null, null, null, null, null);
+        }
+
+        return arguments.Query is not null
+            ? new AgentArguments(null, null, arguments.Query, arguments.Source, arguments.Tag, arguments.MaxResults)
+            : new AgentArguments(null, null, null, arguments.Source, arguments.Tag, null);
+    }
+
+    /// <summary>
     ///     Gets the options of a Markdown rendering for an agent: plain links and the content of every example.
     /// </summary>
     /// <returns>The options.</returns>
@@ -120,12 +152,12 @@ internal sealed partial class AgentDispatcher
     /// </summary>
     /// <param name="arguments">The arguments.</param>
     /// <returns>The index, one block for each source when there are several and no restriction.</returns>
-    private string AnswerIndex(AgentArguments arguments)
+    private AgentReply AnswerIndex(AgentArguments arguments)
     {
         var view = Restrict(arguments, out var failure);
         if (view is null)
         {
-            return failure!;
+            return NotFound(failure!);
         }
 
         var options = new HelpRenderOptions { Format = HelpFormat.Markdown, LinkStyle = HelpLinkStyle.Plain };
@@ -144,7 +176,37 @@ internal sealed partial class AgentDispatcher
             blocks.Add(view.RenderIndex(options, _options.IndexDepth));
         }
 
-        return string.Join("\n\n", blocks);
+        return Found(string.Join("\n\n", blocks));
+    }
+
+    /// <summary>
+    ///     Creates the reply of an answer.
+    /// </summary>
+    /// <param name="text">The text of the answer.</param>
+    /// <returns>The reply.</returns>
+    private static AgentReply Found(string text)
+    {
+        return new AgentReply(text, HelpAgentErrorKind.None);
+    }
+
+    /// <summary>
+    ///     Creates the reply for a name that matches nothing.
+    /// </summary>
+    /// <param name="text">The message that says what to send instead.</param>
+    /// <returns>The reply.</returns>
+    private static AgentReply NotFound(string text)
+    {
+        return new AgentReply(text, HelpAgentErrorKind.NotFound);
+    }
+
+    /// <summary>
+    ///     Creates the reply for a name that matches several.
+    /// </summary>
+    /// <param name="text">The message that lists the choices.</param>
+    /// <returns>The reply.</returns>
+    private static AgentReply Ambiguous(string text)
+    {
+        return new AgentReply(text, HelpAgentErrorKind.Ambiguous);
     }
 
     /// <summary>
