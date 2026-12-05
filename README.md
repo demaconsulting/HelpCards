@@ -39,7 +39,7 @@ Presentation, Integration, and Testing build on that catalog.
 - ✅ **Testing Helpers**: Validate your cards and run every command example in your own tests
 - 📖 **API Reference Included**: Markdown API reference ships in the package's `api/` folder
 - 🪶 **No Dependencies**: Built only on the .NET Base Class Library, with its own front-matter parser
-- 🔄 **Multi-Target**: Supports .NET Standard 2.0 (including .NET Framework) and .NET 8, 9, 10, and 11
+- 🔄 **Broad Compatibility**: Works on .NET Framework and modern .NET
 - 🛡️ **Continuous Compliance**: CI generates evidence using [Continuous Compliance][link-continuous-compliance]
 
 ## Installation
@@ -50,8 +50,9 @@ Install the library using the .NET CLI:
 dotnet add package DemaConsulting.HelpCards
 ```
 
-The package targets netstandard2.0, net8.0, net9.0, net10.0, and net11.0, and its build files embed your cards
-automatically. The `System.Text.Json` callbacks (`JsonEnvelope`, `JsonError`) exist on .NET 8 and later only.
+Requires .NET 8 or later, or a .NET Standard 2.0 runtime such as .NET Framework 4.6.2+. The package's build files
+embed your cards automatically. The `System.Text.Json` callbacks (`JsonEnvelope`, `JsonError`) exist on .NET 8 and
+later only.
 
 ## Getting Started
 
