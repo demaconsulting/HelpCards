@@ -348,4 +348,25 @@ public partial class CliDispatcherTests
         Assert.Contains("List them with 'tool manual'.", custom.Error.ToString(), StringComparison.Ordinal);
         Assert.Contains("List them with 'tool help'.", standard.Error.ToString(), StringComparison.Ordinal);
     }
+
+    /// <summary>
+    ///     Proves that the search hint of an unknown card names the command of the template, so that it can be run as
+    ///     written, with the placeholder and with the typed words.
+    /// </summary>
+    [Fact]
+    public void CliDispatcher_Run_UnknownCardWithTemplate_SearchHintUsesTheCommandTemplate()
+    {
+        // Arrange
+        var custom = new CliHarness(CatalogBuilding.Simple(), template: "{tool} man {path}");
+
+        // Act
+        custom.Run("guides");
+        custom.Run("stale", "sets");
+
+        // Assert
+        var error = custom.Error.ToString();
+        Assert.Contains("Search with 'tool man --search \"<words>\"'.", error, StringComparison.Ordinal);
+        Assert.Contains("Search with 'tool man --search \"stale sets\"'.", error, StringComparison.Ordinal);
+        Assert.DoesNotContain("tool help", error, StringComparison.Ordinal);
+    }
 }

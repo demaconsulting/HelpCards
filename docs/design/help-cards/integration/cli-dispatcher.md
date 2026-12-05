@@ -34,18 +34,19 @@ examples. `CliOutcome` is the text or the `CliFailure` (code, message, hint, can
   at the width with a hanging indent of two spaces, separated by blank lines. The topics are rendered with the
   command template `{path}`, so each line shows the path a person types after the command in the heading. There is no
   footer: `Footer` stays for the usage text of the tool. In JSON the index is the index document with the usage lines.
-- **Card, examples, example** resolve the path with `HelpCatalog.Resolve`; an unknown card is `not-found` with a hint
-  of one sentence per line: `Did you mean '{name}'?` when a name is close, the names at that level when there are at
-  most ten (`Topics: ...` or `Subtopics of '{parent}': ...`), `List them with '{command}'.` (built from the command
-  template, also at the first level), or that the parent has no subtopics, and `Search with '{tool} {verb} --search
-  "<words>"'.`, where the placeholder is replaced by the typed words when there were several words or one word with no
-  close name (and no word holds a double quote). In text the lines are wrapped at the width with a hanging indent of two
-  spaces; in JSON they are joined
-  by line feeds and the candidates hold every name. An example name is searched in the card
-  and below it with `FindExamples`, which returns only the card's own example when it has one of the name; none is
-  `not-found` with the example names (the card's own by name and those of the cards below as `card#name`, each once,
-  left out above ten, and wrapped like the not-found hint) and the command that prints them, several (in cards below a
-  card that has none) is `ambiguous` with the qualified names.
+- **Card, examples, example** resolve the path with `HelpCatalog.Resolve`; an unknown card is `not-found` with a hint of
+  one sentence per line: `Did you mean '{name}'?` when a name is close, the names at that level when there are at most
+  ten (`Topics: ...` or `Subtopics of '{parent}': ...`), `List them with '{command}'.` (built from the command template,
+  also at the first level), or that the parent has no subtopics, and `Search with '{command} --search "<words>"'.`,
+  where `{command}` is the command template with an empty path and its runs of spaces collapsed (`tool help` by default,
+  `tool man` for `{tool} man {path}`), so the search hint runs with any template, and where the placeholder is replaced
+  by the typed words when there were several words or one word with no close name (and no word holds a double quote). In
+  text the lines are wrapped at the width with a hanging indent of two spaces; in JSON they are joined by line feeds and
+  the candidates hold every name. An example name is searched in the card and below it with `FindExamples`, which
+  returns only the card's own example when it has one of the name; none is `not-found` with the example names (the
+  card's own by name and those of the cards below as `card#name`, each once, left out above ten, and wrapped like the
+  not-found hint) and the command that prints them, several (in cards below a card that has none) is `ambiguous` with
+  the qualified names.
 - **Search and tags** validate the sources and tags against the catalog (an unknown one is `not-found` with the known
   ones), then call `Search` or filter by tag; the sources restrict the view first.
 - **Width** is the width of the command, else the default of the options; `auto` is the console width, from the provider

@@ -135,7 +135,7 @@ internal sealed partial class CliDispatcher
                 hint.Add(HelpStrings.ValidNames(parent, resolution.ValidNames));
             }
 
-            var where = parent is null ? CommandFor(string.Empty).Trim() : CommandFor(parent);
+            var where = parent is null ? HelpCommand : CommandFor(parent);
             hint.Add(HelpStrings.ListHint(where));
         }
         else if (parent is not null)
@@ -153,9 +153,14 @@ internal sealed partial class CliDispatcher
     }
 
     /// <summary>
-    ///     Gets the help command of the tool without a path, such as <c>tool help</c>.
+    ///     Gets the help command of the tool without a path, such as <c>tool help</c>, from the command template, so
+    ///     that the list and search hints can be run as written with any template.
     /// </summary>
-    private string HelpCommand => $"{_options.ToolName} {_options.Verb}";
+    /// <remarks>
+    ///     The template is filled with an empty path and every run of spaces that the empty path leaves is collapsed,
+    ///     so <c>{tool} man {path}</c> gives <c>tool man</c>.
+    /// </remarks>
+    private string HelpCommand => string.Join(' ', CommandFor(string.Empty).Split(' ', StringSplitOptions.RemoveEmptyEntries));
 
     /// <summary>
     ///     Prints one example of a card or of the cards below it.

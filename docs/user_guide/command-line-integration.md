@@ -140,10 +140,11 @@ Markdown the helper leaves out the `Also known as:` and `Tags:` lines of a card;
 are searched, and the JSON card document keeps both. Examples are listed by name, with the file name in parentheses
 for an example that has one, such as `- settings (guide/settings.yaml): A settings file.`; the kind is in JSON.
 
-A path that does not exist gives a hint with one sentence per line: the closest name, the names at that level (only
-when there are at most ten; the JSON `candidates` always hold all of them), the command that lists them, and how to
-search instead. When the path was several words, or one word with no close name, the search command carries those
-words, so `tool help how to suppress` suggests `tool help --search "how to suppress"`; otherwise it shows `<words>`:
+A path that does not exist gives a hint with one sentence per line: the closest name, the names at that level (only when
+there are at most ten; the JSON `candidates` always hold all of them), the command that lists them, and how to search
+instead. When the path was several words, or one word with no close name, the search command carries those words, so
+`tool help how to suppress` suggests `tool help --search "how to suppress"`; otherwise it shows `<words>`. Both commands
+follow `CommandTemplate`, so with `{tool} man {path}` the hint says `tool man --search ...`. For example:
 
 ```text
 Error: Unknown help card 'usages' under 'guide'.
