@@ -374,7 +374,7 @@ public partial class CliDispatcherTests
             "Error: Unknown help card 'x' under 'guide/usage'.\n'guide/usage' has no subtopics.\n"
             + "Search with 'tool help --search \"guide/usage/x\"'.\n",
             leaf.Error.ToString());
-        Assert.StartsWith("Error: Unknown help card 'guid'.\nDid you mean 'guide'?\nTopics: guide, reference.\n", close.Error.ToString(), StringComparison.Ordinal);
+        Assert.StartsWith("Error: Unknown help card 'guid'.\nDid you mean 'tool help guide'?\nTopics: guide, reference.\n", close.Error.ToString(), StringComparison.Ordinal);
     }
 
     /// <summary>

@@ -65,8 +65,8 @@ sections:
               - id: HelpCards-Catalog-HelpCatalog-Resolve
                 title: >-
                   The catalog shall resolve a path to its card, or report the card whose children were searched, the
-                  segment that matched nothing, the valid names at that level, and the closest name or alias there as a
-                  suggestion.
+                  segment that matched nothing, the valid names at that level, and the global id of the closest
+                  visible card of the whole view as a suggestion.
                 justification: |
                   A failed lookup is only useful when it tells the caller what would have worked.
                 tests:
@@ -74,6 +74,17 @@ sections:
                   - HelpCatalog_Resolve_UnknownChild_ReportsParentSegmentAndValidNames
                   - HelpCatalog_Resolve_UnknownRoot_HasNoParentAndListsRoots
                   - HelpCatalog_Resolve_UnknownSegment_SuggestsClosestNameOrAlias
+
+              - id: HelpCards-Catalog-HelpCatalog-Names
+                title: >-
+                  The catalog shall find the visible cards that have a name or an alias anywhere in the tree, and
+                  suggest up to a given number of global ids of the visible cards closest to a path that names nothing.
+                justification: |
+                  The help command and the knowledge tool must tell a shared name from an unknown one and offer ids
+                  that an agent can send back as written.
+                tests:
+                  - HelpCatalog_FindByName_NameOrAlias_ReturnsEveryVisibleCardThatHasIt
+                  - HelpCatalog_SuggestIds_UnknownTopic_ReturnsIdsThatResolve
 
               - id: HelpCards-Catalog-HelpCatalog-Relations
                 title: >-

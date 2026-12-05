@@ -34,7 +34,7 @@ public enum HelpAgentErrorKind
     NotFound = 2,
 
     /// <summary>
-    ///     A local id or an example name matches several; the text lists the choices.
+    ///     A local id, a name or an alias, or an example name matches several; the text lists the choices.
     /// </summary>
     Ambiguous = 3,
 

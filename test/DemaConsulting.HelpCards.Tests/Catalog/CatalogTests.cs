@@ -353,7 +353,27 @@ public class CatalogTests
     }
 
     /// <summary>
-    ///     Proves that suggestions and path resolution offer the closest visible name for a word that was not found.
+    ///     Proves that a name that several cards share is found on every visible card that has it, wherever it is, and
+    ///     that a name typed at the wrong level resolves to a suggestion of the card that has it.
+    /// </summary>
+    [Fact]
+    public void Catalog_Lookup_NameAnywhere_FindsEveryVisibleCardWithIt()
+    {
+        // Arrange
+        var catalog = CatalogBuilding.FromIds("x", "x/marks", "y", "y/marks", "y/marks/deep");
+
+        // Act
+        var shared = catalog.FindByName("marks").Select(card => card.Id);
+        var leaf = catalog.Resolve("deep");
+
+        // Assert
+        Assert.Equal(["x/marks", "y/marks"], shared);
+        Assert.Equal("y/marks/deep", leaf.Suggestion);
+    }
+
+    /// <summary>
+    ///     Proves that suggestions offer the closest visible name for a word that was not found, and path resolution the
+    ///     global id of the closest visible card.
     /// </summary>
     [Fact]
     public void Catalog_Suggestions_UnknownNames_AreTheClosestVisibleNames()
@@ -369,7 +389,7 @@ public class CatalogTests
 
         // Assert
         Assert.Equal(["ship"], suggested);
-        Assert.Equal("compile", resolved.Suggestion);
+        Assert.Equal("build/compile", resolved.Suggestion);
         Assert.Equal("build", resolved.ParentId);
         Assert.DoesNotContain("clean", hidden);
     }

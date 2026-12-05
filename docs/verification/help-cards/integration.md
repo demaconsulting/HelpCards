@@ -38,6 +38,8 @@ wrong argument of the tool must be answered with text; and no answer may be long
   exit with 2 and name the valid names or the closest name; one example prints as exactly its content.
 - **Help options and search words**: `--help` gives the index and `-h` with a path gives the card; a search of three
   unquoted words finds the card; an unknown path of two words suggests a search for them.
+- **Names anywhere**: a bare name that two cards share is ambiguous in the help command and in the knowledge tool, and
+  a leaf name typed at the top level suggests the command of its card.
 - **Text chrome**: the index of the whole tree lists the topics as paths to type under a heading that shows the command
   and ends with the options line; a card found by its alias leaves out its tags and aliases in text, and JSON keeps the
   tags.

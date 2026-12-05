@@ -28,15 +28,21 @@ sections:
               - id: HelpCards-Integration-AgentDispatcher-Topic
                 title: >-
                   The dispatcher shall answer a topic with the card in Markdown with plain links and the content of its
-                  examples, resolve a path, an alias, any case, and an unambiguous unqualified local id, list the
-                  global ids of an ambiguous local id, and suggest up to five names for an unknown topic.
+                  examples, resolve a path, an alias, any case, an unambiguous unqualified local id, and the name or an
+                  alias of exactly one card anywhere in the tree, list the global ids of a local id, name, or alias
+                  that several cards have as an ambiguous topic, and suggest up to five global ids that resolve for an
+                  unknown topic.
                 justification: |
-                  An agent may know a card by a name that is not its global id.
+                  An agent may know a card by a name that is not its global id. A name it saw must never be answered
+                  as unknown, and a suggestion must be something it can send back as written.
                 tests:
                   - AgentDispatcher_Answer_Topic_IsTheMarkdownCardWithExampleContent
                   - AgentDispatcher_Answer_TopicForms_ResolveTheSameCard
                   - AgentDispatcher_Answer_LocalId_IsFoundWhenUnambiguousAndListedWhenNot
                   - AgentDispatcher_Answer_UnknownTopic_SuggestsAndPointsToTheIndex
+                  - AgentDispatcher_Answer_TopicSharedByTwoCards_IsAmbiguous
+                  - AgentDispatcher_Answer_TopicIsUniqueNameOrAlias_AnswersTheCard
+                  - AgentDispatcher_Answer_UnknownTopic_SuggestsIdsThatResolve
 
               - id: HelpCards-Integration-AgentDispatcher-Example
                 title: >-
@@ -79,7 +85,7 @@ sections:
                 title: >-
                   The dispatcher shall give every reply a kind: an answer for the index, a card, an example, and search
                   results (also when a search finds nothing), not found for a topic, example, source, or tag that names
-                  nothing, and ambiguous for a local id or an example name that matches several.
+                  nothing, and ambiguous for a local id, a name or an alias, or an example name that matches several.
                 justification: |
                   The tool reports the kind to its host, and only the dispatcher knows why it could not answer.
                 tests:

@@ -28,8 +28,8 @@ but cannot build or copy one with changed values):
 | `HelpSearchResult` | Id, title, summary, source, score, matched fields, `IsWeak`; compares matched fields by item |
 | `BodyPiece` (internal) | Literal text or a `HelpLink`, after the hiding rules of the view |
 
-The kinds of an example are `command`, `source`, and `snippet`. The suggestion of a path resolution is the closest name
-or alias of the failing parent, filled by the path resolver.
+The kinds of an example are `command`, `source`, and `snippet`. The suggestion of a path resolution is the global id of
+the closest visible card of the whole view, filled by the path resolver.
 
 `HelpLink` follows these rules: `CardId` is the card the link names (null for `[[#name]]`), `ExampleCardId` is the
 card that owns the linked example, `Title` is the title of the card the link displays (the owner for example links),

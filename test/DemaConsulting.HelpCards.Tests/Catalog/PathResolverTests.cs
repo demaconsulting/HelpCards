@@ -152,23 +152,136 @@ public class PathResolverTests
     }
 
     /// <summary>
-    ///     Proves that a failed walk suggests the closest name at the level that failed, and none when nothing is close.
+    ///     Proves that a failed walk suggests the global id of the closest visible card, and none when nothing is close.
     /// </summary>
     [Fact]
-    public void PathResolver_Resolve_UnknownSegment_SuggestsClosestNameAtThatLevel()
+    public void PathResolver_Resolve_UnknownSegment_SuggestsGlobalIdOfClosestCard()
     {
         // Arrange
         var scope = TreeScope();
 
         // Act
-        var close = PathResolver.Resolve(scope, "a c");
+        var close = PathResolver.Resolve(scope, "a bx");
         var far = PathResolver.Resolve(scope, "a qqqqqq");
         var empty = PathResolver.Resolve(scope, string.Empty);
 
         // Assert
-        Assert.Equal("b", close.Suggestion);
+        Assert.Equal("a/b", close.Suggestion);
         Assert.Null(far.Suggestion);
         Assert.Null(empty.Suggestion);
+    }
+
+    /// <summary>
+    ///     Gets the scope of a tree with a card <c>reports/matrix</c> that has the alias <c>trace-matrix</c>, below a
+    ///     root whose name is not close to either word.
+    /// </summary>
+    /// <returns>The scope.</returns>
+    private static CatalogScope ReportsScope()
+    {
+        return CatalogScope.All(CatalogBuilding.Compose(
+            ("reports.md", SourceReading.Card()),
+            ("reports/matrix.md", SourceReading.Card(extraFrontMatter: "aliases:\n  - trace-matrix\n")),
+            ("lint.md", SourceReading.Card())).Data!);
+    }
+
+    /// <summary>
+    ///     Proves that an alias of a card below another card, typed at the top level, suggests the global id of that card.
+    /// </summary>
+    [Fact]
+    public void PathResolver_Resolve_AliasOfDeeperCard_SuggestsItsGlobalId()
+    {
+        // Arrange / Act
+        var match = PathResolver.Resolve(ReportsScope(), "trace-matrix");
+
+        // Assert
+        Assert.Null(match.Card);
+        Assert.Equal("reports/matrix", match.Suggestion);
+    }
+
+    /// <summary>
+    ///     Proves that the name of a card below another card, typed at the top level or misspelled at its own level,
+    ///     suggests the global id of that card.
+    /// </summary>
+    [Fact]
+    public void PathResolver_Resolve_LeafNameOfDeeperCard_SuggestsItsGlobalId()
+    {
+        // Arrange
+        var scope = ReportsScope();
+
+        // Act
+        var leaf = PathResolver.Resolve(scope, "matrix");
+        var misspelled = PathResolver.Resolve(scope, "reports matrix2");
+
+        // Assert
+        Assert.Equal(("reports/matrix", "reports/matrix"), (leaf.Suggestion, misspelled.Suggestion));
+    }
+
+    /// <summary>
+    ///     Proves that among cards at the same distance, a card at the level that failed wins, then the shallower card,
+    ///     then the card whose global id comes first in ordinal order.
+    /// </summary>
+    [Fact]
+    public void PathResolver_Resolve_EqualDistance_PrefersSiblingThenShallowerThenId()
+    {
+        // Arrange: bz, bw, by, and bv are each one change from bx
+        static CatalogScope Scope(params string[] files) => CatalogScope.All(CatalogBuilding.Compose(
+            files.Select(file => (file, SourceReading.Card())).ToArray()).Data!);
+        var withSibling = Scope("a.md", "a/long-name.md", "a/bz.md", "bw.md", "q.md", "q/by.md", "r.md", "r/bv.md");
+        var withRoot = Scope("a.md", "a/long-name.md", "bw.md", "q.md", "q/by.md", "r.md", "r/bv.md");
+        var deepOnly = Scope("a.md", "a/long-name.md", "q.md", "r.md", "r/bv.md", "q/by.md");
+
+        // Act
+        var suggestions = new[] { withSibling, withRoot, deepOnly }
+            .Select(scope => PathResolver.Resolve(scope, "a bx").Suggestion)
+            .ToList();
+
+        // Assert
+        Assert.Equal(["a/bz", "bw", "q/by"], suggestions);
+    }
+
+    /// <summary>
+    ///     Proves that a card hidden by a view is never suggested, even when its alias is typed exactly.
+    /// </summary>
+    [Fact]
+    public void PathResolver_Resolve_HiddenCard_IsNeverSuggested()
+    {
+        // Arrange
+        var scope = ReportsScope().Restrict(node => node.Id != "reports/matrix");
+
+        // Act
+        var alias = PathResolver.Resolve(scope, "trace-matrix");
+        var name = PathResolver.Resolve(scope, "matrix");
+
+        // Assert
+        Assert.Equal((null, null), (alias.Suggestion, name.Suggestion));
+    }
+
+    /// <summary>
+    ///     Proves that the cards named by a word anywhere in the tree are found by name or alias, ignoring case, visible
+    ///     cards only, ordered by depth and then by global id.
+    /// </summary>
+    [Fact]
+    public void PathResolver_FindByName_NameOrAlias_FindsVisibleCardsByDepthThenId()
+    {
+        // Arrange: y/deep/marks is deeper than x/marks, and the root card z has the alias marks
+        var scope = CatalogScope.All(CatalogBuilding.Compose(
+            ("x.md", SourceReading.Card()),
+            ("x/marks.md", SourceReading.Card()),
+            ("y.md", SourceReading.Card()),
+            ("y/deep.md", SourceReading.Card()),
+            ("y/deep/marks.md", SourceReading.Card()),
+            ("w.md", SourceReading.Card()),
+            ("w/marks.md", SourceReading.Card()),
+            ("z.md", SourceReading.Card(extraFrontMatter: "aliases:\n  - marks\n"))).Data!);
+        var view = scope.Restrict(node => node.Id != "w/marks");
+
+        // Act
+        var found = PathResolver.FindByName(view, "MARKS").Select(node => node.Id);
+        var none = PathResolver.FindByName(view, "nothing");
+
+        // Assert
+        Assert.Equal(["z", "x/marks", "y/deep/marks"], found);
+        Assert.Empty(none);
     }
 
     /// <summary>

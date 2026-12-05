@@ -214,6 +214,58 @@ public class AgentDispatcherTests
     }
 
     /// <summary>
+    ///     Proves that a bare name that several cards share is ambiguous and lists the global ids of those cards, never
+    ///     a not-found answer that suggests the name itself.
+    /// </summary>
+    [Fact]
+    public void AgentDispatcher_Answer_TopicSharedByTwoCards_IsAmbiguous()
+    {
+        // Arrange
+        var tool = HelpAgentTool.Create(CatalogBuilding.FromIds("x", "x/marks", "y", "y/marks"));
+
+        // Act
+        var result = tool.InvokeResult("{\"topic\":\"marks\"}");
+
+        // Assert
+        Assert.Equal(HelpAgentErrorKind.Ambiguous, result.ErrorKind);
+        Assert.Equal("The topic 'marks' matches several cards: x/marks, y/marks. Ask for one of these ids.", result.Text);
+    }
+
+    /// <summary>
+    ///     Proves that a bare name or alias that exactly one card has answers that card, wherever it is in the tree.
+    /// </summary>
+    [Fact]
+    public void AgentDispatcher_Answer_TopicIsUniqueNameOrAlias_AnswersTheCard()
+    {
+        // Arrange
+        var tool = BigTool();
+
+        // Act
+        var name = tool.Invoke("{\"topic\":\"clean\"}");
+        var path = tool.Invoke("{\"topic\":\"build/clean\"}");
+
+        // Assert
+        Assert.StartsWith("# Clean\n", name, StringComparison.Ordinal);
+        Assert.Equal(path, name);
+    }
+
+    /// <summary>
+    ///     Proves that the suggestions for an unknown topic are global ids that can be sent as the topic as written.
+    /// </summary>
+    [Fact]
+    public void AgentDispatcher_Answer_UnknownTopic_SuggestsIdsThatResolve()
+    {
+        // Arrange
+        var tool = BigTool();
+
+        // Act
+        var answer = tool.Invoke("{\"topic\":\"cleans\"}");
+
+        // Assert
+        Assert.Equal("No help card matches 'cleans'. Did you mean: build/clean? Call with no arguments for the index.", answer);
+    }
+
+    /// <summary>
     ///     Proves that one example is answered with its description line and its content in a fence, and that a longer
     ///     fence protects content that has backticks.
     /// </summary>

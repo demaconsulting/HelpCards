@@ -45,8 +45,10 @@ see the same result.
   above a card that only mentions the word; a query of two words ranks the card with both above the card with one,
   both strong because each matched its metadata; and `pdf of the mappings` ranks the card with the `pdf` alias first
   and strong above the weak card that has `mappings` only in its body.
-- **Suggestions**: a misspelled alias and a misspelled path segment get the closest visible name, and a hidden card is
-  never suggested.
+- **Suggestions**: a misspelled alias gets the closest visible name, a misspelled path segment the global id of the
+  closest visible card, and a hidden card is never suggested.
+- **Names anywhere**: a name that two cards share is found on both, and a leaf name typed at the top level suggests the
+  global id of its card.
 - **Concurrency**: one hundred workers use one catalog, make views, and read bodies; every result is the same and every
   predicate call is counted.
 - **Rendering**: a view renders and indexes only the cards it shows; a link to a hidden card is its title, the example

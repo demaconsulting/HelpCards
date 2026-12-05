@@ -14,7 +14,7 @@ time. The class is partial: `AgentDispatcher.cs` holds the choice of the answer 
 `AgentDispatcher.Lookup.cs` holds the lookups of topics, examples, and search results. Every answer is an `AgentReply`
 (`AgentReply.cs`), an internal value with the full text and its `HelpAgentErrorKind`: `None` for the index, a card, an
 example, and search results (a search without results included), `NotFound` for a topic, example, source, or tag that
-names nothing, and `Ambiguous` for a local id or an example name that matches several.
+names nothing, and `Ambiguous` for a local id, a name or an alias, or an example name that matches several.
 
 #### Key Methods
 
@@ -32,9 +32,12 @@ names nothing, and `Ambiguous` for a local id or an example name that matches se
   several sources and no restriction, one block for each source with its title and summary. A `source` or `tag` argument
   restricts the index to a view; an unknown name is answered with the valid names, and a tag in a catalog that has no
   tag at all with `No cards have the tag '{tag}'; this help has no tags.`
-- **Topic** resolves the exact path or global id with `Find`, else an unqualified local id when exactly one card has it.
-  A card is rendered in Markdown with plain links and the content of its examples. An ambiguous local id lists the
-  global ids; an unknown topic gets up to five suggestions and a pointer to the index.
+- **Topic** resolves the exact path or global id with `Find`, else an unqualified local id when exactly one card has it,
+  else the one card anywhere in the tree whose name or alias the topic is (`HelpCatalog.FindByName`), because the
+  schema promises that names and aliases work. A card is rendered in Markdown with plain links and the content of its
+  examples. A local id, a name, or an alias that several cards have is `Ambiguous` and lists their global ids, so an
+  agent is never told that a name it saw does not exist; an unknown topic gets up to five suggested global ids
+  (`HelpCatalog.SuggestIds`), each of which the agent can send back as the topic, and a pointer to the index.
 - **Example** searches with `FindExamples`, limited to the card of the topic and the cards below it when a topic is
   given. One match is the description line with the kind, language, and file, and the content in a fence one backtick
   longer than the longest run in the content. A topic that owns an example of the name gives that one. Several matches

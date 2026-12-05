@@ -104,6 +104,12 @@ not a tested one: the tests prove that a catalog of two hundred cards finds each
   distance and accepts a distance up to the larger of two and a third of the length of the word. A candidate whose
   length differs by more than that is skipped without computing, and the computation stops early once a whole row is
   over the limit, so a long hostile word costs little. The order is distance, then ordinal.
+- **`SuggestCards(cards, segment, path, levelParentId, maxCount)`** ranks whole cards for a path that failed, for the
+  path resolver. Each given card (the visible cards of the view, except the parent of the level that failed) is
+  compared by its name and aliases with the failing segment and by its global and local ids with the path typed up to
+  that segment, each key with the acceptance rule of `Suggest` for the compared text; the card's distance is its
+  smallest accepted key distance. The order is distance, then the cards of the level that failed, then global depth,
+  then global id in ordinal order, so an exact name or alias of a card anywhere wins and ties are deterministic.
 
 #### Error Handling
 
@@ -116,4 +122,4 @@ word gives an empty list.
 
 #### Callers
 
-`HelpCatalog.Search` and `HelpCatalog.Suggest`, and `PathResolver` for the suggestion of a failed path.
+`HelpCatalog.Search` and `HelpCatalog.Suggest`, and `PathResolver` for the suggestions of a failed path.

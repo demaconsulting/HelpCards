@@ -80,11 +80,10 @@ sections:
               - id: HelpCards-Integration-CliDispatcher-NotFound
                 title: >-
                   The dispatcher shall report a card that does not exist by name, with a hint of one sentence per line:
-                  the closest name, the names at the level that failed when there are at most ten of them, the
-                  command that lists them, and the command that searches instead, both built from the command template,
-                  with the words that were typed
-                  when there were several words or one word with no close name, wrapped at the width in text, with
-                  every name in the JSON candidates.
+                  the command that prints the closest card of the whole catalog, the names at the level that failed when
+                  there are at most ten of them, the command that lists them, and the command that searches instead,
+                  both built from the command template, with the words that were typed when there were several words or
+                  one word with no close name, wrapped at the width in text, with every name in the JSON candidates.
                 justification: |
                   A misspelled word must lead to the right card, and a reader who does not know the name must be led to
                   search. A long list of names buries the sentences that help.
@@ -94,6 +93,18 @@ sections:
                   - CliDispatcher_Run_UnknownTopicWithManyNames_OmitsTheList
                   - CliDispatcher_Run_UnknownTopic_SuggestsSearch
                   - CliDispatcher_Run_UnknownPathOfSeveralWords_SuggestsSearchWithTheWords
+                  - CliDispatcher_Run_AliasOfDeeperCard_SuggestsItsCommand
+
+              - id: HelpCards-Integration-CliDispatcher-AmbiguousName
+                title: >-
+                  The dispatcher shall report a path of one word that names no card at the top level, while two or more
+                  cards anywhere have it as their name or an alias, as ambiguous, with the global ids of those cards in
+                  the hint and in the JSON candidates.
+                justification: |
+                  A reader who typed the name of a real card must be offered the cards to choose from, never be told
+                  that the name does not exist.
+                tests:
+                  - CliDispatcher_Run_BareNameOfTwoCards_IsAmbiguousWithCandidates
 
               - id: HelpCards-Integration-CliDispatcher-Search
                 title: >-

@@ -52,6 +52,56 @@ public partial class CliDispatcherTests
     }
 
     /// <summary>
+    ///     Proves that an alias of a card below another card, typed as the whole path, suggests the command that prints
+    ///     that card.
+    /// </summary>
+    [Fact]
+    public void CliDispatcher_Run_AliasOfDeeperCard_SuggestsItsCommand()
+    {
+        // Arrange
+        var harness = new CliHarness(CatalogBuilding.FromFiles(
+            ("reports.md", SourceReading.Card(title: "Reports", summary: "The reports.")),
+            ("reports/matrix.md", SourceReading.Card(title: "Matrix", summary: "The matrix.", extraFrontMatter: "aliases:\n  - trace-matrix\n")),
+            ("lint.md", SourceReading.Card(title: "Lint", summary: "The lint."))));
+
+        // Act
+        var code = harness.Run("trace-matrix");
+
+        // Assert
+        Assert.Equal(2, code);
+        Assert.StartsWith(
+            "Error: Unknown help card 'trace-matrix'.\nDid you mean 'tool help reports matrix'?\n",
+            harness.Error.ToString(),
+            StringComparison.Ordinal);
+    }
+
+    /// <summary>
+    ///     Proves that a bare name that several cards share is reported as ambiguous with the global ids of the cards,
+    ///     in text and in JSON, and never as a card that is not found.
+    /// </summary>
+    [Fact]
+    public void CliDispatcher_Run_BareNameOfTwoCards_IsAmbiguousWithCandidates()
+    {
+        // Arrange
+        var catalog = CatalogBuilding.FromIds("x", "x/marks", "y", "y/marks");
+        var text = new CliHarness(catalog);
+        var json = new CliHarness(catalog);
+
+        // Act
+        var textCode = text.Run("marks");
+        var jsonCode = json.Run("marks", "--json");
+
+        // Assert
+        Assert.Equal((2, 2), (textCode, jsonCode));
+        Assert.Equal(
+            "Error: The name 'marks' matches several help cards.\nUse one of: x/marks, y/marks.\n",
+            text.Error.ToString());
+        Assert.Equal(
+            "{\"helpSchemaVersion\":1,\"ok\":false,\"kind\":\"error\",\"code\":\"ambiguous\",\"message\":\"The name 'marks' matches several help cards.\",\"hint\":\"Use one of: x/marks, y/marks.\",\"candidates\":[\"x/marks\",\"y/marks\"]}\n",
+            json.Output.ToString());
+    }
+
+    /// <summary>
     ///     Proves that everything is written with LF only, whatever the line ending of the writer is.
     /// </summary>
     [Fact]

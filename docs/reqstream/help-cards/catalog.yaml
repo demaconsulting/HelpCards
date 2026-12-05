@@ -49,8 +49,8 @@ sections:
           - id: HelpCards-Catalog-Lookup
             title: >-
               The subsystem shall find a visible card by a path of names and aliases, report where and why a path
-              fails together with the valid names, and find examples by name in a card, in a subtree, or in the
-              whole catalog.
+              fails together with the valid names, find the visible cards that have a name or an alias anywhere in
+              the tree, and find examples by name in a card, in a subtree, or in the whole catalog.
             justification: |
               Command lines and tools address cards by path and examples by name; a failed lookup must tell the
               caller what would have worked.
@@ -63,11 +63,14 @@ sections:
               - HelpCards-Catalog-PathResolver-Failures
               - HelpCards-Catalog-PathResolver-HiddenCards
               - HelpCards-Catalog-PathResolver-Aliases
+              - HelpCards-Catalog-PathResolver-FindByName
+              - HelpCards-Catalog-HelpCatalog-Names
               - HelpCards-Catalog-ExampleResolver-Subtree
               - HelpCards-Catalog-ExampleResolver-Search
               - HelpCards-Catalog-ExampleResolver-Candidates
             tests:
               - Catalog_Lookup_PathsAliasesAndExamples_FindCardsAndReportFailures
+              - Catalog_Lookup_NameAnywhere_FindsEveryVisibleCardWithIt
 
           - id: HelpCards-Catalog-Views
             title: >-
@@ -182,7 +185,8 @@ sections:
           - id: HelpCards-Catalog-Suggestions
             title: >-
               The subsystem shall suggest the visible names, aliases, and ids that are close to a word that was not
-              found, closest first, and offer the closest name at the level where a path failed.
+              found, closest first, and offer the global id of the closest visible card of the whole view for a path
+              that failed.
             justification: |
               A misspelled name should lead to the right card instead of to a dead end.
             children:

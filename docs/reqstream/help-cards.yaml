@@ -513,7 +513,8 @@ sections:
       - id: HelpCards-Search-Suggestions
         title: >-
           A catalog shall suggest the visible names, aliases, and ids that are close to a word that was not found,
-          and a failed path shall name the closest name at the level where it failed.
+          and a failed path shall name the global id of the closest visible card of the whole catalog, also when a
+          name or an alias was typed at the wrong level.
         tags: [system]
         justification: |
           A misspelled name should lead to the right card instead of to a dead end.

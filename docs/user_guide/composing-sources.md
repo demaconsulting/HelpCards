@@ -122,7 +122,7 @@ The catalog and every object it returns are immutable and safe to use from sever
 | `Roots`, `Cards` | The root cards, and all cards depth first |
 | `Sources`, `TagNames` | Information about the sources, and the union of all tags |
 | `Find(path)` | The card for a path such as `build compile` or `build/compile`, or `null`; aliases work |
-| `Resolve(path)` | The same walk with the details of a failure: the unknown segment, valid names, a suggestion |
+| `Resolve(path)` | The same walk with the details of a failure: the unknown segment, valid names, the closest card |
 | `GetChildren(card)`, `GetSeeAlso(card)` | The visible children and related cards in order |
 | `FindExamples(name, scopeCardId)`, `FindExample(card, name)` | Examples by name, optionally in a subtree |
 | `Search(query, options)`, `Suggest(word, max)` | Ranked search and spelling suggestions |
@@ -131,7 +131,10 @@ The catalog and every object it returns are immutable and safe to use from sever
 | `RenderCardList`, `FormatBody` | A list of cards, and the body of one card with its links written |
 
 A lookup is strict: the local id of a mounted source does not resolve, and the global id does. The path is split on
-slashes and white space, and the first segment matches a root name or alias.
+slashes and white space, and the first segment matches a root name or alias. When a path fails,
+`HelpPathResolution.Suggestion` is the global id of the closest visible card anywhere in the catalog, compared by name
+and alias with the segment that failed and by id with the path typed so far, so `Resolve("trace-matrix")` suggests
+`reports/matrix` when that card has the alias; the suggestion is always a path that resolves.
 
 ### Views
 

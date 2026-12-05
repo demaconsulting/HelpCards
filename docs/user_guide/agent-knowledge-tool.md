@@ -113,13 +113,16 @@ of leading and trailing white space. A number for `maxResults` must be written a
 | An unknown property | `Unknown argument 'x'. Valid arguments: ...` with the seven names of the schema |
 | A property of the wrong type | `The argument 'topic' must be a string.`, or the range of `maxResults` or `offset` |
 | An offset at or past the end | `The offset 9000 is past the end of the answer, which has 8000 characters. ...` |
-| A topic that is not found | Up to five suggestions, or the candidate ids when an unqualified name is ambiguous |
+| A topic that is not found | Up to five suggested ids, each of which can be sent as the topic |
+| A topic that several cards have | `The topic 'marks' matches several cards: ...` with their ids |
 | An example that is not found | Up to five suggestions of example names, then card names |
 | A search without results | `No cards match 'x'. Call with no arguments for the index.` |
 | A tag in a catalog without any tag | `No cards have the tag 'x'; this help has no tags.` |
 
 A topic is found by the global id or the path, names and aliases included. An unqualified local id of a mounted source
-also works when exactly one card has it. A card answer is plain Markdown with the `Plain` link style, so a link reads
+also works when exactly one card has it, and so does a bare name or alias that exactly one card anywhere in the tree
+has (`marks` for `shapes/marks`). A local id, name, or alias that several cards have is ambiguous, and the answer
+lists their ids. A card answer is plain Markdown with the `Plain` link style, so a link reads
 as the id of a card that the agent can ask for next. The `source` argument is the declared name of a source (the `name`
 of its `_source.md`), not the mount that the application chose for it; the ids in the answers carry the mount.
 
@@ -168,7 +171,7 @@ answer:
 | `None` | An answer: index, card, example, or search results (also none found) | Return the text |
 | `InvalidArguments` | Not JSON, not an object, an unknown property, a wrong type or range | Refuse with the text |
 | `NotFound` | A topic, example, source, or tag names nothing; the text suggests | Refuse with the text |
-| `Ambiguous` | A local id or an example name matches several; the text lists them | Refuse with the text |
+| `Ambiguous` | A local id, name, alias, or example name matches several; the text lists them | Refuse with the text |
 | `InternalError` | The catalog could not answer; the text names the exception type | Report a tool failure |
 
 The model can correct the three middle kinds from the text, so a host refuses the call and passes the text on. A later

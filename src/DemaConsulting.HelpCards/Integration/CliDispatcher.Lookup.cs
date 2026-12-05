@@ -82,6 +82,12 @@ internal sealed partial class CliDispatcher
     /// <summary>
     ///     Finds the card that the words of a request name.
     /// </summary>
+    /// <remarks>
+    ///     A path is strict: it walks names and aliases from the top. When a path of one word fails at the top and two
+    ///     or more cards elsewhere have that word as their name or an alias, the word is reported as ambiguous with the
+    ///     global ids of those cards, because the reader named real cards and only has to choose one; a word that one
+    ///     card elsewhere has stays not found, with that card as the suggestion.
+    /// </remarks>
     /// <param name="view">The catalog view.</param>
     /// <param name="words">The words of the path.</param>
     /// <param name="render">The render options of the request, for the width of the hint.</param>
@@ -90,8 +96,35 @@ internal sealed partial class CliDispatcher
     private HelpCard? FindCard(HelpCatalog view, IReadOnlyList<string> words, HelpRenderOptions render, out CliFailure? failure)
     {
         var resolution = view.Resolve(string.Join(' ', words));
-        failure = resolution.Card is null ? CreateNotFound(resolution, words, render) : null;
-        return resolution.Card;
+        if (resolution.Card is not null)
+        {
+            failure = null;
+            return resolution.Card;
+        }
+
+        var bare = words.Count == 1 && resolution.ParentId is null && resolution.UnknownSegment is not null
+            && words[0].IndexOf('/') < 0;
+        var named = bare ? view.FindByName(words[0]) : [];
+        failure = named.Count >= 2
+            ? CreateAmbiguousName(words[0], named.Select(card => card.Id).ToList(), render)
+            : CreateNotFound(resolution, words, render);
+        return null;
+    }
+
+    /// <summary>
+    ///     Writes the failure for a bare name that several cards share, with their global ids.
+    /// </summary>
+    /// <param name="name">The name the user typed.</param>
+    /// <param name="ids">The global ids of the cards that have the name or alias, shallowest first.</param>
+    /// <param name="render">The render options of the request, for the width of the hint.</param>
+    /// <returns>The failure.</returns>
+    private static CliFailure CreateAmbiguousName(string name, IReadOnlyList<string> ids, HelpRenderOptions render)
+    {
+        return new CliFailure(
+            JsonDocumentWriter.AmbiguousCode,
+            $"The name '{name}' matches several help cards.",
+            Wrap($"Use one of: {string.Join(", ", ids)}.", render, "  "),
+            ids);
     }
 
     /// <summary>
@@ -120,7 +153,8 @@ internal sealed partial class CliDispatcher
         var hint = new List<string>();
         if (resolution.Suggestion is not null)
         {
-            hint.Add(HelpStrings.DidYouMean(resolution.Suggestion));
+            // The suggestion is a card anywhere in the catalog, so it is named by the command that prints it
+            hint.Add(HelpStrings.DidYouMean(CommandFor(resolution.Suggestion)));
         }
 
         var asQuestion = (words.Count >= 2 || (words.Count == 1 && resolution.Suggestion is null))

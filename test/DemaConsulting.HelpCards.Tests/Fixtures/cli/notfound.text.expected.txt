@@ -1,5 +1,5 @@
 Error: Unknown help card 'usages' under 'guide'.
-Did you mean 'usage'?
+Did you mean 'tool help guide usage'?
 Subtopics of 'guide': setup, usage.
 List them with 'tool help guide'.
 Search with 'tool help --search "guide usages"'.

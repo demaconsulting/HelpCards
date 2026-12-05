@@ -140,19 +140,26 @@ Markdown the helper leaves out the `Also known as:` and `Tags:` lines of a card;
 are searched, and the JSON card document keeps both. Examples are listed by name, with the file name in parentheses
 for an example that has one, such as `- settings (guide/settings.yaml): A settings file.`; the kind is in JSON.
 
-A path that does not exist gives a hint with one sentence per line: the closest name, the names at that level (only when
-there are at most ten; the JSON `candidates` always hold all of them), the command that lists them, and how to search
+A path that does not exist gives a hint with one sentence per line: the command that prints the closest card anywhere
+in the help (also when you typed the name or an alias of a card at the wrong level, so `tool help matrix` suggests
+`tool help reports matrix`), the names at that level (only when there are at most ten; the JSON `candidates` always
+hold all of them), the command that lists them, and how to search
 instead. When the path was several words, or one word with no close name, the search command carries those words, so
 `tool help how to suppress` suggests `tool help --search "how to suppress"`; otherwise it shows `<words>`. Both commands
 follow `CommandTemplate`, so with `{tool} man {path}` the hint says `tool man --search ...`. For example:
 
 ```text
 Error: Unknown help card 'usages' under 'guide'.
-Did you mean 'usage'?
+Did you mean 'tool help guide usage'?
 Subtopics of 'guide': setup, usage.
 List them with 'tool help guide'.
 Search with 'tool help --search "guide usages"'.
 ```
+
+A single word that is not a topic but is the name or an alias of two or more cards elsewhere is ambiguous: the command
+exits with 2, says `The name 'marks' matches several help cards.`, and lists their ids (`Use one of: svg/marks,
+vega-lite/marks.`), which are also the JSON `candidates` of the `ambiguous` error. A word that one card elsewhere has
+stays not found, with that card as the suggestion, because paths are strict.
 
 `--examples` prints each example of the card in a fenced block, then a hint for printing one alone, and then lists the
 descendant cards with examples without printing their content. `--example run` prints exactly the content of that
@@ -268,7 +275,7 @@ shows the card). A `card` document also has a `links` list of the visible link t
   "kind": "error",
   "code": "not-found",
   "message": "Unknown help card 'setups' under 'guide'.",
-  "hint": "Did you mean 'setup'?\nSubtopics of 'guide': setup, usage.\nList them with 'tool help guide'.\nSearch with 'tool help --search \"guide setups\"'.",
+  "hint": "Did you mean 'tool help guide setup'?\nSubtopics of 'guide': setup, usage.\nList them with 'tool help guide'.\nSearch with 'tool help --search \"guide setups\"'.",
   "candidates": ["guide/setup", "guide/usage"]
 }
 ```

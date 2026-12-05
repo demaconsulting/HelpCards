@@ -361,8 +361,8 @@ by a view is not found. A third test searches the `search` fixture, short excerp
 inflected word and for a word of the body only, and asserts the card found first and its weak flag. A fourth test
 asks two questions in natural language, with connective words and a word that the named card lacks, and asserts that
 the named card is first and strong. Asks for
-suggestions for a misspelled name, alias, and id, and for the closest segment
-of a failed path.
+suggestions for a misspelled name, alias, and id, and for the global id of the closest card of a failed path, also for a
+leaf name typed at the top level.
 
 ### Command Line: Help Verb and Options
 

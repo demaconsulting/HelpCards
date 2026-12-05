@@ -12,6 +12,33 @@ namespace DemaConsulting.HelpCards.Tests.Integration;
 public class IntegrationTests
 {
     /// <summary>
+    ///     Proves that the help command and the knowledge tool report a bare name that two cards share as ambiguous with
+    ///     the global ids of the cards, and lead a name typed at the wrong level to the card that has it.
+    /// </summary>
+    [Fact]
+    public void Integration_NamesAnywhere_SharedNameIsAmbiguousAndWrongLevelIsSuggested()
+    {
+        // Arrange
+        var catalog = CatalogBuilding.FromIds("x", "x/marks", "y", "y/marks", "y/deep");
+        var cli = new CliHarness(catalog);
+        var wrongLevel = new CliHarness(catalog);
+        var tool = HelpAgentTool.Create(catalog);
+
+        // Act
+        var cliCode = cli.Run("marks");
+        wrongLevel.Run("deep");
+        var agent = tool.InvokeResult("{\"topic\":\"marks\"}");
+        var agentDeep = tool.Invoke("{\"topic\":\"deep\"}");
+
+        // Assert
+        Assert.Equal(2, cliCode);
+        Assert.StartsWith("Error: The name 'marks' matches several help cards.\nUse one of: x/marks, y/marks.", cli.Error.ToString(), StringComparison.Ordinal);
+        Assert.Contains("Did you mean 'tool help y deep'?", wrongLevel.Error.ToString(), StringComparison.Ordinal);
+        Assert.Equal(HelpAgentErrorKind.Ambiguous, agent.ErrorKind);
+        Assert.StartsWith("# y/deep\n", agentDeep, StringComparison.Ordinal);
+    }
+
+    /// <summary>
     ///     Proves that commands that are not help commands never create the catalog, touch a resource, or write, while
     ///     the help verb does create it, once.
     /// </summary>
@@ -385,7 +412,7 @@ public class IntegrationTests
         Assert.Contains("simple", source.Error.ToString(), StringComparison.Ordinal);
         Assert.StartsWith("Error: Unknown tag 'nope'.", tag.Error.ToString(), StringComparison.Ordinal);
         Assert.Contains("tutorial", tag.Error.ToString(), StringComparison.Ordinal);
-        Assert.Contains("Did you mean 'guide'?", card.Error.ToString(), StringComparison.Ordinal);
+        Assert.Contains("Did you mean 'tool help guide'?", card.Error.ToString(), StringComparison.Ordinal);
         Assert.StartsWith("Error: The help card 'guide' has no example 'nope'.", example.Error.ToString(), StringComparison.Ordinal);
         Assert.Contains("Examples: run", example.Error.ToString(), StringComparison.Ordinal);
 

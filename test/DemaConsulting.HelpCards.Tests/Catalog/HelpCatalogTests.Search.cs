@@ -4,7 +4,7 @@ using DemaConsulting.HelpCards.Tests.TestSupport;
 namespace DemaConsulting.HelpCards.Tests.Catalog;
 
 /// <summary>
-///     Unit tests for the <c>Search</c> and <c>Suggest</c> members of <see cref="HelpCatalog"/>.
+///     Unit tests for the <c>Search</c>, <c>Suggest</c>, and name lookup members of <see cref="HelpCatalog"/>.
 /// </summary>
 public partial class HelpCatalogTests
 {
@@ -182,7 +182,7 @@ public partial class HelpCatalogTests
     }
 
     /// <summary>
-    ///     Proves that resolving an unknown path gives the closest name or alias at the level that failed.
+    ///     Proves that resolving an unknown path gives the global id of the card whose name or alias is closest.
     /// </summary>
     [Fact]
     public void HelpCatalog_Resolve_UnknownSegment_SuggestsClosestNameOrAlias()
@@ -197,9 +197,57 @@ public partial class HelpCatalogTests
         var found = catalog.Resolve("build");
 
         // Assert
-        Assert.Equal("compile", name.Suggestion);
-        Assert.Equal("ship", alias.Suggestion);
+        Assert.Equal("build/compile", name.Suggestion);
+        Assert.Equal("deploy", alias.Suggestion);
         Assert.Null(far.Suggestion);
         Assert.Null(found.Suggestion);
+    }
+
+    /// <summary>
+    ///     Proves that the cards that have a name or an alias are found anywhere in the tree, visible ones only, by depth
+    ///     and then by id.
+    /// </summary>
+    [Fact]
+    public void HelpCatalog_FindByName_NameOrAlias_ReturnsEveryVisibleCardThatHasIt()
+    {
+        // Arrange: two cards are named marks and the root z has it as an alias
+        var catalog = CatalogBuilding.FromFiles(
+            ("x.md", SourceReading.Card()),
+            ("x/marks.md", SourceReading.Card()),
+            ("y.md", SourceReading.Card()),
+            ("y/marks.md", SourceReading.Card()),
+            ("z.md", SourceReading.Card(extraFrontMatter: "aliases:\n  - marks\n")));
+        var view = catalog.Without(["y/marks"]);
+
+        // Act
+        var all = catalog.FindByName("MARKS").Select(card => card.Id);
+        var visible = view.FindByName("marks").Select(card => card.Id);
+        var none = catalog.FindByName("nothing");
+
+        // Assert
+        Assert.Equal(["z", "x/marks", "y/marks"], all);
+        Assert.Equal(["z", "x/marks"], visible);
+        Assert.Empty(none);
+    }
+
+    /// <summary>
+    ///     Proves that the ids suggested for a topic that names nothing are global ids of visible cards, which resolve as
+    ///     paths, closest first, up to the limit.
+    /// </summary>
+    [Fact]
+    public void HelpCatalog_SuggestIds_UnknownTopic_ReturnsIdsThatResolve()
+    {
+        // Arrange
+        var catalog = BigCatalog();
+
+        // Act
+        var ids = catalog.SuggestIds("cleans", 5);
+        var found = catalog.SuggestIds("build/clean", 5);
+
+        // Assert
+        Assert.Equal("build/clean", ids[0]);
+        Assert.All(ids, id => Assert.NotNull(catalog.Find(id)));
+        Assert.Empty(found);
+        Assert.Throws<ArgumentOutOfRangeException>(() => catalog.SuggestIds("x", 0));
     }
 }
