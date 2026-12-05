@@ -25,6 +25,8 @@ All tests in both files pass on every test target framework; every row of the ar
 - **Unknown property**: the first in ordinal order, before the types.
 - **Wrong types**: each text property, each wrong `maxResults` (including `5.0`), each wrong `offset` (negative, text,
   a fraction, too large), and the order in which types are checked.
+- **Query alone**: a query with a topic, with an example, and with both is rejected with the same message, and a topic
+  with an example is accepted.
 - **Same on every target**: malformed texts of every kind give the reason, line number, and byte position of
   `System.Text.Json`; escapes, white space, literals, numbers, and repeated names are read alike; numbers that are not
   integers in range are refused; and lone surrogates throw the exceptions of `System.Text.Json`.

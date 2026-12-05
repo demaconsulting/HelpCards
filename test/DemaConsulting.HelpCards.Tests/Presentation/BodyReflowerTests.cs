@@ -200,11 +200,11 @@ public class BodyReflowerTests
     }
 
     /// <summary>
-    ///     Proves that an inline code span, such as an expanded command, moves to the next line as a whole, also when it
-    ///     uses a longer backtick run or crosses a line break of the source.
+    ///     Proves that an inline code span that fits a line, such as an expanded command, moves to the next line as a
+    ///     whole, also when it uses a longer backtick run or crosses a line break of the source.
     /// </summary>
     [Fact]
-    public void BodyReflower_Reflow_CodeSpanWithSpaces_IsNeverSplit()
+    public void BodyReflower_Reflow_CodeSpanThatFitsALine_MovesWhole()
     {
         // Arrange
         const string command = "Run `tool help a --example run` now and ``a `b` c`` too.";
@@ -220,19 +220,59 @@ public class BodyReflowerTests
     }
 
     /// <summary>
-    ///     Proves that a code span that is longer than the width stands on a line of its own and is not split.
+    ///     Proves that a code span with spaces that is longer than a whole line is broken at its single spaces, with the
+    ///     backticks on the first and the last piece, while a run of two spaces inside it is not a break point.
     /// </summary>
     [Fact]
-    public void BodyReflower_Reflow_TokenLongerThanWidth_SitsOnItsOwnLine()
+    public void BodyReflower_Reflow_CodeSpanLongerThanALine_BreaksAtSpaces()
     {
         // Arrange
         const string body = "Use `tool help guide --example settings` here.";
+        const string doubleSpace = "See `a  b c d e f g h i j k l m n o p` now.";
+
+        // Act
+        var result = BodyReflower.Reflow(body, 20);
+        var spaced = BodyReflower.Reflow(doubleSpace, 20);
+
+        // Assert
+        Assert.Equal("Use `tool help guide\n--example settings`\nhere.", result);
+        Assert.Equal("See `a  b c d e f g\nh i j k l m n o p`\nnow.", spaced);
+    }
+
+    /// <summary>
+    ///     Proves that a code span without a space that is longer than the width stands on a line of its own and is not
+    ///     split, because breaking inside a token would change it.
+    /// </summary>
+    [Fact]
+    public void BodyReflower_Reflow_CodeSpanWithoutSpaces_StaysWhole()
+    {
+        // Arrange
+        const string body = "Use `tool-help-guide-example-settings` here.";
 
         // Act
         var result = BodyReflower.Reflow(body, 20);
 
         // Assert
-        Assert.Equal("Use\n`tool help guide --example settings`\nhere.", result);
+        Assert.Equal("Use\n`tool-help-guide-example-settings`\nhere.", result);
+    }
+
+    /// <summary>
+    ///     Proves that a code span broken at its spaces reads as the same span when the body is re-flowed again, so a
+    ///     second re-flow at the same width gives the same body.
+    /// </summary>
+    [Fact]
+    public void BodyReflower_Reflow_BrokenCodeSpan_IsStableWhenReflowedAgain()
+    {
+        // Arrange
+        const string body = "- Item with `a very long command with many words that never fits` in it.";
+        var first = BodyReflower.Reflow(body, 24);
+
+        // Act
+        var second = BodyReflower.Reflow(first, 24);
+
+        // Assert
+        Assert.Equal(first, second);
+        Assert.Equal("- Item with `a very long\n  command with many\n  words that never fits`\n  in it.", first);
     }
 
     /// <summary>

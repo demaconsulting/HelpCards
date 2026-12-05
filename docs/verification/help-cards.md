@@ -352,14 +352,20 @@ are reported, in path order, with the rule `resources-mismatch`.
 
 **Tests**: `HelpCards_Search_BigFixture_MatchesRankingGolden`, `HelpCards_Search_LimitsAndViews_RestrictResults`,
 `HelpCards_Search_InflectedAndBodyWords_FindCardsAndFlagWeakMatches`,
+`HelpCards_Search_NaturalLanguageQuestion_FindsTheNamedCardFirstAndStrong`,
+`HelpCards_Search_GenericWordQuery_KeepsTheCardThatMatchesEveryWord`,
 `HelpCards_Suggestions_UnknownNames_SuggestClosest`
 
 Ranks ten queries over the twelve-card `big` fixture under the Turkish culture and compares the scores and matched
 fields with the golden report. A second test limits a search by count, tag, and source and asserts that a card hidden
 by a view is not found. A third test searches the `search` fixture, short excerpts of real tool cards, for an
-inflected word and for a word of the body only, and asserts the card found first and its weak flag. Asks for
-suggestions for a misspelled name, alias, and id, and for the closest segment
-of a failed path.
+inflected word and for a word of the body only, and asserts the card found first and its weak flag. A fourth test
+asks two questions in natural language, with connective words and a word that the named card lacks, and asserts that
+the named card is first and strong. A fifth test searches a catalog in which nine cards have one generic word of a
+two-word query in their title and one card has both words in its body, and asserts that the catalog and the knowledge
+tool keep that card, first and weak, within the default limit. Asks for
+suggestions for a misspelled name, alias, and id, and for the global id of the closest card of a failed path, also for a
+leaf name typed at the top level.
 
 ### Command Line: Help Verb and Options
 
@@ -377,12 +383,13 @@ with exit code 0, and a search of two unquoted words that finds its card.
 
 ### Command Line: Width
 
-**Tests**: `HelpCards_Cli_EveryFixtureCard_FitsWidth`
+**Tests**: `HelpCards_Cli_EveryFixtureCard_FitsWidth`, `HelpCards_Cli_LongCommandSpanInBody_FitsWidth`
 
-Runs the help command with `--width 80` and `--width 40` over every sample catalog (the embedded fixture sources and
-the default-embedding library): the index, the full index, every card, the examples of every card, an unknown topic,
-and a search. Every line of the output and of the error output must fit the width, except a heading, code, a table, or
-one word, code span, or command longer than the width.
+A card whose body holds a command of more than eighty characters in a code span is printed at `--width 80` with every
+line within the width. Runs the help command with `--width 80` and `--width 40` over every sample catalog (the embedded
+fixture sources and the default-embedding library): the index, the full index, every card, the examples of every card,
+an unknown topic, and a search. Every line of the output and of the error output must fit the width, except a heading,
+code, a table, or one word, code span, or command longer than the width.
 
 ### Command Line: Exit Codes and Extensions
 

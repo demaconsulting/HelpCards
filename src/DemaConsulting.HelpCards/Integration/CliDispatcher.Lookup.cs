@@ -82,6 +82,12 @@ internal sealed partial class CliDispatcher
     /// <summary>
     ///     Finds the card that the words of a request name.
     /// </summary>
+    /// <remarks>
+    ///     A path is strict: it walks names and aliases from the top. When a path of one word fails at the top and two
+    ///     or more cards elsewhere have that word as their name or an alias, the word is reported as ambiguous with the
+    ///     global ids of those cards, because the reader named real cards and only has to choose one; a word that one
+    ///     card elsewhere has stays not found, with that card as the suggestion.
+    /// </remarks>
     /// <param name="view">The catalog view.</param>
     /// <param name="words">The words of the path.</param>
     /// <param name="render">The render options of the request, for the width of the hint.</param>
@@ -90,8 +96,35 @@ internal sealed partial class CliDispatcher
     private HelpCard? FindCard(HelpCatalog view, IReadOnlyList<string> words, HelpRenderOptions render, out CliFailure? failure)
     {
         var resolution = view.Resolve(string.Join(' ', words));
-        failure = resolution.Card is null ? CreateNotFound(resolution, words, render) : null;
-        return resolution.Card;
+        if (resolution.Card is not null)
+        {
+            failure = null;
+            return resolution.Card;
+        }
+
+        var bare = words.Count == 1 && resolution.ParentId is null && resolution.UnknownSegment is not null
+            && words[0].IndexOf('/') < 0;
+        var named = bare ? view.FindByName(words[0]) : [];
+        failure = named.Count >= 2
+            ? CreateAmbiguousName(words[0], named.Select(card => card.Id).ToList(), render)
+            : CreateNotFound(resolution, words, render);
+        return null;
+    }
+
+    /// <summary>
+    ///     Writes the failure for a bare name that several cards share, with their global ids.
+    /// </summary>
+    /// <param name="name">The name the user typed.</param>
+    /// <param name="ids">The global ids of the cards that have the name or alias, shallowest first.</param>
+    /// <param name="render">The render options of the request, for the width of the hint.</param>
+    /// <returns>The failure.</returns>
+    private static CliFailure CreateAmbiguousName(string name, IReadOnlyList<string> ids, HelpRenderOptions render)
+    {
+        return new CliFailure(
+            JsonDocumentWriter.AmbiguousCode,
+            $"The name '{name}' matches several help cards.",
+            Wrap($"Use one of: {string.Join(", ", ids)}.", render, HintIndent),
+            ids);
     }
 
     /// <summary>
@@ -99,9 +132,10 @@ internal sealed partial class CliDispatcher
     ///     list them or search instead.
     /// </summary>
     /// <remarks>
-    ///     The hint has one sentence per line, so that the suggestion stands out. The valid names are listed only when
-    ///     there are at most ten of them; the JSON candidates always hold all of them. In the text format the lines are
-    ///     wrapped at the width of the request. When the request looks like a question rather than a misspelled name
+    ///     The hint has one sentence per line, so that the suggestion stands out. The valid names are always listed, the
+    ///     first ten of them followed by the count of the others, and the next line names what it lists and the command
+    ///     that lists them all; the JSON candidates always hold every name. In the text format a sentence that is wider
+    ///     than the width of the request continues on lines indented by two spaces. When the request looks like a question rather than a misspelled name
     ///     (several words, or one word with no close name), the search command carries those words, quoted, so that it
     ///     can be run as written; otherwise it shows a placeholder.
     /// </remarks>
@@ -120,7 +154,8 @@ internal sealed partial class CliDispatcher
         var hint = new List<string>();
         if (resolution.Suggestion is not null)
         {
-            hint.Add(HelpStrings.DidYouMean(resolution.Suggestion));
+            // The suggestion is a card anywhere in the catalog, so it is named by the command that prints it
+            hint.Add(HelpStrings.DidYouMean(CommandFor(resolution.Suggestion)));
         }
 
         var asQuestion = (words.Count >= 2 || (words.Count == 1 && resolution.Suggestion is null))
@@ -130,13 +165,9 @@ internal sealed partial class CliDispatcher
             asQuestion ? string.Join(' ', words) : HelpStrings.SearchWordsPlaceholder);
         if (resolution.ValidNames.Count > 0)
         {
-            if (resolution.ValidNames.Count <= MaxHintNames)
-            {
-                hint.Add(HelpStrings.ValidNames(parent, resolution.ValidNames));
-            }
-
+            hint.Add(HelpStrings.ValidNames(parent, resolution.ValidNames, MaxHintNames));
             var where = parent is null ? HelpCommand : CommandFor(parent);
-            hint.Add(HelpStrings.ListHint(where));
+            hint.Add(HelpStrings.ListHint(parent, where));
         }
         else if (parent is not null)
         {
@@ -148,7 +179,7 @@ internal sealed partial class CliDispatcher
         return new CliFailure(
             JsonDocumentWriter.NotFoundCode,
             message,
-            string.Join("\n", hint.Select(line => Wrap(line, render, "  "))),
+            string.Join("\n", hint.Select(line => Wrap(line, render, HintIndent))),
             candidates);
     }
 
@@ -198,8 +229,9 @@ internal sealed partial class CliDispatcher
     /// <remarks>
     ///     The card's own examples are named alone and the examples of the cards below it by their qualified name
     ///     <c>card#name</c>, so that two cards below with an example of the same name are not listed as the same name
-    ///     twice, and every name in the hint can be typed after <c>--example</c>. The list is left out when it has more
-    ///     than ten names, like the names of a card that is not found; the JSON candidates always hold all of them.
+    ///     twice, and every name in the hint can be typed after <c>--example</c>. Like the names of a card that is not
+    ///     found, the first ten names are listed and the others counted, and the next line tells how to list them all;
+    ///     the JSON candidates always hold all of them.
     /// </remarks>
     /// <param name="view">The catalog view.</param>
     /// <param name="card">The card the search started at.</param>
@@ -223,18 +255,14 @@ internal sealed partial class CliDispatcher
                 .Select(item => item.CardId == card.Id ? item.Example.Name : $"{item.CardId}#{item.Example.Name}")
                 .Distinct(StringComparer.Ordinal)
                 .ToList();
-            if (names.Count <= MaxHintNames)
-            {
-                hint.Add($"Examples: {string.Join(", ", names)}.");
-            }
-
-            hint.Add($"Run '{CommandFor(card.Id)} --examples' to see them.");
+            hint.Add(HelpStrings.ExampleNames(names, MaxHintNames));
+            hint.Add(HelpStrings.ExamplesListHint(card.Id, $"{CommandFor(card.Id)} --examples"));
         }
 
         return new CliFailure(
             JsonDocumentWriter.NotFoundCode,
             $"The help card '{card.Id}' has no example '{name}'.",
-            string.Join("\n", hint.Select(line => Wrap(line, render, "  "))),
+            string.Join("\n", hint.Select(line => Wrap(line, render, HintIndent))),
             choices);
     }
 

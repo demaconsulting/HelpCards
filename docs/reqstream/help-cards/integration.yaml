@@ -38,6 +38,7 @@ sections:
               - HelpCards-Integration-CliArgumentParser-Words
               - HelpCards-Integration-CliArgumentParser-Format
               - HelpCards-Integration-CliArgumentParser-Values
+              - HelpCards-Integration-CliArgumentParser-Messages
               - HelpCards-Integration-CliArgumentParser-Repeats
               - HelpCards-Integration-CliArgumentParser-Modes
               - HelpCards-Integration-CliArgumentParser-Conflicts
@@ -52,10 +53,11 @@ sections:
 
           - id: HelpCards-Integration-CliModes
             title: >-
-              The subsystem shall answer a help command with the index, a card, the examples of a card, one example
-              as exactly its content, search results, or the cards that have a tag, in text, Markdown, or JSON, with
-              the links written as commands, restricted by source, and with a closest name and the valid names for a
-              card, example, source, or tag that does not exist. In text and Markdown the index lists the topics as
+              The subsystem shall answer a help command with the index, a card, the examples of a card, one example as
+              exactly its content, search results, or the cards that have a tag, in text, Markdown, or JSON, with the
+              links written as commands, restricted by source, and with a closest name and the valid names for a card,
+              example, source, or tag that does not exist, the closest card of the whole catalog for a card, and the
+              candidates of a bare name that several cards share. In text and Markdown the index lists the topics as
               paths to type and ends with the options of the command, and a card leaves out its tags and aliases.
             justification: |
               People and scripts navigate help by these six questions. A person reads the content of a card, so the
@@ -67,6 +69,7 @@ sections:
               - HelpCards-Integration-CliDispatcher-Card
               - HelpCards-Integration-CliDispatcher-Examples
               - HelpCards-Integration-CliDispatcher-NotFound
+              - HelpCards-Integration-CliDispatcher-AmbiguousName
               - HelpCards-Integration-CliDispatcher-Search
               - HelpCards-Integration-CliDispatcher-Tags
               - HelpCards-Integration-CliDispatcher-Sources
@@ -74,6 +77,7 @@ sections:
               - Integration_Cli_OptionTable_SelectsModesAndFormats
               - Integration_Cli_RestrictionsAndMisses_AreAnsweredWithValidNames
               - Integration_Cli_TextChrome_IndexOptionsAndCardWithoutMetadata
+              - Integration_NamesAnywhere_SharedNameIsAmbiguousAndWrongLevelIsSuggested
 
           - id: HelpCards-Integration-CliFailures
             title: >-
@@ -177,8 +181,8 @@ sections:
             title: >-
               The subsystem shall answer a call of the tool with the index, a card in Markdown with the content of
               its examples, one example in a fence, or ranked search results, restricted by source and tag, with the
-              choices when a name is ambiguous, suggestions when it matches nothing, and a note when the query is
-              ignored.
+              choices when a name is ambiguous, the card of a name or alias that one card has anywhere, suggestions
+              of global ids when it matches nothing.
             justification: |
               An agent gets the knowledge it asks for in as few calls as possible and can recover from every miss.
             children:
@@ -189,12 +193,13 @@ sections:
               - HelpCards-Integration-AgentDispatcher-Conflicts
             tests:
               - Integration_Agent_Calls_AnswerIndexCardExampleAndSearch
+              - Integration_NamesAnywhere_SharedNameIsAmbiguousAndWrongLevelIsSuggested
 
           - id: HelpCards-Integration-AgentArguments
             title: >-
               The subsystem shall read the arguments of a call as a JSON object with the specified properties and
-              answer every wrong argument, whether not JSON, not an object, unknown, or of the wrong type, with a
-              plain-text message that says what to send instead.
+              answer every wrong argument, whether not JSON, not an object, unknown, of the wrong type, or a query
+              together with a topic or an example, with a plain-text message that says what to send instead.
             justification: |
               An agent corrects its call from the message, so the message must be exact and the tool must not throw.
             children:
@@ -205,6 +210,7 @@ sections:
               - HelpCards-Integration-AgentArgumentReader-Unknown
               - HelpCards-Integration-AgentArgumentReader-Types
               - HelpCards-Integration-AgentArgumentReader-SameOnEveryTarget
+              - HelpCards-Integration-AgentArgumentReader-QueryAlone
               - HelpCards-Integration-AgentDispatcher-Errors
             tests:
               - Integration_Agent_Arguments_AreAnsweredAsTextAndNeverThrow

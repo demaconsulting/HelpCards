@@ -78,7 +78,8 @@ sections:
               The subsystem shall write links in bodies and lists in the plain, command, and Markdown styles or
               through a callback, only for visible targets, with a configurable command template, and write a link
               to an example as the full command, or as a link that names the card, in the command and Markdown
-              styles, also for an example of the card that holds the link.
+              styles, also for an example of the card that holds the link, and start a link that starts a
+              sentence with a capital letter in every built-in style.
             justification: |
               The same card is read in a terminal, in a document, and inside a tool with its own links.
             children:
@@ -89,11 +90,14 @@ sections:
               - HelpCards-Presentation-LinkFormatter-Callback
               - HelpCards-Presentation-LinkFormatter-Labels
               - HelpCards-Presentation-LinkFormatter-Body
+              - HelpCards-Presentation-LinkFormatter-SentenceCase
               - HelpCards-Presentation-LinkFormatter-Arguments
               - HelpCards-Presentation-TextRenderer-LinkStyles
             tests:
               - Presentation_LinkStyles_GuideCard_WriteLinksAndLists
               - Presentation_Links_LocalExample_IsTheFullCommandInCommandStyle
+              - Presentation_LinkStyles_PlainLinkStartingASentence_IsCapitalized
+              - Presentation_LinkStyles_CommandLinkStartingASentence_IsCapitalizedAndWraps
 
           - id: HelpCards-Presentation-Examples
             title: >-
@@ -142,7 +146,7 @@ sections:
             title: >-
               The subsystem shall keep every line of a text card, index, card list, examples document, and search
               result list within the width, except a heading, a line of code or of a table, and a line that holds one
-              word, code span, or command longer than the width.
+              word, code span without a space, or generated command longer than the width.
             justification: |
               Help is read in terminals of a known width; a line that runs past it breaks the layout of every line
               after it, and only text that cannot be broken without changing its meaning may be wider.
@@ -156,7 +160,8 @@ sections:
           - id: HelpCards-Presentation-BodyReflow
             title: >-
               The subsystem shall, in the text format, re-flow the paragraphs and list items of a card body after
-              its links are written, at the width of the lines it generates, without splitting a code span and
+              its links are written, at the width of the lines it generates, without splitting a code span that fits
+              a line and breaking a longer one only at its spaces, and
               without changing code, tables, headings, blank lines, and list markers, and shall leave the body of
               Markdown and JSON documents exactly as the links are written.
             justification: |
@@ -176,6 +181,7 @@ sections:
             tests:
               - Presentation_BodyReflow_CommandStyleCard_WrapsBodyWithinWidth
               - Presentation_BodyReflow_MarkdownAndJson_LeaveBodyUnchanged
+              - Presentation_BodyReflow_CodeSpanLongerThanALine_BreaksAtSpacesWithinWidth
 
           - id: HelpCards-Presentation-Options
             title: >-

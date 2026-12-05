@@ -83,8 +83,25 @@ path together with `--tag`, `--source`, or `--all`. `--search` may be combined w
 With `--width auto`, the console width is clamped to 40 to 120 columns, and 78 is used when the output is redirected.
 
 With `--search`, the words that are not options are part of the query in the order they were typed, so
-`tool help --search suppress a rule` searches for `suppress a rule` without quotes. `--help` and `-h` are accepted
-anywhere: `tool help --help` prints the index and `tool help guide -h` prints the card.
+`tool help --search suppress a rule` searches for `suppress a rule` without quotes. In text and Markdown the results
+are listed as paths under a heading that shows the command once, like the topics of the index, and the weak matches
+(cards found only through their headings or body text) among the best results follow under `Possibly related:`, so the
+best match can be in that group:
+
+```text
+Help cards matching 'stale paragraph' (tool help <topic>):
+wrapping         The line-length and wrap settings, and the line-length and
+                 paragraph-wrap rules.
+
+Possibly related:
+evidence         Record a review as a PDF, index the records, and say where
+                 the index is.
+plan-and-report  What the review plan and the review report show, and how to
+                 write them.
+```
+
+The JSON `results` keep the full `command` of each card. `--help` and `-h` are accepted anywhere: `tool help --help`
+prints the index and `tool help guide -h` prints the card.
 
 `--lang` takes a culture name of 2 or 3 letters followed by subtags of 2 to 8 letters or digits, such as `de` or
 `de-DE`; any other value is a usage error. A well-formed name for which no card has a translation is not an error: the
@@ -136,34 +153,49 @@ Links in cards appear as commands that the user can paste. A card printed with `
 cards (`## Subtopics`), examples, and related cards (`## See also`, without the cards already listed as subtopics). A
 link to an example is always the full command, also when the example belongs to the card that holds the link, so it
 works wherever it is copied (the Markdown style likewise names the card in the target, `[run](guide#run)`). In text and
-Markdown the helper leaves out the `Also known as:` and `Tags:` lines of a card; the aliases still find the card and
+Markdown the helper leaves out the `Also known as:` and `Tags:` lines of a card (a tool that renders a card itself does
+the same with `IncludeTags = false` and `IncludeAliases = false`); the aliases still find the card and
 are searched, and the JSON card document keeps both. Examples are listed by name, with the file name in parentheses
 for an example that has one, such as `- settings (guide/settings.yaml): A settings file.`; the kind is in JSON.
 
-A path that does not exist gives a hint with one sentence per line: the closest name, the names at that level (only when
-there are at most ten; the JSON `candidates` always hold all of them), the command that lists them, and how to search
-instead. When the path was several words, or one word with no close name, the search command carries those words, so
-`tool help how to suppress` suggests `tool help --search "how to suppress"`; otherwise it shows `<words>`. Both commands
-follow `CommandTemplate`, so with `{tool} man {path}` the hint says `tool man --search ...`. For example:
+A path that does not exist gives a hint with one sentence per line: the command that prints the closest card anywhere in
+the help (also when you typed the name or an alias of a card at the wrong level, so `tool help matrix` suggests
+`tool help reports matrix`), the names at that level (the first ten, then `and N more`; the JSON `candidates` always
+hold all of them), a line that names what it lists (the topics, or the subtopics of a card) with the command that lists
+them, and how to search instead. When the path was several words, or one word with no close name, the search command
+carries those words, so `tool help how to suppress` suggests `tool help --search "how to suppress"`; otherwise it shows
+`<words>`. Both commands follow `CommandTemplate`, so with `{tool} man {path}` the hint says `tool man --search ...`.
+For example:
 
 ```text
 Error: Unknown help card 'usages' under 'guide'.
-Did you mean 'usage'?
+Did you mean 'tool help guide usage'?
 Subtopics of 'guide': setup, usage.
-List them with 'tool help guide'.
+List the subtopics of 'guide' with 'tool help guide'.
 Search with 'tool help --search "guide usages"'.
 ```
+
+A single word that is not a topic but is the name or an alias of two or more cards elsewhere is ambiguous: the command
+exits with 2, says `The name 'marks' matches several help cards.`, and lists their ids (`Use one of: svg/marks,
+vega-lite/marks.`), which are also the JSON `candidates` of the `ambiguous` error. A word that one card elsewhere has
+stays not found, with that card as the suggestion, because paths are strict.
 
 `--examples` prints each example of the card in a fenced block, then a hint for printing one alone, and then lists the
 descendant cards with examples without printing their content. `--example run` prints exactly the content of that
 example and nothing else, so the output can be piped. An example name that does not exist exits with 2 and lists the
-examples that do: those of the card by name and those of the cards below as `card#name`. An example name that matches
+examples that do: those of the card by name and those of the cards below as `card#name`, the first ten followed by
+`and N more`, and then `List the examples of 'card' with 'tool help card --examples'.` An example name that matches
 several examples is ambiguous and exits with 2; use `card#name`.
 
 At a narrow `--width`, a list whose labels leave too little room for the summaries (the index with `--all`, search
-results, tag listings) puts each summary on the line below its label instead of squeezing it into a narrow column.
-Every line of text output, including the lines of an error, fits the width; only a heading, code, a table, and one
-word, code span, or command that is longer than the width can be wider, because breaking them would change them.
+results, tag listings) puts each summary on the line below its label instead of squeezing it into a narrow column. Each
+sentence of an error and of its hint starts at column 0, and a sentence wider than the width continues on lines indented
+by two spaces, such as the `Valid options:` line of an unknown option. A tool that writes the hint itself (from
+`HelpCliError.Hint`, which has one unwrapped sentence per line) with a label such as `Hint: ` should indent the later
+lines by the width of that label. Every line of text output, including the lines of an error, fits the width; only a
+heading, code, a table, and one word, code span without a space, or command that is longer than the width can be
+wider (a code span with spaces that is longer than a line is broken at its spaces), because breaking
+them would change them.
 
 ## Customizing the Helper
 
@@ -248,9 +280,12 @@ The entries of the lists have these keys:
 - `results` of a search: `id`, `title`, `summary`, `source`, `score`, `matchedOn`, `weak`, `command`. `matchedOn`
   names the fields that matched, from `alias`, `id`, `example`, `title`, `tag`, `summary`, `heading`, and `body`;
   the set is open, and a later release may add names, so ignore a name you do not know. `score` only orders the results
-  of one search and may change between releases; compare results by their order, not by their scores. `weak` is `true`
-  when not every word of the query matched the card, or when no word matched its title, aliases, tags, summary, id, or
-  example names, so it was found only by its headings or body text.
+  of one search and may change between releases; compare results by their order, not by their scores.
+  `weak` is `true` when none of the significant words of the query (the words left after the common English words
+  are dropped) matched the card's id, aliases, title, summary, tags, or example names, so the card was found only
+  through its headings or body text. The results are ordered by score; `weak` does not change the order. A weak result
+  may be related but is not about the query; a result missing some words of the query is not weak if its metadata
+  matched one of them, it only scores less.
 - `cards` of a tag listing: `id`, `title`, `summary`, `tags`, `source`, `command`.
 - `links` of a card: `cardId`, and `text`, `exampleName`, and `exampleCardId` when they apply.
 
@@ -265,7 +300,7 @@ shows the card). A `card` document also has a `links` list of the visible link t
   "kind": "error",
   "code": "not-found",
   "message": "Unknown help card 'setups' under 'guide'.",
-  "hint": "Did you mean 'setup'?\nSubtopics of 'guide': setup, usage.\nList them with 'tool help guide'.\nSearch with 'tool help --search \"guide setups\"'.",
+  "hint": "Did you mean 'tool help guide setup'?\nSubtopics of 'guide': setup, usage.\nList the subtopics of 'guide' with 'tool help guide'.\nSearch with 'tool help --search \"guide setups\"'.",
   "candidates": ["guide/setup", "guide/usage"]
 }
 ```
@@ -369,6 +404,7 @@ string index = catalog.RenderIndex(options, maxDepth: 1);
 | `LinkFormatter` | A callback that writes every link of a visible target itself; overrides `LinkStyle` |
 | `Width` | The wrapping width, 78 by default, 0 for none, otherwise 20 to 500 |
 | `IncludeTags` | Show the tags line, `true` by default |
+| `IncludeAliases` | Show the `Also known as:` line, `true` by default |
 | `IncludeExampleContent` | List examples with their content, `false` by default |
 | `JsonEnvelope` | Replaces the top-level object of JSON documents |
 

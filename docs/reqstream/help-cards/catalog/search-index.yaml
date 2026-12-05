@@ -35,28 +35,37 @@ sections:
 
               - id: HelpCards-Catalog-SearchIndex-Bonuses
                 title: >-
-                  The index shall add 50 to the score of a card for which every word matched and 100 when the whole
+                  The index shall add to the score of a card 50 times the number of significant query words that
+                  matched divided by the number of significant query words, rounded down, and 100 when the whole
                   query, with runs of spaces and slashes read as one slash, equals the global id, the local id, the
                   name, or an alias of the card, and shall report the matched fields in the fixed order alias, id,
                   example, title, tag, summary, heading, body, naming the heading and the body only for a word that
                   matched no other field.
                 justification: |
                   Cards that answer the whole question, or are named by it, must rank above cards that share one word.
+                  A card named by most words of a question must keep most of the bonus, so that a card that only
+                  happens to contain every word in its body does not outrank it.
                 tests:
                   - SearchIndex_Search_BigFixtureQueries_MatchRankingGolden
                   - SearchIndex_Search_ExactMatchPerField_ScoresTheWeightOfTheField
                   - SearchIndex_Search_TitleMatch_IsNotWeak
+                  - SearchIndex_Search_PartialCoverage_ScoresAFractionOfTheBonus
 
               - id: HelpCards-Catalog-SearchIndex-Ranking
                 title: >-
                   The index shall leave out cards with a score of zero and order the others by score descending, then
-                  by depth of the local id ascending, then by global id in ordinal order.
+                  by depth of the local id ascending, then by global id in ordinal order, whether or not they are weak.
                 justification: |
-                  A complete order makes the results the same on every machine and in every run.
+                  A complete order makes the results the same on every machine and in every run. Whether a result is
+                  weak is a label for the reader; it must not rank a card that matches one generic word of a query
+                  above the card that matches all of it, or a limited search loses the best card.
                 tests:
                   - SearchIndex_Search_EqualScores_OrderByDepthThenId
                   - SearchIndex_Search_BigFixtureQueries_MatchRankingGolden
                   - SearchIndex_Search_TitleMatch_RanksAboveBodyMatch
+                  - SearchIndex_Search_WeakResult_RanksByScoreAmongStrongResults
+                  - SearchIndex_Search_FullCoverageBodyMatch_RanksAbovePartialMetadataMatches
+                  - SearchIndex_Search_EarlierWins_StillRankFirst
 
               - id: HelpCards-Catalog-SearchIndex-Stemming
                 title: >-
@@ -80,24 +89,30 @@ sections:
               - id: HelpCards-Catalog-SearchIndex-StopWords
                 title: >-
                   When the culture of the catalog is English or neutral, the index shall ignore common English words
-                  such as how, do, the, and to in a query that has other words.
+                  (articles, pronouns, auxiliary verbs, question words, and connectives such as how, do, the, to,
+                  between, and about) in a query that has other words, and shall keep the words not, use, make, get,
+                  need, all, any, and the number words.
                 justification: |
-                  A question asked in a sentence must rank the cards by its topic words, and a card must not be weak
-                  only because it lacks the word the.
+                  A question asked in a sentence must rank the cards by its topic words, and a card must not score
+                  less only because it lacks the word the or between. Words such as not carry meaning in help text,
+                  as in "not found".
                 tests:
                   - SearchIndex_Search_StopWords_AreIgnored
+                  - SearchIndex_Search_ConnectiveWords_AreStopWords
 
               - id: HelpCards-Catalog-SearchIndex-Weak
                 title: >-
-                  The index shall mark a result weak when not every word of the query matched the card, or when no
-                  word matched any of the alias, id, example, title, tag, or summary fields of the card, whichever
-                  field scored best.
+                  The index shall mark a result weak when no significant word of the query matched any of the alias,
+                  id, example, title, tag, or summary fields of the card, whichever field scored best, so that the
+                  card was found only through its headings or body, and shall not mark a result weak only because some
+                  words of the query did not match it.
                 justification: |
                   A reader or an agent must be able to tell a card that is about the query from one that merely
-                  mentions it.
+                  mentions it. A card that names part of a question is about it; it only scores less than a card that
+                  names all of it.
                 tests:
                   - SearchIndex_Search_BodyOnlyMatch_IsWeak
-                  - SearchIndex_Search_PartialMatch_IsWeak
+                  - SearchIndex_Search_PartialWordsWithMetadataMatch_IsNotWeak
                   - SearchIndex_Search_TitleMatch_IsNotWeak
                   - SearchIndex_Search_MetadataPrefixBelowExactHeading_IsNotWeak
 

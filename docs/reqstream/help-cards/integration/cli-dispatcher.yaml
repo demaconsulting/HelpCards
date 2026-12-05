@@ -51,20 +51,24 @@ sections:
 
               - id: HelpCards-Integration-CliDispatcher-Card
                 title: >-
-                  The dispatcher shall answer a path with the card, written with commands for its links, whether the
-                  path is written as words, with slashes, by alias, or in another case.
+                  The dispatcher shall answer a path with the card, written with commands for its links and a link
+                  that starts a sentence as a capitalized phrase followed by the command in parentheses, whether
+                  the path is written as words, with slashes, by alias, or in another case.
                 justification: |
-                  A reader follows a link by typing the command it shows.
+                  A reader follows a link by typing the command it shows, and a sentence must not start in lower
+                  case.
                 tests:
                   - CliDispatcher_Run_Card_WritesTheCardWithCommandLinks
                   - CliDispatcher_Run_CardPath_AcceptsWordsSlashesAliasesAndCase
+                  - CliDispatcher_Run_LinkStartingASentence_StartsWithACapital
 
               - id: HelpCards-Integration-CliDispatcher-Examples
                 title: >-
                   The dispatcher shall print the examples of a card in full and only list the cards below it that have
                   examples, print one example as exactly its content, also by the qualified name, report an example
                   that does not exist with the examples that do (those of the card by name and those of the cards
-                  below by qualified name, each once, when there are at most ten), report a name that matches several
+                  below by qualified name, each once, the first ten followed by the count of the others) and the
+                  command that lists the examples of the card, report a name that matches several
                   examples below a card that has none of that name with the qualified names to choose from, and print
                   the card's own example when it has one.
                 justification: |
@@ -74,38 +78,57 @@ sections:
                   - CliDispatcher_Run_Example_PrintsExactlyTheContent
                   - CliDispatcher_Run_ExampleNotFound_ListsTheExamplesOfTheCardAndBelow
                   - CliDispatcher_Run_UnknownExampleWithDescendants_ListsQualifiedNamesOnce
+                  - CliDispatcher_Run_UnknownExampleOfManyExamples_ListsTenAndCountsTheRest
                   - CliDispatcher_Run_ExampleNameInTwoRootsBelowAMount_IsAmbiguous
                   - CliDispatcher_Example_OwnCardExample_BeatsDescendantWithSameName
 
               - id: HelpCards-Integration-CliDispatcher-NotFound
                 title: >-
                   The dispatcher shall report a card that does not exist by name, with a hint of one sentence per line:
-                  the closest name, the names at the level that failed when there are at most ten of them, the
-                  command that lists them, and the command that searches instead, both built from the command template,
-                  with the words that were typed
-                  when there were several words or one word with no close name, wrapped at the width in text, with
-                  every name in the JSON candidates.
+                  the command that prints the closest card of the whole catalog on its own line, the names at the level
+                  that failed (the first ten followed by the count of the others), a line that names what it lists
+                  (the topics, or the subtopics of the parent) with the command that lists them, and the command that
+                  searches instead,
+                  both built from the command template, with the words that were typed when there were several words or
+                  one word with no close name, wrapped at the width in text, with every name in the JSON candidates.
                 justification: |
                   A misspelled word must lead to the right card, and a reader who does not know the name must be led to
                   search. A long list of names buries the sentences that help.
                 tests:
                   - CliDispatcher_Run_UnknownCard_SuggestsAndListsTheNamesAtThatLevel
                   - CliDispatcher_Run_UnknownCard_TopLevelFarNameAndLeafParent
-                  - CliDispatcher_Run_UnknownTopicWithManyNames_OmitsTheList
+                  - CliDispatcher_Run_UnknownCardUnderManyChildren_ListsTenAndCountsTheRest
+                  - CliDispatcher_Run_UnknownCard_ListHintNamesWhatItLists
                   - CliDispatcher_Run_UnknownTopic_SuggestsSearch
                   - CliDispatcher_Run_UnknownPathOfSeveralWords_SuggestsSearchWithTheWords
+                  - CliDispatcher_Run_AliasOfDeeperCard_SuggestsItsCommand
+
+              - id: HelpCards-Integration-CliDispatcher-AmbiguousName
+                title: >-
+                  The dispatcher shall report a path of one word that names no card at the top level, while two or more
+                  cards anywhere have it as their name or an alias, as ambiguous, with the global ids of those cards in
+                  the hint and in the JSON candidates.
+                justification: |
+                  A reader who typed the name of a real card must be offered the cards to choose from, never be told
+                  that the name does not exist.
+                tests:
+                  - CliDispatcher_Run_BareNameOfTwoCards_IsAmbiguousWithCandidates
 
               - id: HelpCards-Integration-CliDispatcher-Search
                 title: >-
-                  The dispatcher shall answer a search with the ranked cards as commands with summaries, restricted by
-                  tags and sources, with the weak flag of each card in JSON and a note in text when every card is a weak
-                  match, and with a sentence and exit code 0 when nothing matches.
+                  The dispatcher shall answer a search with the ranked cards, restricted by tags and sources, in text
+                  and Markdown as paths with summaries under a heading that names the query and shows the command
+                  once, with the weak matches among the best cards under Possibly related, and in JSON with the command
+                  and the weak flag of each card, and with a sentence and exit code 0 when nothing matches.
                 justification: |
-                  Search is how a reader finds a card without knowing its path.
+                  Search is how a reader finds a card without knowing its path. Writing the command on every line
+                  squeezed the summaries into a narrow column at a width of 80.
                 tests:
                   - CliDispatcher_Run_Search_ListsRankedCards
                   - CliDispatcher_Run_SearchWithTagsAndSources_RestrictsTheCards
                   - CliDispatcher_Run_SearchMultiWord_RanksAndMarksWeak
+                  - CliDispatcher_Run_SearchText_ListsPathsUnderHeading
+                  - CliDispatcher_Run_SearchBestCardIsWeak_KeepsItAndLabelsIt
 
               - id: HelpCards-Integration-CliDispatcher-Tags
                 title: >-
@@ -174,8 +197,9 @@ sections:
               - id: HelpCards-Integration-CliDispatcher-Width
                 title: >-
                   The dispatcher shall wrap generated lines, including the lines of an error, at the width of the
-                  command, else at the default width of the options, use the console width between 40 and 120 or 78
-                  for auto, and ignore the width for JSON.
+                  command, else at the default width of the options, continuing each sentence of an error on lines
+                  indented by two spaces, use the console width between 40 and 120 or 78 for auto, and ignore the width
+                  for JSON.
                 justification: |
                   Output must fit the terminal of the reader.
                 tests:
@@ -184,6 +208,7 @@ sections:
                   - CliDispatcher_Run_AutoWidth_ClampsTheConsoleWidth
                   - CliDispatcher_Run_AutoWidthWithoutProvider_Is78ForAnyWriter
                   - CliDispatcher_Run_LongError_IsWrappedAtTheWidth
+                  - CliDispatcher_Run_LongUsageHint_WrapsWithHangingIndent
 
               - id: HelpCards-Integration-CliDispatcher-Template
                 title: >-

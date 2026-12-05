@@ -13,14 +13,18 @@ public sealed partial class HelpCatalog
     ///     Searches the visible cards for a query and ranks them.
     /// </summary>
     /// <remarks>
-    ///     The query is split into words. For an English or neutral catalog, common words such as <c>how</c> and
-    ///     <c>the</c> are ignored and the forms of a word match each other (<c>suppressed</c> finds <c>suppress</c>). A
-    ///     card scores for each word that matches its aliases, ids, example names, title, tags, summary, headings, or
-    ///     body text, in falling weights, more for a whole word than for the start of a word, and more when every word
-    ///     and when the whole query match. Results are ordered by score, then by how near the card is to the top of its
-    ///     source, then by id; a result is marked <see cref="HelpSearchResult.IsWeak"/> when it lacks a word or matched
-    ///     only in its text. Scores only compare the results of one search and may change between releases. The index
-    ///     is built once, on the first search of the catalog or any of its views.
+    ///     The query is split into words. For an English or neutral catalog, common words such as <c>how</c>,
+    ///     <c>the</c>, and <c>between</c> are ignored and the forms of a word match each other (<c>suppressed</c> finds
+    ///     <c>suppress</c>). A card scores for each word that matches its aliases, ids, example names, title, tags,
+    ///     summary, headings, or body text, in falling weights, more for a whole word than for the start of a word, plus
+    ///     a coverage bonus in proportion to the share of the words that matched, and more when the whole query is its
+    ///     name. A result is marked <see cref="HelpSearchResult.IsWeak"/> when no word matched its metadata, so it was
+    ///     found only in its headings or text. Results are ordered by score, then by how near the card is to the top of
+    ///     its source, then by id; <see cref="HelpSearchResult.IsWeak"/> does not change the order, so a weak card that
+    ///     matches every word can come before cards that match only some words in their metadata, and
+    ///     <see cref="HelpSearchOptions.MaxResults"/> keeps the best results whether or not they are weak. Scores only
+    ///     compare the results of one search and may change between releases. The index is built once, on the first
+    ///     search of the catalog or any of its views.
     /// </remarks>
     /// <param name="query">The words to search for. Must not be null; a query without a word gives no result.</param>
     /// <param name="options">The options, or <see langword="null"/> for the defaults.</param>

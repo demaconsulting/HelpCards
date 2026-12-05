@@ -68,7 +68,7 @@ internal sealed partial class CliDispatcher
             blocks.Add(string.Join("\n", section.Lines.Select(line => "  " + line).Prepend(section.Heading)));
         }
 
-        blocks.Add(HelpStrings.TopicsHeading(CommandFor(TopicPlaceholder)) + "\n" + view.RenderIndex(CreateIndexOptions(render), depth));
+        blocks.Add(HelpStrings.TopicsHeading(CommandFor(TopicPlaceholder)) + "\n" + view.RenderIndex(CreatePathOptions(render), depth));
 
         // One line of every option, so a person sees how to search, list, and format without asking for usage
         var options = $"{HelpStrings.Label(HelpStrings.OptionsLabel, false)} "
@@ -78,16 +78,17 @@ internal sealed partial class CliDispatcher
     }
 
     /// <summary>
-    ///     Creates the render options of the topics of the index: those of the request, with each topic written as the
-    ///     path a person types after the help command instead of the whole command.
+    ///     Creates the render options of the topics of the index and of the search results: those of the request, with
+    ///     each card written as the path a person types after the help command instead of the whole command.
     /// </summary>
     /// <remarks>
-    ///     The heading of the topics shows the command once; repeating it on every line only pushed the summaries to the
-    ///     right. The path can be typed as it is, because a path may separate its segments with spaces.
+    ///     The heading of the list shows the command once; repeating it on every line only pushed the summaries to the
+    ///     right, to about 36 columns at a width of 80. The path can be typed as it is, because a path may separate its
+    ///     segments with spaces.
     /// </remarks>
     /// <param name="render">The render options of the request.</param>
     /// <returns>The options.</returns>
-    private static HelpRenderOptions CreateIndexOptions(HelpRenderOptions render)
+    private static HelpRenderOptions CreatePathOptions(HelpRenderOptions render)
     {
         return new HelpRenderOptions
         {
@@ -131,12 +132,18 @@ internal sealed partial class CliDispatcher
     /// <summary>
     ///     Answers a search.
     /// </summary>
+    /// <remarks>
+    ///     In text and Markdown the results are listed as paths under the heading
+    ///     <c>Help cards matching '{query}' ({command}):</c>, like the topics of the index, with the weak results under
+    ///     <c>Possibly related:</c>; JSON keeps the full command of every result. A search that finds nothing is one
+    ///     sentence without a heading.
+    /// </remarks>
     /// <param name="view">The catalog view, restricted to the sources of the request.</param>
     /// <param name="sources">The source names of the request, spelled as the catalog spells them.</param>
     /// <param name="request">The request.</param>
     /// <param name="render">The render options.</param>
     /// <returns>The results as text or JSON.</returns>
-    private static CliOutcome Search(HelpCatalog view, IReadOnlyList<string> sources, CliRequest request, HelpRenderOptions render)
+    private CliOutcome Search(HelpCatalog view, IReadOnlyList<string> sources, CliRequest request, HelpRenderOptions render)
     {
         var tags = ResolveTags(view, request.Tags, out var tagFailure);
         if (tagFailure is not null)
@@ -148,7 +155,14 @@ internal sealed partial class CliDispatcher
         var results = request.Tags.Count > 0 && tags.Count == 0
             ? []
             : view.Search(request.Name!, new HelpSearchOptions { Tags = tags, Sources = sources });
-        return CliOutcome.Success(view.RenderSearch(request.Name!, results, render));
+        if (request.Format == HelpFormat.Json || results.Count == 0)
+        {
+            return CliOutcome.Success(view.RenderSearch(request.Name!, results, render));
+        }
+
+        var list = view.RenderSearch(request.Name!, results, CreatePathOptions(render));
+        var heading = Wrap(HelpStrings.SearchHeading(request.Name!, CommandFor(TopicPlaceholder)), render, HintIndent);
+        return CliOutcome.Success(heading + "\n" + list);
     }
 
     /// <summary>

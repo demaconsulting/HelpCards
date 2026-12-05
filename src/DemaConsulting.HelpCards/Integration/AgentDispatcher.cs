@@ -8,13 +8,14 @@ namespace DemaConsulting.HelpCards.Integration;
 /// </summary>
 /// <remarks>
 ///     <para>
-///         The first rule that applies decides the answer: an <c>example</c>, else a <c>topic</c>, else a <c>query</c>,
-///         else the index. When two of these were given, the answer ends with one line that says which was ignored. Every
+///         The first rule that applies decides the answer: an <c>example</c> (looked for below the <c>topic</c> when one
+///         is given), else a <c>topic</c>, else a <c>query</c>, else the index. The argument reader rejects a
+///         <c>query</c> together with a <c>topic</c> or an <c>example</c>, so a query is never silently ignored. Every
 ///         answer is plain text that is also valid Markdown, and every miss says what to send instead, so an agent can
 ///         recover without a person. Every reply carries its kind: <see cref="HelpAgentErrorKind.None"/> for an answer
 ///         (a search that found nothing included), <see cref="HelpAgentErrorKind.NotFound"/> for a topic, example,
-///         source, or tag that names nothing, and <see cref="HelpAgentErrorKind.Ambiguous"/> for a local id or example
-///         name that matches several.
+///         source, or tag that names nothing, and <see cref="HelpAgentErrorKind.Ambiguous"/> for a local id, a name or an
+///         alias, or an example name that matches several.
 ///     </para>
 ///     <para>
 ///         The dispatcher reads the immutable catalog only and does no I/O. It holds no state besides the catalog and the
@@ -75,42 +76,12 @@ internal sealed partial class AgentDispatcher
     }
 
     /// <summary>
-    ///     Gets the line that tells the agent that its query was not used, when a topic or an example was given too.
-    /// </summary>
-    /// <remarks>
-    ///     The line is not part of <see cref="Answer"/> so that the tool can append it after it cuts a long answer.
-    /// </remarks>
-    /// <param name="arguments">The arguments. Must not be null.</param>
-    /// <returns>The line, or <see langword="null"/> when no query was ignored.</returns>
-    /// <exception cref="ArgumentNullException">Thrown when <paramref name="arguments"/> is null.</exception>
-    public static string? IgnoredNotice(AgentArguments arguments)
-    {
-        ArgumentNullException.ThrowIfNull(arguments);
-        if (arguments.Query is null)
-        {
-            return null;
-        }
-
-        string? given = null;
-        if (arguments.Example is not null)
-        {
-            given = "example";
-        }
-        else if (arguments.Topic is not null)
-        {
-            given = "topic";
-        }
-
-        return given is null ? null : $"Ignored 'query' because '{given}' was given.";
-    }
-
-    /// <summary>
     ///     Gets the arguments that shaped an answer, which the call that continues a long answer repeats.
     /// </summary>
     /// <remarks>
     ///     The rules follow the choice of the answer: an example keeps the topic (its scope) and the example; a topic keeps
     ///     the topic; a query keeps the query, the source, the tag, and the maximum of results; the index keeps the source
-    ///     and the tag. An ignored query is dropped, so the parts after the first repeat no notice.
+    ///     and the tag. Arguments that do not shape the answer, such as a source given with a topic, are dropped.
     /// </remarks>
     /// <param name="arguments">The arguments of the call. Must not be null.</param>
     /// <returns>The arguments to repeat, without an offset.</returns>

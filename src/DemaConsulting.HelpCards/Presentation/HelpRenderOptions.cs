@@ -137,8 +137,8 @@ public sealed class HelpRenderOptions
     /// <remarks>
     ///     Wrapping applies only to the text format: to the lines the library generates and, after its links are
     ///     written, to the paragraphs and list items of a card body, so that every line of a card shares one width.
-    ///     Code blocks, tables, and headings of a body are never re-flowed, and a word or code span that is longer
-    ///     than the width sits on its own line. Markdown and JSON are never wrapped.
+    ///     Code blocks, tables, and headings of a body are never re-flowed; a code span longer than a line is broken at
+    ///     its spaces, and a word or code span without a space that is longer than the width sits on its own line. Markdown and JSON are never wrapped.
     /// </remarks>
     /// <exception cref="ArgumentOutOfRangeException">Thrown on initialization with a value that is neither 0 nor 20 to 500.</exception>
     public int Width
@@ -169,11 +169,14 @@ public sealed class HelpRenderOptions
     ///     default.
     /// </summary>
     /// <remarks>
-    ///     The command-line helper turns the line off, because a person reads the card it asked for by name and the
-    ///     other names are noise there; the aliases still resolve and are still searched. JSON always carries them.
-    ///     The member is internal so that the public options do not grow for a choice of the helper.
+    ///     When <see langword="false"/>, the <c>Also known as:</c> line of a card is left out of text and Markdown; the
+    ///     aliases still resolve and are still searched, and JSON always carries them. The command-line helper turns
+    ///     the line off, because a person reads the card it asked for by name and the other names are noise there, so a
+    ///     host that renders a card itself reproduces the text of the helper with <see cref="IncludeTags"/> and
+    ///     <see cref="IncludeAliases"/> both <see langword="false"/> and the command link style. The options are
+    ///     immutable and safe for concurrent use.
     /// </remarks>
-    internal bool IncludeAliases { get; init; } = true;
+    public bool IncludeAliases { get; init; } = true;
 
     /// <summary>
     ///     Gets a value indicating whether a card shows the content of its examples in text and Markdown;

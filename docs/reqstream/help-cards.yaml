@@ -496,9 +496,10 @@ sections:
       - id: HelpCards-Search-Ranking
         title: >-
           A catalog shall search the names, metadata, and text of its visible cards for the words of a query in any
-          common English inflection and return the best cards first, ranked by where and how well the words match,
-          marking the cards that only mention the query as weak matches, limited by count, source, and tag, and never
-          return a card that a view hides.
+          common English inflection, ignoring common connective words, and return the best cards first, ranked by
+          where and how well the words match, marking the cards that only mention the query as weak matches without
+          lowering their rank, so that a weak card that matches the whole query is never left out for cards that
+          match one word of it, limited by count, source, and tag, and never return a card that a view hides.
         tags: [system]
         justification: |
           Readers and agents find help by the words they know, not by the path of a card.
@@ -508,11 +509,14 @@ sections:
           - HelpCards_Search_BigFixture_MatchesRankingGolden
           - HelpCards_Search_LimitsAndViews_RestrictResults
           - HelpCards_Search_InflectedAndBodyWords_FindCardsAndFlagWeakMatches
+          - HelpCards_Search_NaturalLanguageQuestion_FindsTheNamedCardFirstAndStrong
+          - HelpCards_Search_GenericWordQuery_KeepsTheCardThatMatchesEveryWord
 
       - id: HelpCards-Search-Suggestions
         title: >-
           A catalog shall suggest the visible names, aliases, and ids that are close to a word that was not found,
-          and a failed path shall name the closest name at the level where it failed.
+          and a failed path shall name the global id of the closest visible card of the whole catalog, also when a
+          name or an alias was typed at the wrong level.
         tags: [system]
         justification: |
           A misspelled name should lead to the right card instead of to a dead end.
@@ -553,8 +557,8 @@ sections:
       - id: HelpCards-Cli-Width
         title: >-
           The help command shall keep every line it writes in text, including the lines of an error, within the width
-          of the command, except a heading, a line of code or of a table, and a line that holds one word, code span, or
-          command longer than the width.
+          of the command, except a heading, a line of code or of a table, and a line that holds one word, code span
+          without a space, or generated command longer than the width.
         tags: [system]
         justification: |
           A reader at a narrow terminal must be able to read every card of a tool without lines that run past the
@@ -564,6 +568,7 @@ sections:
           - HelpCards-Integration-CliExtensions
         tests:
           - HelpCards_Cli_EveryFixtureCard_FitsWidth
+          - HelpCards_Cli_LongCommandSpanInBody_FitsWidth
 
       - id: HelpCards-Cli-ExitCodes
         title: >-

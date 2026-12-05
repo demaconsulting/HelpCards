@@ -94,8 +94,8 @@ public class CliArgumentParserTests
     /// </summary>
     [Theory]
     [InlineData(new[] { "--format", "xml" }, "The format 'xml' is not valid.")]
-    [InlineData(new[] { "--json", "--format", "text" }, "option '--json' cannot be combined with '--format text'.")]
-    [InlineData(new[] { "--format", "markdown", "--json" }, "option '--json' cannot be combined with '--format markdown'.")]
+    [InlineData(new[] { "--json", "--format", "text" }, "Option '--json' cannot be combined with '--format text'.")]
+    [InlineData(new[] { "--format", "markdown", "--json" }, "Option '--json' cannot be combined with '--format markdown'.")]
     [InlineData(new[] { "--width", "19" }, "The width '19' is not valid.")]
     [InlineData(new[] { "--width", "501" }, "The width '501' is not valid.")]
     [InlineData(new[] { "--width", "wide" }, "The width 'wide' is not valid.")]
@@ -104,16 +104,16 @@ public class CliArgumentParserTests
     [InlineData(new[] { "--bogus" }, "Unknown option '--bogus'.")]
     [InlineData(new[] { "-x" }, "Unknown option '-x'.")]
     [InlineData(new[] { "--lang", "de" }, "Unknown option '--lang'.")]
-    [InlineData(new[] { "--search" }, "option '--search' needs a value.")]
-    [InlineData(new[] { "--search", "--json" }, "option '--search' needs a value.")]
-    [InlineData(new[] { "--search", "--" }, "option '--search' needs a value.")]
-    [InlineData(new[] { "--search", "" }, "option '--search' needs a value.")]
-    [InlineData(new[] { "--search", "  " }, "option '--search' needs a value.")]
-    [InlineData(new[] { "a", "--example" }, "option '--example' needs a value.")]
-    [InlineData(new[] { "--tag" }, "option '--tag' needs a value.")]
-    [InlineData(new[] { "--source" }, "option '--source' needs a value.")]
-    [InlineData(new[] { "--width" }, "option '--width' needs a value.")]
-    [InlineData(new[] { "--format" }, "option '--format' needs a value.")]
+    [InlineData(new[] { "--search" }, "Option '--search' needs a value.")]
+    [InlineData(new[] { "--search", "--json" }, "Option '--search' needs a value.")]
+    [InlineData(new[] { "--search", "--" }, "Option '--search' needs a value.")]
+    [InlineData(new[] { "--search", "" }, "Option '--search' needs a value.")]
+    [InlineData(new[] { "--search", "  " }, "Option '--search' needs a value.")]
+    [InlineData(new[] { "a", "--example" }, "Option '--example' needs a value.")]
+    [InlineData(new[] { "--tag" }, "Option '--tag' needs a value.")]
+    [InlineData(new[] { "--source" }, "Option '--source' needs a value.")]
+    [InlineData(new[] { "--width" }, "Option '--width' needs a value.")]
+    [InlineData(new[] { "--format" }, "Option '--format' needs a value.")]
     public void CliArgumentParser_Parse_InvalidOptionsAndValues_ReportUsageErrors(string[] arguments, string message)
     {
         // Arrange / Act
@@ -161,7 +161,7 @@ public class CliArgumentParserTests
         var result = Parse(arguments);
 
         // Assert
-        Assert.Equal($"option '{option}' may be given only once.", result.Message);
+        Assert.Equal($"Option '{option}' may be given only once.", result.Message);
     }
 
     /// <summary>
@@ -227,15 +227,15 @@ public class CliArgumentParserTests
     ///     Proves that the conflicts between modes and options are usage errors.
     /// </summary>
     [Theory]
-    [InlineData(new[] { "a", "--examples", "--example", "x" }, "options '--examples' and '--example' cannot be combined.")]
-    [InlineData(new[] { "a", "--examples", "--search", "x" }, "options '--examples' and '--search' cannot be combined.")]
-    [InlineData(new[] { "a", "--example", "x", "--search", "x" }, "options '--example' and '--search' cannot be combined.")]
-    [InlineData(new[] { "a", "--examples", "--tag", "t" }, "options '--examples' and '--tag' cannot be combined.")]
-    [InlineData(new[] { "a", "--example", "x", "--tag", "t" }, "options '--example' and '--tag' cannot be combined.")]
-    [InlineData(new[] { "a", "--examples", "--all" }, "options '--examples' and '--all' cannot be combined.")]
-    [InlineData(new[] { "a", "--example", "x", "--all" }, "options '--example' and '--all' cannot be combined.")]
-    [InlineData(new[] { "--search", "x", "--all" }, "options '--search' and '--all' cannot be combined.")]
-    [InlineData(new[] { "--tag", "t", "--all" }, "options '--tag' and '--all' cannot be combined.")]
+    [InlineData(new[] { "a", "--examples", "--example", "x" }, "Options '--examples' and '--example' cannot be combined.")]
+    [InlineData(new[] { "a", "--examples", "--search", "x" }, "Options '--examples' and '--search' cannot be combined.")]
+    [InlineData(new[] { "a", "--example", "x", "--search", "x" }, "Options '--example' and '--search' cannot be combined.")]
+    [InlineData(new[] { "a", "--examples", "--tag", "t" }, "Options '--examples' and '--tag' cannot be combined.")]
+    [InlineData(new[] { "a", "--example", "x", "--tag", "t" }, "Options '--example' and '--tag' cannot be combined.")]
+    [InlineData(new[] { "a", "--examples", "--all" }, "Options '--examples' and '--all' cannot be combined.")]
+    [InlineData(new[] { "a", "--example", "x", "--all" }, "Options '--example' and '--all' cannot be combined.")]
+    [InlineData(new[] { "--search", "x", "--all" }, "Options '--search' and '--all' cannot be combined.")]
+    [InlineData(new[] { "--tag", "t", "--all" }, "Options '--tag' and '--all' cannot be combined.")]
     public void CliArgumentParser_Parse_ConflictingOptions_AreUsageErrors(string[] arguments, string message)
     {
         // Arrange / Act
@@ -251,11 +251,11 @@ public class CliArgumentParserTests
     ///     Proves that options that need a card path, and options that forbid one, are usage errors.
     /// </summary>
     [Theory]
-    [InlineData(new[] { "--examples" }, "option '--examples' needs a card path.")]
-    [InlineData(new[] { "--example", "x" }, "option '--example' needs a card path.")]
-    [InlineData(new[] { "a", "--tag", "t" }, "option '--tag' cannot be used with a card path.")]
-    [InlineData(new[] { "a", "--source", "s" }, "option '--source' cannot be used with a card path.")]
-    [InlineData(new[] { "a", "--all" }, "option '--all' cannot be used with a card path.")]
+    [InlineData(new[] { "--examples" }, "Option '--examples' needs a card path.")]
+    [InlineData(new[] { "--example", "x" }, "Option '--example' needs a card path.")]
+    [InlineData(new[] { "a", "--tag", "t" }, "Option '--tag' cannot be used with a card path.")]
+    [InlineData(new[] { "a", "--source", "s" }, "Option '--source' cannot be used with a card path.")]
+    [InlineData(new[] { "a", "--all" }, "Option '--all' cannot be used with a card path.")]
     public void CliArgumentParser_Parse_PathRules_AreUsageErrors(string[] arguments, string message)
     {
         // Arrange / Act
@@ -340,7 +340,7 @@ public class CliArgumentParserTests
         Assert.Equal("The language 'd3' is not a valid culture name.", digits.Message);
         Assert.Equal("The language 'de-' is not a valid culture name.", subtag.Message);
         Assert.Equal("The language 'de-D' is not a valid culture name.", shortSubtag.Message);
-        Assert.Equal("option '--lang' may be given only once.", twice.Message);
+        Assert.Equal("Option '--lang' may be given only once.", twice.Message);
     }
 
     /// <summary>

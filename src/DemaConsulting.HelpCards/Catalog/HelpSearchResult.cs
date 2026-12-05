@@ -66,10 +66,13 @@ public sealed record HelpSearchResult
     ///     Gets a value indicating whether the card is only a weak match for the query.
     /// </summary>
     /// <remarks>
-    ///     A search marks a result weak when not every word of the query matched the card, or when no word matched the
-    ///     title, summary, id, aliases, tags, or example names of the card, so that it was found only by its headings or
-    ///     body text. A weak result may be related to the query without being about it, so a reader or an agent should
-    ///     treat it as a lead, not as the answer.
+    ///     <see cref="IsWeak"/> is <see langword="true"/> when none of the significant words of the query (the words left
+    ///     after the common English words are dropped) matched the id, aliases, title, summary, tags, or example names of
+    ///     the card, so that the card was found only through its headings or body text. The flag does not change the
+    ///     order of the results, which is by score; a weak result can rank above one that is not weak. A weak result
+    ///     may be related to the query without being about it, so a reader or an agent should treat it as a lead, not
+    ///     as the answer. A result that lacks some words of the query is not weak when its metadata matched one of
+    ///     them; it only scores less.
     /// </remarks>
     public bool IsWeak { get; internal init; }
 

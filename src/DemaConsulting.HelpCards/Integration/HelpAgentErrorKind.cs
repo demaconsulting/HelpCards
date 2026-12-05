@@ -24,7 +24,7 @@ public enum HelpAgentErrorKind
 
     /// <summary>
     ///     The arguments cannot be used: not JSON, not an object, an unknown property, a value of the wrong type or out
-    ///     of range.
+    ///     of range, or a query together with a topic or an example.
     /// </summary>
     InvalidArguments = 1,
 
@@ -34,7 +34,7 @@ public enum HelpAgentErrorKind
     NotFound = 2,
 
     /// <summary>
-    ///     A local id or an example name matches several; the text lists the choices.
+    ///     A local id, a name or an alias, or an example name matches several; the text lists the choices.
     /// </summary>
     Ambiguous = 3,
 

@@ -38,13 +38,15 @@ sections:
               - id: HelpCards-Catalog-HelpCard-Body
                 title: >-
                   A card shall expose its body as Markdown with every link written in the plain style using global
-                  ids, compute it once, and write an example of a descendant with the card that owns it.
+                  ids, with a capital first letter where the link starts a sentence, compute it once, and write an
+                  example of a descendant with the card that owns it.
                 justification: |
                   Readers without link support still need to know where a link pointed.
                 tests:
                   - HelpCard_Body_SimpleFixtureGuide_WritesLinksInPlainStyle
                   - HelpCard_Body_ReadTwice_ReturnsTheSameString
                   - HelpCard_Body_ExampleOfDescendant_IsWrittenWithItsOwner
+                  - HelpCard_Body_PlainLinkAtSentenceStart_IsCapitalized
 
               - id: HelpCards-Catalog-HelpCard-BodyPieces
                 title: >-
@@ -59,11 +61,12 @@ sections:
               - id: HelpCards-Catalog-HelpCard-HiddenLinks
                 title: >-
                   A card of a view shall write a link to a hidden card as that card's title and a link to a hidden
-                  example as the words an example.
+                  example as the words an example, with a capital letter where it starts a sentence.
                 justification: |
                   A view must not point readers at cards it hides.
                 tests:
                   - HelpCard_Body_LinksToHiddenTargets_AreWrittenAsTitleAndAnExample
+                  - HelpCard_Body_HiddenExampleAtSentenceStart_IsCapitalized
 
               - id: HelpCards-Catalog-HelpCard-ModelTypes
                 title: >-

@@ -76,8 +76,12 @@ internal static partial class TextRenderer
     ///     Renders search results, one line each, with the label of the card and its summary.
     /// </summary>
     /// <remarks>
-    ///     When every result is a weak match, a blank line and a note that none of the cards is a strong match follow
-    ///     the list, so that a reader does not take the first card for the answer.
+    ///     The results that are not weak are the list; the weak results (see <see cref="HelpSearchResult.IsWeak"/>)
+    ///     follow after a blank line under the label <c>Possibly related:</c>, so that a reader sees which cards are
+    ///     about the query and which only mention it, and never takes a weak card for the answer. When every result is
+    ///     weak the document is only that group. Both groups share one label column, so the summaries line up. The
+    ///     results are grouped as given: the search has already chosen and ordered the best results by score, so the
+    ///     grouping keeps that order within each group and never changes which results are shown.
     /// </remarks>
     /// <param name="context">The settings of the call. Must not be null.</param>
     /// <param name="query">The query the results answer. Must not be null.</param>
@@ -91,16 +95,33 @@ internal static partial class TextRenderer
         ArgumentNullException.ThrowIfNull(results);
 
         var entries = results
-            .Select(result => (LinkFormatter.FormatLabel(context, result.Id, result.Title, result.SourceName), result.Summary))
+            .Select(result => (
+                Label: LinkFormatter.FormatLabel(context, result.Id, result.Title, result.SourceName),
+                result.Summary,
+                result.IsWeak))
             .ToList();
-        var list = RenderColumns(context, entries, HelpStrings.NoResults(query));
-        if (results.Count == 0 || !results.All(result => result.IsWeak))
+        if (entries.Count == 0)
         {
-            return list;
+            return RenderColumns(context, [], HelpStrings.NoResults(query));
         }
 
-        var builder = new StringBuilder(list).Append("\n\n");
-        TextWrapper.Append(builder, HelpStrings.WeakMatchesNote(query), context.WrapWidth, string.Empty, string.Empty);
+        // One label width for both groups, so the summaries of the strong and the weak results line up
+        var layout = Layout(context, entries.Select(entry => entry.Label));
+        var builder = new StringBuilder();
+        var strong = entries.Where(entry => !entry.IsWeak).Select(entry => (entry.Label, entry.Summary)).ToList();
+        var weak = entries.Where(entry => entry.IsWeak).Select(entry => (entry.Label, entry.Summary)).ToList();
+        AppendColumns(context, builder, strong, layout);
+        if (weak.Count > 0)
+        {
+            if (strong.Count > 0)
+            {
+                builder.Append('\n');
+            }
+
+            builder.Append(HelpStrings.Label(HelpStrings.PossiblyRelatedLabel, context.IsMarkdown)).Append('\n');
+            AppendColumns(context, builder, weak, layout);
+        }
+
         return Finish(builder);
     }
 
@@ -130,9 +151,39 @@ internal static partial class TextRenderer
             return Finish(builder);
         }
 
-        var width = entries.Max(entry => entry.Label.Length);
+        AppendColumns(context, builder, entries, Layout(context, entries.Select(entry => entry.Label)));
+        return Finish(builder);
+    }
+
+    /// <summary>
+    ///     Decides the layout of a two-column list from its labels: the width of the label column, and whether the list
+    ///     must be stacked because the width leaves too little room for the summaries.
+    /// </summary>
+    /// <param name="context">The settings of the call.</param>
+    /// <param name="labels">Every label of the list, of all its groups. Must not be empty.</param>
+    /// <returns>The width of the widest label and whether to stack.</returns>
+    private static (int Width, bool Stacked) Layout(RenderContext context, IEnumerable<string> labels)
+    {
+        var width = labels.Max(label => label.Length);
         var summaryColumn = context.WrapWidth - width - ColumnGap.Length;
-        if (context.WrapWidth > 0 && summaryColumn < Math.Min(MinimumSummaryColumn, context.WrapWidth / 2))
+        var stacked = context.WrapWidth > 0 && summaryColumn < Math.Min(MinimumSummaryColumn, context.WrapWidth / 2);
+        return (width, stacked);
+    }
+
+    /// <summary>
+    ///     Appends the entries of a two-column list in a layout decided by <see cref="Layout"/>.
+    /// </summary>
+    /// <param name="context">The settings of the call.</param>
+    /// <param name="builder">The builder to append to.</param>
+    /// <param name="entries">The labels and summaries.</param>
+    /// <param name="layout">The width of the label column and whether to stack.</param>
+    private static void AppendColumns(
+        RenderContext context,
+        StringBuilder builder,
+        IReadOnlyList<(string Label, string Summary)> entries,
+        (int Width, bool Stacked) layout)
+    {
+        if (layout.Stacked)
         {
             // Stack every entry: the label alone, then the summary below it at a deeper indent
             foreach (var (label, summary) in entries)
@@ -142,15 +193,13 @@ internal static partial class TextRenderer
                 TextWrapper.Append(builder, summary, context.WrapWidth, indent, indent);
             }
 
-            return Finish(builder);
+            return;
         }
 
         // Pad every label to the widest so the summaries line up and wrap at one hanging indent
         foreach (var (label, summary) in entries)
         {
-            AppendEntry(context, builder, label.PadRight(width) + ColumnGap, summary);
+            AppendEntry(context, builder, label.PadRight(layout.Width) + ColumnGap, summary);
         }
-
-        return Finish(builder);
     }
 }

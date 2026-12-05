@@ -22,6 +22,29 @@ sections:
                   - LinkFormatter_FormatLink_PlainStyle_WritesWords
                   - LinkFormatter_FormatLink_PlainStyleLocalExample_IsShort
 
+              - id: HelpCards-Presentation-LinkFormatter-SentenceCase
+                title: >-
+                  The formatter shall start a link in a body that starts a sentence (at the start of the body,
+                  after a blank line, after only a list, heading, or quote marker on its line, or after a period
+                  that does not end e.g. or i.e., an exclamation mark, or a question mark) with a capital letter:
+                  the plain style with its words capitalized, the command style as The card or The example with
+                  the name of the target followed by the command in parentheses, and the Markdown style with The
+                  example before a link to an example that has no display text; links inside a sentence, also at
+                  the start of a line that continues a sentence, and the text of the link callback are written as
+                  they are.
+                justification: |
+                  Generated link text that starts a sentence in lower case reads as an error. The plain style
+                  starts with the words the card or the example, and the command style that the help command of
+                  the command-line helper uses is a command, which cannot change case, so both need a capitalized
+                  form at the start of a sentence.
+                tests:
+                  - LinkFormatter_FormatBody_PlainLinkAtSentenceStart_IsCapitalized
+                  - LinkFormatter_FormatBody_PlainLinkMidSentence_StaysLowerCase
+                  - LinkFormatter_FormatBody_CommandLinkAtSentenceStart_StartsWithCapital
+                  - LinkFormatter_FormatBody_CommandLinkMidSentence_IsTheCommand
+                  - LinkFormatter_FormatBody_MarkdownExampleLinkAtSentenceStart_IsNamed
+                  - LinkFormatter_FormatBody_CallbackAtSentenceStart_IsWrittenAsItIs
+
               - id: HelpCards-Presentation-LinkFormatter-Command
                 title: >-
                   The formatter shall write a link in the command style as the command that prints the target,

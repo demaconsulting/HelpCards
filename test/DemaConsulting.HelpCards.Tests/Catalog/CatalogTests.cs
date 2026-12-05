@@ -244,8 +244,27 @@ public class CatalogTests
     }
 
     /// <summary>
-    ///     Proves that the card that matches more words of a query ranks above the card that matches fewer, which is
-    ///     a weak match.
+    ///     Proves that the weak flag does not change the rank of a result: a card that matches every word of a query
+    ///     only in its body ranks first and is kept within the limit, above the many cards that match only a generic
+    ///     word of the query in their titles.
+    /// </summary>
+    [Fact]
+    public void Catalog_Search_GenericWordQuery_RanksTheFullMatchFirstEvenWhenWeak()
+    {
+        // Arrange
+        var catalog = CatalogBuilding.GenericTitlesAndOneFullMatch();
+
+        // Act
+        var results = catalog.Search("render turbulence");
+
+        // Assert
+        Assert.Equal(("supported", true), (results[0].Id, results[0].IsWeak));
+        Assert.All(results.Skip(1), result => Assert.False(result.IsWeak));
+    }
+
+    /// <summary>
+    ///     Proves that the card that matches more words of a query ranks above the card that matches fewer, and that
+    ///     both are strong because each matched a word in its metadata.
     /// </summary>
     [Fact]
     public void Catalog_Search_SeveralWords_RankCardsThatMatchMoreWordsFirst()
@@ -258,7 +277,26 @@ public class CatalogTests
 
         // Assert
         Assert.Equal(["wrapping", "suppression"], results.Select(result => result.Id));
-        Assert.Equal([false, true], results.Select(result => result.IsWeak));
+        Assert.Equal([false, false], results.Select(result => result.IsWeak));
+    }
+
+    /// <summary>
+    ///     Proves that a question whose words are partly in the metadata of a card ranks that card first and strong,
+    ///     and lists a card that has another of the words only in its body after it as a weak match.
+    /// </summary>
+    [Fact]
+    public void Catalog_Search_PartialQuestion_RanksMetadataMatchAboveBodyMatches()
+    {
+        // Arrange
+        var catalog = CatalogBuilding.Create(CatalogBuilding.Fixture("search"));
+
+        // Act: pdf is an alias of the evidence card; mappings appears only in the body of the test-linking card
+        var results = catalog.Search("pdf of the mappings");
+
+        // Assert
+        Assert.Equal(
+            [("evidence", false), ("test-linking", true)],
+            results.Select(result => (result.Id, result.IsWeak)));
     }
 
     /// <summary>
@@ -334,7 +372,27 @@ public class CatalogTests
     }
 
     /// <summary>
-    ///     Proves that suggestions and path resolution offer the closest visible name for a word that was not found.
+    ///     Proves that a name that several cards share is found on every visible card that has it, wherever it is, and
+    ///     that a name typed at the wrong level resolves to a suggestion of the card that has it.
+    /// </summary>
+    [Fact]
+    public void Catalog_Lookup_NameAnywhere_FindsEveryVisibleCardWithIt()
+    {
+        // Arrange
+        var catalog = CatalogBuilding.FromIds("x", "x/marks", "y", "y/marks", "y/marks/deep");
+
+        // Act
+        var shared = catalog.FindByName("marks").Select(card => card.Id);
+        var leaf = catalog.Resolve("deep");
+
+        // Assert
+        Assert.Equal(["x/marks", "y/marks"], shared);
+        Assert.Equal("y/marks/deep", leaf.Suggestion);
+    }
+
+    /// <summary>
+    ///     Proves that suggestions offer the closest visible name for a word that was not found, and path resolution the
+    ///     global id of the closest visible card.
     /// </summary>
     [Fact]
     public void Catalog_Suggestions_UnknownNames_AreTheClosestVisibleNames()
@@ -350,7 +408,7 @@ public class CatalogTests
 
         // Assert
         Assert.Equal(["ship"], suggested);
-        Assert.Equal("compile", resolved.Suggestion);
+        Assert.Equal("build/compile", resolved.Suggestion);
         Assert.Equal("build", resolved.ParentId);
         Assert.DoesNotContain("clean", hidden);
     }

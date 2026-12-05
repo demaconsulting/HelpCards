@@ -12,6 +12,33 @@ namespace DemaConsulting.HelpCards.Tests.Integration;
 public class IntegrationTests
 {
     /// <summary>
+    ///     Proves that the help command and the knowledge tool report a bare name that two cards share as ambiguous with
+    ///     the global ids of the cards, and lead a name typed at the wrong level to the card that has it.
+    /// </summary>
+    [Fact]
+    public void Integration_NamesAnywhere_SharedNameIsAmbiguousAndWrongLevelIsSuggested()
+    {
+        // Arrange
+        var catalog = CatalogBuilding.FromIds("x", "x/marks", "y", "y/marks", "y/deep");
+        var cli = new CliHarness(catalog);
+        var wrongLevel = new CliHarness(catalog);
+        var tool = HelpAgentTool.Create(catalog);
+
+        // Act
+        var cliCode = cli.Run("marks");
+        wrongLevel.Run("deep");
+        var agent = tool.InvokeResult("{\"topic\":\"marks\"}");
+        var agentDeep = tool.Invoke("{\"topic\":\"deep\"}");
+
+        // Assert
+        Assert.Equal(2, cliCode);
+        Assert.StartsWith("Error: The name 'marks' matches several help cards.\nUse one of: x/marks, y/marks.", cli.Error.ToString(), StringComparison.Ordinal);
+        Assert.Contains("Did you mean 'tool help y deep'?", wrongLevel.Error.ToString(), StringComparison.Ordinal);
+        Assert.Equal(HelpAgentErrorKind.Ambiguous, agent.ErrorKind);
+        Assert.StartsWith("# y/deep\n", agentDeep, StringComparison.Ordinal);
+    }
+
+    /// <summary>
     ///     Proves that commands that are not help commands never create the catalog, touch a resource, or write, while
     ///     the help verb does create it, once.
     /// </summary>
@@ -100,7 +127,7 @@ public class IntegrationTests
 
         // Assert
         Assert.Equal((2, 2, 70, 2), (usageCode, unknownCode, defectiveCode, jsonCode));
-        Assert.StartsWith("Error: option '--tag' needs a value.", usage.Error.ToString(), StringComparison.Ordinal);
+        Assert.StartsWith("Error: Option '--tag' needs a value.", usage.Error.ToString(), StringComparison.Ordinal);
         Assert.StartsWith("Error: Unknown help card 'nope'.", unknown.Error.ToString(), StringComparison.Ordinal);
         Assert.StartsWith("Error: Help is unavailable: ", defective.Error.ToString(), StringComparison.Ordinal);
         Assert.All(new[] { usage, unknown, defective }, harness => Assert.Empty(harness.Output.ToString()));
@@ -303,7 +330,7 @@ public class IntegrationTests
     {
         // Arrange
         var tool = HelpAgentTool.Create(CatalogBuilding.Simple());
-        string[] sent = ["{", "[]", "{\"x\":1}", "{\"topic\":1}", "{\"maxResults\":99}", "{\"topic\":\"nope\"}", "{\"example\":\"nope\"}", "{\"query\":\"qqq\"}", "\uD800", "{\"source\":\"nope\"}"];
+        string[] sent = ["{", "[]", "{\"x\":1}", "{\"topic\":1}", "{\"maxResults\":99}", "{\"topic\":\"nope\"}", "{\"example\":\"nope\"}", "{\"query\":\"qqq\"}", "\uD800", "{\"source\":\"nope\"}", "{\"topic\":\"guide\",\"query\":\"usage\"}"];
 
         // Act
         var answers = sent.Select(tool.Invoke).ToList();
@@ -315,6 +342,7 @@ public class IntegrationTests
         Assert.StartsWith("No help card matches 'nope'.", answers[5], StringComparison.Ordinal);
         Assert.StartsWith("No example named 'nope'", answers[6], StringComparison.Ordinal);
         Assert.Equal("No cards match 'qqq'. Call with no arguments for the index.", answers[7]);
+        Assert.Equal("Send 'query' alone: it searches the cards, while 'topic' reads one card and 'example' one example. Use separate calls.", answers[10]);
     }
 
     /// <summary>
@@ -385,7 +413,7 @@ public class IntegrationTests
         Assert.Contains("simple", source.Error.ToString(), StringComparison.Ordinal);
         Assert.StartsWith("Error: Unknown tag 'nope'.", tag.Error.ToString(), StringComparison.Ordinal);
         Assert.Contains("tutorial", tag.Error.ToString(), StringComparison.Ordinal);
-        Assert.Contains("Did you mean 'guide'?", card.Error.ToString(), StringComparison.Ordinal);
+        Assert.Contains("Did you mean 'tool help guide'?", card.Error.ToString(), StringComparison.Ordinal);
         Assert.StartsWith("Error: The help card 'guide' has no example 'nope'.", example.Error.ToString(), StringComparison.Ordinal);
         Assert.Contains("Examples: run", example.Error.ToString(), StringComparison.Ordinal);
 
@@ -443,7 +471,7 @@ public class IntegrationTests
         Assert.Equal((0, 0, 0, 2), (helpCode, shortCode, searchCode, unknownCode));
         Assert.StartsWith("Help topics (tool help <topic>):", help.Output.ToString(), StringComparison.Ordinal);
         Assert.StartsWith("# Guide\n", shortHelp.Output.ToString(), StringComparison.Ordinal);
-        Assert.Contains("tool help guide setup", search.Output.ToString(), StringComparison.Ordinal);
+        Assert.Contains("\nguide setup ", search.Output.ToString(), StringComparison.Ordinal);
         Assert.EndsWith("Search with 'tool help --search \"first run\"'.\n", unknown.Error.ToString(), StringComparison.Ordinal);
     }
 

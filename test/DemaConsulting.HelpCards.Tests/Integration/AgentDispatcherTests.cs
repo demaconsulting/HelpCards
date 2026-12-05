@@ -214,6 +214,58 @@ public class AgentDispatcherTests
     }
 
     /// <summary>
+    ///     Proves that a bare name that several cards share is ambiguous and lists the global ids of those cards, never
+    ///     a not-found answer that suggests the name itself.
+    /// </summary>
+    [Fact]
+    public void AgentDispatcher_Answer_TopicSharedByTwoCards_IsAmbiguous()
+    {
+        // Arrange
+        var tool = HelpAgentTool.Create(CatalogBuilding.FromIds("x", "x/marks", "y", "y/marks"));
+
+        // Act
+        var result = tool.InvokeResult("{\"topic\":\"marks\"}");
+
+        // Assert
+        Assert.Equal(HelpAgentErrorKind.Ambiguous, result.ErrorKind);
+        Assert.Equal("The topic 'marks' matches several cards: x/marks, y/marks. Ask for one of these ids.", result.Text);
+    }
+
+    /// <summary>
+    ///     Proves that a bare name or alias that exactly one card has answers that card, wherever it is in the tree.
+    /// </summary>
+    [Fact]
+    public void AgentDispatcher_Answer_TopicIsUniqueNameOrAlias_AnswersTheCard()
+    {
+        // Arrange
+        var tool = BigTool();
+
+        // Act
+        var name = tool.Invoke("{\"topic\":\"clean\"}");
+        var path = tool.Invoke("{\"topic\":\"build/clean\"}");
+
+        // Assert
+        Assert.StartsWith("# Clean\n", name, StringComparison.Ordinal);
+        Assert.Equal(path, name);
+    }
+
+    /// <summary>
+    ///     Proves that the suggestions for an unknown topic are global ids that can be sent as the topic as written.
+    /// </summary>
+    [Fact]
+    public void AgentDispatcher_Answer_UnknownTopic_SuggestsIdsThatResolve()
+    {
+        // Arrange
+        var tool = BigTool();
+
+        // Act
+        var answer = tool.Invoke("{\"topic\":\"cleans\"}");
+
+        // Assert
+        Assert.Equal("No help card matches 'cleans'. Did you mean: build/clean? Call with no arguments for the index.", answer);
+    }
+
+    /// <summary>
     ///     Proves that one example is answered with its description line and its content in a fence, and that a longer
     ///     fence protects content that has backticks.
     /// </summary>
@@ -325,8 +377,8 @@ public class AgentDispatcherTests
     }
 
     /// <summary>
-    ///     Proves that a search answer flags weak matches like the <c>weak</c> key of JSON: the weak cards are named
-    ///     after a list that also has strong ones, and a list of weak cards only ends with the note that none is strong.
+    ///     Proves that a search answer flags weak matches like the <c>weak</c> key of JSON: the weak cards are listed
+    ///     under <c>Possibly related:</c> after the strong ones, and a list of weak cards only is that group alone.
     /// </summary>
     [Fact]
     public void AgentDispatcher_Answer_QueryWithWeakResults_NamesTheWeakCards()
@@ -341,9 +393,34 @@ public class AgentDispatcherTests
         var allWeak = tool.Invoke("{\"query\":\"old\"}");
 
         // Assert
-        Assert.Contains("\n\nWeak matches, related but not about the query: b.\n\nRead one with the topic argument.", mixed, StringComparison.Ordinal);
-        Assert.Contains("None of these cards is a strong match for 'old'.", allWeak, StringComparison.Ordinal);
-        Assert.DoesNotContain("Weak matches,", allWeak, StringComparison.Ordinal);
+        Assert.Equal(
+            "Cards matching 'stale':\n\na  Find stale review sets.\n\n**Possibly related:**\nb  The evidence of reviews.\n\n"
+                + "Read one with the topic argument.",
+            mixed);
+        Assert.Equal(
+            "Cards matching 'old':\n\n**Possibly related:**\nb  The evidence of reviews.\n\nRead one with the topic argument.",
+            allWeak);
+    }
+
+    /// <summary>
+    ///     Proves that a search answer keeps the best card when it is weak: the best cards are chosen first and only
+    ///     then grouped, so the weak card is listed under <c>Possibly related:</c> instead of being left out.
+    /// </summary>
+    [Fact]
+    public void AgentDispatcher_Answer_QueryWhoseBestCardIsWeak_ListsItUnderPossiblyRelated()
+    {
+        // Arrange
+        var tool = HelpAgentTool.Create(CatalogBuilding.GenericTitlesAndOneFullMatch());
+
+        // Act
+        var answer = tool.Invoke("{\"query\":\"render turbulence\"}");
+
+        // Assert: the default eight results are seven title cards and the body card
+        var strong = string.Concat(Enumerable.Range(1, 7).Select(number => $"options{number}   Size and background of format {number}.\n"));
+        Assert.Equal(
+            $"Cards matching 'render turbulence':\n\n{strong}\n**Possibly related:**\nsupported  What is drawn and what is not.\n\n"
+                + "Read one with the topic argument.",
+            answer);
     }
 
     /// <summary>
@@ -407,31 +484,6 @@ public class AgentDispatcherTests
     }
 
     /// <summary>
-    ///     Proves that a topic wins over a query and an example wins over both, and that the answer says what was
-    ///     ignored in one last line.
-    /// </summary>
-    [Fact]
-    public void AgentDispatcher_Answer_Conflicts_NameTheIgnoredQuery()
-    {
-        // Arrange
-        var tool = SimpleTool();
-
-        // Act
-        var topic = tool.Invoke("{\"topic\":\"guide/setup\",\"query\":\"usage\"}");
-        var example = tool.Invoke("{\"example\":\"run\",\"query\":\"usage\"}");
-        var all = tool.Invoke("{\"example\":\"run\",\"topic\":\"guide\",\"query\":\"usage\"}");
-        var noConflict = tool.Invoke("{\"topic\":\"guide/setup\",\"source\":\"simple\"}");
-
-        // Assert
-        Assert.StartsWith("# Setup\n", topic, StringComparison.Ordinal);
-        Assert.EndsWith("\nIgnored 'query' because 'topic' was given.", topic, StringComparison.Ordinal);
-        Assert.EndsWith("\nIgnored 'query' because 'example' was given.", example, StringComparison.Ordinal);
-        Assert.StartsWith("Example `run`", all, StringComparison.Ordinal);
-        Assert.EndsWith("\nIgnored 'query' because 'example' was given.", all, StringComparison.Ordinal);
-        Assert.DoesNotContain("Ignored", noConflict, StringComparison.Ordinal);
-    }
-
-    /// <summary>
     ///     Proves that the dispatcher gives every reply its kind: answers and empty searches are none, names that match
     ///     nothing are not found, and names that match several are ambiguous.
     /// </summary>
@@ -476,7 +528,7 @@ public class AgentDispatcherTests
 
     /// <summary>
     ///     Proves that the call that continues a long answer repeats only the arguments that shaped the answer, in the
-    ///     order of the choice of the answer, and never an ignored query or an offset.
+    ///     order of the choice of the answer, and never an offset.
     /// </summary>
     [Fact]
     public void AgentDispatcher_ContinuationArguments_KeepOnlyTheArgumentsThatShapeTheAnswer()

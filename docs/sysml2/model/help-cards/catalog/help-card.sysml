@@ -5,7 +5,7 @@ package HelpCards_HelpCard {
     private import ScalarValues::*;
 
     part def HelpCard {
-        doc /* One card as a catalog view shows it: global and local id, name, nearest visible parent, source, title, summary, tags, aliases, body culture, visible children and see-also cards, examples (a command with its expected exit code and output), and extension keys. The body is the Markdown with every link in the plain style, computed once; the body pieces give renderers text and links to visible targets after the hiding rules of the view. Supporting types: HelpExample, HelpExampleReference, HelpLink, HelpSourceInfo, HelpPathResolution, HelpSearchResult, and BodyPiece. */
+        doc /* One card as a catalog view shows it: global and local id, name, nearest visible parent, source, title, summary, tags, aliases, body culture, visible children and see-also cards, examples (a command with its expected exit code and output), and extension keys. The body is the Markdown with every link in the plain style (capitalized where the link starts a sentence, by the rule of the link formatter), computed once; the body pieces give renderers text and links to visible targets after the hiding rules of the view, where a hidden example reads an example (An example at a sentence start). Supporting types: HelpExample, HelpExampleReference, HelpLink, HelpSourceInfo, HelpPathResolution, HelpSearchResult, and BodyPiece. */
 
         metadata info : SoftwareInfo {
             sourceFiles = (
@@ -46,5 +46,9 @@ package HelpCards_HelpCard {
         // A card reads its frozen node and asks its view which targets are visible.
         dependency readsNode from HelpCard to CatalogData;
         dependency asksView from HelpCard to CatalogScope;
+
+        // The body capitalizes a plain link, and the text of a hidden example, that starts a sentence by the rule of the
+        // link formatter, named by qualified name because the Presentation units import this package.
+        dependency capitalizesLinksThrough from HelpCard to HelpCards_LinkFormatter::LinkFormatter;
     }
 }

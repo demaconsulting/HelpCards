@@ -47,7 +47,6 @@ without any marker. The texts, with `{call}` the continuation call as compact JS
 | Trailer (not the last part) | `\n\n[Truncated: {remaining} of {total} characters remain. Continue with: {call}]` |
 | Short trailer (long call) | `... remain. Continue with the same arguments and "offset":{next}]` |
 | Header (later parts) | `[Continued from character {offset} of {total}.]\n\n` |
-| Ignored query (first part) | `\nIgnored 'query' because '{argument}' was given.`, appended last |
 | Failure over the limit | `\n\n[Truncated: {omitted} characters omitted.]`, no continuation |
 | Offset past the end | `The offset {offset} is past the end of the answer, which has {total} characters. ...` |
 
@@ -56,15 +55,15 @@ without a trailer is the last one, and its `NextOffset` is null. The algorithm o
 
 1. An offset greater than 0 and at or past the end is `InvalidArguments`. An offset on a low surrogate moves back by
    one, so a part never starts inside a pair.
-2. The header (offset greater than 0) and the notice (offset 0 only) are fixed. If they and the rest of the answer fit,
-   the part is the rest of the answer, without a trailer.
+2. The header (offset greater than 0) is fixed. If it and the rest of the answer fit, the part is the rest of the
+   answer, without a trailer.
 3. Otherwise the trailer is reserved at its largest size (remaining, total, and next all equal to the total). The room
    is the limit minus the fixed pieces and the reserve; it is more than 500 at the smallest limit of 1000, because the
    call is at most a quarter of the limit before the short trailer is used.
 4. The part ends at the last line feed within the room, which is skipped (the next part starts after it); without a
    line feed it ends at the room, one character earlier when that would split a pair.
-5. The text is the header, the part, the trailer with the actual numbers, and the notice; a final clamp to the limit
-   is a safety net that the reserve makes unused.
+5. The text is the header, the part, and the trailer with the actual numbers; a final clamp to the limit is a safety
+   net that the reserve makes unused.
 
 The continuation call holds the arguments that shaped the answer (`AgentDispatcher.ContinuationArguments`) in the order
 of the schema and `offset`, written with `Utf8JsonWriter` and the relaxed encoder; the netstandard2.0 build, which has

@@ -70,6 +70,16 @@ sections:
                 tests:
                   - AgentArgumentReader_Read_WrongTypes_AreReportedByName
 
+              - id: HelpCards-Integration-AgentArgumentReader-QueryAlone
+                title: >-
+                  The reader shall reject a query sent together with a topic or an example with a message that says to
+                  send the query alone in a separate call, and accept a topic together with an example.
+                justification: |
+                  A search and a read are different questions; answering one and ignoring the other hides a mistake of
+                  the agent instead of letting it correct the call.
+                tests:
+                  - AgentArgumentReader_Read_QueryWithTopicOrExample_Fails
+
               - id: HelpCards-Integration-AgentArgumentReader-SameOnEveryTarget
                 title: >-
                   The reader shall accept and reject the same text, with the same messages and exceptions, on every

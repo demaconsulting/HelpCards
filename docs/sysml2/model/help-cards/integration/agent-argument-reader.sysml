@@ -2,7 +2,7 @@ package HelpCards_AgentArgumentReader {
     private import SoftwareItemMetadata::*;
 
     part def AgentArgumentReader {
-        doc /* Reads the JSON arguments of a call of the knowledge tool and checks them against its schema: nothing, an empty object, or JSON null asks for the index; text that is not JSON, JSON that is not an object, an unknown property, and a value of the wrong type are each answered with a plain-text message that says what to send instead; a null, empty, or white-space property is absent. Supporting types: AgentArguments and AgentReadResult. */
+        doc /* Reads the JSON arguments of a call of the knowledge tool and checks them against its schema: nothing, an empty object, or JSON null asks for the index; text that is not JSON, JSON that is not an object, an unknown property, a value of the wrong type, and a query together with a topic or an example are each answered with a plain-text message that says what to send instead; a null, empty, or white-space property is absent. Supporting types: AgentArguments and AgentReadResult. */
 
         metadata info : SoftwareInfo {
             sourceFiles = (

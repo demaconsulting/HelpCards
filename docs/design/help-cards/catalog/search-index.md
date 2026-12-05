@@ -29,9 +29,9 @@ it passes the cards it shows.
 | heading (ATX headings of the body) | 8 | 4 |
 | body (other body text and example descriptions) | 4 | 2 |
 
-The exact weight of each of the six metadata fields is above the heading and body weights, and the bonus for all
-words is the same for every card, so a card that has a whole word in its title, aliases, tags, or summary outranks a
-card that only has it in its text.
+The exact weight of each of the six metadata fields is above the heading and body weights, and the coverage bonus
+depends only on how many words matched, not where, so a card that has a whole word in its title, aliases, tags, or
+summary outranks a card that only has it in its text.
 
 **Performance.** The text of a card is tokenized once, when the index is built; a search looks each query token up in
 each field with one binary search (an exact hit, or else the next token, which is the only one that can start with
@@ -67,23 +67,63 @@ not a tested one: the tests prove that a catalog of two hundred cards finds each
   than `l`, `s`, or `z` is made single when three letters remain, then a final `e` of a word of five letters or more is
   dropped. A stem need not be a word; it only has to be the same for the forms of one word (`suppressed`, `suppressing`,
   `suppression` give `suppress`; `mappings`, `mapped`, `map` give `map`). Words of three letters or fewer never change.
-- **`Search(cards, query)`** tokenizes the query; for a neutral or English catalog it drops the stop words (`a`, `an`,
-  `and`, `are`, `as`, `at`, `be`, `by`, `can`, `do`, `does`, `for`, `from`, `how`, `i`, `in`, `is`, `it`, `my`, `of`,
-  `on`, `or`, `the`, `to`, `what`, `when`, `where`, `which`, `with`) unless nothing else is left, stems the rest, drops
-  repeated tokens, and scores each given card. For each query token the best field counts: the exact weight when a
-  field has the token, else the prefix weight when the token has at least three letters and a field token starts with
-  it. Every metadata field that matched is reported, and the heading or the body only for a token whose best field it
-  is, in the fixed order alias, id, example, title, tag, summary, heading, body. The sum is raised by 50 when every
-  token matched and by 100 when the query, lower case with runs of spaces and slashes read as one slash, equals the
-  global id, local id, name, or an alias of the card. Cards with a score of zero are left out. The order is score
-  descending, depth ascending, global id ordinal. A result is weak (`IsWeak`) when a token matched nothing in the
-  card, or when no token matched any metadata field (alias, id, example, title, tag, summary) at all. A metadata match
-  is tracked apart from the best score, so a prefix of a summary word keeps a card strong even when an exact heading
-  word scored more for the same token.
+- **`Search(cards, query)`** tokenizes the query; for a neutral or English catalog it drops the stop words unless
+  nothing else is left, stems the rest, drops repeated tokens, and scores each given card. The tokens left are the
+  significant words of the query. The stop words are the articles, pronouns, auxiliary verbs, question words, and
+  connectives that join the topic words of a question: `a`, `about`, `an`, `and`, `are`, `as`, `at`, `be`, `between`,
+  `but`, `by`, `can`, `do`, `does`, `for`, `from`, `how`, `i`, `in`, `into`, `is`, `it`, `its`, `me`, `my`, `of`, `on`,
+  `or`, `should`, `so`, `than`, `that`, `the`, `their`, `them`, `then`, `there`, `these`, `they`, `this`, `those`, `to`,
+  `was`, `we`, `were`, `what`, `when`, `where`, `which`, `why`, `will`, `with`, `would`, `you`, `your`. Words that carry
+  meaning in help text are deliberately not stop words: `not` (as in "not found"), `use`, `make`, `get`, `need`,
+  `all`, `any`, and the number words. For each query token the best field counts: the exact weight when a field has
+  the token, else the prefix weight when the token has at least three letters and a field token starts with it. Every
+  metadata field that matched is reported, and the heading or the body only for a token whose best field it is, in
+  the fixed order alias, id, example, title, tag, summary, heading, body. The sum is raised by the coverage bonus,
+  `50 * matched / tokens` in integer arithmetic (rounded down), and by 100 when the query, lower case with runs of
+  spaces and slashes read as one slash, equals the global id, local id, name, or an alias of the card. Cards with a
+  score of zero are left out. A result is weak (`IsWeak`) when no token matched any metadata field (alias, id, example,
+  title, tag, summary), so that the card was found only through its headings or its body; a card that matched only
+  some tokens is not weak when one of them matched its metadata. A metadata match is tracked apart from the best
+  score, so a prefix of a summary word keeps a card strong even when an exact heading word scored more for the same
+  token. The order is score descending, depth ascending, global id ordinal; `IsWeak` is a label and never changes the
+  order.
+
+  **Why this ranking.** An earlier rule added a bonus of 50 only when every token matched and marked a card weak when
+  any token was missing. A connective such as `between` in `arrow between boxes` was a token that the card about arrows
+  lacks, so that card lost the bonus and was marked weak, while long cards that happened to contain all three words in
+  their body collected it and ranked first. Three changes fix that with the fewest rules: connectives are stop words;
+  the bonus is proportional to the share of the significant words that matched, so a card that names most of a question
+  keeps most of the bonus; and weak means "found only through headings or body", so a card about the query is strong
+  even when it lacks a word. For a one-word query the coverage bonus is 50 exactly as before, so single-word scores,
+  stemming, plural, and normalization behavior are unchanged. The arithmetic is integer and every tie is broken by depth
+  and ordinal id, so the order is deterministic and the same on every target, including .NET Standard 2.0. Alternatives
+  that were measured on the help of three adopting tools and rejected: stop words alone left questions such as
+  `camera angle for 3d model` weak, and an extra term for the share of metadata matches added constants without
+  improving any target query.
+
+  **Why the weak flag does not order the results.** A first version listed the strong results before the weak ones.
+  With the combined help of the CanvasNet viewer and tool (119 cards), `render turbulence` then put the nine cards with
+  `Render` in their title (30 + 25 = 55) before the one card that names both words in its body (4 + 4 + 50 = 58), and
+  the default limit of eight results dropped that card, so neither a reader nor an agent saw it. The score already
+  ranks metadata above body for each word and more words of the query above fewer, so the score alone orders the
+  results, the flag only labels them, and the text renderers group the weak results under `Possibly related:` only
+  after the search has taken the best results. Coverage weights of 100 and of the square of the share, an extra 25 when
+  every word matched, and half the weight below a majority of the words were measured on the same three catalogs and
+  rejected: each moved `transparent background png`, `junit test name with namespace`, or
+  `user drew circles on the picture` below its previous place. The margin is known and small: a card with both words of
+  a two-word query in its body (at least 58) always outranks a card with one of them in its title, tag, summary, or an
+  example name (at most 55), but not a card whose id or alias is one of the words (40 + 25 = 65); such a card is named
+  by that word, so it is a fair lead, and the full match still outranks every card that matched only title or summary.
 - **`Suggest(word, candidates, maxCount)`** compares the lower-cased word with each distinct candidate by Levenshtein
   distance and accepts a distance up to the larger of two and a third of the length of the word. A candidate whose
   length differs by more than that is skipped without computing, and the computation stops early once a whole row is
   over the limit, so a long hostile word costs little. The order is distance, then ordinal.
+- **`SuggestCards(cards, segment, path, levelParentId, maxCount)`** ranks whole cards for a path that failed, for the
+  path resolver. Each given card (the visible cards of the view, except the parent of the level that failed) is
+  compared by its name and aliases with the failing segment and by its global and local ids with the path typed up to
+  that segment, each key with the acceptance rule of `Suggest` for the compared text; the card's distance is its
+  smallest accepted key distance. The order is distance, then the cards of the level that failed, then global depth,
+  then global id in ordinal order, so an exact name or alias of a card anywhere wins and ties are deterministic.
 
 #### Error Handling
 
@@ -96,4 +136,4 @@ word gives an empty list.
 
 #### Callers
 
-`HelpCatalog.Search` and `HelpCatalog.Suggest`, and `PathResolver` for the suggestion of a failed path.
+`HelpCatalog.Search` and `HelpCatalog.Suggest`, and `PathResolver` for the suggestions of a failed path.

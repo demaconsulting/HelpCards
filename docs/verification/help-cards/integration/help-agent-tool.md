@@ -21,15 +21,17 @@ All tests in `HelpAgentToolTests.cs` pass; the schema equals the text of the con
 - **Name**: the default, a name chosen by a host, and the longest valid name.
 - **Creation**: every invalid name, range, description, and tool name, and the limits of the ranges.
 - **Description**: the generated text with the product and sources, and a given text.
-- **Budget**: a long card cut at a line end with the whole text and its trailer within the limit, the ignored-query
-  line kept in the first part only, a line without line ends cut without splitting a pair wherever the pair falls,
-  every part within the limit for the limits 1000, 1001, 2000, and 16000 and answers of lines, one long line,
-  surrogate pairs, a notice, and a long topic, and a failure that is too long cut with the omitted count.
+- **Budget**: a long card cut at a line end with the whole text and its trailer within the limit, a line without line
+  ends cut without splitting a pair wherever the pair falls, every part within the limit for the limits 1000, 1001,
+  2000, and 16000 and answers of lines, one long line, surrogate pairs, and a long topic, and a failure that is too
+  long cut with the omitted count.
 - **Paging**: the parts of a long card read the whole answer without gap or overlap, later parts start with their
   offset, the last has no trailer; the trailer names the exact call for the index, a restricted index, a search with
   escaped text, and an example with its topic; a long call uses the short trailer; an offset at the end is invalid
   arguments, one inside a pair starts at the pair, and 0 is the first part; the next offset matches the trailer and is
   null for a complete answer, a last part, and a failure.
+- **Query with a topic**: a topic and a query together are invalid arguments with the message that says to send the
+  query alone.
 - **Boundary**: each recoverable exception becomes a message with the type name only; out-of-memory and cancellation
   pass; hostile text never throws.
 - **Structured result**: the reader gives invalid arguments, the dispatcher gives answers, empty searches, and misses

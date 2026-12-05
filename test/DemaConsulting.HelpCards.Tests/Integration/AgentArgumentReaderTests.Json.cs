@@ -102,7 +102,7 @@ public partial class AgentArgumentReaderTests
     public void AgentArgumentReader_Read_ValidJsonForms_AreReadAlike()
     {
         // Arrange
-        const string escaped = "{\"\\u0074\\u006F\\u0070\\u0069\\u0063\":\"\\u0061\\/b\\\\c\\\"d\\b\\f\\n\\r\\t\",\"query\":\"\\ud83d\\ude00\"}";
+        const string escaped = "{\"\\u0074\\u006F\\u0070\\u0069\\u0063\":\"\\u0061\\/b\\\\c\\\"d\\b\\f\\n\\r\\t\",\"example\":\"\\ud83d\\ude00\"}";
         const string repeated = " {\"topic\":\"first\",\r\n\t\"topic\":\"last\",\"maxResults\":7} ";
 
         // Act
@@ -112,7 +112,7 @@ public partial class AgentArgumentReaderTests
         var stringResult = AgentArgumentReader.Read("\"text\"");
 
         // Assert: the trailing white space of the decoded topic is trimmed, the backspace is not white space
-        Assert.Equal(new AgentArguments("a/b\\c\"d\b", null, "\ud83d\ude00", null, null, null), escapedResult.Arguments);
+        Assert.Equal(new AgentArguments("a/b\\c\"d\b", "\ud83d\ude00", null, null, null, null), escapedResult.Arguments);
         Assert.Equal(new AgentArguments("last", null, null, null, null, 7), repeatedResult.Arguments);
         Assert.Equal("The arguments must be a JSON object.", arrayResult.Error);
         Assert.Equal("The arguments must be a JSON object.", stringResult.Error);

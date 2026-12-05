@@ -22,20 +22,28 @@ exit code of the contract.
   that shows the command, and no footer; the options line, ending with the help options, with and
   without the language option; the whole tree; the
   JSON index with and without usage lines.
-- **Card**: the card with command links in text and Markdown, and the path as words, slashes, alias, and other case;
+- **Card**: the card with command links in text and Markdown, a link that starts a sentence beginning with a capital
+  letter, and the path as words, slashes, alias, and other case;
   the tags and aliases left out in text and Markdown (also when the card is found by its alias) and kept in JSON.
 - **Examples**: the examples in full with the cards below only listed, one example alone, the qualified name, a missing
-  example (the card's own examples by name and those below by qualified name), two cards below with examples of the
+  example (the card's own examples by name and those below by qualified name, the first ten of twelve listed and the
+  others counted, then the command that lists the examples of the card), two cards below with examples of the
   same names listed once each by qualified name, and an ambiguous name below a mount.
-- **Not found**: the closest name on its own line, the names at the level, a card without subtopics, and a far name at
-  the top whose hint uses the command template; more than ten names leave the list out while the JSON candidates keep
-  every name, and ten are listed; the hint tells how to search, in text and in the JSON hint, with the typed words for
-  several words or one far word and with the placeholder for a misspelled name.
-- **Error width**: an unknown topic at a width of 30 wraps the error line, at 80 keeps it on one line, and a usage
+- **Not found**: the command of the closest card on its own line, also for an alias of a card below another card typed
+  at the top level, the names at the level, a card without subtopics, and a far name at the top whose hint uses the
+  command template; more than ten names list the first ten and count the others while the JSON candidates keep every
+  name, and ten are listed without a count; the line after the names says what it lists (the topics, or the subtopics of
+  the parent); the hint tells how to search, in text and in the JSON hint, with the typed words for several words or one
+  far word and with the placeholder for a misspelled name.
+- **Ambiguous name**: a bare name that two cards share exits with 2 and lists their global ids, in text and in JSON.
+- **Error width**: a usage hint wider than the width continues on lines indented by two spaces; an unknown topic at a
+  width of 30 wraps the error line with the same indent, at 80 keeps it on one line, and a usage
   error wraps at the default width of the options.
 - **Search and tags**: ranked results with and without matches, restriction by tag and source, an unknown tag, and a
-  catalog without tags; a search of two words ranks the card with both first and marks the card with one weak in
-  JSON, and a search whose results are all weak ends with the note in text.
+  catalog without tags; a search of two words ranks the card with both first and keeps the card with one word strong in
+  JSON, a search whose results are all weak lists them only under `Possibly related:` in text, and a search whose best
+  card is weak keeps it first in JSON with `weak` true and lists it under `Possibly related:` in text; a text search
+  lists paths under a heading that shows the command, leaving at least 40 columns for the summaries at a width of 80.
 - **Sources**: the index restricted by source, an unknown source, and the filter of the JSON tag listing.
 - **Failures and channels**: usage errors in text and JSON, a defective catalog, a factory that returns nothing, and
   line feeds only.

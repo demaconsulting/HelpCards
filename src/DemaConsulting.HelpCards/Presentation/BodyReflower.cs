@@ -29,8 +29,10 @@ namespace DemaConsulting.HelpCards.Presentation;
 ///         item, which is outside that item's paragraph, and otherwise only at a bullet or the number 1 followed by
 ///         text, so a wrapped line that starts with a number such as a year stays text. A line
 ///         that ends with two spaces or a backslash keeps its break and its marker. An inline code span, which holds
-///         every command a link expands to, is never split; it moves to the next line as a whole, and a span or word
-///         that is longer than the width stands on a line of its own.
+///         every command a link expands to, moves to the next line as a whole when it fits a line. A span that is
+///         longer than a whole line is broken at its single inner spaces, so a long command never runs past the width;
+///         a run of spaces is not a break point, and a span or word without a space that is longer than the width
+///         stands on a line of its own, because breaking inside a token would change it.
 ///     </para>
 ///     <para>
 ///         The class is stateless and uses ordinal rules only, so it is safe for concurrent use and does not depend
@@ -299,6 +301,49 @@ internal static partial class BodyReflower
 
         EndWord();
         return segments;
+    }
+
+    /// <summary>
+    ///     Breaks each word that is longer than a line and holds the inner spaces of a code span into its pieces.
+    /// </summary>
+    /// <remarks>
+    ///     A word from <see cref="Tokenize"/> holds a space only inside a code span, or at its end as the spaces of a
+    ///     hard break. A word that fits the room of a line is kept, so a span that fits moves whole. A longer word is
+    ///     split at each single space that has a character other than a space on both sides; a run of spaces is not a
+    ///     break point, because it would read differently, and the trailing spaces of a hard break stay on the last
+    ///     piece. The backticks stay where they were, on the first and the last piece. When the body is re-flowed again,
+    ///     the line break inside the span reads as one space, so the span is rebuilt and broken the same way.
+    /// </remarks>
+    /// <param name="words">The words of one segment.</param>
+    /// <param name="room">The width of a line after its prefix; zero or less keeps every word.</param>
+    /// <returns>The words with the long spans broken.</returns>
+    private static List<string> BreakLongSpans(List<string> words, int room)
+    {
+        var result = new List<string>(words.Count);
+        foreach (var word in words)
+        {
+            // The trailing spaces of a hard break are no break point and stay on the last piece
+            var core = word.TrimEnd(' ');
+            if (room <= 0 || word.Length <= room || core.IndexOf(' ') < 0)
+            {
+                result.Add(word);
+                continue;
+            }
+
+            var start = 0;
+            for (var position = 1; position < core.Length - 1; position++)
+            {
+                if (core[position] == ' ' && core[position - 1] != ' ' && core[position + 1] != ' ')
+                {
+                    result.Add(core[start..position]);
+                    start = position + 1;
+                }
+            }
+
+            result.Add(core[start..] + word[core.Length..]);
+        }
+
+        return result;
     }
 
     /// <summary>
@@ -692,11 +737,12 @@ internal static partial class BodyReflower
 
             // Each segment between hard breaks is filled on its own; only the first starts with the marker
             var segments = Tokenize(string.Join('\n', _blockText));
+            var room = _width - _restPrefix.Length;
             for (var index = 0; index < segments.Count; index++)
             {
                 TextWrapper.AppendWords(
                     _output,
-                    segments[index],
+                    BreakLongSpans(segments[index], room),
                     _width,
                     index == 0 ? _firstPrefix : _restPrefix,
                     _restPrefix);

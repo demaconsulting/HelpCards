@@ -43,7 +43,9 @@ Presentation, Integration, and Testing build on that catalog.
   `--example`, `--search` (several words, quoted or not), and `--tag`, lists its options on the index, and is
   independent of any argument-parsing library
 - **Search**: Matches titles, aliases, tags, summaries, headings, and body text, folds word endings such as plurals and
-  `-ed`/`-ing`, ranks title, alias, and tag matches above body matches, and flags weak matches in JSON
+  `-ed`/`-ing`, ignores connective words, ranks title, alias, and tag matches above body matches and cards that match
+  more of the query above those that match less, and labels the weak matches (cards found only through their headings
+  or body), grouped under Possibly related in text and flagged in JSON
 - **Agent Tool**: `HelpAgentTool` is a provider-neutral knowledge tool (index, card, example, and search) with a
   JSON schema, a hard output budget with paging of long answers, and structured results with error kinds
 - **Testing Helpers**: `HelpCardValidator` and example helpers prove in your own tests that your cards are valid, and

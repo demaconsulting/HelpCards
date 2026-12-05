@@ -29,5 +29,7 @@ All tests in `CliArgumentParserTests.cs` pass; every row of the option table of 
   with tag and source (accepted), and the path rules (a search with words is no longer one of them).
 - **Language**: valid and invalid culture names (including a one-character subtag), well-formed names that no platform
   knows (accepted, also under invariant globalization), enabled and disabled.
+- **Messages**: every usage error of the values, repeats, conflicts, and path rules is asserted as written, a sentence
+  that starts with a capital letter.
 - **JSON requested**: before and after an error, and after a double hyphen.
 - **Arguments**: null arguments.

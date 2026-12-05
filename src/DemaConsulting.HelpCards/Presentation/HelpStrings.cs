@@ -61,6 +61,11 @@ internal static class HelpStrings
     public const string OptionsLabel = "Options";
 
     /// <summary>
+    ///     The label before the weak results of a search, which may be related to the query but are not about it.
+    /// </summary>
+    public const string PossiblyRelatedLabel = "Possibly related";
+
+    /// <summary>
     ///     The placeholder for the words of a search in a hint.
     /// </summary>
     public const string SearchWordsPlaceholder = "<words>";
@@ -76,10 +81,10 @@ internal static class HelpStrings
     }
 
     /// <summary>
-    ///     Gets the line that suggests the name closest to one that names nothing.
+    ///     Gets the line that suggests the card closest to a path that names nothing.
     /// </summary>
-    /// <param name="suggestion">The suggested name.</param>
-    /// <returns>The sentence, such as <c>Did you mean 'setup'?</c>.</returns>
+    /// <param name="suggestion">The command that prints the suggested card, such as <c>tool help guide setup</c>.</param>
+    /// <returns>The sentence, such as <c>Did you mean 'tool help guide setup'?</c>.</returns>
     public static string DidYouMean(string suggestion)
     {
         return $"Did you mean '{suggestion}'?";
@@ -90,21 +95,69 @@ internal static class HelpStrings
     /// </summary>
     /// <param name="parent">The id of the card the names are below, or <see langword="null"/> for the roots.</param>
     /// <param name="names">The names, in order. Must not be empty.</param>
-    /// <returns>The sentence, such as <c>Topics: a, b.</c> or <c>Subtopics of 'a': b, c.</c>.</returns>
-    public static string ValidNames(string? parent, IReadOnlyList<string> names)
+    /// <param name="max">The most names to list; the others are counted.</param>
+    /// <returns>
+    ///     The sentence, such as <c>Topics: a, b.</c>, <c>Subtopics of 'a': b, c.</c>, or
+    ///     <c>Topics: a, b, and 3 more.</c>.
+    /// </returns>
+    public static string ValidNames(string? parent, IReadOnlyList<string> names, int max)
     {
         var label = parent is null ? "Topics" : $"Subtopics of '{parent}'";
-        return $"{label}: {string.Join(", ", names)}.";
+        return $"{label}: {CappedList(names, max)}.";
     }
 
     /// <summary>
-    ///     Gets the line that tells how to list the valid names with their summaries.
+    ///     Gets the line that lists the example names a card offers where an example named nothing.
     /// </summary>
-    /// <param name="listCommand">The command that lists the valid names.</param>
-    /// <returns>The sentence.</returns>
-    public static string ListHint(string listCommand)
+    /// <param name="names">The example names, in order. Must not be empty.</param>
+    /// <param name="max">The most names to list; the others are counted.</param>
+    /// <returns>The sentence, such as <c>Examples: run, check.</c> or <c>Examples: a, b, and 2 more.</c>.</returns>
+    public static string ExampleNames(IReadOnlyList<string> names, int max)
     {
-        return $"List them with '{listCommand}'.";
+        return $"Examples: {CappedList(names, max)}.";
+    }
+
+    /// <summary>
+    ///     Gets the line that tells how to list the valid names with their summaries, naming what it lists.
+    /// </summary>
+    /// <remarks>
+    ///     The line names its subject (the topics, or the subtopics of a card) rather than saying "them", so that it
+    ///     reads clearly after a "Did you mean" line that names another card.
+    /// </remarks>
+    /// <param name="parent">The id of the card whose subtopics are listed, or <see langword="null"/> for the topics.</param>
+    /// <param name="listCommand">The command that lists the valid names.</param>
+    /// <returns>
+    ///     The sentence, such as <c>List the topics with 'tool help'.</c> or
+    ///     <c>List the subtopics of 'guide' with 'tool help guide'.</c>.
+    /// </returns>
+    public static string ListHint(string? parent, string listCommand)
+    {
+        var subject = parent is null ? "the topics" : $"the subtopics of '{parent}'";
+        return $"List {subject} with '{listCommand}'.";
+    }
+
+    /// <summary>
+    ///     Gets the line that tells how to list the examples of a card in full.
+    /// </summary>
+    /// <param name="cardId">The id of the card.</param>
+    /// <param name="examplesCommand">The command that prints the examples of the card.</param>
+    /// <returns>The sentence, such as <c>List the examples of 'guide' with 'tool help guide --examples'.</c>.</returns>
+    public static string ExamplesListHint(string cardId, string examplesCommand)
+    {
+        return $"List the examples of '{cardId}' with '{examplesCommand}'.";
+    }
+
+    /// <summary>
+    ///     Joins names with commas, listing at most a number of them and counting the others.
+    /// </summary>
+    /// <param name="names">The names, in order.</param>
+    /// <param name="max">The most names to list.</param>
+    /// <returns>The names, such as <c>a, b, c</c> or <c>a, b, and 3 more</c>.</returns>
+    private static string CappedList(IReadOnlyList<string> names, int max)
+    {
+        return names.Count <= max
+            ? string.Join(", ", names)
+            : $"{string.Join(", ", names.Take(max))}, and {names.Count - max} more";
     }
 
     /// <summary>
@@ -213,23 +266,14 @@ internal static class HelpStrings
     }
 
     /// <summary>
-    ///     Gets the note written after search results that are all weak matches.
+    ///     Gets the heading line of the search results of a help command, which shows how a result is typed.
     /// </summary>
     /// <param name="query">The query that was searched for.</param>
-    /// <returns>The sentence.</returns>
-    public static string WeakMatchesNote(string query)
+    /// <param name="command">The command that prints a card, with a placeholder for its path.</param>
+    /// <returns>The line without a line break, such as <c>Help cards matching 'x' (tool help &lt;topic&gt;):</c>.</returns>
+    public static string SearchHeading(string query, string command)
     {
-        return $"None of these cards is a strong match for '{query}'.";
-    }
-
-    /// <summary>
-    ///     Gets the note written after search results of which some, but not all, are weak matches, naming them.
-    /// </summary>
-    /// <param name="ids">The ids of the weak results, best first.</param>
-    /// <returns>The sentence.</returns>
-    public static string WeakMatchesList(IEnumerable<string> ids)
-    {
-        return $"Weak matches, related but not about the query: {string.Join(", ", ids)}.";
+        return $"Help cards matching '{query}' ({command}):";
     }
 
     /// <summary>

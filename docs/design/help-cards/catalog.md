@@ -70,9 +70,12 @@ examples before those of its children.
 
 **Search and suggestions.** The search index is built from the frozen data on first search, with a thread-safe `Lazy`,
 and is shared by every view. It indexes the names, the metadata, the headings, and the text of every card, with English
-stemming for English and neutral catalogs, and ranks the metadata above the text; a card found only by its text, or by
-some of the words, is a weak result. A view only decides which cards the search may return, so it cannot change a
-ranking, and a hidden card is never found or suggested. Source and tag restrictions of the options are applied as views.
+stemming for English and neutral catalogs, and ranks the metadata above the text; a card found only by its headings or
+text is a weak result, which labels the result without changing its rank. A view only decides which cards the search
+may return, so it cannot change a ranking, and a hidden card is never found or suggested. Source and tag restrictions of
+the options are applied as views. A failed path suggests the global id of the closest visible card of the whole view,
+not only of the level that failed, and the cards that have a name or an alias anywhere in the tree can be listed, so
+that the integration can report a shared bare name as ambiguous.
 
 **Failure model.** Defective sources throw `HelpCatalogException` with every error; argument errors throw
 `ArgumentException` or `ArgumentNullException`; unknown tags (only for a closed vocabulary), sources, and ids in a

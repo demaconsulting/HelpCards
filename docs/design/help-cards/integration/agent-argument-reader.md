@@ -30,7 +30,12 @@ the same exceptions for lone surrogates; a rejection is a `FormatException`, whi
   ordinal order gives `Unknown argument 'x'. Valid arguments: topic, example, query, source, tag, maxResults, offset.`
   before the types are checked. A text property that is not a string, a `maxResults` that is not an integer from 1 to
   20, or an `offset` that is not an integer of 0 or more (`The argument 'offset' must be an integer of 0 or more.`)
-  gives a message that names it. A `null`, empty, or white-space text property is absent; text is trimmed.
+  gives a message that names it. A `null`, empty, or white-space text property is absent; text is trimmed. After the
+  values are read, a `query` together with a `topic` or an `example` gives
+  `Send 'query' alone: it searches the cards, while 'topic' reads one card and 'example' one example. Use separate calls.`,
+  because a search and a read are different questions and answering one while ignoring the other would hide the mistake;
+  a `topic` with an `example` is accepted (the topic limits where the example is looked for). The check is on the read
+  values, so the .NET Standard 2.0 reader gives the same message.
 
 #### Error Handling
 

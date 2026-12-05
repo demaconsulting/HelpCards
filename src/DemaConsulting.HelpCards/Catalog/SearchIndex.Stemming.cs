@@ -51,10 +51,18 @@ internal sealed partial class SearchIndex
     /// <summary>
     ///     The English words that carry no topic and are dropped from a query.
     /// </summary>
+    /// <remarks>
+    ///     The list holds articles, pronouns, auxiliary verbs, question words, and connectives such as <c>between</c>
+    ///     and <c>about</c>, which join the topic words of a question without naming a topic. Words that carry meaning
+    ///     in help text are deliberately kept: <c>not</c> (as in "not found"), <c>use</c>, <c>make</c>, <c>get</c>,
+    ///     <c>need</c>, <c>all</c>, <c>any</c>, and the number words.
+    /// </remarks>
     private static readonly HashSet<string> StopWords = new(StringComparer.Ordinal)
     {
-        "a", "an", "and", "are", "as", "at", "be", "by", "can", "do", "does", "for", "from", "how", "i", "in", "is",
-        "it", "my", "of", "on", "or", "the", "to", "what", "when", "where", "which", "with",
+        "a", "about", "an", "and", "are", "as", "at", "be", "between", "but", "by", "can", "do", "does", "for", "from",
+        "how", "i", "in", "into", "is", "it", "its", "me", "my", "of", "on", "or", "should", "so", "than", "that",
+        "the", "their", "them", "then", "there", "these", "they", "this", "those", "to", "was", "we", "were", "what",
+        "when", "where", "which", "why", "will", "with", "would", "you", "your",
     };
 
     /// <summary>

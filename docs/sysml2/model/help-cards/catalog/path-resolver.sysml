@@ -4,7 +4,7 @@ package HelpCards_PathResolver {
     private import HelpCards_SearchIndex::*;
 
     part def PathResolver {
-        doc /* Resolves a path of names and aliases, separated by slashes or white space and compared ignoring case after normalization, to a card; walks through hidden cards but reports a hidden target like an unknown segment; and, when a path fails, names the parent that was searched, the segment that matched nothing, and the visible names at that level, with the closest name or alias as a suggestion. Supporting type: PathMatch. */
+        doc /* Resolves a path of names and aliases, separated by slashes or white space and compared ignoring case after normalization, to a card; walks through hidden cards but reports a hidden target like an unknown segment; and, when a path fails, names the parent that was searched, the segment that matched nothing, and the visible names at that level, with the global id of the closest visible card of the whole view as a suggestion (an exact name or alias of a card elsewhere wins, then the cards of the level that failed, then the shallower card, then the id); and finds the visible cards anywhere in the tree that have a name or an alias, so that a shared bare name can be reported as ambiguous. Supporting type: PathMatch. */
 
         metadata info : SoftwareInfo {
             sourceFiles = (

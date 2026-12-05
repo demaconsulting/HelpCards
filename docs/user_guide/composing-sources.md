@@ -122,7 +122,7 @@ The catalog and every object it returns are immutable and safe to use from sever
 | `Roots`, `Cards` | The root cards, and all cards depth first |
 | `Sources`, `TagNames` | Information about the sources, and the union of all tags |
 | `Find(path)` | The card for a path such as `build compile` or `build/compile`, or `null`; aliases work |
-| `Resolve(path)` | The same walk with the details of a failure: the unknown segment, valid names, a suggestion |
+| `Resolve(path)` | The same walk with the details of a failure: the unknown segment, valid names, the closest card |
 | `GetChildren(card)`, `GetSeeAlso(card)` | The visible children and related cards in order |
 | `FindExamples(name, scopeCardId)`, `FindExample(card, name)` | Examples by name, optionally in a subtree |
 | `Search(query, options)`, `Suggest(word, max)` | Ranked search and spelling suggestions |
@@ -131,7 +131,10 @@ The catalog and every object it returns are immutable and safe to use from sever
 | `RenderCardList`, `FormatBody` | A list of cards, and the body of one card with its links written |
 
 A lookup is strict: the local id of a mounted source does not resolve, and the global id does. The path is split on
-slashes and white space, and the first segment matches a root name or alias.
+slashes and white space, and the first segment matches a root name or alias. When a path fails,
+`HelpPathResolution.Suggestion` is the global id of the closest visible card anywhere in the catalog, compared by name
+and alias with the segment that failed and by id with the path typed so far, so `Resolve("trace-matrix")` suggests
+`reports/matrix` when that card has the alias; the suggestion is always a path that resolves.
 
 ### Views
 
@@ -155,18 +158,21 @@ an unknown id passed to `Without` is an `ArgumentException`.
 
 ### Search and Suggestions
 
-`catalog.Search("install tool")` ranks the cards by how well their aliases, ids, example names, titles, tags,
-summaries, `##` headings, and body text (with the example descriptions) match the words of the query, in that order of
-weight, so a card whose title or alias has a word ranks above a card that only mentions it in its text. When the
-language is English (or neutral), common words such as `how`, `do`, and `the` are ignored, and the forms of a word
-match each other: `suppressed`, `suppressing`, and `suppression` find `suppress`, and `mappings` finds `mapping`. An
-exact match scores more than a prefix match, and a card that matches every word gets a bonus, so cards that match more
-words rank higher. The result lists the id, the title, the summary, the score, the fields that matched, and `IsWeak`:
-true when not every word matched, or when no word matched the title, an alias, a tag, the summary, the id, or an
-example name, so the card was found only by its headings or body. A weak result is a
-lead, not an answer. `HelpSearchOptions` limits the number of results, the sources, and
-the tags. `catalog.Suggest("instal")` returns up to three names, aliases, or ids that are within a small edit distance
-of the word.
+`catalog.Search("install tool")` ranks the cards by how well their aliases, ids, example names, titles, tags, summaries,
+`##` headings, and body text (with the example descriptions) match the words of the query, in that order of weight, so a
+card whose title or alias has a word ranks above a card that only mentions it in its text. When the language is English
+(or neutral), common words such as `how`, `do`, `the`, and `between` are ignored, and the forms of a word match each
+other: `suppressed`, `suppressing`, and `suppression` find `suppress`, and `mappings` finds `mapping`. An exact match
+scores more than a prefix match, and a card gains a coverage bonus in proportion to the share of the words it matched,
+so cards that match more words rank higher. The result lists the id, the title, the summary, the score, the fields that
+matched, and `IsWeak`: true when none of the significant words of the query (the words left after the common English
+words are dropped) matched the id, aliases, title, summary, tags, or example names of the card, so the card was found
+only through its headings or body text. The results are ordered by score alone: `IsWeak` does not move a result, so a
+weak card that matches every word of the query can rank above cards that match one word in their metadata. A weak
+result may be related but is not about the query, so treat it as a lead, not an answer; a result missing some words of
+the query is not weak if its metadata matched one of them, it only scores less. `HelpSearchOptions` limits the number of
+results, the sources, and the tags. `catalog.Suggest("instal")` returns up to three names, aliases, or ids that are
+within a small edit distance of the word.
 
 ## Problems and Exceptions
 

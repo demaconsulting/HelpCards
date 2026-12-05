@@ -4,7 +4,7 @@ package HelpCards_AgentDispatcher {
     private import HelpCards_SearchIndex::*;
 
     part def AgentDispatcher {
-        doc /* Answers one call of the knowledge tool from checked arguments: an example, else a topic, else a query, else the index, with a line that names an ignored query. A topic is a card in Markdown with the content of its examples; an example is a description line and a fenced block; a query lists the best cards and names the weak matches; every miss says what to send instead, with suggestions or the valid names. Every reply carries its kind: an answer, a name that matches nothing, or a name that matches several. The class is partial: the choice of the answer and the index, and the lookups. Supporting type: AgentReply. */
+        doc /* Answers one call of the knowledge tool from checked arguments: an example (limited to the card of a topic when both are given), else a topic, else a query, else the index. A topic is a path, a global id, an unqualified local id, or the name or an alias of one card anywhere in the tree, answered as the card in Markdown with the content of its examples, and ambiguous when several cards have the local id, name, or alias; an example is a description line and a fenced block; a query lists the best cards with the weak matches after the others under Possibly related; every miss says what to send instead, with suggestions or the valid names. Every reply carries its kind: an answer, a name that matches nothing, or a name that matches several. The class is partial: the choice of the answer and the index, and the lookups. Supporting type: AgentReply. */
 
         metadata info : SoftwareInfo {
             sourceFiles = (

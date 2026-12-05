@@ -65,8 +65,8 @@ sections:
               - id: HelpCards-Catalog-HelpCatalog-Resolve
                 title: >-
                   The catalog shall resolve a path to its card, or report the card whose children were searched, the
-                  segment that matched nothing, the valid names at that level, and the closest name or alias there as a
-                  suggestion.
+                  segment that matched nothing, the valid names at that level, and the global id of the closest
+                  visible card of the whole view as a suggestion.
                 justification: |
                   A failed lookup is only useful when it tells the caller what would have worked.
                 tests:
@@ -74,6 +74,17 @@ sections:
                   - HelpCatalog_Resolve_UnknownChild_ReportsParentSegmentAndValidNames
                   - HelpCatalog_Resolve_UnknownRoot_HasNoParentAndListsRoots
                   - HelpCatalog_Resolve_UnknownSegment_SuggestsClosestNameOrAlias
+
+              - id: HelpCards-Catalog-HelpCatalog-Names
+                title: >-
+                  The catalog shall find the visible cards that have a name or an alias anywhere in the tree, and
+                  suggest up to a given number of global ids of the visible cards closest to a path that names nothing.
+                justification: |
+                  The help command and the knowledge tool must tell a shared name from an unknown one and offer ids
+                  that an agent can send back as written.
+                tests:
+                  - HelpCatalog_FindByName_NameOrAlias_ReturnsEveryVisibleCardThatHasIt
+                  - HelpCatalog_SuggestIds_UnknownTopic_ReturnsIdsThatResolve
 
               - id: HelpCards-Catalog-HelpCatalog-Relations
                 title: >-
@@ -182,7 +193,8 @@ sections:
                 title: >-
                   The catalog shall render a card as text, Markdown, or JSON according to the format of the options,
                   with the defaults when no options are given, as the card is shown by the catalog view that renders
-                  it, and call the link callback only for targets that view shows.
+                  it, call the link callback only for targets that view shows, and leave out the tags or the aliases
+                  of a text or Markdown card when the options turn them off.
                 justification: |
                   A view must render exactly what it shows, whichever view the card object came from.
                 tests:
@@ -190,6 +202,7 @@ sections:
                   - HelpCatalog_Render_Format_SelectsTextMarkdownOrJson
                   - HelpCatalog_Render_CardOfOtherView_UsesTheRulesOfTheRenderingView
                   - HelpCatalog_Render_LinkFormatter_IsCalledOnlyForVisibleTargets
+                  - HelpCatalog_Render_IncludeAliasesFalse_LeavesOutTheAliasesLine
 
               - id: HelpCards-Catalog-HelpCatalog-RenderArguments
                 title: >-
@@ -254,14 +267,15 @@ sections:
               - id: HelpCards-Catalog-HelpCatalog-Search
                 title: >-
                   The catalog shall search its visible cards for a query and return at most the requested number of
-                  results, best first, each with the card data, the score, and the fields that matched, and never
-                  return a card that the view hides.
+                  best results, best first, whether or not they are weak, each with the card data, the score, and the
+                  fields that matched, and never return a card that the view hides.
                 justification: |
                   Search is how a reader finds a card without knowing where it is.
                 tests:
                   - HelpCatalog_Search_MaxResults_LimitsTheBestResults
                   - HelpCatalog_Search_Result_CarriesCardDataAndMatchedFields
                   - HelpCatalog_Search_View_ReturnsVisibleCardsOnly
+                  - HelpCatalog_Search_GenericWordInManyTitles_KeepsTheCardThatMatchesEveryWord
 
               - id: HelpCards-Catalog-HelpCatalog-SearchOptions
                 title: >-

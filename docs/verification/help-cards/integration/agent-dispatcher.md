@@ -19,15 +19,16 @@ All tests in `AgentDispatcherTests.cs` pass; every miss says what to send instea
 - **Index**: the configured depth, one block for each source, restriction by source and tag, unknown names, and a tag
   in a catalog without tags.
 - **Topic**: the Markdown card with the content of its examples, a path, an alias, any case, an unqualified local id, an
-  ambiguous local id, and an unknown topic with and without suggestions.
+  ambiguous local id, a bare name that one card has anywhere (the card) and that two cards share (ambiguous with both
+  global ids), and an unknown topic with and without suggestions, whose suggestions are global ids that resolve.
 - **Example**: one example with its fence, a fence that is longer than the backticks in the content, the topic that
   limits the search, an unknown topic, a missing example with suggestions, and several matches.
 - **Query**: the best cards, the limits of the call and of the options, restriction by source and tag, no match, and
-  the weak matches named after a mixed list or noted after a list of weak matches only.
-- **Conflicts**: a query that is ignored because of a topic, an example, or both.
+  the weak matches listed under `Possibly related:` after the strong ones, or alone when every match is weak, and a best
+  card that is weak listed under `Possibly related:` instead of being left out.
 - **Errors**: wrong arguments answered through the tool.
 - **Continuation**: an example keeps its topic and name, a topic keeps the topic, a search keeps the query, source,
-  tag, and maximum, and the index keeps the source and tag; an ignored query and the offset are never kept.
+  tag, and maximum, and the index keeps the source and tag; the offset is never kept.
 - **Kinds**: the index, a card, an example, and searches with and without results are answers; an unknown topic,
-  example, source, or tag (also a topic that limits an example) is not found; an ambiguous local id and an example name
-  of several cards are ambiguous.
+  example, source, or tag (also a topic that limits an example) is not found; an ambiguous local id, a shared name, and
+  an example name of several cards are ambiguous.

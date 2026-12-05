@@ -54,9 +54,28 @@ sections:
 
               - id: HelpCards-Catalog-PathResolver-Suggestion
                 title: >-
-                  The resolver shall offer, for a path that fails, the closest name or alias of the visible cards at
-                  the level that failed, and none when the path resolved, is empty, or nothing is close.
+                  The resolver shall offer, for a path that fails, the global id of the visible card of the whole view
+                  whose name or alias is closest to the failing segment or whose id is closest to the path typed up to
+                  it, preferring at the same distance a card at the level that failed, then the shallower card, then
+                  the global id in ordinal order, never the card whose children were searched or a hidden card, and
+                  none when the path resolved, is empty, or nothing is close.
                 justification: |
-                  A misspelled segment is the most common reason for a failed path.
+                  A misspelled segment is the most common reason for a failed path, and a reader often types the name
+                  or alias of a card at the wrong level, such as the alias of a card two levels down. A global id is
+                  always a path that resolves.
                 tests:
-                  - PathResolver_Resolve_UnknownSegment_SuggestsClosestNameAtThatLevel
+                  - PathResolver_Resolve_UnknownSegment_SuggestsGlobalIdOfClosestCard
+                  - PathResolver_Resolve_AliasOfDeeperCard_SuggestsItsGlobalId
+                  - PathResolver_Resolve_LeafNameOfDeeperCard_SuggestsItsGlobalId
+                  - PathResolver_Resolve_EqualDistance_PrefersSiblingThenShallowerThenId
+                  - PathResolver_Resolve_HiddenCard_IsNeverSuggested
+
+              - id: HelpCards-Catalog-PathResolver-FindByName
+                title: >-
+                  The resolver shall find the visible cards anywhere in the tree whose name or alias equals a word,
+                  ignoring case and the Unicode form, ordered by depth and then by global id.
+                justification: |
+                  A reader who knows a card by its name may not know where it is, and a name that several cards share
+                  must be reported as a choice, not as a card that does not exist.
+                tests:
+                  - PathResolver_FindByName_NameOrAlias_FindsVisibleCardsByDepthThenId

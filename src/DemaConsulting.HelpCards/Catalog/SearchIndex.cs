@@ -17,18 +17,25 @@ namespace DemaConsulting.HelpCards.Catalog;
 ///     <para>
 ///         A query is split into lower-case tokens of letters and digits. When the culture of the catalog is English
 ///         or neutral, the stop words are dropped from the query (unless it has nothing else) and the query and the
-///         cards are stemmed by the same light English rules, so <c>suppressed</c> finds <c>suppress</c>. For each
-///         token the best score of any field counts: an exact match of a field token scores more than a prefix match,
-///         and the fields are ranked alias, local id, example name, title, tag, summary, heading, and body, so a word
-///         of the title or an alias always outranks the same word in the body. The sum of the tokens is raised by 50
-///         when every token matched and by 100 when the whole query equals an id, a name, or an alias of the card.
+///         cards are stemmed by the same light English rules, so <c>suppressed</c> finds <c>suppress</c>; the tokens
+///         left are the significant words of the query. For each token the best score of any field counts: an exact
+///         match of a field token scores more than a prefix match, and the fields are ranked alias, local id, example
+///         name, title, tag, summary, heading, and body, so a word of the title or an alias always outranks the same
+///         word in the body. The sum of the tokens is raised by a coverage bonus of 50 times the fraction of the
+///         tokens that matched, rounded down (50 for a card that matched every token, so a one-word query scores as
+///         if the bonus were all or nothing), and by 100 when the whole query equals an id, a name, or an alias of
+///         the card. The coverage bonus is fractional rather than all or nothing so that a card named by most words
+///         of a question is not outranked by a card that happens to contain every word somewhere in its body.
 ///     </para>
 ///     <para>
-///         A result is weak when not every token of the query matched, or when no token matched any metadata field
-///         (alias, id, example name, title, tag, or summary) at all, so that the card was found only by its headings
-///         or its body: the card may be related, but it is not about the query. A metadata match counts even when a
-///         heading or the body scored more for the same token, so an exact heading word never hides a prefix of the
-///         summary.
+///         A result is weak when no token of the query matched any metadata field (alias, id, example name, title,
+///         tag, or summary), so that the card was found only by its headings or its body: the card may be related,
+///         but it is not about the query. A card that matched only some tokens is not weak when one of them matched
+///         its metadata; it only scores less. A metadata match counts even when a heading or the body scored more for
+///         the same token, so an exact heading word never hides a prefix of the summary. The weak flag is a label, not
+///         a rank: the results are ordered by score alone, so a weak card that matches every word of the query can rank
+///         above a strong card that matches one of them, and a caller that groups the weak results does so only after
+///         it has taken the best results.
 ///     </para>
 /// </remarks>
 internal sealed partial class SearchIndex
@@ -70,9 +77,10 @@ internal sealed partial class SearchIndex
     private const int MinimumPrefixLength = 3;
 
     /// <summary>
-    ///     The bonus when every token of the query matched.
+    ///     The coverage bonus of a card that matched every token of the query; a card that matched a part of the
+    ///     tokens gains the same part of it, rounded down.
     /// </summary>
-    private const int AllTokensBonus = 50;
+    private const int CoverageBonus = 50;
 
     /// <summary>
     ///     The bonus when the whole query equals an id, a name, or an alias of the card.
@@ -119,8 +127,8 @@ internal sealed partial class SearchIndex
     /// <param name="cards">The cards to search, in any order. Must not be null.</param>
     /// <param name="query">The query. Must not be null.</param>
     /// <returns>
-    ///     The cards with a score above zero, by score descending, then local depth ascending, then global id in
-    ///     ordinal order, each marked weak or not; empty when the query has no token.
+    ///     The cards with a score above zero by score descending, then local depth ascending, then global id in ordinal
+    ///     order, each marked weak or not; empty when the query has no token.
     /// </returns>
     /// <exception cref="ArgumentNullException">Thrown when an argument is null.</exception>
     public IReadOnlyList<HelpSearchResult> Search(IEnumerable<CardNode> cards, string query)
@@ -147,6 +155,7 @@ internal sealed partial class SearchIndex
             }
         }
 
+        // The score alone orders the results; the weak flag is a label and never moves a result
         return CardNode.Freeze(scored
             .OrderByDescending(entry => entry.Result.Score)
             .ThenBy(entry => entry.Depth)
@@ -513,7 +522,9 @@ internal sealed partial class SearchIndex
     /// <remarks>
     ///     For each token the best field counts. Every field among alias, id, example, title, tag, and summary that
     ///     matched the token is reported; the heading and the body are reported only for a token whose best field
-    ///     they are, so that a card found by its title does not also list the body that repeats the word.
+    ///     they are, so that a card found by its title does not also list the body that repeats the word. The
+    ///     coverage bonus is computed in integers (<c>50 * matched / tokens</c>, rounded down), so the score is the
+    ///     same on every target and machine.
     /// </remarks>
     /// <param name="indexed">The card.</param>
     /// <param name="tokens">The distinct tokens of the query.</param>
@@ -564,10 +575,8 @@ internal sealed partial class SearchIndex
             }
         }
 
-        if (matched == tokens.Count)
-        {
-            total += AllTokensBonus;
-        }
+        // Every matched token earns its share of the coverage bonus; one token of one matched earns all of it
+        total += CoverageBonus * matched / tokens.Count;
 
         if (indexed.Names.Contains(whole, StringComparer.Ordinal))
         {
@@ -584,7 +593,8 @@ internal sealed partial class SearchIndex
         var node = indexed.Node;
         return new HelpSearchResult(node.Id, node.Title, node.Summary, node.SourceName, total, CardNode.Freeze(matchedOn))
         {
-            IsWeak = !strong || matched < tokens.Count,
+            // Weak means found only by headings or body; a missing word only lowers the coverage bonus
+            IsWeak = !strong,
         };
     }
 

@@ -81,7 +81,7 @@ public partial class CliDispatcherTests
         Assert.Equal(1, code);
         Assert.Equal(
             "{\"schemaVersion\":2,\"ok\":false,\"command\":\"help\",\"kind\":\"error\","
-                + "\"error\":{\"code\":\"usage-error\",\"message\":\"options '--examples' and '--search' cannot be combined.\"}}\n",
+                + "\"error\":{\"code\":\"usage-error\",\"message\":\"Options '--examples' and '--search' cannot be combined.\"}}\n",
             harness.Output.ToString());
         Assert.Empty(harness.Error.ToString());
     }
@@ -189,7 +189,7 @@ public partial class CliDispatcherTests
         Assert.Equal(2, bodyCode);
         Assert.Equal(
             "{\"helpSchemaVersion\":1,\"ok\":false,\"kind\":\"error\","
-                + "\"error\":{\"code\":\"usage-error\",\"message\":\"options '--examples' and '--search' cannot be combined.\"}}\n",
+                + "\"error\":{\"code\":\"usage-error\",\"message\":\"Options '--examples' and '--search' cannot be combined.\"}}\n",
             bodyOnly.Output.ToString());
     }
 #endif

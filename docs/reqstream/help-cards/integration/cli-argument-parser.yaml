@@ -43,6 +43,18 @@ sections:
                   - CliArgumentParser_Parse_UnknownOption_HintListsValidOptions
                   - CliArgumentParser_Parse_Width_AcceptsRangeAndAuto
 
+              - id: HelpCards-Integration-CliArgumentParser-Messages
+                title: >-
+                  The parser shall write every usage error as a sentence that starts with a capital letter and ends
+                  with a period, naming each option in single quotes.
+                justification: |
+                  Error text must read consistently with the other errors of the helper and of the tool around it.
+                tests:
+                  - CliArgumentParser_Parse_InvalidOptionsAndValues_ReportUsageErrors
+                  - CliArgumentParser_Parse_ConflictingOptions_AreUsageErrors
+                  - CliArgumentParser_Parse_PathRules_AreUsageErrors
+                  - CliArgumentParser_Parse_RepeatedOption_IsAnError
+
               - id: HelpCards-Integration-CliArgumentParser-Repeats
                 title: >-
                   The parser shall reject an option that is given twice, except that the tag and the source options

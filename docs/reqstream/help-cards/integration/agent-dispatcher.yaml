@@ -28,15 +28,21 @@ sections:
               - id: HelpCards-Integration-AgentDispatcher-Topic
                 title: >-
                   The dispatcher shall answer a topic with the card in Markdown with plain links and the content of its
-                  examples, resolve a path, an alias, any case, and an unambiguous unqualified local id, list the
-                  global ids of an ambiguous local id, and suggest up to five names for an unknown topic.
+                  examples, resolve a path, an alias, any case, an unambiguous unqualified local id, and the name or an
+                  alias of exactly one card anywhere in the tree, list the global ids of a local id, name, or alias
+                  that several cards have as an ambiguous topic, and suggest up to five global ids that resolve for an
+                  unknown topic.
                 justification: |
-                  An agent may know a card by a name that is not its global id.
+                  An agent may know a card by a name that is not its global id. A name it saw must never be answered
+                  as unknown, and a suggestion must be something it can send back as written.
                 tests:
                   - AgentDispatcher_Answer_Topic_IsTheMarkdownCardWithExampleContent
                   - AgentDispatcher_Answer_TopicForms_ResolveTheSameCard
                   - AgentDispatcher_Answer_LocalId_IsFoundWhenUnambiguousAndListedWhenNot
                   - AgentDispatcher_Answer_UnknownTopic_SuggestsAndPointsToTheIndex
+                  - AgentDispatcher_Answer_TopicSharedByTwoCards_IsAmbiguous
+                  - AgentDispatcher_Answer_TopicIsUniqueNameOrAlias_AnswersTheCard
+                  - AgentDispatcher_Answer_UnknownTopic_SuggestsIdsThatResolve
 
               - id: HelpCards-Integration-AgentDispatcher-Example
                 title: >-
@@ -56,8 +62,8 @@ sections:
               - id: HelpCards-Integration-AgentDispatcher-Query
                 title: >-
                   The dispatcher shall answer a query with the best cards up to the limit of the call or of the options,
-                  restricted by source and tag, naming the weak matches when there are strong ones too and noting
-                  when every match is weak, and with a sentence that points to the index when nothing matches.
+                  restricted by source and tag, with the weak matches among those best cards listed after the others
+                  under Possibly related, and with a sentence that points to the index when nothing matches.
                 justification: |
                   Search is how an agent finds a card it cannot name. Like the weak key of JSON search results, the
                   weak flag tells an agent which cards are leads rather than answers.
@@ -65,21 +71,23 @@ sections:
                   - AgentDispatcher_Answer_Query_ListsTheBestCardsUpToTheLimit
                   - AgentDispatcher_Answer_QueryWithSourceAndTag_IsRestricted
                   - AgentDispatcher_Answer_QueryWithWeakResults_NamesTheWeakCards
+                  - AgentDispatcher_Answer_QueryWhoseBestCardIsWeak_ListsItUnderPossiblyRelated
 
               - id: HelpCards-Integration-AgentDispatcher-Conflicts
                 title: >-
-                  The dispatcher shall answer an example before a topic and a topic before a query, and end the answer
-                  with one line that names the query as ignored, with the argument that took its place.
+                  The dispatcher shall answer an example before a topic, looking for the example only in the card of
+                  the topic and the cards below it when both are given.
                 justification: |
-                  The agent must know that part of its call was not used.
+                  A topic given with an example names where the agent expects the example, so it limits the search
+                  instead of being answered on its own.
                 tests:
-                  - AgentDispatcher_Answer_Conflicts_NameTheIgnoredQuery
+                  - AgentDispatcher_Answer_ExampleWithTopic_SearchesTheSubtreeOnly
 
               - id: HelpCards-Integration-AgentDispatcher-ErrorKinds
                 title: >-
                   The dispatcher shall give every reply a kind: an answer for the index, a card, an example, and search
                   results (also when a search finds nothing), not found for a topic, example, source, or tag that names
-                  nothing, and ambiguous for a local id or an example name that matches several.
+                  nothing, and ambiguous for a local id, a name or an alias, or an example name that matches several.
                 justification: |
                   The tool reports the kind to its host, and only the dispatcher knows why it could not answer.
                 tests:
@@ -89,9 +97,9 @@ sections:
                 title: >-
                   The dispatcher shall give the arguments that the call continuing a long answer repeats: the topic and
                   the example for an example, the topic for a topic, the query, source, tag, and maximum for a search,
-                  and the source and tag for the index, never an ignored query.
+                  and the source and tag for the index, never an argument that did not shape the answer.
                 justification: |
-                  The next part must be the next part of the same answer, without a second notice.
+                  The next part must be the next part of the same answer.
                 tests:
                   - AgentDispatcher_ContinuationArguments_KeepOnlyTheArgumentsThatShapeTheAnswer
 

@@ -145,7 +145,8 @@ Most readers see a card as plain text in a terminal, and agents read it too, so 
 - Placeholders: write them in upper case, such as `FILE` or `N`. A placeholder like `<file>` disappears when the
   Markdown is rendered.
 - Wrapping: do not wrap text by hand around links. Text output re-flows paragraphs and list items after links are
-  expanded, at the width of the rest of the card, and never splits a code span. Code, tables, headings, and a line
+  expanded, at the width of the rest of the card. A code span that fits a line moves whole; one that is longer than a
+  line is broken at its spaces, never inside a word. Code, tables, headings, and a line
   that ends with two spaces or a backslash keep their line breaks. Markdown and JSON output keep the body as written.
 
 ## Names, Aliases, and Tags
@@ -162,7 +163,8 @@ characters, and is normalized to Unicode form NFC; it never contains `/`, `:`, `
 
 Search ranks a card first by its aliases, name, example names, title, tags, and summary, and only then by its `##`
 headings and body text, so put the words readers search for (the name of a rule, an error, or an option) in the title,
-an alias, or the summary of the card that is about them. A card found only by its body is marked as a weak match.
+an alias, or the summary of the card that is about them. A card found only by its headings or body is marked as a weak
+match: it still ranks by how well it matches, and the text lists show it under `Possibly related:`.
 
 Tags group cards across the tree. They are free-form segments by default. A catalog can declare a closed vocabulary
 and a set of tags that every card must have at least one of; see the chapter *Composing Sources*. Readers filter by
@@ -214,6 +216,16 @@ that the command-line helper uses it becomes the command that prints the card, a
 command that prints the example (`tool help guide --example run`), also when the example belongs to the card that holds
 the link; in Markdown it is a Markdown link whose target names the card (`[run](guide#run)`). Only the plain text style,
 which is prose for the card being read, writes the short ``the example `run` ``.
+
+You can begin a sentence with a link: in every built-in style a link that starts a sentence still starts with a capital
+letter. In plain text it reads ``The card `a/b` lists...``. In the command style it is a phrase that names the target
+followed by the command, ``The card `a/b` (`tool help a b`) lists...`` or
+``The example `run` (`tool help guide --example run`) shows...``. In Markdown a link to an example is preceded by
+`The example` (`The example [run](guide#run) shows...`), while a card link shows the title of the card. A link to a
+hidden example reads `An example`. A link starts a sentence at the start of the body, after a blank line, after only a
+list, heading, or quote marker on its line, or after a period, an exclamation mark, or a question mark. A line break
+alone does not start a sentence, and neither do the periods of `e.g.` and `i.e.`. Text written by a link callback of
+the host is shown as it is.
 
 ## Tokens
 

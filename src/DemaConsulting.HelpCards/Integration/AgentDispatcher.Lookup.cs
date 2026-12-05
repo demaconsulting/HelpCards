@@ -21,8 +21,14 @@ internal sealed partial class AgentDispatcher
     }
 
     /// <summary>
-    ///     Finds the card a topic names: an exact global id or path, else an unambiguous unqualified local id.
+    ///     Finds the card a topic names: an exact global id or path, else an unambiguous unqualified local id, else the
+    ///     one card whose name or alias the topic is.
     /// </summary>
+    /// <remarks>
+    ///     The schema promises that names and aliases work, so a bare name such as <c>marks</c> finds its card wherever
+    ///     it is in the tree; when several cards share the local id or the name, the topic is ambiguous and their global
+    ///     ids are the candidates, so the agent is never told that a name it saw does not exist.
+    /// </remarks>
     /// <param name="topic">The topic.</param>
     /// <returns>The card, or the global ids of the cards the topic could mean when it is ambiguous; both empty when it names nothing.</returns>
     private (HelpCard? Card, IReadOnlyList<string> Candidates) ResolveTopic(string topic)
@@ -36,7 +42,13 @@ internal sealed partial class AgentDispatcher
         var local = _catalog.Cards
             .Where(card => string.Equals(card.LocalId, topic, StringComparison.OrdinalIgnoreCase))
             .ToList();
-        return local.Count == 1 ? (local[0], []) : (null, local.Select(card => card.Id).ToList());
+        if (local.Count > 0)
+        {
+            return local.Count == 1 ? (local[0], []) : (null, local.Select(card => card.Id).ToList());
+        }
+
+        var named = _catalog.FindByName(topic);
+        return named.Count == 1 ? (named[0], []) : (null, named.Select(card => card.Id).ToList());
     }
 
     /// <summary>
@@ -44,7 +56,10 @@ internal sealed partial class AgentDispatcher
     /// </summary>
     /// <param name="topic">The topic.</param>
     /// <param name="candidates">The ids of the cards it could mean when it is ambiguous.</param>
-    /// <returns>The message: ambiguous when the topic matches several cards, not found otherwise.</returns>
+    /// <returns>
+    ///     The message: ambiguous when the topic matches several cards, not found otherwise, with the global ids of the
+    ///     closest cards, which the agent can send back as written.
+    /// </returns>
     private AgentReply TopicFailure(string topic, IReadOnlyList<string> candidates)
     {
         if (candidates.Count > 1)
@@ -52,7 +67,7 @@ internal sealed partial class AgentDispatcher
             return Ambiguous($"The topic '{topic}' matches several cards: {string.Join(", ", candidates)}. Ask for one of these ids.");
         }
 
-        var suggestions = _catalog.Suggest(topic, SuggestionCount);
+        var suggestions = _catalog.SuggestIds(topic, SuggestionCount);
         var didYouMean = suggestions.Count == 0 ? string.Empty : $" Did you mean: {string.Join(", ", suggestions)}?";
         return NotFound($"No help card matches '{topic}'.{didYouMean} Call with no arguments for the index.");
     }
@@ -168,16 +183,10 @@ internal sealed partial class AgentDispatcher
             return Found($"No cards match '{query}'. Call with no arguments for the index.");
         }
 
-        // Like the weak flag of JSON search results, the weak matches are named, so an agent reads the strong ones
-        // first; when every result is weak the list itself ends with a note that says so
+        // Like the weak flag of JSON search results, the list puts the weak matches under "Possibly related", so an
+        // agent reads the cards that are about the query first and treats the others as leads
         var options = new HelpRenderOptions { Format = HelpFormat.Markdown, LinkStyle = HelpLinkStyle.Plain };
         var list = view.RenderSearch(query, results, options);
-        var weak = results.Where(result => result.IsWeak).Select(result => result.Id).ToList();
-        if (weak.Count > 0 && weak.Count < results.Count)
-        {
-            list += $"\n\n{HelpStrings.WeakMatchesList(weak)}";
-        }
-
         return Found($"Cards matching '{query}':\n\n{list}\n\nRead one with the topic argument.");
     }
 }

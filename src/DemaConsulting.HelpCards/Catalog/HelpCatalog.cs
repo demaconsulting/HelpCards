@@ -155,8 +155,15 @@ public sealed partial class HelpCatalog
     /// <summary>
     ///     Resolves a path and reports where and why it failed.
     /// </summary>
+    /// <remarks>
+    ///     When the path fails, <see cref="HelpPathResolution.Suggestion"/> is the global id of the closest visible card
+    ///     of the whole view, not only of the level that failed, so a name or an alias typed at the wrong level still
+    ///     leads to its card.
+    /// </remarks>
     /// <param name="path">The path, as for <see cref="Find"/>. Must not be null.</param>
-    /// <returns>The card when the path resolved; otherwise the failing parent, segment, and valid names.</returns>
+    /// <returns>
+    ///     The card when the path resolved; otherwise the failing parent, segment, valid names, and suggested card.
+    /// </returns>
     /// <exception cref="ArgumentNullException">Thrown when <paramref name="path"/> is null.</exception>
     public HelpPathResolution Resolve(string path)
     {
@@ -238,6 +245,38 @@ public sealed partial class HelpCatalog
         return node is null || !Scope.IsVisible(node.Id)
             ? null
             : ExampleResolver.FindInSubtree(node, name, Scope.GetChildren);
+    }
+
+    /// <summary>
+    ///     Finds the visible cards that have a name or an alias, anywhere in the tree.
+    /// </summary>
+    /// <remarks>
+    ///     A help command and the knowledge tool use it to tell a bare name that several cards share (ambiguous) from a
+    ///     name that no card has (not found). The word is compared in Unicode form C, ignoring case.
+    /// </remarks>
+    /// <param name="name">The name or alias. Must not be null.</param>
+    /// <returns>The cards by global depth, then by global id in ordinal order; empty when none has the name.</returns>
+    /// <exception cref="ArgumentNullException">Thrown when <paramref name="name"/> is null.</exception>
+    internal IReadOnlyList<HelpCard> FindByName(string name)
+    {
+        return CardNode.Freeze(PathResolver.FindByName(Scope, name).Select(node => _byId[node.Id]));
+    }
+
+    /// <summary>
+    ///     Suggests the global ids of the visible cards closest to a path or id that names nothing.
+    /// </summary>
+    /// <remarks>
+    ///     The ranking is that of <see cref="HelpPathResolution.Suggestion"/>; every id resolves as a path in this view,
+    ///     so an agent can send it back as written.
+    /// </remarks>
+    /// <param name="text">The path or id that named nothing. Must not be null.</param>
+    /// <param name="maxCount">The most ids to return. Must be at least one.</param>
+    /// <returns>The ids, closest first; empty when none is close or the text names a visible card.</returns>
+    /// <exception cref="ArgumentNullException">Thrown when <paramref name="text"/> is null.</exception>
+    /// <exception cref="ArgumentOutOfRangeException">Thrown when <paramref name="maxCount"/> is less than one.</exception>
+    internal IReadOnlyList<string> SuggestIds(string text, int maxCount)
+    {
+        return PathResolver.Suggest(Scope, text, maxCount);
     }
 
     /// <summary>

@@ -34,13 +34,16 @@ never returned, and parallel use gives consistent results with every predicate c
   data, and independent card objects.
 - **Hidden cards**: lookups walk through them, return null for them, and examples and see-also entries of hidden cards
   are not found.
-- **Search**: the default of eight results, the limit, the data of a result, restriction by source and tag, a view that
-  hides cards, and the argument errors (a null query, a maximum below one, an unknown source, a tag outside a closed
-  vocabulary).
-- **Suggestions**: names, aliases, and ids, the count limit, the view, the argument errors, and the suggestion of a
-  failed path.
+- **Search**: the default of eight results, the limit, the best results kept whether or not they are weak, the data of a
+  result, restriction by source and tag, a view that hides cards, and the argument errors (a null query, a maximum
+  below one, an unknown source, a tag outside a closed vocabulary).
+- **Suggestions**: names, aliases, and ids, the count limit, the view, the argument errors, and the global id of the
+  card suggested for a failed path.
+- **Names**: the cards that have a name or an alias anywhere, in a view that hides one of them; the suggested ids of an
+  unknown topic resolve as paths, and a count below one is rejected.
 - **Concurrency and determinism**: sixty-four workers; two creations under two different current cultures.
-- **Rendering members**: default options, the three formats, a card of another view, a hidden or null card, the index
+- **Rendering members**: default options, the three formats, the aliases line left out of text and Markdown (and kept
+  in JSON) when the public option turns it off, a card of another view, a hidden or null card, the index
   depth and usage lines, examples and one example in text and JSON, search results and card lists with their filter,
   the formatted body in each link style, and the callback called only for visible targets.
 - **Composed data**: a catalog made from data that was composed beforehand has the cards, bodies, and roots of a

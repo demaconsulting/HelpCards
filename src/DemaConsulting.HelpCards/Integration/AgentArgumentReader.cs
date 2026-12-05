@@ -14,7 +14,9 @@ namespace DemaConsulting.HelpCards.Integration;
 ///         Nothing in the arguments can make the reader throw: text that is missing, not JSON, not an object, has an
 ///         unknown property, or has a value of the wrong type becomes a plain-text message that says what to send
 ///         instead. A property that is <c>null</c>, empty, or white space counts as absent. When a property is repeated
-///         the last one counts. Argument text is only ever compared with names; it is never used as a file path.
+///         the last one counts. A <c>query</c> together with a <c>topic</c> or an <c>example</c> is rejected, because a
+///         search and a read are different questions; a <c>topic</c> with an <c>example</c> is accepted, the topic limiting
+///         where the example is looked for. Argument text is only ever compared with names; it is never used as a file path.
 ///     </para>
 ///     <para>
 ///         The reader is static and stateless and therefore safe for concurrent use.
@@ -36,6 +38,12 @@ internal static partial class AgentArgumentReader
     ///     The name of the property that holds where a long answer continues.
     /// </summary>
     private const string OffsetProperty = "offset";
+
+    /// <summary>
+    ///     The message for a query sent together with a topic or an example.
+    /// </summary>
+    private const string QueryAloneMessage =
+        "Send 'query' alone: it searches the cards, while 'topic' reads one card and 'example' one example. Use separate calls.";
 
     /// <summary>
     ///     The least value of <c>maxResults</c>.
@@ -153,11 +161,20 @@ internal static partial class AgentArgumentReader
         }
 
         var offset = ReadOffset(properties, out var offsetError);
-        return offsetError is not null
-            ? Fail(offsetError)
-            : new AgentReadResult(
-                new AgentArguments(values["topic"], values["example"], values["query"], values["source"], values["tag"], maxResults, offset),
-                null);
+        if (offsetError is not null)
+        {
+            return Fail(offsetError);
+        }
+
+        // A query searches while a topic or an example reads; answering one and ignoring the other would hide a mistake
+        if (values["query"] is not null && (values["topic"] is not null || values["example"] is not null))
+        {
+            return Fail(QueryAloneMessage);
+        }
+
+        return new AgentReadResult(
+            new AgentArguments(values["topic"], values["example"], values["query"], values["source"], values["tag"], maxResults, offset),
+            null);
     }
 
     /// <summary>

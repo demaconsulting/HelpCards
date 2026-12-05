@@ -66,7 +66,7 @@ public sealed partial class HelpAgentTool
         "{\"type\":\"object\",\"properties\":{"
         + "\"topic\":{\"type\":\"string\",\"description\":\"Card id or path as listed by the index; names and aliases work, case does not matter.\"},"
         + "\"example\":{\"type\":\"string\",\"description\":\"Example name, or card-id#name when several cards have an example of that name. With topic, only that card and the cards below it are searched.\"},"
-        + "\"query\":{\"type\":\"string\",\"description\":\"Words to search the cards for; they are matched against card ids, aliases, titles, summaries, tags, example names, headings, and body text.\"},"
+        + "\"query\":{\"type\":\"string\",\"description\":\"Words to search the cards for; they are matched against card ids, aliases, titles, summaries, tags, example names, headings, and body text. Not together with topic or example.\"},"
         + "\"source\":{\"type\":\"string\",\"description\":\"Restrict the index or the search to one source (library) name.\"},"
         + "\"tag\":{\"type\":\"string\",\"description\":\"Restrict the index or the search to cards with this tag.\"},"
         + "\"maxResults\":{\"type\":\"integer\",\"minimum\":1,\"maximum\":20,\"description\":\"The most search results to return.\"},"
@@ -77,11 +77,6 @@ public sealed partial class HelpAgentTool
     ///     Answers a call from checked arguments with the full text and its kind.
     /// </summary>
     private readonly Func<AgentArguments, AgentReply> _answer;
-
-    /// <summary>
-    ///     Gives the line that is appended after a cut answer, or <see langword="null"/> for none.
-    /// </summary>
-    private readonly Func<AgentArguments, string?>? _notice;
 
     /// <summary>
     ///     Gives the arguments that shaped an answer, which the continuation call repeats.
@@ -100,10 +95,6 @@ public sealed partial class HelpAgentTool
     /// <param name="description">The description for the agent.</param>
     /// <param name="answer">Answers a call from checked arguments with the text and its kind; the dispatcher of the catalog.</param>
     /// <param name="maxOutputChars">The most characters of any text the tool returns, every marker included.</param>
-    /// <param name="notice">
-    ///     Gives a line that must follow the first part of the answer even when the answer is cut, or
-    ///     <see langword="null"/> for none.
-    /// </param>
     /// <param name="continuation">
     ///     Gives the arguments that shaped an answer, which the continuation call repeats, or <see langword="null"/> to
     ///     repeat the arguments as they were sent.
@@ -113,14 +104,12 @@ public sealed partial class HelpAgentTool
         string description,
         Func<AgentArguments, AgentReply> answer,
         int maxOutputChars,
-        Func<AgentArguments, string?>? notice = null,
         Func<AgentArguments, AgentArguments>? continuation = null)
     {
         Name = name;
         Description = description;
         _answer = answer;
         _maxOutputChars = maxOutputChars;
-        _notice = notice;
         _continuation = continuation ?? (arguments => arguments);
     }
 
@@ -204,7 +193,6 @@ public sealed partial class HelpAgentTool
             description,
             dispatcher.Answer,
             options.MaxOutputChars,
-            AgentDispatcher.IgnoredNotice,
             AgentDispatcher.ContinuationArguments);
     }
 
@@ -232,10 +220,13 @@ public sealed partial class HelpAgentTool
     ///     </para>
     ///     <para>
     ///         The three call shapes are: the index (no property, or only <c>source</c> and <c>tag</c>), a card or an
-    ///         example (<c>topic</c>, <c>example</c>, or both), and a search (<c>query</c>). The <c>topic</c> is the
+    ///         example (<c>topic</c>, <c>example</c>, or both), and a search (<c>query</c>, never together with a
+    ///         <c>topic</c> or an <c>example</c>: that is an argument error, because a search and a read are different
+    ///         questions; send them as separate calls). The <c>topic</c> is the
     ///         global id of a card, that is the id with the mount in front when the source was added with
     ///         <c>AddMountedSource</c> (<c>core/getting-started</c>). A bare local id (<c>getting-started</c>) also works
-    ///         when exactly one card has it; when several do, the answer lists their global ids. The <c>source</c>
+    ///         when exactly one card has it, and so does a bare name or alias that exactly one card anywhere has; when
+    ///         several cards have it, the answer lists their global ids. The <c>source</c>
     ///         argument (a filter for the index and the search) is the <em>declared name</em> of the source, the
     ///         <c>name</c> in its <c>_source.md</c> (<c>plot</c>), and not the mount that the application chose
     ///         (<c>b</c>); the ids in the answers carry the mount. A card is answered in
@@ -367,15 +358,11 @@ public sealed partial class HelpAgentTool
                 return Failure(read.Error!, HelpAgentErrorKind.InvalidArguments);
             }
 
-            // A failure is never paged: it is cut, if at all, with the notice kept; an answer is served in parts
+            // A failure is never paged: it is cut, if at all; an answer is served in parts
             var reply = _answer(arguments);
-            var notice = _notice?.Invoke(arguments);
-            if (reply.Kind == HelpAgentErrorKind.None)
-            {
-                return Page(reply.Text, arguments, notice);
-            }
-
-            return Failure(notice is null ? reply.Text : $"{reply.Text}\n{notice}", reply.Kind);
+            return reply.Kind == HelpAgentErrorKind.None
+                ? Page(reply.Text, arguments)
+                : Failure(reply.Text, reply.Kind);
         }
         catch (Exception exception) when (exception is HelpCatalogException
             or ArgumentException

@@ -29,6 +29,28 @@ public partial class HelpCatalogTests
     }
 
     /// <summary>
+    ///     Proves that turning the aliases off leaves out the line of the other names in text and Markdown, as the
+    ///     command-line helper writes a card, while JSON keeps the aliases.
+    /// </summary>
+    [Fact]
+    public void HelpCatalog_Render_IncludeAliasesFalse_LeavesOutTheAliasesLine()
+    {
+        // Arrange
+        var catalog = CatalogBuilding.Simple();
+        var guide = catalog.Find("guide")!;
+
+        // Act
+        var text = catalog.Render(guide, new HelpRenderOptions { IncludeAliases = false });
+        var markdown = catalog.Render(guide, new HelpRenderOptions { Format = HelpFormat.Markdown, IncludeAliases = false });
+        var json = catalog.Render(guide, new HelpRenderOptions { Format = HelpFormat.Json, IncludeAliases = false });
+
+        // Assert
+        Assert.StartsWith("# Guide\n\nHow to set up and use the tool.\nTags: tutorial, authoring\n", text, StringComparison.Ordinal);
+        Assert.DoesNotContain("Also known as", markdown, StringComparison.Ordinal);
+        Assert.Contains("\"aliases\":[\"start\"]", json, StringComparison.Ordinal);
+    }
+
+    /// <summary>
     ///     Proves that the format of the options selects text, Markdown, or JSON.
     /// </summary>
     [Fact]

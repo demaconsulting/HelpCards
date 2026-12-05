@@ -57,11 +57,15 @@ public class HelpStringsTests
         // Assert
         Assert.Equal("Options", HelpStrings.OptionsLabel);
         Assert.Equal("Help topics (tool help <topic>):", HelpStrings.TopicsHeading("tool help <topic>"));
-        Assert.Equal("Did you mean 'setup'?", HelpStrings.DidYouMean("setup"));
-        Assert.Equal("Topics: a, b.", HelpStrings.ValidNames(null, ["a", "b"]));
-        Assert.Equal("Subtopics of 'a': b, c.", HelpStrings.ValidNames("a", ["b", "c"]));
+        Assert.Equal("Did you mean 'tool help setup'?", HelpStrings.DidYouMean("tool help setup"));
+        Assert.Equal("Topics: a, b.", HelpStrings.ValidNames(null, ["a", "b"], 10));
+        Assert.Equal("Subtopics of 'a': b, c.", HelpStrings.ValidNames("a", ["b", "c"], 10));
+        Assert.Equal("Topics: a, b, and 2 more.", HelpStrings.ValidNames(null, ["a", "b", "c", "d"], 2));
+        Assert.Equal("Examples: a, and 1 more.", HelpStrings.ExampleNames(["a", "b"], 1));
         Assert.Equal("tool help --search \"<words>\"", search);
-        Assert.Equal("List them with 'tool help a'.", HelpStrings.ListHint("tool help a"));
+        Assert.Equal("List the topics with 'tool help'.", HelpStrings.ListHint(null, "tool help"));
+        Assert.Equal("List the subtopics of 'a' with 'tool help a'.", HelpStrings.ListHint("a", "tool help a"));
+        Assert.Equal("List the examples of 'a' with 'tool help a --examples'.", HelpStrings.ExamplesListHint("a", "tool help a --examples"));
         Assert.Equal("'a/b' has no subtopics.", HelpStrings.NoSubtopics("a/b"));
         Assert.Equal("Search with 'tool help --search \"<words>\"'.", HelpStrings.SearchHint(search));
     }

@@ -45,10 +45,16 @@ internal sealed partial class CliDispatcher
     private const string TopicPlaceholder = "<topic>";
 
     /// <summary>
-    ///     The most valid names a not-found hint lists; above it the list is left out, because a long list buries the
-    ///     sentence that tells how to list or search them, and the JSON candidates still hold every name.
+    ///     The most valid names a not-found hint lists; above it the first ones are listed and the rest are counted, so
+    ///     a long list does not bury the sentence that tells how to list or search them, and the JSON candidates still
+    ///     hold every name.
     /// </summary>
     private const int MaxHintNames = 10;
+
+    /// <summary>
+    ///     The hanging indent of the continuation lines of a hint sentence that is wider than the width.
+    /// </summary>
+    private const string HintIndent = "  ";
 
     /// <summary>
     ///     The options of the helper.
@@ -189,9 +195,11 @@ internal sealed partial class CliDispatcher
     /// </summary>
     /// <remarks>
     ///     A line that fits is written as it is, so a hint keeps its own line breaks and spacing; only a line wider
-    ///     than the width is wrapped, without an indent, so that the error obeys the same width as the rest of the
-    ///     help. The width of a usage error is the default width of the helper, because the request that would name a
-    ///     width could not be read.
+    ///     than the width is wrapped, so that the error obeys the same width as the rest of the help. Every sentence
+    ///     starts at column 0 and its continuation lines are indented by two spaces, the same hanging indent as the
+    ///     sentences that the hints wrap themselves and as the options line of the index, so a reader sees where each
+    ///     sentence starts. The width of a usage error is the default width of the helper, because the request that
+    ///     would name a width could not be read.
     /// </remarks>
     /// <param name="failure">The failure.</param>
     /// <param name="width">The width, or 0 for no wrapping.</param>
@@ -213,7 +221,7 @@ internal sealed partial class CliDispatcher
             }
             else
             {
-                TextWrapper.Append(builder, line, width, string.Empty, string.Empty);
+                TextWrapper.Append(builder, line, width, string.Empty, HintIndent);
             }
         }
 

@@ -31,7 +31,11 @@ subsystem. All lists are read-only collections.
 - **`FromData(data)`** (internal) returns a catalog that shows everything of data that was composed beforehand; the
   validator composes first so that it can report errors without an exception.
 - **`Find(path)`**, **`Resolve(path)`** use `PathResolver`; `Resolve` returns a `HelpPathResolution` with the failing
-  parent, segment, and valid names, and the closest name or alias as the suggestion.
+  parent, segment, and valid names, and the global id of the closest visible card of the whole view as the
+  suggestion.
+- **`FindByName(name)`** (internal) returns the visible cards anywhere in the tree that have the name or alias, and
+  **`SuggestIds(text, maxCount)`** (internal) the global ids of the closest visible cards for a topic that names
+  nothing; both use `PathResolver` and serve the command-line helper and the knowledge tool.
 - **`GetChildren(card)`**, **`GetSeeAlso(card)`** match the card by id and map its visible child and see-also ids to
   the cards of this view.
 - **`FindExamples(name, scopeCardId)`**, **`FindExample(card, name)`** use `ExampleResolver`; an unknown or hidden card

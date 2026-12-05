@@ -28,8 +28,10 @@ but cannot build or copy one with changed values):
 | `HelpSearchResult` | Id, title, summary, source, score, matched fields, `IsWeak`; compares matched fields by item |
 | `BodyPiece` (internal) | Literal text or a `HelpLink`, after the hiding rules of the view |
 
-The kinds of an example are `command`, `source`, and `snippet`. The suggestion of a path resolution is the closest name
-or alias of the failing parent, filled by the path resolver.
+The body writes a plain link, and the text of a link to a hidden example, that starts a sentence with a capital letter
+by calling `LinkFormatter.CapitalizeAtSentenceStart`, so it equals the plain style of the Presentation subsystem. The
+kinds of an example are `command`, `source`, and `snippet`. The suggestion of a path resolution is the global id of the
+closest visible card of the whole view, filled by the path resolver.
 
 `HelpLink` follows these rules: `CardId` is the card the link names (null for `[[#name]]`), `ExampleCardId` is the
 card that owns the linked example, `Title` is the title of the card the link displays (the owner for example links),
@@ -42,8 +44,9 @@ and `Text` and `SourceName` are present only for external links.
   ``the example `x` ``. This is the only place in the Catalog subsystem that writes link text; the Presentation
   subsystem writes the other styles from the same pieces.
 - **`BodyPieces`** (internal) applies the hiding rules of the view to the resolved body: a link to a hidden card
-  becomes the card's title, a link to a hidden example becomes `an example`, and an external link to a hidden target
-  becomes its display text. Adjacent text is merged.
+  becomes the card's title, a link to a hidden example becomes `an example` (`An example` where it starts a sentence,
+  by the same rule as a plain link), and an external link to a hidden target becomes its display text. Adjacent text
+  is merged.
 - **`File`, `BodyFile`, `BodyLine`** (internal) tell where the card was written: the neutral card file, the file that
   supplied the body (a translation when one was selected), and the line of the first body line in that file. The
   validator reports defects of a body at that file and line.

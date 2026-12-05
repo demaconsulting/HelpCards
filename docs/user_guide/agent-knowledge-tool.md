@@ -58,7 +58,7 @@ compare it. It is written here in a readable form; the property returns it on on
     },
     "query": {
       "type": "string",
-      "description": "Words to search the cards for; they are matched against card ids, aliases, titles, summaries, tags, example names, headings, and body text."
+      "description": "Words to search the cards for; they are matched against card ids, aliases, titles, summaries, tags, example names, headings, and body text. Not together with topic or example."
     },
     "source": {
       "type": "string",
@@ -95,16 +95,18 @@ that says what to send instead.
 | `{"topic":"build/compile"}` | The card in Markdown with its examples in full |
 | `{"example":"run"}` | The example, or the list of `card#name` choices when several cards have one |
 | `{"topic":"build","example":"run"}` | The example, searched in that card and the cards below it |
-| `{"query":"install"}` | The ranked search results, with the weak matches named |
+| `{"query":"install"}` | The ranked search results, the weak matches under **Possibly related:** |
 | `{"source":"plexus"}` or `{"tag":"tutorial"}` | The index restricted to the source or the tag |
 | `{"query":"graph","source":"plexus","maxResults":3}` | A search restricted and shortened |
 | `{"topic":"build/compile","offset":1873}` | The part of a long answer that starts at that offset |
 
 These rules decide the answer when several arguments appear. When `example` is present the tool answers it, and a
-`topic` only limits where it looks. Otherwise a `topic` is answered, and otherwise a `query`. A `query` that is
-ignored because of a `topic` or an `example` is reported in one last line such as `Ignored 'query' because 'topic' was
-given.` A property that is `null`, empty, or blank counts as absent, and the text of a property that is given is trimmed
-of leading and trailing white space. A number for `maxResults` must be written as an integer: `5.0` is rejected.
+`topic` only limits where it looks. Otherwise a `topic` is answered, and otherwise a `query`. A `query` is never
+combined with a `topic` or an `example`: a search and a read are different questions, so such a call is refused as
+invalid arguments with
+`Send 'query' alone: it searches the cards, while 'topic' reads one card and 'example' one example. Use separate calls.`
+A property that is `null`, empty, or blank counts as absent, and the text of a property that is given is trimmed of
+leading and trailing white space. A number for `maxResults` must be written as an integer: `5.0` is rejected.
 
 | Input | Answer |
 | --- | --- |
@@ -112,14 +114,18 @@ of leading and trailing white space. A number for `maxResults` must be written a
 | JSON that is not an object | `The arguments must be a JSON object.` |
 | An unknown property | `Unknown argument 'x'. Valid arguments: ...` with the seven names of the schema |
 | A property of the wrong type | `The argument 'topic' must be a string.`, or the range of `maxResults` or `offset` |
+| `query` with `topic` or `example` | `Send 'query' alone: ...` (send the search and the read as separate calls) |
 | An offset at or past the end | `The offset 9000 is past the end of the answer, which has 8000 characters. ...` |
-| A topic that is not found | Up to five suggestions, or the candidate ids when an unqualified name is ambiguous |
+| A topic that is not found | Up to five suggested ids, each of which can be sent as the topic |
+| A topic that several cards have | `The topic 'marks' matches several cards: ...` with their ids |
 | An example that is not found | Up to five suggestions of example names, then card names |
 | A search without results | `No cards match 'x'. Call with no arguments for the index.` |
 | A tag in a catalog without any tag | `No cards have the tag 'x'; this help has no tags.` |
 
 A topic is found by the global id or the path, names and aliases included. An unqualified local id of a mounted source
-also works when exactly one card has it. A card answer is plain Markdown with the `Plain` link style, so a link reads
+also works when exactly one card has it, and so does a bare name or alias that exactly one card anywhere in the tree
+has (`marks` for `shapes/marks`). A local id, name, or alias that several cards have is ambiguous, and the answer
+lists their ids. A card answer is plain Markdown with the `Plain` link style, so a link reads
 as the id of a card that the agent can ask for next. The `source` argument is the declared name of a source (the `name`
 of its `_source.md`), not the mount that the application chose for it; the ids in the answers carry the mount.
 
@@ -149,7 +155,6 @@ A part without a `[Truncated:` line is the last one. The rules of the protocol:
   the example of an example, the topic of a card, the query, source, tag, and `maxResults` of a search, and the source
   and tag of the index. When that call would take more than a quarter of the budget, the line names only the offset:
   `Continue with the same arguments and "offset":1873`.
-- The line that reports an ignored `query` follows the first part only, after its trailer.
 - An offset at or past the end is an argument error (`InvalidArguments`). Answers are the same for the same catalog and
   options, so an offset stays valid while the host keeps its catalog; a host that rebuilds its catalog may shift them.
 - `HelpAgentResult.NextOffset` is the offset of the next part, or `null` for a complete answer, a last part, and a
@@ -166,9 +171,9 @@ answer:
 | `ErrorKind` | When | What a host does |
 | --- | --- | --- |
 | `None` | An answer: index, card, example, or search results (also none found) | Return the text |
-| `InvalidArguments` | Not JSON, not an object, an unknown property, a wrong type or range | Refuse with the text |
+| `InvalidArguments` | Not JSON, unknown property, wrong type or range, `query` with `topic` | Refuse with the text |
 | `NotFound` | A topic, example, source, or tag names nothing; the text suggests | Refuse with the text |
-| `Ambiguous` | A local id or an example name matches several; the text lists them | Refuse with the text |
+| `Ambiguous` | A local id, name, alias, or example name matches several; the text lists them | Refuse with the text |
 | `InternalError` | The catalog could not answer; the text names the exception type | Report a tool failure |
 
 The model can correct the three middle kinds from the text, so a host refuses the call and passes the text on. A later

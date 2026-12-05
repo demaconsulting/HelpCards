@@ -1153,9 +1153,9 @@ public class HelpCardsTests
             "DemaConsulting.HelpCards.Presentation.HelpFormat: Json, Markdown, Text",
             "DemaConsulting.HelpCards.Presentation.HelpLinkStyle: Command, Markdown, Plain",
 #if NET
-            "DemaConsulting.HelpCards.Presentation.HelpRenderOptions: .ctor, CommandTemplate, Format, IncludeExampleContent, IncludeTags, JsonEnvelope, LinkFormatter, LinkStyle, Width",
+            "DemaConsulting.HelpCards.Presentation.HelpRenderOptions: .ctor, CommandTemplate, Format, IncludeAliases, IncludeExampleContent, IncludeTags, JsonEnvelope, LinkFormatter, LinkStyle, Width",
 #else
-            "DemaConsulting.HelpCards.Presentation.HelpRenderOptions: .ctor, CommandTemplate, Format, IncludeExampleContent, IncludeTags, LinkFormatter, LinkStyle, Width",
+            "DemaConsulting.HelpCards.Presentation.HelpRenderOptions: .ctor, CommandTemplate, Format, IncludeAliases, IncludeExampleContent, IncludeTags, LinkFormatter, LinkStyle, Width",
 #endif
             "DemaConsulting.HelpCards.Testing.ExampleCommandLine: TryParse",
             "DemaConsulting.HelpCards.Testing.HelpCardMarkdown [HELPCARDS007]: Bullets, GetSection, Headings",
@@ -1453,6 +1453,45 @@ public class HelpCardsTests
     }
 
     /// <summary>
+    ///     Proves that a question in natural language ranks the card it names first and strong: connective words are
+    ///     ignored, and a card is not weak because a word of the question is missing from it.
+    /// </summary>
+    [Fact]
+    public void HelpCards_Search_NaturalLanguageQuestion_FindsTheNamedCardFirstAndStrong()
+    {
+        // Arrange
+        var catalog = CatalogBuilding.Create(CatalogBuilding.Fixture("search"));
+
+        // Act
+        var wrap = catalog.Search("how should I wrap lines between paragraphs");
+        var pdf = catalog.Search("pdf of the mappings");
+
+        // Assert
+        Assert.Equal(("wrapping", false), (wrap[0].Id, wrap[0].IsWeak));
+        Assert.Equal(("evidence", false), (pdf[0].Id, pdf[0].IsWeak));
+    }
+
+    /// <summary>
+    ///     Proves that a search keeps the card that matches every word of a query when more cards match only a
+    ///     generic word of it in their metadata than a search returns, for the catalog and for the knowledge tool.
+    /// </summary>
+    [Fact]
+    public void HelpCards_Search_GenericWordQuery_KeepsTheCardThatMatchesEveryWord()
+    {
+        // Arrange
+        var catalog = CatalogBuilding.GenericTitlesAndOneFullMatch();
+        var tool = HelpAgentTool.Create(catalog);
+
+        // Act
+        var results = catalog.Search("render turbulence");
+        var answer = tool.Invoke("{\"query\":\"render turbulence\"}");
+
+        // Assert
+        Assert.Equal(("supported", true), (results[0].Id, results[0].IsWeak));
+        Assert.Contains("**Possibly related:**\nsupported", answer, StringComparison.Ordinal);
+    }
+
+    /// <summary>
     ///     Proves that a search is limited by count, source, and tag, and never returns a card that a view hides.
     /// </summary>
     [Fact]
@@ -1486,7 +1525,8 @@ public class HelpCardsTests
     }
 
     /// <summary>
-    ///     Proves that a word that was not found gets the closest names, aliases, and ids of visible cards.
+    ///     Proves that a word that was not found gets the closest names, aliases, and ids of visible cards, and that a
+    ///     failed path suggests the global id of the closest card anywhere in the catalog.
     /// </summary>
     [Fact]
     public void HelpCards_Suggestions_UnknownNames_SuggestClosest()
@@ -1504,7 +1544,8 @@ public class HelpCardsTests
         Assert.Equal("build", name[0]);
         Assert.Equal(["ship"], alias);
         Assert.Equal(["deploy/rollback"], id);
-        Assert.Equal("staging", path.Suggestion);
+        Assert.Equal("deploy/staging", path.Suggestion);
+        Assert.Equal("deploy/rollback", catalog.Resolve("rollback").Suggestion);
         Assert.Empty(catalog.Suggest("qqqqqqqq"));
     }
 
@@ -1588,7 +1629,7 @@ public class HelpCardsTests
         Assert.Equal((0, 0, 0), (helpExit, shortExit, searchCode));
         Assert.Equal(help.Output.ToString(), shortHelp.Output.ToString());
         Assert.StartsWith("Help topics (tool help <topic>):\n", help.Output.ToString(), StringComparison.Ordinal);
-        Assert.StartsWith("tool help reference limits", search.Output.ToString(), StringComparison.Ordinal);
+        Assert.StartsWith("Help cards matching 'limits enforces' (tool help <topic>):\nreference limits", search.Output.ToString(), StringComparison.Ordinal);
     }
 
     /// <summary>
@@ -1603,15 +1644,15 @@ public class HelpCardsTests
         var libraries = MountedLibraries();
         (string[] Arguments, string Message)[] conflicts =
         [
-            (["guide", "--examples", "--tag", "x"], "options '--examples' and '--tag' cannot be combined."),
-            (["guide", "--examples", "--all"], "options '--examples' and '--all' cannot be combined."),
-            (["guide", "--examples", "--example", "check"], "options '--examples' and '--example' cannot be combined."),
-            (["guide", "--example", "check", "--search", "x"], "options '--example' and '--search' cannot be combined."),
-            (["--search", "x", "--all"], "options '--search' and '--all' cannot be combined."),
-            (["--tag", "tutorial", "--all"], "options '--tag' and '--all' cannot be combined."),
-            (["guide", "--tag", "tutorial"], "option '--tag' cannot be used with a card path."),
-            (["guide", "--source", "test"], "option '--source' cannot be used with a card path."),
-            (["guide", "--all"], "option '--all' cannot be used with a card path."),
+            (["guide", "--examples", "--tag", "x"], "Options '--examples' and '--tag' cannot be combined."),
+            (["guide", "--examples", "--all"], "Options '--examples' and '--all' cannot be combined."),
+            (["guide", "--examples", "--example", "check"], "Options '--examples' and '--example' cannot be combined."),
+            (["guide", "--example", "check", "--search", "x"], "Options '--example' and '--search' cannot be combined."),
+            (["--search", "x", "--all"], "Options '--search' and '--all' cannot be combined."),
+            (["--tag", "tutorial", "--all"], "Options '--tag' and '--all' cannot be combined."),
+            (["guide", "--tag", "tutorial"], "Option '--tag' cannot be used with a card path."),
+            (["guide", "--source", "test"], "Option '--source' cannot be used with a card path."),
+            (["guide", "--all"], "Option '--all' cannot be used with a card path."),
         ];
 
         // Act
@@ -1640,9 +1681,10 @@ public class HelpCardsTests
         Assert.Contains("lib-b  Chart cards", bySource.Output.ToString(), StringComparison.Ordinal);
         Assert.DoesNotContain("lib-a", bySource.Output.ToString(), StringComparison.Ordinal);
         Assert.Equal(
-            "tool help lib-b chart  Draw a chart in the blue palette.\ntool help lib-b        Chart cards of the second fixture library.",
+            "Help cards matching 'draw' (tool help <topic>):\nlib-b chart  Draw a chart in the blue palette.\n\nPossibly related:\n"
+                + "lib-b        Chart cards of the second fixture library.",
             searched.Output.ToString().TrimEnd('\n'));
-        Assert.Contains("tool help lib-a shapes  Draw circles and rectangles.", tagged.Output.ToString(), StringComparison.Ordinal);
+        Assert.Contains("\nlib-a shapes  Draw circles and rectangles.", tagged.Output.ToString(), StringComparison.Ordinal);
         Assert.DoesNotContain("chart", tagged.Output.ToString(), StringComparison.Ordinal);
         Assert.Equal(2, unknownCode);
         Assert.Contains("Unknown help source 'nope'.\nKnown sources: lib-a, lib-b, app.", unknown.Error.ToString(), StringComparison.Ordinal);
@@ -1750,7 +1792,7 @@ public class HelpCardsTests
         Assert.StartsWith("{\"schemaVersion\":2,\"ok\":true,\"command\":\"help\",\"kind\":\"card\",", cardDocument, StringComparison.Ordinal);
         Assert.Equal(
             "{\"schemaVersion\":2,\"ok\":false,\"command\":\"help\",\"kind\":\"error\","
-                + "\"error\":{\"code\":\"usage-error\",\"message\":\"options '--examples' and '--search' cannot be combined.\"}}\n",
+                + "\"error\":{\"code\":\"usage-error\",\"message\":\"Options '--examples' and '--search' cannot be combined.\"}}\n",
             usageDocument);
         Assert.StartsWith("Error: Unknown help card 'nothing'.", errors.ToString(), StringComparison.Ordinal);
     }
@@ -1777,7 +1819,7 @@ public class HelpCardsTests
         Assert.Equal((0, 2, 70), (success, usage, internalError));
         Assert.StartsWith("{\"helpSchemaVersion\":1,\"ok\":true,\"kind\":\"card\",", harness.Output.ToString(), StringComparison.Ordinal);
         Assert.Contains(
-            "{\"helpSchemaVersion\":1,\"ok\":false,\"kind\":\"error\",\"code\":\"usage-error\",\"message\":\"options '--examples' and '--search' cannot be combined.\"}\n",
+            "{\"helpSchemaVersion\":1,\"ok\":false,\"kind\":\"error\",\"code\":\"usage-error\",\"message\":\"Options '--examples' and '--search' cannot be combined.\"}\n",
             harness.Output.ToString(),
             StringComparison.Ordinal);
         Assert.StartsWith("{\"helpSchemaVersion\":1,\"ok\":false,\"kind\":\"error\",\"code\":\"catalog-error\"", defective.Output.ToString(), StringComparison.Ordinal);
@@ -1895,7 +1937,7 @@ public class HelpCardsTests
 
         // Assert
         Assert.Equal(
-            "{\"type\":\"object\",\"properties\":{\"topic\":{\"type\":\"string\",\"description\":\"Card id or path as listed by the index; names and aliases work, case does not matter.\"},\"example\":{\"type\":\"string\",\"description\":\"Example name, or card-id#name when several cards have an example of that name. With topic, only that card and the cards below it are searched.\"},\"query\":{\"type\":\"string\",\"description\":\"Words to search the cards for; they are matched against card ids, aliases, titles, summaries, tags, example names, headings, and body text.\"},\"source\":{\"type\":\"string\",\"description\":\"Restrict the index or the search to one source (library) name.\"},\"tag\":{\"type\":\"string\",\"description\":\"Restrict the index or the search to cards with this tag.\"},\"maxResults\":{\"type\":\"integer\",\"minimum\":1,\"maximum\":20,\"description\":\"The most search results to return.\"},\"offset\":{\"type\":\"integer\",\"minimum\":0,\"description\":\"Where to continue a long answer: copy the offset from the Truncated line of the previous answer. Omit it to start at the beginning.\"}},\"additionalProperties\":false}",
+            "{\"type\":\"object\",\"properties\":{\"topic\":{\"type\":\"string\",\"description\":\"Card id or path as listed by the index; names and aliases work, case does not matter.\"},\"example\":{\"type\":\"string\",\"description\":\"Example name, or card-id#name when several cards have an example of that name. With topic, only that card and the cards below it are searched.\"},\"query\":{\"type\":\"string\",\"description\":\"Words to search the cards for; they are matched against card ids, aliases, titles, summaries, tags, example names, headings, and body text. Not together with topic or example.\"},\"source\":{\"type\":\"string\",\"description\":\"Restrict the index or the search to one source (library) name.\"},\"tag\":{\"type\":\"string\",\"description\":\"Restrict the index or the search to cards with this tag.\"},\"maxResults\":{\"type\":\"integer\",\"minimum\":1,\"maximum\":20,\"description\":\"The most search results to return.\"},\"offset\":{\"type\":\"integer\",\"minimum\":0,\"description\":\"Where to continue a long answer: copy the offset from the Truncated line of the previous answer. Omit it to start at the beginning.\"}},\"additionalProperties\":false}",
             schema);
         Assert.StartsWith("Unknown argument 'x'.", tool.Invoke("{\"x\":1}"), StringComparison.Ordinal);
     }
@@ -2013,6 +2055,29 @@ public class HelpCardsTests
         Assert.Equal("Unknown tag 'nope'. Valid tags: authoring, reference.", unknownTag);
         Assert.Contains("Example `render` of `lib-a/graph`", scoped, StringComparison.Ordinal);
         Assert.Contains("demo render graph.json", scoped, StringComparison.Ordinal);
+    }
+
+    /// <summary>
+    ///     Proves that a card whose body holds a command in a code span longer than a whole line is written within the
+    ///     width, the span broken at its spaces, while a span without spaces keeps its line.
+    /// </summary>
+    [Fact]
+    public void HelpCards_Cli_LongCommandSpanInBody_FitsWidth()
+    {
+        // Arrange: the body holds a command of more than eighty characters
+        const string body = "Apply a style with "
+            + "`tool render input.svg --output out.png --background white --scale 2 --style project.css --verbose`"
+            + " and check the result.";
+        var harness = new CliHarness(CatalogBuilding.FromFiles(("style.md", SourceReading.Card(title: "Style", summary: "Styles.", body: body))));
+
+        // Act
+        var code = harness.Run("style", "--width", "80");
+
+        // Assert
+        var lines = harness.Output.ToString().TrimEnd('\n').Split('\n');
+        Assert.Equal(0, code);
+        Assert.All(lines, line => Assert.True(line.Length <= 80, line));
+        Assert.Contains("--verbose`", harness.Output.ToString(), StringComparison.Ordinal);
     }
 
     /// <summary>

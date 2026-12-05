@@ -158,6 +158,34 @@ public partial class CliDispatcherTests
     }
 
     /// <summary>
+    ///     Proves that a link that starts a sentence of a card starts with a capital letter: the help command writes a
+    ///     phrase that names the target, followed by the command in parentheses.
+    /// </summary>
+    [Fact]
+    public void CliDispatcher_Run_LinkStartingASentence_StartsWithACapital()
+    {
+        // Arrange
+        var harness = new CliHarness(CatalogBuilding.FromFiles(
+            ("a.md", SourceReading.Card(
+                title: "A",
+                summary: "A card.",
+                extraFrontMatter: "examples:\n  - name: run\n    kind: command\n    language: shell\n    content: tool run\n"
+                    + "    description: Run.\n",
+                body: "Read this first. [[a#run]] shows the output."))));
+
+        // Act
+        harness.Run("a");
+
+        // Assert: the sentence reads the same once the line breaks are spaces
+        var output = harness.Output.ToString().Replace('\n', ' ');
+        Assert.Contains(
+            "Read this first. The example `run` (`tool help a --example run`) shows the output.",
+            output,
+            StringComparison.Ordinal);
+        Assert.DoesNotContain("first. `tool", output, StringComparison.Ordinal);
+    }
+
+    /// <summary>
     ///     Proves that a card in text and in Markdown leaves out the lines of its tags and its aliases, and that an
     ///     alias still finds the card.
     /// </summary>
@@ -287,7 +315,7 @@ public partial class CliDispatcherTests
         Assert.Equal(
             "Error: The help card 'guide' has no example 'nope'.\n"
                 + "Examples: run, settings, fragment, guide/setup#check.\n"
-                + "Run 'tool help guide --examples' to see them.\n",
+                + "List the examples of 'guide' with 'tool help guide --examples'.\n",
             harness.Error.ToString());
         Assert.Equal(2, jsonCode);
         Assert.Contains("\"candidates\":[\"guide#run\",\"guide#settings\",\"guide#fragment\",\"guide/setup#check\"]", json.Output.ToString(), StringComparison.Ordinal);
@@ -320,7 +348,7 @@ public partial class CliDispatcherTests
         Assert.Equal(
             "Error: The help card 'p' has no example 'nope'.\n"
                 + "Examples: p/a#requirements, p/a#matrix, p/b#requirements, p/b#matrix.\n"
-                + "Run 'tool help p --examples' to see them.\n",
+                + "List the examples of 'p' with 'tool help p --examples'.\n",
             harness.Error.ToString());
     }
 
@@ -368,24 +396,24 @@ public partial class CliDispatcherTests
         // Assert
         Assert.Equal(
             "Error: Unknown help card 'qqqqqqqq'.\nTopics: guide, reference.\n"
-            + "List them with 'tool help'.\nSearch with 'tool help --search \"qqqqqqqq\"'.\n",
+            + "List the topics with 'tool help'.\nSearch with 'tool help --search \"qqqqqqqq\"'.\n",
             top.Error.ToString());
         Assert.Equal(
             "Error: Unknown help card 'x' under 'guide/usage'.\n'guide/usage' has no subtopics.\n"
             + "Search with 'tool help --search \"guide/usage/x\"'.\n",
             leaf.Error.ToString());
-        Assert.StartsWith("Error: Unknown help card 'guid'.\nDid you mean 'guide'?\nTopics: guide, reference.\n", close.Error.ToString(), StringComparison.Ordinal);
+        Assert.StartsWith("Error: Unknown help card 'guid'.\nDid you mean 'tool help guide'?\nTopics: guide, reference.\n", close.Error.ToString(), StringComparison.Ordinal);
     }
 
     /// <summary>
-    ///     Proves that the hint of an unknown topic leaves out a list of more than ten names, while the JSON candidates
-    ///     still hold all of them, and lists ten names.
+    ///     Proves that the hint of an unknown card lists the first ten names of the level and counts the others, while
+    ///     the JSON candidates hold all of them, and that ten names are listed without a count.
     /// </summary>
     [Fact]
-    public void CliDispatcher_Run_UnknownTopicWithManyNames_OmitsTheList()
+    public void CliDispatcher_Run_UnknownCardUnderManyChildren_ListsTenAndCountsTheRest()
     {
         // Arrange
-        var ids = Enumerable.Range(1, 11).Select(index => $"topic{index:00}").ToArray();
+        var ids = Enumerable.Range(1, 16).Select(index => $"topic{index:00}").ToArray();
         var many = new CliHarness(CatalogBuilding.FromIds(ids));
         var manyJson = new CliHarness(CatalogBuilding.FromIds(ids));
         var ten = new CliHarness(CatalogBuilding.FromIds(ids.Take(10).ToArray()));
@@ -395,11 +423,60 @@ public partial class CliDispatcherTests
         manyJson.Run("zzzzzzzz", "--json");
         ten.Run("zzzzzzzz");
 
+        // Assert: the wrapped hint reads as one sentence once its hanging indent is joined
+        var text = many.Error.ToString().Replace("\n  ", " ");
+        Assert.Contains(
+            "Topics: topic01, topic02, topic03, topic04, topic05, topic06, topic07, topic08, topic09, topic10, and 6 more.\n",
+            text,
+            StringComparison.Ordinal);
+        Assert.Contains("List the topics with 'tool help'.", text, StringComparison.Ordinal);
+        Assert.Contains("\"topic16\"]", manyJson.Output.ToString(), StringComparison.Ordinal);
+        Assert.Contains("topic09, topic10.\n", ten.Error.ToString().Replace("\n  ", " "), StringComparison.Ordinal);
+        Assert.DoesNotContain("more", ten.Error.ToString(), StringComparison.Ordinal);
+    }
+
+    /// <summary>
+    ///     Proves that the line that tells how to list the names says what it lists: the topics, or the subtopics of
+    ///     the card that was searched.
+    /// </summary>
+    [Fact]
+    public void CliDispatcher_Run_UnknownCard_ListHintNamesWhatItLists()
+    {
+        // Arrange
+        var top = new CliHarness(CatalogBuilding.Simple());
+        var child = new CliHarness(CatalogBuilding.Simple());
+
+        // Act
+        top.Run("guid");
+        child.Run("guide", "usages");
+
         // Assert
-        Assert.DoesNotContain("Topics:", many.Error.ToString(), StringComparison.Ordinal);
-        Assert.Contains("List them with 'tool help'.", many.Error.ToString(), StringComparison.Ordinal);
-        Assert.Contains("\"topic11\"]", manyJson.Output.ToString(), StringComparison.Ordinal);
-        Assert.Contains("Topics: topic01, topic02,", ten.Error.ToString(), StringComparison.Ordinal);
+        Assert.Contains("\nList the topics with 'tool help'.\n", top.Error.ToString(), StringComparison.Ordinal);
+        Assert.Contains("\nList the subtopics of 'guide' with 'tool help guide'.\n", child.Error.ToString(), StringComparison.Ordinal);
+    }
+
+    /// <summary>
+    ///     Proves that the hint of an example that does not exist lists the first ten example names and counts the
+    ///     others, and says how to list them all.
+    /// </summary>
+    [Fact]
+    public void CliDispatcher_Run_UnknownExampleOfManyExamples_ListsTenAndCountsTheRest()
+    {
+        // Arrange: a card with twelve examples
+        var examples = "examples:\n" + string.Concat(Enumerable.Range(1, 12).Select(index =>
+            $"  - name: e{index:00}\n    kind: command\n    language: shell\n    content: tool {index}\n    description: D.\n"));
+        var harness = new CliHarness(CatalogBuilding.FromFiles(("a.md", SourceReading.Card(title: "A", extraFrontMatter: examples))));
+
+        // Act
+        var code = harness.Run("a", "--example", "nope");
+
+        // Assert
+        Assert.Equal(2, code);
+        Assert.Equal(
+            "Error: The help card 'a' has no example 'nope'.\n"
+                + "Examples: e01, e02, e03, e04, e05, e06, e07, e08, e09, e10, and 2 more.\n"
+                + "List the examples of 'a' with 'tool help a --examples'.\n",
+            harness.Error.ToString());
     }
 
     /// <summary>
@@ -469,8 +546,30 @@ public partial class CliDispatcherTests
     }
 
     /// <summary>
-    ///     Proves that a search of several words ranks the card that matches every word first, marks the card that
-    ///     matches only some of them weak in JSON, and notes in text when no card is a strong match.
+    ///     Proves that a text search lists the cards as paths under a heading that shows the command once, so that at
+    ///     a width of 80 the summaries keep at least 40 columns beside the longest path.
+    /// </summary>
+    [Fact]
+    public void CliDispatcher_Run_SearchText_ListsPathsUnderHeading()
+    {
+        // Arrange: a path of 35 characters, as long as the longest path of a requirements tool
+        var harness = new CliHarness(CatalogBuilding.FromIds("troubleshooting", "troubleshooting/requirements-errors"));
+
+        // Act
+        var code = harness.Run("--search", "requirements", "errors", "--width", "80");
+
+        // Assert
+        var lines = harness.Output.ToString().TrimEnd('\n').Split('\n');
+        Assert.Equal(0, code);
+        Assert.Equal("Help cards matching 'requirements errors' (tool help <topic>):", lines[0]);
+        Assert.StartsWith("troubleshooting requirements-errors  The card", lines[1], StringComparison.Ordinal);
+        Assert.True(80 - lines[1].IndexOf("The card", StringComparison.Ordinal) >= 40, lines[1]);
+    }
+
+    /// <summary>
+    ///     Proves that a search of several words ranks the card that matches every word first, keeps the card that
+    ///     matches only some of them in its metadata strong in JSON, and lists the cards only under
+    ///     <c>Possibly related:</c> in text when no card is a strong match.
     /// </summary>
     [Fact]
     public void CliDispatcher_Run_SearchMultiWord_RanksAndMarksWeak()
@@ -491,8 +590,35 @@ public partial class CliDispatcherTests
         Assert.Equal("wrapping", results[0].GetProperty("id").GetString());
         Assert.False(results[0].GetProperty("weak").GetBoolean());
         Assert.Equal("suppression", results[1].GetProperty("id").GetString());
-        Assert.True(results[1].GetProperty("weak").GetBoolean());
-        Assert.EndsWith("None of these cards is a strong match for 'stale'.\n", text.Output.ToString(), StringComparison.Ordinal);
+        Assert.False(results[1].GetProperty("weak").GetBoolean());
+        Assert.StartsWith("Help cards matching 'stale' (tool help <topic>):\nPossibly related:\n", text.Output.ToString(), StringComparison.Ordinal);
+    }
+
+    /// <summary>
+    ///     Proves that a search lists the results by score with the weak flag as a label: in JSON the best card is
+    ///     first and marked weak, and in text the same eight results are shown with the weak card under
+    ///     <c>Possibly related:</c>.
+    /// </summary>
+    [Fact]
+    public void CliDispatcher_Run_SearchBestCardIsWeak_KeepsItAndLabelsIt()
+    {
+        // Arrange
+        var catalog = CatalogBuilding.GenericTitlesAndOneFullMatch();
+        var json = new CliHarness(catalog);
+        var text = new CliHarness(catalog);
+
+        // Act
+        var jsonCode = json.Run("--search", "render turbulence", "--json");
+        var textCode = text.Run("--search", "render turbulence", "--width", "80");
+
+        // Assert
+        Assert.Equal((0, 0), (jsonCode, textCode));
+        using var document = System.Text.Json.JsonDocument.Parse(json.Output.ToString());
+        var results = document.RootElement.GetProperty("results").EnumerateArray().ToList();
+        Assert.Equal(8, results.Count);
+        Assert.Equal(("supported", true), (results[0].GetProperty("id").GetString(), results[0].GetProperty("weak").GetBoolean()));
+        Assert.All(results.Skip(1), result => Assert.False(result.GetProperty("weak").GetBoolean()));
+        Assert.EndsWith("\n\nPossibly related:\nsupported  What is drawn and what is not.\n", text.Output.ToString(), StringComparison.Ordinal);
     }
 
     /// <summary>
@@ -513,10 +639,10 @@ public partial class CliDispatcherTests
         restricted.Run("--search", "program", "--tag", "quality", "--json");
 
         // Assert
-        Assert.Contains("tool help test coverage", tagged.Output.ToString(), StringComparison.Ordinal);
-        Assert.Contains("tool help deploy production", tagged.Output.ToString(), StringComparison.Ordinal);
-        Assert.DoesNotContain("tool help build compile", tagged.Output.ToString(), StringComparison.Ordinal);
-        Assert.Contains("tool help graph", sourced.Output.ToString(), StringComparison.Ordinal);
+        Assert.Contains("\ntest coverage ", tagged.Output.ToString(), StringComparison.Ordinal);
+        Assert.Contains("\ndeploy production ", tagged.Output.ToString(), StringComparison.Ordinal);
+        Assert.DoesNotContain("build compile", tagged.Output.ToString(), StringComparison.Ordinal);
+        Assert.Contains("\ngraph ", sourced.Output.ToString(), StringComparison.Ordinal);
         Assert.Contains("\"source\":\"big\"", restricted.Output.ToString(), StringComparison.Ordinal);
     }
 
