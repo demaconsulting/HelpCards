@@ -4,10 +4,12 @@
   <Import Project="..\..\src\DemaConsulting.HelpCards\build\DemaConsulting.HelpCards.props" />
 
   <!-- A source-less library whose only content is the embedded default Help folder. It proves the
-       packaged targets with HelpCardsDirectory and HelpCardsPrefix left at their defaults. It is
-       neither packed nor a test project. -->
+       packaged targets with HelpCardsDirectory and HelpCardsPrefix left at their defaults, in a netstandard2.0
+       project so that every test target framework, .NET Framework included, can load it. It is neither packed
+       nor a test project. -->
   <PropertyGroup>
-    <TargetFramework>net8.0</TargetFramework>
+    <TargetFramework>netstandard2.0</TargetFramework>
+    <LangVersion>latest</LangVersion>
     <ImplicitUsings>enable</ImplicitUsings>
     <Nullable>enable</Nullable>
     <IsPackable>false</IsPackable>

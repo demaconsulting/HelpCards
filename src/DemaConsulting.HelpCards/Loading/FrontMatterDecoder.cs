@@ -108,7 +108,7 @@ internal sealed partial class FrontMatterDecoder
     private static FrontMatterDocument Decode(string text)
     {
         // Normalize first so every later line number is the line an author sees in an editor
-        var normalized = text.Replace("\r\n", "\n", StringComparison.Ordinal);
+        var normalized = text.Replace("\r\n", "\n");
         if (normalized.Length > 0 && normalized[0] == ByteOrderMark)
         {
             normalized = normalized[1..];
@@ -127,7 +127,7 @@ internal sealed partial class FrontMatterDecoder
             throw Syntax(1, "The front matter is not closed; add a line '---' after the last key.");
         }
 
-        var entries = new FrontMatterDecoder(lines[1..close]).ParseEntries();
+        var entries = new FrontMatterDecoder(lines.Skip(1).Take(close - 1).ToArray()).ParseEntries();
 
         // One blank line after the closing delimiter separates the body and is not part of it
         var bodyStart = close + 1;
@@ -176,8 +176,18 @@ internal sealed partial class FrontMatterDecoder
     ///     Matches an entry <c>key: value</c> or <c>key:</c> and captures the key and the text after the colon.
     /// </summary>
     /// <returns>The pattern.</returns>
+#if NET
     [GeneratedRegex(@"^(?<key>[A-Za-z0-9][A-Za-z0-9_-]*):(?: +(?<rest>.*))?$", RegexOptions.CultureInvariant, 1000)]
     private static partial Regex EntryPattern();
+#else
+    private static Regex EntryPattern() => EntryPatternRegex;
+
+    /// <summary>
+    ///     The cached expression of <see cref="EntryPattern"/>; .NET Standard 2.0 has no regular expression source
+    ///     generator, so the expression is built once, with the same pattern, options, and timeout.
+    /// </summary>
+    private static readonly Regex EntryPatternRegex = new(@"^(?<key>[A-Za-z0-9][A-Za-z0-9_-]*):(?: +(?<rest>.*))?$", RegexOptions.CultureInvariant, TimeSpan.FromMilliseconds(1000));
+#endif
 
     /// <summary>
     ///     Converts a line index to the one-based line of the file.

@@ -8,7 +8,8 @@ Install the library using the .NET CLI:
 dotnet add package DemaConsulting.HelpCards
 ```
 
-The package targets .NET 8, 9, 10, and 11 and has no dependencies beyond the .NET Base Class Library. Besides the
+The package targets .NET Standard 2.0 (for .NET Framework and other .NET Standard consumers) and .NET 8, 9, 10, and 11,
+and has no dependencies beyond the .NET Base Class Library. Besides the
 assembly it contains two MSBuild files that embed your cards; the chapter *Packaging and Embedding* describes them.
 
 ## A First Card

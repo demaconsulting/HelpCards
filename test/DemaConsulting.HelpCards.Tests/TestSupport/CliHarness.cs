@@ -69,8 +69,10 @@ internal sealed class CliHarness
             OutputWidthProvider = width,
             CommandTemplate = template,
             DefaultWidth = defaultWidth ?? 78,
+#if NET
             JsonEnvelope = jsonEnvelope,
             JsonError = jsonError,
+#endif
             ExitCodes = exitCodes ?? new HelpCliExitCodes(),
         };
         Cli = HelpCli.Create(options);

@@ -119,10 +119,11 @@ public class HelpProblemTests
         ];
 
         // Act: read the defined constants
-        var defined = typeof(RuleIds)
-            .GetFields(BindingFlags.Public | BindingFlags.Static)
-            .Select(field => (string)field.GetRawConstantValue()!)
-            .ToHashSet(StringComparer.Ordinal);
+        var defined = new HashSet<string>(
+            typeof(RuleIds)
+                .GetFields(BindingFlags.Public | BindingFlags.Static)
+                .Select(field => (string)field.GetRawConstantValue()!),
+            StringComparer.Ordinal);
 
         // Assert: every specified rule has a constant
         Assert.All(expected, rule => Assert.Contains(rule, defined));
@@ -142,10 +143,11 @@ public class HelpProblemTests
         ];
 
         // Act
-        var defined = typeof(RuleIds)
-            .GetFields(BindingFlags.Public | BindingFlags.Static)
-            .Select(field => (string)field.GetRawConstantValue()!)
-            .ToHashSet(StringComparer.Ordinal);
+        var defined = new HashSet<string>(
+            typeof(RuleIds)
+                .GetFields(BindingFlags.Public | BindingFlags.Static)
+                .Select(field => (string)field.GetRawConstantValue()!),
+            StringComparer.Ordinal);
 
         // Assert
         Assert.All(expected, rule => Assert.Contains(rule, defined));

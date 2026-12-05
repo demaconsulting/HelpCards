@@ -1,4 +1,6 @@
+#if NET
 using System.Text.Json;
+#endif
 using DemaConsulting.HelpCards.Catalog;
 
 namespace DemaConsulting.HelpCards.Presentation;
@@ -179,6 +181,7 @@ public sealed class HelpRenderOptions
     /// </summary>
     public bool IncludeExampleContent { get; init; }
 
+#if NET
     /// <summary>
     ///     Gets a callback that writes the top-level JSON object around the fields of a document.
     /// </summary>
@@ -188,7 +191,10 @@ public sealed class HelpRenderOptions
     ///     action while the object is open. It replaces the whole default envelope, so <c>helpSchemaVersion</c>,
     ///     <c>ok</c> and <c>kind</c> appear only if the callback writes them. When it is not set, the default envelope
     ///     <c>{"helpSchemaVersion":1,"ok":...,"kind":"..."}</c> is used, with <c>ok</c> <c>false</c> for the <c>error</c>
-    ///     kind and <c>true</c> for every other kind. The library escapes non-ASCII characters in the result.
+    ///     kind and <c>true</c> for every other kind. The library escapes non-ASCII characters in the result. The
+    ///     member exists on .NET 8 and later only: the .NET Standard 2.0 build has no <c>System.Text.Json</c> writer to
+    ///     hand to the callback, and always writes the default envelope.
     /// </remarks>
     public Func<string, Action<Utf8JsonWriter>, string>? JsonEnvelope { get; init; }
+#endif
 }

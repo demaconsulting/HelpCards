@@ -1,7 +1,11 @@
+#if NET
 using System.Buffers;
 using System.Text;
 using System.Text.Encodings.Web;
 using System.Text.Json;
+#else
+using System.Text;
+#endif
 
 namespace DemaConsulting.HelpCards.Presentation;
 
@@ -131,6 +135,7 @@ internal static partial class JsonDocumentWriter
     /// <returns>The document on one line, ASCII only, without a trailing line feed.</returns>
     private static string WriteDocument(HelpRenderOptions options, string kind, bool ok, Action<Utf8JsonWriter> writeFields)
     {
+#if NET
         // A custom envelope owns the whole top-level object; the library only supplies the fields
         var envelope = options.JsonEnvelope;
         if (envelope is not null)
@@ -146,15 +151,34 @@ internal static partial class JsonDocumentWriter
             buffer,
             new JsonWriterOptions { Encoder = JavaScriptEncoder.UnsafeRelaxedJsonEscaping, Indented = false }))
         {
-            writer.WriteStartObject();
-            writer.WriteNumber("helpSchemaVersion", SchemaVersion);
-            writer.WriteBoolean("ok", ok);
-            writer.WriteString("kind", kind);
-            writeFields(writer);
-            writer.WriteEndObject();
+            WriteEnvelope(writer, kind, ok, writeFields);
         }
 
         return EscapeNonAscii(Encoding.UTF8.GetString(buffer.WrittenSpan));
+#else
+        // .NET Standard 2.0 has no System.Text.Json and so no custom envelope; the internal writer produces the same text
+        _ = options;
+        var writer = new Utf8JsonWriter();
+        WriteEnvelope(writer, kind, ok, writeFields);
+        return EscapeNonAscii(writer.ToString());
+#endif
+    }
+
+    /// <summary>
+    ///     Writes the default envelope: the top-level object with the version, the outcome, the kind, and the fields.
+    /// </summary>
+    /// <param name="writer">The writer.</param>
+    /// <param name="kind">The kind of the document.</param>
+    /// <param name="ok">Whether the document reports success.</param>
+    /// <param name="writeFields">Writes the fields of the document into the open object.</param>
+    private static void WriteEnvelope(Utf8JsonWriter writer, string kind, bool ok, Action<Utf8JsonWriter> writeFields)
+    {
+        writer.WriteStartObject();
+        writer.WriteNumber("helpSchemaVersion", SchemaVersion);
+        writer.WriteBoolean("ok", ok);
+        writer.WriteString("kind", kind);
+        writeFields(writer);
+        writer.WriteEndObject();
     }
 
     /// <summary>

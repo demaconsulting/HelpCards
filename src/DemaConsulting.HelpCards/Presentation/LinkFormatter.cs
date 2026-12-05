@@ -117,8 +117,8 @@ internal static class LinkFormatter
         // The path is the id with slashes replaced by spaces, so the command is what a person would type
         var template = context.Options.CommandTemplate ?? HelpRenderOptions.DefaultCommandTemplate;
         return template
-            .Replace("{tool}", context.ToolName, StringComparison.Ordinal)
-            .Replace("{path}", id.Replace('/', ' '), StringComparison.Ordinal);
+            .Replace("{tool}", context.ToolName)
+            .Replace("{path}", id.Replace('/', ' '));
     }
 
     /// <summary>

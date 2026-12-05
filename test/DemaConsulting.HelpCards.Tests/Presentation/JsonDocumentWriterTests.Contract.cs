@@ -280,6 +280,7 @@ public partial class JsonDocumentWriterTests
         Assert.Contains(("plain", "en"), cultures);
     }
 
+#if NET
     /// <summary>
     ///     Proves that an envelope callback replaces the top-level object and receives the kind and the field writer.
     /// </summary>
@@ -318,7 +319,9 @@ public partial class JsonDocumentWriterTests
         Assert.StartsWith("{\"schemaVersion\":2,\"ok\":true,\"command\":\"help\",\"id\":\"requirements/tags\"", json, StringComparison.Ordinal);
         Assert.DoesNotContain("helpSchemaVersion", json, StringComparison.Ordinal);
     }
+#endif
 
+#if NET
     /// <summary>
     ///     Proves that non-ASCII text written through an envelope is escaped too.
     /// </summary>
@@ -351,6 +354,7 @@ public partial class JsonDocumentWriterTests
         // Assert
         Assert.StartsWith("{\"name\":\"caf\\u00E9\"", json, StringComparison.Ordinal);
     }
+#endif
 
     /// <summary>
     ///     Proves that candidates appear only for not-found and ambiguous errors, and that the hint is optional.
@@ -371,6 +375,7 @@ public partial class JsonDocumentWriterTests
         Assert.EndsWith("\"code\":\"catalog-error\",\"message\":\"m\",\"hint\":\"h\"}", catalogError, StringComparison.Ordinal);
     }
 
+#if NET
     /// <summary>
     ///     Proves that a body callback replaces the default members of an error document, inside the default envelope
     ///     and inside a custom envelope, and that the code is still checked.
@@ -412,6 +417,7 @@ public partial class JsonDocumentWriterTests
         Assert.Equal("{\"kind\":\"error\",\"error\":{\"code\":\"mine\"}}", wrapped);
         Assert.Throws<ArgumentException>(() => JsonDocumentWriter.WriteError(null, "oops", "m", null, null, Body));
     }
+#endif
 
     /// <summary>
     ///     Proves that an unknown error code and null arguments are rejected.
@@ -425,6 +431,7 @@ public partial class JsonDocumentWriterTests
         Assert.Throws<ArgumentNullException>(() => JsonDocumentWriter.WriteError(null, "usage-error", null!));
     }
 
+#if NET
     /// <summary>
     ///     Proves that an envelope callback that returns null is reported with a descriptive argument error.
     /// </summary>
@@ -440,6 +447,7 @@ public partial class JsonDocumentWriterTests
         // Assert
         Assert.Contains("JsonEnvelope", exception.Message, StringComparison.Ordinal);
     }
+#endif
 
     /// <summary>
     ///     Proves that the documents do not depend on the current culture of the machine.

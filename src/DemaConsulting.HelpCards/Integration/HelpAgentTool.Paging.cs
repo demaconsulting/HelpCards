@@ -1,7 +1,11 @@
 using System.Globalization;
+#if NET
 using System.Text;
 using System.Text.Encodings.Web;
 using System.Text.Json;
+#else
+using Utf8JsonWriter = DemaConsulting.HelpCards.Presentation.JsonDocumentWriter.Utf8JsonWriter;
+#endif
 
 namespace DemaConsulting.HelpCards.Integration;
 
@@ -57,6 +61,7 @@ public sealed partial class HelpAgentTool
     /// </summary>
     private const int CallShareDivisor = 4;
 
+#if NET
     /// <summary>
     ///     The settings of the writer of continuation calls: compact, and characters such as quotes in words kept readable.
     /// </summary>
@@ -65,6 +70,7 @@ public sealed partial class HelpAgentTool
         Encoder = JavaScriptEncoder.UnsafeRelaxedJsonEscaping,
         Indented = false,
     };
+#endif
 
     /// <summary>
     ///     Serves the part of an answer that the offset of the arguments asks for.
@@ -154,25 +160,43 @@ public sealed partial class HelpAgentTool
     /// <returns>The JSON object on one line.</returns>
     private static string ContinuationCall(AgentArguments arguments, int offset)
     {
+#if NET
         using var stream = new MemoryStream();
         using (var writer = new Utf8JsonWriter(stream, CallWriterOptions))
         {
-            writer.WriteStartObject();
-            WriteText(writer, "topic", arguments.Topic);
-            WriteText(writer, "example", arguments.Example);
-            WriteText(writer, "query", arguments.Query);
-            WriteText(writer, "source", arguments.Source);
-            WriteText(writer, "tag", arguments.Tag);
-            if (arguments.MaxResults is { } maxResults)
-            {
-                writer.WriteNumber("maxResults", maxResults);
-            }
-
-            writer.WriteNumber("offset", offset);
-            writer.WriteEndObject();
+            WriteCall(writer, arguments, offset);
         }
 
         return Encoding.UTF8.GetString(stream.ToArray());
+#else
+        // .NET Standard 2.0 has no System.Text.Json; the internal writer writes the same text as the relaxed encoder
+        var writer = new Utf8JsonWriter();
+        WriteCall(writer, arguments, offset);
+        return writer.ToString();
+#endif
+    }
+
+    /// <summary>
+    ///     Writes the object of a continuation call.
+    /// </summary>
+    /// <param name="writer">The writer.</param>
+    /// <param name="arguments">The arguments that shaped the answer.</param>
+    /// <param name="offset">The offset of the part.</param>
+    private static void WriteCall(Utf8JsonWriter writer, AgentArguments arguments, int offset)
+    {
+        writer.WriteStartObject();
+        WriteText(writer, "topic", arguments.Topic);
+        WriteText(writer, "example", arguments.Example);
+        WriteText(writer, "query", arguments.Query);
+        WriteText(writer, "source", arguments.Source);
+        WriteText(writer, "tag", arguments.Tag);
+        if (arguments.MaxResults is { } maxResults)
+        {
+            writer.WriteNumber("maxResults", maxResults);
+        }
+
+        writer.WriteNumber("offset", offset);
+        writer.WriteEndObject();
     }
 
     /// <summary>

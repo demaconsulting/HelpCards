@@ -414,7 +414,7 @@ internal sealed class CliArgumentParser
 
         try
         {
-            _culture = CultureInfo.GetCultureInfo(value, predefinedOnly: false);
+            _culture = CultureInfo.GetCultureInfo(value);
         }
         catch (CultureNotFoundException)
         {

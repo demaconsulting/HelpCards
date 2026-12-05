@@ -273,12 +273,16 @@ shows the card). A `card` document also has a `links` list of the visible link t
 A tool that must keep an existing JSON envelope sets `HelpRenderOptions.JsonEnvelope`, a callback that receives the
 kind (not `ok`) and a function that writes the fields, and returns the whole document. The callback replaces the
 default envelope, so `helpSchemaVersion`, `ok`, and `kind` appear only if it writes them. HelpCards then writes the
-fields of the document after the members that the callback wrote itself.
+fields of the document after the members that the callback wrote itself. The callback receives a `System.Text.Json`
+writer, so it exists on .NET 8 and later only: the netstandard2.0 build of the package (for .NET Framework and other
+.NET Standard consumers) always writes the default envelope.
 
 ## A Tool with a JSON Contract of Its Own
 
 A tool whose `--json` output already has a contract can use `HelpCli` end to end by setting three options, all
 optional and independent. With none of them set, the documents and the exit codes are exactly those described above.
+`JsonEnvelope` and `JsonError` hand the callback a `System.Text.Json` writer and exist on .NET 8 and later only; on the
+netstandard2.0 build a tool can still set `ExitCodes`.
 
 - `JsonEnvelope` has the shape and the meaning of `HelpRenderOptions.JsonEnvelope` and is used for every JSON document
   that the helper writes: cards, examples, the index, search and tag results, and errors.

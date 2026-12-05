@@ -21,7 +21,7 @@ internal sealed class MemoryFileProvider : HelpFileProvider
     /// <param name="files">The files by relative path. Must not be null; keys must already use <c>/</c>.</param>
     public MemoryFileProvider(IReadOnlyDictionary<string, string> files)
     {
-        _files = new Dictionary<string, string>(files, StringComparer.Ordinal);
+        _files = files.ToDictionary(file => file.Key, file => file.Value, StringComparer.Ordinal);
     }
 
     /// <summary>

@@ -137,7 +137,7 @@ public class CompositionTests
         var example = "examples:\n  - name: same\n    kind: command\n    language: shell\n    content: run\n    description: Run.\n";
         var source = HelpSource.FromFiles(
             SourceReading.Files(
-                ("a.md", SourceReading.Card(extraFrontMatter: "aliases:\n  - b\n" + example + example.Replace("examples:\n", string.Empty, StringComparison.Ordinal))),
+                ("a.md", SourceReading.Card(extraFrontMatter: "aliases:\n  - b\n" + example + example.Replace("examples:\n", string.Empty))),
                 ("b.md", SourceReading.Card()),
                 ("a/c.md", SourceReading.Card(extraFrontMatter: example))),
             "test");

@@ -1,0 +1,7 @@
+#nullable enable
+DemaConsulting.HelpCards.Integration.HelpCliOptions.JsonEnvelope.get -> System.Func<string!, System.Action<System.Text.Json.Utf8JsonWriter!>!, string!>?
+DemaConsulting.HelpCards.Integration.HelpCliOptions.JsonEnvelope.init -> void
+DemaConsulting.HelpCards.Integration.HelpCliOptions.JsonError.get -> System.Action<System.Text.Json.Utf8JsonWriter!, DemaConsulting.HelpCards.Integration.HelpCliError!>?
+DemaConsulting.HelpCards.Integration.HelpCliOptions.JsonError.init -> void
+DemaConsulting.HelpCards.Presentation.HelpRenderOptions.JsonEnvelope.get -> System.Func<string!, System.Action<System.Text.Json.Utf8JsonWriter!>!, string!>?
+DemaConsulting.HelpCards.Presentation.HelpRenderOptions.JsonEnvelope.init -> void

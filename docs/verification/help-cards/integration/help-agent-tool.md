@@ -36,3 +36,6 @@ All tests in `HelpAgentToolTests.cs` pass; the schema equals the text of the con
   with their kinds, a reply of the dispatcher passes its kind through, the boundary gives an internal error, and the
   text equals the answer of `Invoke` for every kind of call.
 - **No I/O and threads**: no listing or read after creation, and the same answers from many threads.
+- **Same on every target**: a continuation call whose query holds letters beyond ASCII, a ligature, the soft hyphen,
+  HTML characters, a no-break space, a line separator, a byte order mark, a private use character, and a letter outside
+  the Basic Multilingual Plane is written alike on .NET 8 and later and on .NET Framework 4.8.1.

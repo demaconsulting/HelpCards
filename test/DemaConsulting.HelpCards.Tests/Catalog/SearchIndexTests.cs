@@ -412,6 +412,32 @@ public class SearchIndexTests
     }
 
     /// <summary>
+    ///     Proves that normalization and tokenization give the same tokens on every target framework, the .NET
+    ///     Standard 2.0 build (tested on .NET Framework 4.8.1) reading scalar values without <c>Rune</c>: a ligature
+    ///     and mathematical letters fold to plain letters, digits of another script are a word, a combining tilde
+    ///     composes with its letter, and a lone surrogate ends a word.
+    /// </summary>
+    [Fact]
+    public void SearchIndex_Search_UnicodeTokens_AreTheSameOnEveryTarget()
+    {
+        // Arrange: U+FB01 (fi ligature), U+1D407 U+1D41E U+1D425 U+1D429 (bold Help), U+0663 U+0664 (Arabic-Indic 34),
+        // n + U+0303 (combining tilde), and a lone high surrogate between two words (that body cannot be normalized,
+        // so it is searched as written)
+        var catalog = CatalogBuilding.FromFiles(
+            ("a.md", SourceReading.Card(title: "First", summary: "First card.", body: "The \uFB01le and \U0001D407\U0001D41E\U0001D425\U0001D429 text.")),
+            ("b.md", SourceReading.Card(title: "Second", summary: "Second card.", body: "Count \u0663\u0664 items ma\u006E\u0303ana.")),
+            ("c.md", SourceReading.Card(title: "Third", summary: "Third card.", body: "Split\uD800here and there.")));
+
+        // Act
+        var found = new[] { "FILE", "help", "\u0663\u0664", "split", "here", "ma\u00F1ana" }
+            .Select(query => string.Join(",", SearchAll(catalog, query).Select(result => $"{result.Id}:{result.Score}:{result.IsWeak}")))
+            .ToList();
+
+        // Assert
+        Assert.Equal(["a:54:True", "a:54:True", "b:54:True", "c:54:True", "c:54:True", "b:54:True"], found);
+    }
+
+    /// <summary>
     ///     Proves that a word that only shares its start with another stem is not stemmed into it, and that stemming is
     ///     not applied for a catalog of another language.
     /// </summary>

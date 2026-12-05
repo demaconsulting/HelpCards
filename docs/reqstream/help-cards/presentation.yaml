@@ -200,5 +200,6 @@ sections:
             children:
               - HelpCards-Presentation-HelpStrings-CultureIndependence
               - HelpCards-Presentation-JsonDocumentWriter-Determinism
+              - HelpCards-Presentation-JsonDocumentWriter-SameOnEveryTarget
             tests:
               - Presentation_Determinism_CultureAndRepeat_GiveIdenticalOutput

@@ -162,7 +162,7 @@ internal sealed partial class TokenResolver
             }
 
             // The line is the first line of the text plus the line feeds before the token
-            var line = firstLine + text.AsSpan(0, match.Index).Count('\n');
+            var line = firstLine + text.Take(match.Index).Count(character => character == '\n');
             problems.Add(HelpProblem.CreateError(
                 RuleIds.TokenUnknown,
                 _sourceName,
@@ -186,6 +186,7 @@ internal sealed partial class TokenResolver
     {
         return text.Contains("{{", StringComparison.Ordinal)
             ? TokenPattern().Matches(text)
+                .Cast<Match>()
                 .Where(match => match.Groups["name"].Success)
                 .Select(match => match.Groups["name"].Value)
                 .Distinct(StringComparer.Ordinal)
@@ -196,8 +197,18 @@ internal sealed partial class TokenResolver
     ///     Matches an escape <c>\{{</c> or a well-formed token; only a token has the <c>name</c> group.
     /// </summary>
     /// <returns>The pattern.</returns>
+#if NET
     [GeneratedRegex(@"\\\{\{|\{\{(?<name>[A-Za-z0-9]+)\}\}", RegexOptions.CultureInvariant, 1000)]
     private static partial Regex TokenPattern();
+#else
+    private static Regex TokenPattern() => TokenPatternRegex;
+
+    /// <summary>
+    ///     The cached expression of <see cref="TokenPattern"/>; .NET Standard 2.0 has no regular expression source
+    ///     generator, so the expression is built once, with the same pattern, options, and timeout.
+    /// </summary>
+    private static readonly Regex TokenPatternRegex = new(@"\\\{\{|\{\{(?<name>[A-Za-z0-9]+)\}\}", RegexOptions.CultureInvariant, TimeSpan.FromMilliseconds(1000));
+#endif
 
     /// <summary>
     ///     Creates a <c>token-redefined</c> problem for a source.

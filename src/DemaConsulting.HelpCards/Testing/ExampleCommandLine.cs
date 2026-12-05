@@ -87,7 +87,7 @@ public static class ExampleCommandLine
     {
         words = [];
         error = null;
-        var lineBreak = content.AsSpan().IndexOfAny('\n', '\r');
+        var lineBreak = content.IndexOfAny(['\n', '\r']);
         if (lineBreak >= 0)
         {
             error = $"an example command must be one line (line break at column {lineBreak + 1})";

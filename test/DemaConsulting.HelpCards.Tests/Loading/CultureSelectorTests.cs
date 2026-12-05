@@ -53,11 +53,11 @@ public class CultureSelectorTests
     [Fact]
     public void CultureSelector_GetFallbackChain_ScriptAndRegion_TrimsOnePartAtATime()
     {
-        // Arrange / Act
-        var chain = CultureSelector.GetFallbackChain(new CultureInfo("zh-Hans-CN"));
+        // Arrange / Act: a name that every runtime keeps as written (.NET Framework rewrites zh-Hans-CN as zh-CN)
+        var chain = CultureSelector.GetFallbackChain(new CultureInfo("sr-Latn-RS"));
 
         // Assert
-        Assert.Equal(["zh-Hans-CN", "zh-Hans", "zh"], chain);
+        Assert.Equal(["sr-Latn-RS", "sr-Latn", "sr"], chain);
     }
 
     /// <summary>

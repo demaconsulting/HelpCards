@@ -267,7 +267,7 @@ public static class HelpExampleRunner
     /// <param name="problems">Receives a problem for the exit code and one for every missing fragment.</param>
     private static void Compare(HelpCard card, HelpExample example, HelpExampleOutcome outcome, List<HelpProblem> problems)
     {
-        var output = (outcome.Output ?? string.Empty).Replace("\r\n", "\n", StringComparison.Ordinal);
+        var output = (outcome.Output ?? string.Empty).Replace("\r\n", "\n");
         var excerpt = output.Length <= OutputExcerptChars ? output : output[..OutputExcerptChars] + "...";
         if (outcome.ExitCode != example.ExitCode)
         {

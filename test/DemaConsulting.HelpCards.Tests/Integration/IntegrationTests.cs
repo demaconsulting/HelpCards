@@ -173,6 +173,7 @@ public class IntegrationTests
         Assert.Equal("de-DE", validated.Culture.Name);
     }
 
+#if NET
     /// <summary>
     ///     Proves that the helper, its parser, and its dispatcher apply the contract settings of the tool together: the
     ///     envelope and the error shape of the tool for a usage error, a name that is not found, and a catalog that
@@ -213,6 +214,7 @@ public class IntegrationTests
             unavailable.Output.ToString());
         Assert.StartsWith("{\"helpSchemaVersion\":1,\"ok\":false,\"kind\":\"error\",\"code\":\"usage-error\"", plain.Output.ToString(), StringComparison.Ordinal);
     }
+#endif
 
     /// <summary>
     ///     Proves that the providers choose the writers when a command writes, so a quiet mode that is read after the

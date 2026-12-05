@@ -160,6 +160,7 @@ runtimes:
 
 | Target Framework | Runtime / Environment |
 | --- | --- |
+| `netstandard2.0` | .NET Standard 2.0 (implemented by .NET Framework 4.8.1 and later) |
 | `net8.0` | .NET 8 LTS |
 | `net9.0` | .NET 9 |
 | `net10.0` | .NET 10 LTS |
@@ -172,8 +173,14 @@ The library is supported on the following operating systems:
 - **macOS** — developer workstations using Apple platforms
 
 Portability is achieved by restricting the implementation exclusively to Base Class Library (BCL)
-APIs available across all target frameworks. No platform-specific native interop, OS-specific
-APIs, or framework-version-specific features are used.
+APIs available across all target frameworks. No platform-specific native interop or OS-specific
+APIs are used. The package has no dependencies on any target: where .NET Standard 2.0 lacks an API, the
+netstandard2.0 build uses source-only polyfills compiled into the assembly (the Polyfill package, a build-only
+reference) or an internal equivalent selected with `#if NET`: a JSON writer and reader in place of
+`System.Text.Json`, cached regular expressions in place of the source generator, and a set in place of the frozen
+and read-only sets. Only the three callbacks that hand the caller a `System.Text.Json` writer
+(`HelpRenderOptions.JsonEnvelope`, `HelpCliOptions.JsonEnvelope`, and `HelpCliOptions.JsonError`) are absent from the
+netstandard2.0 build.
 
 ### Integration Patterns
 

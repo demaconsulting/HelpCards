@@ -2,7 +2,8 @@
 
 #### Verification Approach
 
-The writer is tested directly in `JsonDocumentWriterTests.cs` and `JsonDocumentWriterTests.Contract.cs`. The seven
+The writer is tested directly in `JsonDocumentWriterTests.cs`, `JsonDocumentWriterTests.Contract.cs`, and
+`JsonDocumentWriterTests.Escaping.cs`. The seven
 documents of the contract are compared character for character with the fixtures of the specification, over small
 in-memory catalogs of an imaginary tool named `reqstream` (the test support class `RenderSources`) that produce each
 fixture exactly. The `simple` fixture is compared with golden files. The rules of the contract are checked by parsing
@@ -10,12 +11,14 @@ the output with `System.Text.Json`. No mocks.
 
 #### Test Environment
 
-Standard xUnit v3 runner; the embedded fixtures and golden files; in-memory sources; the determinism scenario changes
-the current culture of the test thread and restores it.
+Standard xUnit v3 runner on every test target framework, including .NET Framework 4.8.1 (Windows), which runs the
+netstandard2.0 build and its own JSON writer; the embedded fixtures and golden files; in-memory sources; the determinism
+scenario changes the current culture of the test thread and restores it.
 
 #### Acceptance Criteria
 
-All tests in the two files pass; the contract documents are equal to the specification character for character.
+All tests in the three files pass on every test target framework; the contract documents are equal to the specification
+character for character.
 
 #### Test Scenarios
 
@@ -36,5 +39,7 @@ All tests in the two files pass; the contract documents are equal to the specifi
 - **Errors**: candidates only for `not-found` and `ambiguous`, the optional hint, unknown codes, and null arguments.
 - **Error body**: a body callback replaces the default members inside the default envelope and inside a callback
   envelope, and an unknown code is still rejected.
+- **Same on every target**: every UTF-16 unit, a surrogate pair, and both kinds of lone surrogate in an error message
+  are escaped as an independent statement of the rules expects, on .NET 8 and later and on .NET Framework 4.8.1.
 - **Determinism and arguments**: equal documents under two cultures; null arguments throw; an envelope callback that
   returns null gives an argument error that names the callback.

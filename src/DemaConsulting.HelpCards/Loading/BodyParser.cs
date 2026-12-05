@@ -66,7 +66,7 @@ internal static partial class BodyParser
                 continue;
             }
 
-            var line = firstLine + body.AsSpan(0, i).Count('\n');
+            var line = firstLine + body.Take(i).Count(character => character == '\n');
             var link = MatchLink(body, i, line, out var length);
             if (link is null)
             {
@@ -110,21 +110,41 @@ internal static partial class BodyParser
     ///     Matches a local link.
     /// </summary>
     /// <returns>The pattern.</returns>
+#if NET
     [GeneratedRegex(
         @"\G\[\[(?<card>[a-z0-9]+(?:-[a-z0-9]+)*(?:/[a-z0-9]+(?:-[a-z0-9]+)*)*)?(?:#(?<ex>[a-z0-9]+(?:-[a-z0-9]+)*))?\]\]",
         RegexOptions.CultureInvariant,
         1000)]
     private static partial Regex LocalLinkPattern();
+#else
+    private static Regex LocalLinkPattern() => LocalLinkPatternRegex;
+
+    /// <summary>
+    ///     The cached expression of <see cref="LocalLinkPattern"/>; .NET Standard 2.0 has no regular expression source
+    ///     generator, so the expression is built once, with the same pattern, options, and timeout.
+    /// </summary>
+    private static readonly Regex LocalLinkPatternRegex = new(@"\G\[\[(?<card>[a-z0-9]+(?:-[a-z0-9]+)*(?:/[a-z0-9]+(?:-[a-z0-9]+)*)*)?(?:#(?<ex>[a-z0-9]+(?:-[a-z0-9]+)*))?\]\]", RegexOptions.CultureInvariant, TimeSpan.FromMilliseconds(1000));
+#endif
 
     /// <summary>
     ///     Matches an external link.
     /// </summary>
     /// <returns>The pattern.</returns>
+#if NET
     [GeneratedRegex(
         @"\G\[\[(?<src>[a-z0-9]+(?:-[a-z0-9]+)*):(?<card>[a-z0-9]+(?:-[a-z0-9]+)*(?:/[a-z0-9]+(?:-[a-z0-9]+)*)*)(?:#(?<ex>[a-z0-9]+(?:-[a-z0-9]+)*))?\|(?<text>[^\]\n]+)\]\]",
         RegexOptions.CultureInvariant,
         1000)]
     private static partial Regex ExternalLinkPattern();
+#else
+    private static Regex ExternalLinkPattern() => ExternalLinkPatternRegex;
+
+    /// <summary>
+    ///     The cached expression of <see cref="ExternalLinkPattern"/>; .NET Standard 2.0 has no regular expression source
+    ///     generator, so the expression is built once, with the same pattern, options, and timeout.
+    /// </summary>
+    private static readonly Regex ExternalLinkPatternRegex = new(@"\G\[\[(?<src>[a-z0-9]+(?:-[a-z0-9]+)*):(?<card>[a-z0-9]+(?:-[a-z0-9]+)*(?:/[a-z0-9]+(?:-[a-z0-9]+)*)*)(?:#(?<ex>[a-z0-9]+(?:-[a-z0-9]+)*))?\|(?<text>[^\]\n]+)\]\]", RegexOptions.CultureInvariant, TimeSpan.FromMilliseconds(1000));
+#endif
 
     /// <summary>
     ///     Tries to read a link that starts at an offset.
@@ -216,11 +236,11 @@ internal static partial class BodyParser
             // Look at one line at a time; "end" is the line feed or the end of the body
             var end = body.IndexOf('\n', start);
             end = end < 0 ? body.Length : end;
-            var line = body.AsSpan(start, end - start).TrimStart(' ');
+            var line = body.Substring(start, end - start).TrimStart(' ');
             if (fenceChar != '\0')
             {
                 // Inside a fence every character is code; a long enough run of the fence character closes it
-                Array.Fill(code, true, start, end - start);
+                MarkCode(code, start, end - start);
                 if (IsFenceClose(line, fenceChar, fenceLength))
                 {
                     fenceChar = '\0';
@@ -232,9 +252,9 @@ internal static partial class BodyParser
                 paragraphStart = -1;
                 fenceChar = openChar;
                 fenceLength = openLength;
-                Array.Fill(code, true, start, end - start);
+                MarkCode(code, start, end - start);
             }
-            else if (line.IsWhiteSpace())
+            else if (string.IsNullOrWhiteSpace(line))
             {
                 // A blank line ends a paragraph and any code span in it
                 MarkSpans(body, paragraphStart, paragraphEnd, code);
@@ -260,7 +280,7 @@ internal static partial class BodyParser
     /// <param name="fenceChar">The fence character when the line opens a fence.</param>
     /// <param name="fenceLength">The length of the opening run when the line opens a fence.</param>
     /// <returns><see langword="true"/> when the line opens a fence.</returns>
-    internal static bool TryGetFenceOpen(ReadOnlySpan<char> line, out char fenceChar, out int fenceLength)
+    internal static bool TryGetFenceOpen(string line, out char fenceChar, out int fenceLength)
     {
         fenceChar = line.Length > 0 ? line[0] : '\0';
         fenceLength = 0;
@@ -275,7 +295,7 @@ internal static partial class BodyParser
         }
 
         // A backtick run followed by more backticks on the same line is an inline span, not a fence
-        return fenceLength >= 3 && !(fenceChar == '`' && line[fenceLength..].Contains('`'));
+        return fenceLength >= 3 && !(fenceChar == '`' && line.IndexOf('`', fenceLength) >= 0);
     }
 
     /// <summary>
@@ -285,7 +305,7 @@ internal static partial class BodyParser
     /// <param name="fenceChar">The fence character of the open fence.</param>
     /// <param name="fenceLength">The length of the opening run.</param>
     /// <returns><see langword="true"/> when the line is a run of at least the opening length and nothing else.</returns>
-    internal static bool IsFenceClose(ReadOnlySpan<char> line, char fenceChar, int fenceLength)
+    internal static bool IsFenceClose(string line, char fenceChar, int fenceLength)
     {
         var run = 0;
         while (run < line.Length && line[run] == fenceChar)
@@ -293,7 +313,21 @@ internal static partial class BodyParser
             run++;
         }
 
-        return run >= fenceLength && line[run..].IsWhiteSpace();
+        return run >= fenceLength && string.IsNullOrWhiteSpace(line.Substring(run));
+    }
+
+    /// <summary>
+    ///     Marks a range of characters as code.
+    /// </summary>
+    /// <param name="code">The flags to set.</param>
+    /// <param name="start">The offset of the first character.</param>
+    /// <param name="length">The number of characters.</param>
+    private static void MarkCode(bool[] code, int start, int length)
+    {
+        for (var index = start; index < start + length; index++)
+        {
+            code[index] = true;
+        }
     }
 
     /// <summary>
@@ -328,7 +362,7 @@ internal static partial class BodyParser
                 continue;
             }
 
-            Array.Fill(code, true, position, close + openLength - position);
+            MarkCode(code, position, close + openLength - position);
             position = close + openLength;
         }
     }

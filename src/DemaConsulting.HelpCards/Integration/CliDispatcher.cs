@@ -169,7 +169,12 @@ internal sealed partial class CliDispatcher
     {
         if (format == HelpFormat.Json)
         {
+#if NET
             Write(Output, WriteJsonError(failure));
+#else
+            // .NET Standard 2.0 has neither a custom envelope nor a custom error body: the default document is written
+            Write(Output, JsonDocumentWriter.WriteError(null, failure.Code, failure.Message, failure.Hint, failure.Candidates));
+#endif
         }
         else
         {
@@ -215,6 +220,7 @@ internal sealed partial class CliDispatcher
         return builder.ToString().TrimEnd('\n');
     }
 
+#if NET
     /// <summary>
     ///     Writes the error document of a failure inside the envelope of the tool, with the body of the tool when it has one.
     /// </summary>
@@ -242,6 +248,7 @@ internal sealed partial class CliDispatcher
             failure.Candidates,
             writer => body(writer, error));
     }
+#endif
 
     /// <summary>
     ///     Writes text and one line feed, whatever the line ending of the platform is.
@@ -270,7 +277,9 @@ internal sealed partial class CliDispatcher
             Format = request.Format,
             LinkStyle = HelpLinkStyle.Command,
             CommandTemplate = _commandTemplate,
+#if NET
             JsonEnvelope = _options.JsonEnvelope,
+#endif
             Width = request.AutoWidth ? ResolveAutoWidth() : request.Width ?? _options.DefaultWidth,
             IncludeTags = false,
             IncludeAliases = false,

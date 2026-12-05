@@ -166,7 +166,7 @@ public static class HelpCardMarkdown
         {
             number++;
             var text = rawLine.TrimEnd('\r');
-            var trimmed = text.AsSpan().TrimStart(' ');
+            var trimmed = text.TrimStart(' ');
             if (fenceChar != '\0')
             {
                 var closes = BodyParser.IsFenceClose(trimmed, fenceChar, fenceLength);
@@ -178,7 +178,7 @@ public static class HelpCardMarkdown
                 fenceChar = openChar;
                 fenceLength = openLength;
                 openedAt = number;
-                result.Add(new MarkdownLine(number, text, MarkdownLineKind.FenceOpen, trimmed[openLength..].Trim().ToString()));
+                result.Add(new MarkdownLine(number, text, MarkdownLineKind.FenceOpen, trimmed.Substring(openLength).Trim()));
             }
             else
             {
@@ -201,25 +201,24 @@ public static class HelpCardMarkdown
     {
         level = 0;
         text = string.Empty;
-        var span = line.AsSpan();
-        var indent = span.Length - span.TrimStart(' ').Length;
+        var indent = line.Length - line.TrimStart(' ').Length;
         if (indent > MaxHeadingIndent)
         {
             return false;
         }
 
-        span = span[indent..];
-        while (level < span.Length && span[level] == '#')
+        var marked = line.Substring(indent);
+        while (level < marked.Length && marked[level] == '#')
         {
             level++;
         }
 
-        if (level is 0 or > MaxHeadingLevel || (level < span.Length && span[level] != ' '))
+        if (level is 0 or > MaxHeadingLevel || (level < marked.Length && marked[level] != ' '))
         {
             return false;
         }
 
-        var content = span[level..].Trim();
+        var content = marked.Substring(level).Trim();
 
         // A closing run of marks after a space is not part of the heading text
         var closing = content.TrimEnd('#');
@@ -228,7 +227,7 @@ public static class HelpCardMarkdown
             content = closing.TrimEnd();
         }
 
-        text = content.ToString();
+        text = content;
         return true;
     }
 

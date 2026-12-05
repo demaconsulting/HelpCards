@@ -27,7 +27,9 @@ public class HelpRenderOptionsTests
         Assert.Equal(78, options.Width);
         Assert.True(options.IncludeTags);
         Assert.False(options.IncludeExampleContent);
+#if NET
         Assert.Null(options.JsonEnvelope);
+#endif
     }
 
     /// <summary>
@@ -38,7 +40,9 @@ public class HelpRenderOptionsTests
     {
         // Arrange
         Func<HelpLink, string> formatter = link => link.CardId ?? string.Empty;
+#if NET
         Func<string, Action<System.Text.Json.Utf8JsonWriter>, string> envelope = (kind, _) => kind;
+#endif
 
         // Act
         var options = new HelpRenderOptions
@@ -50,7 +54,9 @@ public class HelpRenderOptionsTests
             Width = 40,
             IncludeTags = false,
             IncludeExampleContent = true,
+#if NET
             JsonEnvelope = envelope,
+#endif
         };
 
         // Assert
@@ -61,7 +67,9 @@ public class HelpRenderOptionsTests
         Assert.Equal(40, options.Width);
         Assert.False(options.IncludeTags);
         Assert.True(options.IncludeExampleContent);
+#if NET
         Assert.Same(envelope, options.JsonEnvelope);
+#endif
     }
 
     /// <summary>

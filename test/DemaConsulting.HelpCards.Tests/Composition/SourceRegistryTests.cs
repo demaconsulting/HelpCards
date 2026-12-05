@@ -161,7 +161,7 @@ public class SourceRegistryTests
             entry.Tree = new SourceTree(
                 entry.Cards.ToDictionary(pair => pair.Key, pair => pair.Value.Definition),
                 new Dictionary<string, IReadOnlyList<DemaConsulting.HelpCards.Loading.CardDefinition>> { [string.Empty] = [] },
-                entry.Definition.FailedIds.ToHashSet(StringComparer.Ordinal));
+                new HashSet<string>(entry.Definition.FailedIds, StringComparer.Ordinal));
         }
 
         // Act / Assert

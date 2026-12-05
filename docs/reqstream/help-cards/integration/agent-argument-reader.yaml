@@ -69,3 +69,16 @@ sections:
                   The agent must know which argument to correct.
                 tests:
                   - AgentArgumentReader_Read_WrongTypes_AreReportedByName
+
+              - id: HelpCards-Integration-AgentArgumentReader-SameOnEveryTarget
+                title: >-
+                  The reader shall accept and reject the same text, with the same messages and exceptions, on every
+                  target framework, including .NET Standard 2.0, which has no System.Text.Json.
+                justification: |
+                  An agent must get the same answer whichever build of the library a tool uses; the package has no
+                  dependencies, so the .NET Standard 2.0 build reads JSON with its own reader.
+                tests:
+                  - AgentArgumentReader_Read_InvalidJson_ReportsTheReasonOfSystemTextJson
+                  - AgentArgumentReader_Read_ValidJsonForms_AreReadAlike
+                  - AgentArgumentReader_Read_MaxResultsNotAnIntegerInRange_IsRefused
+                  - AgentArgumentReader_Read_LoneSurrogates_ThrowTheExceptionsOfSystemTextJson

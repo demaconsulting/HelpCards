@@ -7,9 +7,10 @@
   Markdown cards with YAML front matter, embedded in assemblies and served as command-line help
   for people and as searchable knowledge for AI agents.
 - **languages**: `C#`
-- **technologies**: `.NET` (net8.0, net9.0, net10.0, net11.0), `NuGet`
+- **technologies**: `.NET` (netstandard2.0, net8.0, net9.0, net10.0, net11.0), `NuGet`
 - **packages**: `DemaConsulting.HelpCards` (library, no tool command)
-- **dotnet**: `net8.0;net9.0;net10.0;net11.0`, .NET 8 or later
+- **dotnet**: `net8.0;net9.0;net10.0;net11.0;netstandard2.0` (no package dependencies on any target); tests run on
+  `net481` (Windows only) and net8.0 to net11.0
 - **tests**: `xUnit v3`, `Microsoft.Testing.Platform`, `HelpCardsTests.cs`, `{Subsystem}/{Subsystem}Tests.cs`,
   `{Subsystem}/{Unit}Tests[.{Topic}].cs`, `Integration/IntegrationTests.cs`
 - **naming**: `HelpCards-[{Subsystem}-[{Unit}-]]{Feature}`; `{Class}_{Method}_{Scenario}_{Result}`

@@ -31,6 +31,7 @@ sections:
                   - SearchIndex_Search_ExampleDescription_MatchesOnBody
                   - SearchIndex_Search_TwoHundredCards_FindEachCardByItsBodyWord
                   - SearchIndex_Search_UnicodeForms_AreNormalizedAndReadByScalarValue
+                  - SearchIndex_Search_UnicodeTokens_AreTheSameOnEveryTarget
 
               - id: HelpCards-Catalog-SearchIndex-Bonuses
                 title: >-

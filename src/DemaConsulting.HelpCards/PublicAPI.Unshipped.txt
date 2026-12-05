@@ -210,10 +210,6 @@ DemaConsulting.HelpCards.Integration.HelpCliOptions.IndexPreamble.get -> string?
 DemaConsulting.HelpCards.Integration.HelpCliOptions.IndexPreamble.init -> void
 DemaConsulting.HelpCards.Integration.HelpCliOptions.IndexSections.get -> System.Collections.Generic.IReadOnlyList<DemaConsulting.HelpCards.Integration.HelpCliSection!>?
 DemaConsulting.HelpCards.Integration.HelpCliOptions.IndexSections.init -> void
-DemaConsulting.HelpCards.Integration.HelpCliOptions.JsonEnvelope.get -> System.Func<string!, System.Action<System.Text.Json.Utf8JsonWriter!>!, string!>?
-DemaConsulting.HelpCards.Integration.HelpCliOptions.JsonEnvelope.init -> void
-DemaConsulting.HelpCards.Integration.HelpCliOptions.JsonError.get -> System.Action<System.Text.Json.Utf8JsonWriter!, DemaConsulting.HelpCards.Integration.HelpCliError!>?
-DemaConsulting.HelpCards.Integration.HelpCliOptions.JsonError.init -> void
 DemaConsulting.HelpCards.Integration.HelpCliOptions.Output.get -> System.IO.TextWriter?
 DemaConsulting.HelpCards.Integration.HelpCliOptions.Output.init -> void
 DemaConsulting.HelpCards.Integration.HelpCliOptions.OutputProvider.get -> System.Func<System.IO.TextWriter?>?
@@ -257,8 +253,6 @@ DemaConsulting.HelpCards.Presentation.HelpRenderOptions.IncludeExampleContent.ge
 DemaConsulting.HelpCards.Presentation.HelpRenderOptions.IncludeExampleContent.init -> void
 DemaConsulting.HelpCards.Presentation.HelpRenderOptions.IncludeTags.get -> bool
 DemaConsulting.HelpCards.Presentation.HelpRenderOptions.IncludeTags.init -> void
-DemaConsulting.HelpCards.Presentation.HelpRenderOptions.JsonEnvelope.get -> System.Func<string!, System.Action<System.Text.Json.Utf8JsonWriter!>!, string!>?
-DemaConsulting.HelpCards.Presentation.HelpRenderOptions.JsonEnvelope.init -> void
 DemaConsulting.HelpCards.Presentation.HelpRenderOptions.LinkFormatter.get -> System.Func<DemaConsulting.HelpCards.Catalog.HelpLink!, string!>?
 DemaConsulting.HelpCards.Presentation.HelpRenderOptions.LinkFormatter.init -> void
 DemaConsulting.HelpCards.Presentation.HelpRenderOptions.LinkStyle.get -> DemaConsulting.HelpCards.Presentation.HelpLinkStyle

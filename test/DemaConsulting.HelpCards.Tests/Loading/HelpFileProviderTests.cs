@@ -169,7 +169,7 @@ public class HelpFileProviderTests
         var text = provider.ReadText("guide/setup.md");
 
         // Assert: the text is the card as authored
-        Assert.StartsWith("---\ntitle: Setup", text.Replace("\r\n", "\n", StringComparison.Ordinal), StringComparison.Ordinal);
+        Assert.StartsWith("---\ntitle: Setup", text.Replace("\r\n", "\n"), StringComparison.Ordinal);
     }
 
     /// <summary>

@@ -94,7 +94,9 @@ internal sealed partial class CliDispatcher
             Format = render.Format,
             LinkStyle = render.LinkStyle,
             CommandTemplate = "{path}",
+#if NET
             JsonEnvelope = render.JsonEnvelope,
+#endif
             Width = render.Width,
             IncludeTags = render.IncludeTags,
             IncludeAliases = render.IncludeAliases,

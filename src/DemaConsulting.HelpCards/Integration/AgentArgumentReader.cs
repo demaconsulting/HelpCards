@@ -1,4 +1,8 @@
+#if NET
 using System.Text.Json;
+#else
+using JsonException = System.FormatException;
+#endif
 
 namespace DemaConsulting.HelpCards.Integration;
 
@@ -16,7 +20,7 @@ namespace DemaConsulting.HelpCards.Integration;
 ///         The reader is static and stateless and therefore safe for concurrent use.
 ///     </para>
 /// </remarks>
-internal static class AgentArgumentReader
+internal static partial class AgentArgumentReader
 {
     /// <summary>
     ///     The names of the text properties, in the order in which their types are checked.

@@ -189,7 +189,7 @@ internal static class HelpStrings
     /// <returns>The line without a line break.</returns>
     public static string ExpectedExitCode(int exitCode)
     {
-        return string.Create(System.Globalization.CultureInfo.InvariantCulture, $"Expected exit code: {exitCode}");
+        return "Expected exit code: " + exitCode.ToString(System.Globalization.CultureInfo.InvariantCulture);
     }
 
     /// <summary>

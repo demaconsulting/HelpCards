@@ -15,7 +15,11 @@ namespace DemaConsulting.HelpCards.Composition;
 internal sealed record SourceTree(
     IReadOnlyDictionary<string, CardDefinition> Cards,
     IReadOnlyDictionary<string, IReadOnlyList<CardDefinition>> Children,
+#if NET
     IReadOnlySet<string> Suppressed)
+#else
+    HashSet<string> Suppressed)
+#endif
 {
     /// <summary>
     ///     An empty tree, for a source that contributes no cards.

@@ -53,8 +53,18 @@ internal sealed partial class CardReader
     ///     Matches the language of an example.
     /// </summary>
     /// <returns>The pattern.</returns>
+#if NET
     [GeneratedRegex(@"^[a-z0-9+#.-]+$", RegexOptions.CultureInvariant, 1000)]
     private static partial Regex LanguagePattern();
+#else
+    private static Regex LanguagePattern() => LanguagePatternRegex;
+
+    /// <summary>
+    ///     The cached expression of <see cref="LanguagePattern"/>; .NET Standard 2.0 has no regular expression source
+    ///     generator, so the expression is built once, with the same pattern, options, and timeout.
+    /// </summary>
+    private static readonly Regex LanguagePatternRegex = new(@"^[a-z0-9+#.-]+$", RegexOptions.CultureInvariant, TimeSpan.FromMilliseconds(1000));
+#endif
 
     /// <summary>
     ///     Reads the <c>examples</c> of a card or overlay file.
@@ -377,7 +387,7 @@ internal sealed partial class CardReader
             return fragments;
         }
 
-        var raw = entry.Scalar?.Text.Replace("\r\n", "\n", StringComparison.Ordinal).TrimEnd('\n') ?? string.Empty;
+        var raw = entry.Scalar?.Text.Replace("\r\n", "\n").TrimEnd('\n') ?? string.Empty;
         if (raw.Length == 0 || string.IsNullOrWhiteSpace(raw.Split('\n')[0]))
         {
             ReportStructure(RuleIds.ValueInvalid, file, entry.Line, "The 'expect' of an example must not be empty and must not start with a blank line.");
@@ -624,7 +634,7 @@ internal sealed partial class CardReader
     /// <returns>The normalized content.</returns>
     private string NormalizeContent(string raw, string file, int firstLine, string? kind, bool substitute)
     {
-        var text = raw.Replace("\r\n", "\n", StringComparison.Ordinal).TrimEnd('\n');
+        var text = raw.Replace("\r\n", "\n").TrimEnd('\n');
         if (substitute)
         {
             text = _tokens.Substitute(text, file, firstLine, _problems);

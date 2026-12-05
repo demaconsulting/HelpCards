@@ -41,3 +41,6 @@ All tests in `SearchIndexTests.cs` pass, and the ranking report equals the golde
 - **Normalization**: repeated words, case, punctuation, and an empty query; null arguments throw.
 - **Order**: equal scores are ordered by depth and then by id.
 - **Suggestions**: distance, order, the count limit, case, the third of the length for long words, and the arguments.
+- **Same on every target**: a ligature, mathematical letters, digits of another script, a combining tilde, and a lone
+  surrogate give the same results and scores on .NET 8 and later and on .NET Framework 4.8.1, which runs the
+  netstandard2.0 build and its scalar reading without `Rune`.

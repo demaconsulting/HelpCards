@@ -48,7 +48,11 @@ internal static class SiblingOrder
         IReadOnlyList<CardDefinition> siblings,
         string? parentId,
         IReadOnlyList<LocatedValue> listed,
+#if NET
         IReadOnlySet<string> suppressedIds,
+#else
+        HashSet<string> suppressedIds,
+#endif
         string sourceName,
         ICollection<HelpProblem> problems)
     {

@@ -5,7 +5,7 @@ namespace DemaConsulting.HelpCards.Tests.Integration;
 /// <summary>
 ///     Unit tests for <see cref="AgentArgumentReader"/>: every row of the argument table of the knowledge tool.
 /// </summary>
-public class AgentArgumentReaderTests
+public partial class AgentArgumentReaderTests
 {
     /// <summary>
     ///     Proves that no arguments, empty text, white space, JSON null, and an empty object all mean the index.

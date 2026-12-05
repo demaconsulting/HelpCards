@@ -46,15 +46,35 @@ internal sealed partial class CardReader
     ///     Matches a segment.
     /// </summary>
     /// <returns>The pattern.</returns>
+#if NET
     [GeneratedRegex(@"^[a-z0-9]+(-[a-z0-9]+)*$", RegexOptions.CultureInvariant, 1000)]
     private static partial Regex SegmentPattern();
+#else
+    private static Regex SegmentPattern() => SegmentPatternRegex;
+
+    /// <summary>
+    ///     The cached expression of <see cref="SegmentPattern"/>; .NET Standard 2.0 has no regular expression source
+    ///     generator, so the expression is built once, with the same pattern, options, and timeout.
+    /// </summary>
+    private static readonly Regex SegmentPatternRegex = new(@"^[a-z0-9]+(-[a-z0-9]+)*$", RegexOptions.CultureInvariant, TimeSpan.FromMilliseconds(1000));
+#endif
 
     /// <summary>
     ///     Matches the name of a data file.
     /// </summary>
     /// <returns>The pattern.</returns>
+#if NET
     [GeneratedRegex(@"^[A-Za-z0-9][A-Za-z0-9._-]*$", RegexOptions.CultureInvariant, 1000)]
     private static partial Regex DataFilePattern();
+#else
+    private static Regex DataFilePattern() => DataFilePatternRegex;
+
+    /// <summary>
+    ///     The cached expression of <see cref="DataFilePattern"/>; .NET Standard 2.0 has no regular expression source
+    ///     generator, so the expression is built once, with the same pattern, options, and timeout.
+    /// </summary>
+    private static readonly Regex DataFilePatternRegex = new(@"^[A-Za-z0-9][A-Za-z0-9._-]*$", RegexOptions.CultureInvariant, TimeSpan.FromMilliseconds(1000));
+#endif
 
     /// <summary>
     ///     Sorts every listed file into cards, translations, the source file, and data files.
@@ -69,7 +89,7 @@ internal sealed partial class CardReader
         {
             var parts = path.Split('/');
             var name = parts[^1];
-            var folders = parts[..^1];
+            var folders = parts.Take(parts.Length - 1).ToArray();
             if (folders.Any(folder => !IsSegment(folder)))
             {
                 ReportFileName(path, "Folder names must be segments: lower-case letters and digits with single dashes.");

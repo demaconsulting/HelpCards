@@ -140,3 +140,13 @@ sections:
                 tests:
                   - JsonDocumentWriter_NullArguments_ThrowArgumentNullException
                   - JsonDocumentWriter_WriteError_EnvelopeReturningNull_ThrowsDescriptiveArgumentException
+
+              - id: HelpCards-Presentation-JsonDocumentWriter-SameOnEveryTarget
+                title: >-
+                  The writer shall write every character of a document with the same escape on every target framework,
+                  including .NET Standard 2.0, which has no System.Text.Json.
+                justification: |
+                  Output must be byte-identical whichever build of the library a tool uses; the package has no
+                  dependencies, so the .NET Standard 2.0 build writes JSON with its own writer.
+                tests:
+                  - JsonDocumentWriter_WriteError_EveryCharacter_IsEscapedAlikeOnEveryTarget

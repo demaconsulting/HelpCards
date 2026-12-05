@@ -77,6 +77,7 @@ sections:
                 tests:
                   - HelpAgentTool_Invoke_ContinuationCalls_ReadTheWholeAnswerWithoutGapOrOverlap
                   - HelpAgentTool_Invoke_TruncatedAnswer_NamesTheExactContinuationCall
+                  - HelpAgentTool_Invoke_ContinuationCallBeyondAscii_IsWrittenAlikeOnEveryTarget
                   - HelpAgentTool_Invoke_LongArguments_UseTheShortContinuationForm
                   - HelpAgentTool_Invoke_OffsetPastTheEnd_IsInvalidArguments
                   - HelpAgentTool_InvokeResult_CutAnswer_GivesTheNextOffset

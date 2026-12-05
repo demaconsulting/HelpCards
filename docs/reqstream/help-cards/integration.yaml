@@ -204,6 +204,7 @@ sections:
               - HelpCards-Integration-AgentArgumentReader-NotObject
               - HelpCards-Integration-AgentArgumentReader-Unknown
               - HelpCards-Integration-AgentArgumentReader-Types
+              - HelpCards-Integration-AgentArgumentReader-SameOnEveryTarget
               - HelpCards-Integration-AgentDispatcher-Errors
             tests:
               - Integration_Agent_Arguments_AreAnsweredAsTextAndNeverThrow
