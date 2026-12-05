@@ -96,4 +96,6 @@ sections:
           .NET Standard 2.0, a passing test on net481 demonstrates .NET Standard 2.0 compatibility.
         tests:
           - "net481@HelpCards_Rendering_SimpleFixtureText_EqualsGolden"
+          - "net481@SearchIndex_Search_UnicodeTokens_AreTheSameOnEveryTarget"
+          - "net481@HelpAgentTool_Invoke_ContinuationCallBeyondAscii_IsWrittenAlikeOnEveryTarget"
           - HelpCards_PackageNetStandardWithoutDependencies

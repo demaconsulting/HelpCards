@@ -253,6 +253,28 @@ public class HelpAgentToolTests
     }
 
     /// <summary>
+    ///     Proves that the continuation call writes a query with characters beyond ASCII as System.Text.Json with the
+    ///     relaxed encoder writes it, on every target framework: letters, a ligature, the soft hyphen, and the
+    ///     characters of HTML as they are; the no-break space, the line separator, the byte order mark, a private use
+    ///     character, and a letter outside the Basic Multilingual Plane as escapes.
+    /// </summary>
+    [Fact]
+    public void HelpAgentTool_Invoke_ContinuationCallBeyondAscii_IsWrittenAlikeOnEveryTarget()
+    {
+        // Arrange
+        var tool = new HelpAgentTool("help", "d", _ => Found(LongBody(400)), 1000, AgentDispatcher.IgnoredNotice, AgentDispatcher.ContinuationArguments);
+        var byteOrderMark = "\\u" + 0xFEFF.ToString("X4", System.Globalization.CultureInfo.InvariantCulture);
+        var json = "{\"query\":\"caf\\u00e9\\u00a0\\ufb01\\u2028" + byteOrderMark + "\\ue000\\ud835\\udc07\\u00ad<>&'`x\"}";
+
+        // Act
+        var result = tool.InvokeResult(json);
+
+        // Assert
+        var expected = "{\"query\":\"caf\u00e9\\u00A0\ufb01\\u2028" + byteOrderMark + "\\uE000\\uD835\\uDC07\u00ad<>&'`x\",\"offset\":" + result.NextOffset + "}";
+        Assert.Contains($"Continue with: {expected}]", result.Text, StringComparison.Ordinal);
+    }
+
+    /// <summary>
     ///     Proves that the trailer names the exact call that continues the answer: the arguments that shaped it, in the
     ///     order of the schema, escaped as JSON, and the offset.
     /// </summary>

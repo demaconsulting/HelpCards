@@ -21,7 +21,7 @@ public partial class AgentArgumentReaderTests
     /// <summary>
     ///     The suffix of the message for text that is not JSON.
     /// </summary>
-    private const string NotJsonEnd = "). Send an object such as {\"topic\":\"svg\"}.";
+    private const string NotJsonEnd = "). Send a JSON object, such as {} for the index or {\"query\":\"words to find\"} to search.";
 
     /// <summary>
     ///     Gets text that is not JSON and the reason the reader reports for it.

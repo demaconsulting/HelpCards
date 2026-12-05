@@ -39,15 +39,33 @@ internal static partial class WidthAudit
     ///     Matches a fence line of a code block, with any indentation: the fence and the text after it.
     /// </summary>
     /// <returns>The pattern.</returns>
+#if NET
     [GeneratedRegex(@"^\s*(?<fence>`{3,}|~{3,})(?<rest>.*)$", RegexOptions.CultureInvariant, 1000)]
     private static partial Regex FencePattern();
+#else
+    private static Regex FencePattern() => FencePatternRegex;
+
+    /// <summary>
+    ///     The cached expression of <see cref="FencePattern"/> on .NET Framework, which has no source generator.
+    /// </summary>
+    private static readonly Regex FencePatternRegex = new(@"^\s*(?<fence>`{3,}|~{3,})(?<rest>.*)$", RegexOptions.CultureInvariant, TimeSpan.FromMilliseconds(1000));
+#endif
 
     /// <summary>
     ///     Matches the list marker at the start of a line, after its indentation.
     /// </summary>
     /// <returns>The pattern.</returns>
+#if NET
     [GeneratedRegex(@"^(?:[-*+]|\d{1,9}[.)])[ ]+", RegexOptions.CultureInvariant, 1000)]
     private static partial Regex ListMarkerPattern();
+#else
+    private static Regex ListMarkerPattern() => ListMarkerPatternRegex;
+
+    /// <summary>
+    ///     The cached expression of <see cref="ListMarkerPattern"/> on .NET Framework, which has no source generator.
+    /// </summary>
+    private static readonly Regex ListMarkerPatternRegex = new(@"^(?:[-*+]|\d{1,9}[.)])[ ]+", RegexOptions.CultureInvariant, TimeSpan.FromMilliseconds(1000));
+#endif
 
     /// <summary>
     ///     Creates the catalogs of every sample source, each with a name for the messages of a test.
@@ -104,7 +122,7 @@ internal static partial class WidthAudit
         string? openFence = null;
         var inIndentedCode = false;
         var previousBlank = true;
-        foreach (var line in text.Replace("\r\n", "\n", StringComparison.Ordinal).Split('\n'))
+        foreach (var line in text.Replace("\r\n", "\n").Split('\n'))
         {
             // Fenced code is copied as written, so its lines and the fence lines are exempt; as in Markdown, only a
             // fence of the same character, at least as long as the opening one and with nothing after it, closes it
@@ -171,7 +189,7 @@ internal static partial class WidthAudit
         content = ListMarkerPattern().Replace(content, string.Empty, 1);
         foreach (var command in commands)
         {
-            content = content.Replace(command, command.Replace(' ', '_'), StringComparison.Ordinal);
+            content = content.Replace(command, command.Replace(' ', '_'));
         }
 
         return CountWords(content) <= 1;

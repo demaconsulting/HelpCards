@@ -15,12 +15,15 @@ document; `.Cards.cs` holds the card, examples, and example documents; `.Lists.c
 list documents. Documents are written with `Utf8JsonWriter` into a buffer.
 
 The package has no dependencies, and `System.Text.Json` is not part of .NET Standard 2.0, so the netstandard2.0 build
-writes with a nested `Utf8JsonWriter` of its own (`.Utf8JsonWriter.cs`, compiled for that target only). It has the
-members the documents use and produces the same text as `System.Text.Json` with the relaxed encoder followed by the
-ASCII escaping: printable ASCII as it is, `"` and `\` after a backslash, the five short escapes, every other character
-as an upper-case `\uXXXX`, a surrogate pair as two escapes, and a lone surrogate as the escape of the replacement
-character. The `JsonEnvelope` callback hands the caller a `System.Text.Json` writer, so it exists on .NET 8 and later
-only; the netstandard2.0 build always writes the default envelope.
+writes with a nested `Utf8JsonWriter` of its own (`.Utf8JsonWriter.cs`, compiled for that target only), which the
+continuation calls of the agent tool use as well. It has the members the callers use and writes what
+`System.Text.Json` writes with the relaxed encoder: printable ASCII and every other assigned character of the Basic
+Multilingual Plane as it is; `"` and `\` after a backslash; the five short escapes; controls, spaces other than the
+ASCII space, the line and paragraph separators, the byte order mark, private use and unassigned characters as an
+upper-case `\uXXXX`; a character outside the Basic Multilingual Plane as two escapes; and a lone surrogate as the
+escape of the replacement character. The documents then escape the rest of non-ASCII as before. The `JsonEnvelope`
+callback hands the caller a `System.Text.Json` writer, so it exists on .NET 8 and later only; the netstandard2.0 build
+always writes the default envelope.
 
 | Document | Fields after `helpSchemaVersion`, `ok`, `kind` |
 | --- | --- |

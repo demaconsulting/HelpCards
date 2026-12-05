@@ -120,8 +120,9 @@ Where to start: write cards and embed them (card format, MSBuild properties): [L
     </PackageReference>
     <!-- The public API analyzer compares the public surface with PublicAPI.Shipped.txt and PublicAPI.Unshipped.txt:
          a public member that is not recorded (RS0016) or a recorded member that is gone (RS0017) fails the build, so
-         every change of the frozen surface is a visible change of these files. One pair of files serves every target
-         framework because the surface is the same for all of them. -->
+         every change of the frozen surface is a visible change of these files. The root pair serves every target
+         framework; PublicAPI/net/ adds the members that exist on .NET 8 and later only (the System.Text.Json
+         callbacks), which the netstandard2.0 build does not have. -->
     <PackageReference Include="Microsoft.CodeAnalysis.PublicApiAnalyzers" Version="5.6.0">
       <PrivateAssets>all</PrivateAssets>
       <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
@@ -133,6 +134,10 @@ Where to start: write cards and embed them (card format, MSBuild properties): [L
   <ItemGroup>
     <AdditionalFiles Include="PublicAPI.Shipped.txt" />
     <AdditionalFiles Include="PublicAPI.Unshipped.txt" />
+  </ItemGroup>
+  <ItemGroup Condition="'$(TargetFramework)' != 'netstandard2.0'">
+    <AdditionalFiles Include="PublicAPI/net/PublicAPI.Shipped.txt" />
+    <AdditionalFiles Include="PublicAPI/net/PublicAPI.Unshipped.txt" />
   </ItemGroup>
 
   <PropertyGroup>

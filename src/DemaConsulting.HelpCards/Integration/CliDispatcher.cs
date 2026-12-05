@@ -184,7 +184,6 @@ internal sealed partial class CliDispatcher
         return failure.GetExitCode(_options.ExitCodes);
     }
 
-#if NET
     /// <summary>
     ///     Writes the text of a failure: <c>Error: {message}</c> and the lines of the hint, each line wrapped at the width.
     /// </summary>
@@ -221,6 +220,7 @@ internal sealed partial class CliDispatcher
         return builder.ToString().TrimEnd('\n');
     }
 
+#if NET
     /// <summary>
     ///     Writes the error document of a failure inside the envelope of the tool, with the body of the tool when it has one.
     /// </summary>

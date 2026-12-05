@@ -67,7 +67,9 @@ without a trailer is the last one, and its `NextOffset` is null. The algorithm o
    is a safety net that the reserve makes unused.
 
 The continuation call holds the arguments that shaped the answer (`AgentDispatcher.ContinuationArguments`) in the order
-of the schema and `offset`, written with `Utf8JsonWriter` and the relaxed encoder. A failure is never paged: it is
+of the schema and `offset`, written with `Utf8JsonWriter` and the relaxed encoder; the netstandard2.0 build, which has
+no `System.Text.Json`, writes it with the internal writer of `JsonDocumentWriter`, which follows the same escaping
+rules. A failure is never paged: it is
 cut, if at all, with the omitted count, and an offset is ignored. Answers are deterministic for one catalog and options,
 so an offset from a trailer gives the same next part when it is asked for again.
 

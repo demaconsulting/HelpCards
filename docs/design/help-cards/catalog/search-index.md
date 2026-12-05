@@ -47,11 +47,15 @@ not a tested one: the tests prove that a catalog of two hundred cards finds each
   typed, and only the index and the query are normalized, never the shown text. Tokens are runs of letters and digits,
   read by Unicode scalar value (a letter outside the Basic Multilingual Plane is one letter), with a combining mark
   inside a word kept in it, lower-cased by the invariant culture (a simple case mapping that is the same everywhere).
-  ASCII text skips normalization, and text that cannot be normalized is read as written. The ids, names, and aliases for
-  the whole-query bonus and the whole query are normalized the same way. The body is read as written with the text of
-  its links (not the titles of linked cards); a line is a heading when it is an ATX heading outside a fenced code block,
-  the fence lines are skipped, and code inside a fence is body text, because readers search for the names in code. The
-  descriptions of the examples are body text.
+  ASCII text skips normalization, and text that cannot be normalized is read as written. .NET Standard 2.0 has no
+  `Rune`, so its build reads the scalar values with `char.IsSurrogatePair`, `char.ConvertToUtf32`, and the Unicode
+  category of the pair or character, reads a lone surrogate as the replacement character (a word break, as
+  `EnumerateRunes` does), and lower-cases a pair as a string by the invariant culture; the tokens are the same as on
+  .NET 8 and later for every character that the Unicode data of the running framework assigns. The ids, names, and
+  aliases for the whole-query bonus and the whole query are normalized the same way. The body is read as written with
+  the text of its links (not the titles of linked cards); a line is a heading when it is an ATX heading outside a fenced
+  code block, the fence lines are skipped, and code inside a fence is body text, because readers search for the names in
+  code. The descriptions of the examples are body text.
 - **`Stem(word)`** applies, when the culture of the catalog is neutral or English, the same light rules to the cards and
   to the query: a word with a character other than `a` to `z` (such as `md013`) is kept; otherwise a plural ending is
   removed, conservatively so that the singular and the plural meet and no unrelated words do: `ies` to `y` from five

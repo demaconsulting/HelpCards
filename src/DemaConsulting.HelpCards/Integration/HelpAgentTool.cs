@@ -421,8 +421,18 @@ public sealed partial class HelpAgentTool
     ///     Gets the pattern of a valid tool name.
     /// </summary>
     /// <returns>The pattern.</returns>
+#if NET
     [GeneratedRegex("^[a-z][a-z0-9_]{0,63}$", RegexOptions.CultureInvariant)]
     private static partial Regex NamePattern();
+#else
+    private static Regex NamePattern() => NamePatternRegex;
+
+    /// <summary>
+    ///     The cached expression of <see cref="NamePattern"/>; .NET Standard 2.0 has no regular expression source
+    ///     generator, so the expression is built once, with the same pattern, options, and timeout.
+    /// </summary>
+    private static readonly Regex NamePatternRegex = new("^[a-z][a-z0-9_]{0,63}$", RegexOptions.CultureInvariant, Regex.InfiniteMatchTimeout);
+#endif
 
     /// <summary>
     ///     Checks that an option is within its range.

@@ -388,7 +388,7 @@ public partial class CliDispatcherTests
         var ids = Enumerable.Range(1, 11).Select(index => $"topic{index:00}").ToArray();
         var many = new CliHarness(CatalogBuilding.FromIds(ids));
         var manyJson = new CliHarness(CatalogBuilding.FromIds(ids));
-        var ten = new CliHarness(CatalogBuilding.FromIds(ids[..10]));
+        var ten = new CliHarness(CatalogBuilding.FromIds(ids.Take(10).ToArray()));
 
         // Act
         many.Run("zzzzzzzz");

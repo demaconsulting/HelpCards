@@ -167,6 +167,7 @@ internal sealed partial class SearchIndex
     /// <returns>The tokens in order.</returns>
     private static IEnumerable<string> Split(string text)
     {
+#if NET
         var builder = new StringBuilder();
         foreach (var rune in Normalize(text).EnumerateRunes())
         {
@@ -193,7 +194,74 @@ internal sealed partial class SearchIndex
         {
             yield return builder.ToString();
         }
+#else
+        return SplitByScalar(Normalize(text));
+#endif
     }
+
+#if !NET
+    /// <summary>
+    ///     Splits normalized text into tokens as <see cref="Split"/> does on .NET 8 and later, for .NET Standard 2.0,
+    ///     which has no <c>Rune</c>.
+    /// </summary>
+    /// <remarks>
+    ///     The text is read by scalar value: a surrogate pair (<see cref="char.IsSurrogatePair(string, int)"/>) is one
+    ///     scalar, classified (<see cref="char.IsLetterOrDigit(string, int)"/> and the Unicode category of the pair)
+    ///     and lower-cased as a whole, and a lone surrogate reads as the replacement character, a symbol that ends a
+    ///     word, as <c>EnumerateRunes</c> reads it. A scalar of the Basic Multilingual Plane is classified and
+    ///     lower-cased with the <see cref="char"/> methods, which follow the same invariant rules as those of
+    ///     <c>Rune</c>.
+    /// </remarks>
+    /// <param name="normalized">The text in normalization form KC.</param>
+    /// <returns>The tokens in order.</returns>
+    private static IEnumerable<string> SplitByScalar(string normalized)
+    {
+        var builder = new StringBuilder();
+        var index = 0;
+        while (index < normalized.Length)
+        {
+            var character = normalized[index];
+            var pair = char.IsSurrogatePair(normalized, index);
+            var lone = !pair && char.IsSurrogate(character);
+            var letterOrDigit = !lone && char.IsLetterOrDigit(normalized, index);
+            if (letterOrDigit || (builder.Length > 0 && !lone && IsCombiningMark(CharUnicodeInfo.GetUnicodeCategory(normalized, index))))
+            {
+                if (pair)
+                {
+                    builder.Append(char.ConvertFromUtf32(char.ConvertToUtf32(normalized, index)).ToLowerInvariant());
+                }
+                else
+                {
+                    builder.Append(char.ToLowerInvariant(character));
+                }
+            }
+            else if (builder.Length > 0)
+            {
+                yield return builder.ToString();
+                builder.Clear();
+            }
+
+            index += pair ? 2 : 1;
+        }
+
+        if (builder.Length > 0)
+        {
+            yield return builder.ToString();
+        }
+    }
+
+    /// <summary>
+    ///     Determines whether a Unicode category is a combining mark, which belongs to the word it follows.
+    /// </summary>
+    /// <param name="category">The category.</param>
+    /// <returns><see langword="true"/> for a non-spacing, spacing, or enclosing mark.</returns>
+    private static bool IsCombiningMark(UnicodeCategory category)
+    {
+        return category is UnicodeCategory.NonSpacingMark
+            or UnicodeCategory.SpacingCombiningMark
+            or UnicodeCategory.EnclosingMark;
+    }
+#endif
 
     /// <summary>
     ///     Brings text to Unicode normalization form KC, the one form in which the cards and the queries are compared.
@@ -212,7 +280,11 @@ internal sealed partial class SearchIndex
     /// <returns>The normalized text.</returns>
     private static string Normalize(string text)
     {
+#if NET
         if (Ascii.IsValid(text))
+#else
+        if (text.All(character => character <= '\u007F'))
+#endif
         {
             return text;
         }
@@ -228,6 +300,7 @@ internal sealed partial class SearchIndex
         }
     }
 
+#if NET
     /// <summary>
     ///     Determines whether a Unicode scalar value is a combining mark, which belongs to the word it follows.
     /// </summary>
@@ -239,6 +312,7 @@ internal sealed partial class SearchIndex
             or UnicodeCategory.SpacingCombiningMark
             or UnicodeCategory.EnclosingMark;
     }
+#endif
 
     /// <summary>
     ///     Brings a query into the form in which ids are compared: lower case, with every run of spaces and slashes
@@ -391,15 +465,35 @@ internal sealed partial class SearchIndex
     ///     Matches an ATX heading line of Markdown: up to three spaces, one to six number signs, and a space or the end.
     /// </summary>
     /// <returns>The pattern.</returns>
+#if NET
     [GeneratedRegex(@"^ {0,3}#{1,6}(?:[ \t]|$)", RegexOptions.CultureInvariant, 1000)]
     private static partial Regex HeadingPattern();
+#else
+    private static Regex HeadingPattern() => HeadingPatternRegex;
+
+    /// <summary>
+    ///     The cached expression of <see cref="HeadingPattern"/>; .NET Standard 2.0 has no regular expression source
+    ///     generator, so the expression is built once, with the same pattern, options, and timeout.
+    /// </summary>
+    private static readonly Regex HeadingPatternRegex = new(@"^ {0,3}#{1,6}(?:[ \t]|$)", RegexOptions.CultureInvariant, TimeSpan.FromMilliseconds(1000));
+#endif
 
     /// <summary>
     ///     Matches the line that opens or closes a fenced code block: up to three spaces and three backticks or tildes.
     /// </summary>
     /// <returns>The pattern.</returns>
+#if NET
     [GeneratedRegex(@"^ {0,3}(?<fence>`{3,}|~{3,})", RegexOptions.CultureInvariant, 1000)]
     private static partial Regex FencePattern();
+#else
+    private static Regex FencePattern() => FencePatternRegex;
+
+    /// <summary>
+    ///     The cached expression of <see cref="FencePattern"/>; .NET Standard 2.0 has no regular expression source
+    ///     generator, so the expression is built once, with the same pattern, options, and timeout.
+    /// </summary>
+    private static readonly Regex FencePatternRegex = new(@"^ {0,3}(?<fence>`{3,}|~{3,})", RegexOptions.CultureInvariant, TimeSpan.FromMilliseconds(1000));
+#endif
 
     /// <summary>
     ///     Sorts tokens in ordinal order without repeats, for lookup by binary search.
