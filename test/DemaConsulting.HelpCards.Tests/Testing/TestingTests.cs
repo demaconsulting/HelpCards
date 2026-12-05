@@ -233,7 +233,7 @@ public class TestingTests
         var correct = HelpExampleRunner.Run(catalog, invocation =>
         {
             commands.Add($"{invocation.Card.Id}#{invocation.Example.Name}");
-            saved.Add(File.Exists(Path.Combine(invocation.WorkingDirectory, "notes.txt")));
+            saved.Add(File.Exists(Path.Join(invocation.WorkingDirectory, "notes.txt")));
             return invocation.Example.Name switch
             {
                 "ok" => new HelpExampleOutcome(0, "Checked 1 file\nNo problems"),

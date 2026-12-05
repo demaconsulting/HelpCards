@@ -61,11 +61,11 @@ public class HelpExampleRunnerTests
 
         // Assert
         Assert.Equal(["check/config.yaml", "limits.yaml", "notes.txt"], written);
-        var config = File.ReadAllBytes(Path.Combine(directory.FullPath, "check", "config.yaml"));
+        var config = File.ReadAllBytes(Path.Join(directory.FullPath, "check", "config.yaml"));
         Assert.Equal("---\nname: demo\nlimit: 10\n", System.Text.Encoding.UTF8.GetString(config));
         Assert.NotEqual(0xEF, config[0]);
-        Assert.Equal("---\nlimit: 10\nmode: strict\n", File.ReadAllText(Path.Combine(directory.FullPath, "limits.yaml")));
-        Assert.Equal("first line\nsecond line\n", File.ReadAllText(Path.Combine(directory.FullPath, "notes.txt")));
+        Assert.Equal("---\nlimit: 10\nmode: strict\n", File.ReadAllText(Path.Join(directory.FullPath, "limits.yaml")));
+        Assert.Equal("first line\nsecond line\n", File.ReadAllText(Path.Join(directory.FullPath, "notes.txt")));
     }
 
     /// <summary>
@@ -100,7 +100,7 @@ public class HelpExampleRunnerTests
 
         // Assert
         Assert.Equal(["data.yaml", "data.yaml"], written);
-        Assert.Equal("k: w\n", File.ReadAllText(Path.Combine(directory.FullPath, "data.yaml")));
+        Assert.Equal("k: w\n", File.ReadAllText(Path.Join(directory.FullPath, "data.yaml")));
     }
 
     /// <summary>
@@ -120,8 +120,8 @@ public class HelpExampleRunnerTests
         var card = new HelpCard(crafted, scope);
 
         // Act / Assert
-        Assert.Throws<ArgumentException>(() => HelpExampleRunner.Materialize(card, Path.Combine(directory.FullPath, "inner")));
-        Assert.False(File.Exists(Path.Combine(directory.FullPath, "escape.txt")));
+        Assert.Throws<ArgumentException>(() => HelpExampleRunner.Materialize(card, Path.Join(directory.FullPath, "inner")));
+        Assert.False(File.Exists(Path.Join(directory.FullPath, "escape.txt")));
     }
 
     /// <summary>
@@ -143,7 +143,7 @@ public class HelpExampleRunnerTests
         {
             seen.Add(string.Join("|", invocation.Arguments));
             directories.Add(invocation.WorkingDirectory);
-            filesPresent.Add(File.Exists(Path.Combine(invocation.WorkingDirectory, "check", "config.yaml")));
+            filesPresent.Add(File.Exists(Path.Join(invocation.WorkingDirectory, "check", "config.yaml")));
             Assert.Same(card, invocation.Card);
             return Correct(invocation);
         }, "demo");
@@ -271,7 +271,7 @@ public class HelpExampleRunnerTests
         var report = HelpExampleRunner.Run(catalog, invocation =>
         {
             folders[invocation.Example.Name] = invocation.WorkingDirectory;
-            filesSeen.Add(File.Exists(Path.Combine(invocation.WorkingDirectory, "check", "config.yaml")));
+            filesSeen.Add(File.Exists(Path.Join(invocation.WorkingDirectory, "check", "config.yaml")));
             return Correct(invocation);
         });
 
@@ -407,7 +407,7 @@ public class HelpExampleRunnerTests
     {
         // Arrange: a folder that does not exist yet
         using var directory = new TemporaryDirectory();
-        var target = Path.Combine(directory.FullPath, "new", "work");
+        var target = Path.Join(directory.FullPath, "new", "work");
 
         // Act
         var written = HelpExampleRunner.Materialize(CommandOnlyCard(), target);
@@ -426,7 +426,7 @@ public class HelpExampleRunnerTests
     {
         // Arrange
         using var directory = new TemporaryDirectory();
-        var target = Path.Combine(directory.FullPath, "new");
+        var target = Path.Join(directory.FullPath, "new");
         var existed = new List<bool>();
         HelpExampleOutcome Execute(HelpExampleInvocation invocation)
         {
@@ -486,7 +486,7 @@ public class HelpExampleRunnerTests
         Assert.Throws<ArgumentException>(() => HelpExampleRunner.Run(card, "x", execute, " "));
         Assert.Throws<ArgumentNullException>(() => HelpExampleRunner.Run(card, "x", null!, "demo"));
         Assert.Throws<ArgumentNullException>(() => HelpExampleRunner.Run(card, "x", execute, null!));
-        Assert.Throws<ArgumentNullException>(() => HelpExampleRunner.Run((HelpCatalog)null!, execute));
+        Assert.Throws<ArgumentNullException>(() => HelpExampleRunner.Run(null!, execute));
         Assert.Throws<ArgumentNullException>(() => HelpExampleRunner.Run(catalog, null!));
         Assert.Throws<ArgumentException>(() => HelpExampleRunner.Run(catalog, execute, ""));
     }

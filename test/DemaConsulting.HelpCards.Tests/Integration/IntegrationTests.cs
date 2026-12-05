@@ -251,8 +251,8 @@ public class IntegrationTests
     public void Integration_Cli_Writers_ProvidersChooseTheWriterWhenACommandWrites()
     {
         // Arrange
-        var output = new StringWriter();
-        var errors = new StringWriter();
+        using var output = new StringWriter();
+        using var errors = new StringWriter();
         var silent = false;
         var cli = HelpCli.Create(new HelpCliOptions
         {

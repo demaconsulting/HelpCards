@@ -411,9 +411,9 @@ public partial class HelpCliTests
     public void HelpCli_TryRun_OutputProvider_IsCalledAtCommandTime()
     {
         // Arrange: the provider hands out another writer for each command
-        var first = new StringWriter();
-        var second = new StringWriter();
-        var errors = new StringWriter();
+        using var first = new StringWriter();
+        using var second = new StringWriter();
+        using var errors = new StringWriter();
         var current = first;
         var outputCalls = 0;
         var errorCalls = 0;
@@ -502,8 +502,8 @@ public partial class HelpCliTests
     public void HelpCli_TryRun_ProviderAndAutoWidth_IsNotTheConsoleWidth()
     {
         // Arrange
-        var fixedWidth = new StringWriter();
-        var auto = new StringWriter();
+        using var fixedWidth = new StringWriter();
+        using var auto = new StringWriter();
         var options = ConfigureOptions();
         var withProvider = HelpCli.Create(new HelpCliOptions
         {
