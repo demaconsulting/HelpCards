@@ -11,6 +11,8 @@ data, rather than requiring reviewers to open the SARIF file separately.
 
 - SARIF-file reading of CodeQL code-scanning output
 - Markdown report generation summarizing SARIF findings
+- Location exclusion (`--exclude`), which leaves out the findings in build outputs (`**/obj/**` and `**/bin/**`):
+  the source-generator code there, such as the `[GeneratedRegex]` implementations, is not authored code
 - Self-validation mode (`--validate`), which exercises report generation and enforcement against known
   fixtures; the enforcement mode (non-zero exit code when the SARIF input contains reported issues) is
   verified there but is not used by the workflow
