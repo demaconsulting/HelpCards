@@ -1,3 +1,4 @@
+using System.Globalization;
 using System.Text;
 using System.Text.RegularExpressions;
 
@@ -23,8 +24,11 @@ namespace DemaConsulting.HelpCards.Catalog;
 ///         when every token matched and by 100 when the whole query equals an id, a name, or an alias of the card.
 ///     </para>
 ///     <para>
-///         A result is weak when not every token of the query matched, or when every token that matched was found
-///         only in the headings or the body of the card: the card may be related, but it is not about the query.
+///         A result is weak when not every token of the query matched, or when no token matched any metadata field
+///         (alias, id, example name, title, tag, or summary) at all, so that the card was found only by its headings
+///         or its body: the card may be related, but it is not about the query. A metadata match counts even when a
+///         heading or the body scored more for the same token, so an exact heading word never hides a prefix of the
+///         summary.
 ///     </para>
 /// </remarks>
 internal sealed partial class SearchIndex
@@ -153,16 +157,30 @@ internal sealed partial class SearchIndex
     /// <summary>
     ///     Splits text into lower-case tokens of letters and digits without any stemming.
     /// </summary>
+    /// <remarks>
+    ///     The text is first brought to Unicode normalization form KC (see <see cref="Normalize"/>) and then read by
+    ///     Unicode scalar value, not by UTF-16 code unit, so a letter outside the Basic Multilingual Plane is one letter
+    ///     of a word. A token is a run of letters and digits; a combining mark inside a word belongs to it. Each letter
+    ///     is lower-cased by the invariant culture, so the tokens do not depend on the culture of the machine.
+    /// </remarks>
     /// <param name="text">The text.</param>
     /// <returns>The tokens in order.</returns>
     private static IEnumerable<string> Split(string text)
     {
         var builder = new StringBuilder();
-        foreach (var character in text)
+        foreach (var rune in Normalize(text).EnumerateRunes())
         {
-            if (char.IsLetterOrDigit(character))
+            if (Rune.IsLetterOrDigit(rune) || (builder.Length > 0 && IsCombiningMark(rune)))
             {
-                builder.Append(char.ToLowerInvariant(character));
+                var lower = Rune.ToLowerInvariant(rune);
+                if (lower.IsBmp)
+                {
+                    builder.Append((char)lower.Value);
+                }
+                else
+                {
+                    builder.Append(lower.ToString());
+                }
             }
             else if (builder.Length > 0)
             {
@@ -178,6 +196,51 @@ internal sealed partial class SearchIndex
     }
 
     /// <summary>
+    ///     Brings text to Unicode normalization form KC, the one form in which the cards and the queries are compared.
+    /// </summary>
+    /// <remarks>
+    ///     Form KC composes a letter and its combining accent into one character, so <c>cafe</c> with a combining acute
+    ///     accent equals <c>café</c> typed with the precomposed letter, and it also folds compatibility characters
+    ///     such as full-width letters and digits and ligatures to the plain characters a reader types. Only the index
+    ///     and the queries are normalized; the cards are shown as written. ASCII text is already normalized and is
+    ///     returned as it is; text that cannot be normalized, such as a lone surrogate, is searched as written. Form KC is
+    ///     chosen over form C because a search should not depend on how a character was encoded or typed; letters are
+    ///     then lower-cased by the invariant culture, a simple case mapping that is the same on every machine (full
+    ///     case folding, such as <c>ß</c> to <c>ss</c>, is not available in the base class library).
+    /// </remarks>
+    /// <param name="text">The text.</param>
+    /// <returns>The normalized text.</returns>
+    private static string Normalize(string text)
+    {
+        if (Ascii.IsValid(text))
+        {
+            return text;
+        }
+
+        try
+        {
+            return text.Normalize(NormalizationForm.FormKC);
+        }
+        catch (Exception exception) when (exception is ArgumentException or PlatformNotSupportedException)
+        {
+            // Invalid UTF-16, or a runtime without normalization data, leaves the text as it is written
+            return text;
+        }
+    }
+
+    /// <summary>
+    ///     Determines whether a Unicode scalar value is a combining mark, which belongs to the word it follows.
+    /// </summary>
+    /// <param name="rune">The scalar value.</param>
+    /// <returns><see langword="true"/> for a non-spacing, spacing, or enclosing mark.</returns>
+    private static bool IsCombiningMark(Rune rune)
+    {
+        return Rune.GetUnicodeCategory(rune) is UnicodeCategory.NonSpacingMark
+            or UnicodeCategory.SpacingCombiningMark
+            or UnicodeCategory.EnclosingMark;
+    }
+
+    /// <summary>
     ///     Brings a query into the form in which ids are compared: lower case, with every run of spaces and slashes
     ///     replaced by one slash and no slash at either end.
     /// </summary>
@@ -186,7 +249,7 @@ internal sealed partial class SearchIndex
     private static string NormalizeWholeQuery(string query)
     {
         var builder = new StringBuilder();
-        foreach (var character in query.ToLowerInvariant())
+        foreach (var character in Normalize(query).ToLowerInvariant())
         {
             if (character is ' ' or '/' or '\t' or '\r' or '\n')
             {
@@ -264,10 +327,20 @@ internal sealed partial class SearchIndex
             Sorted(Tokenize(headings.ToString())),
             Sorted(Tokenize(body.ToString())),
         };
-        var names = new List<string> { node.Id.ToLowerInvariant(), node.LocalId.ToLowerInvariant(), node.Name.ToLowerInvariant() };
-        names.AddRange(node.Aliases.Select(alias => alias.ToLowerInvariant()));
+        var names = new List<string> { NormalizeName(node.Id), NormalizeName(node.LocalId), NormalizeName(node.Name) };
+        names.AddRange(node.Aliases.Select(NormalizeName));
         var depth = node.LocalId.Count(character => character == '/');
         return new IndexedCard(node, fields, names, depth);
+    }
+
+    /// <summary>
+    ///     Brings an id, a name, or an alias into the form in which the whole query is compared with it.
+    /// </summary>
+    /// <param name="name">The name.</param>
+    /// <returns>The normalized, lower-case name.</returns>
+    private static string NormalizeName(string name)
+    {
+        return Normalize(name).ToLowerInvariant();
     }
 
     /// <summary>
@@ -370,9 +443,11 @@ internal sealed partial class SearchIndex
                     continue;
                 }
 
+                // A match in any metadata field makes the card about the query, whichever field scored best
                 if (field < FirstWeakField)
                 {
                     fieldMatched[field] = true;
+                    strong = true;
                 }
 
                 if (score > best)
@@ -392,10 +467,6 @@ internal sealed partial class SearchIndex
             if (bestField is HeadingField or BodyField)
             {
                 fieldMatched[bestField] = true;
-            }
-            else
-            {
-                strong = true;
             }
         }
 

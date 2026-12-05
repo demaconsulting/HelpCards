@@ -330,6 +330,88 @@ public class SearchIndexTests
     }
 
     /// <summary>
+    ///     Proves that plural folding is symmetric: the singular and the plural of a word find each other in both
+    ///     directions, also where the plural adds <c>es</c> to a word that ends in <c>s</c>.
+    /// </summary>
+    /// <param name="singular">The singular form.</param>
+    /// <param name="plural">The plural form.</param>
+    [Theory]
+    [InlineData("bus", "buses")]
+    [InlineData("status", "statuses")]
+    [InlineData("class", "classes")]
+    [InlineData("analysis", "analyses")]
+    [InlineData("release", "releases")]
+    [InlineData("box", "boxes")]
+    [InlineData("policy", "policies")]
+    [InlineData("rule", "rules")]
+    public void SearchIndex_Search_SingularAndPlural_FindEachOther(string singular, string plural)
+    {
+        // Arrange
+        var singularCard = CatalogBuilding.FromFiles(
+            ("a.md", SourceReading.Card(title: "Plain", summary: "Plain words.", body: $"One {singular} here.")));
+        var pluralCard = CatalogBuilding.FromFiles(
+            ("a.md", SourceReading.Card(title: "Plain", summary: "Plain words.", body: $"Two {plural} here.")));
+
+        // Act
+        var byPlural = SearchAll(singularCard, plural).Single().Score;
+        var bySingular = SearchAll(pluralCard, singular).Single().Score;
+
+        // Assert: an exact body match plus the bonus for all words, both ways
+        Assert.Equal((4 + 50, 4 + 50), (byPlural, bySingular));
+    }
+
+    /// <summary>
+    ///     Proves that a final <c>s</c> that is not a plural ending is kept, so a short word or a word that ends in
+    ///     <c>us</c>, <c>is</c>, or <c>ss</c> is not folded into another word.
+    /// </summary>
+    [Fact]
+    public void SearchIndex_Search_NonPluralFinalS_IsNotFolded()
+    {
+        // Arrange
+        var catalog = CatalogBuilding.FromFiles(
+            ("a.md", SourceReading.Card(title: "Plain", summary: "Plain words.", body: "A new tool.")),
+            ("b.md", SourceReading.Card(title: "Other", summary: "Other words.", body: "A basic statue.")));
+
+        // Act
+        var news = SearchAll(catalog, "news");
+        var basis = SearchAll(catalog, "basis");
+        var status = SearchAll(catalog, "status");
+
+        // Assert: news is not new, basis does not start basic, and status is not statue
+        Assert.Empty(news);
+        Assert.Empty(basis);
+        Assert.Empty(status);
+    }
+
+    /// <summary>
+    ///     Proves that a decomposed and a precomposed accented letter, a full-width form, and a letter outside the Basic
+    ///     Multilingual Plane are found, in either case, because the index and the query are normalized to form KC and
+    ///     read by Unicode scalar value.
+    /// </summary>
+    [Fact]
+    public void SearchIndex_Search_UnicodeForms_AreNormalizedAndReadByScalarValue()
+    {
+        // Arrange: e + U+0301, the precomposed e-acute, full-width letters and digits, and the capital letter U+10400,
+        // which is outside the Basic Multilingual Plane
+        const string decomposed = "cafe\u0301";
+        const string precomposed = "caf\u00E9";
+        var catalog = CatalogBuilding.FromFiles(
+            ("a.md", SourceReading.Card(title: "Plain", summary: "Plain words.", body: $"A {decomposed} here.")),
+            ("b.md", SourceReading.Card(title: "Other", summary: "Other words.", body: "Rule \uFF2D\uFF24\uFF10\uFF11\uFF13.")),
+            ("c.md", SourceReading.Card(title: "Third", summary: "Third words.", body: "The \U00010400x letter.")));
+
+        // Act
+        var cafe = SearchAll(catalog, precomposed).Single();
+        var rule = SearchAll(catalog, "md013").Single();
+        var supplementary = SearchAll(catalog, "\U00010428X").Single();
+
+        // Assert: each word is an exact body match; the small letter U+10428 finds the capital U+10400
+        Assert.Equal(("a", 4 + 50), (cafe.Id, cafe.Score));
+        Assert.Equal(("b", 4 + 50), (rule.Id, rule.Score));
+        Assert.Equal(("c", 4 + 50), (supplementary.Id, supplementary.Score));
+    }
+
+    /// <summary>
     ///     Proves that a word that only shares its start with another stem is not stemmed into it, and that stemming is
     ///     not applied for a catalog of another language.
     /// </summary>
@@ -411,6 +493,27 @@ public class SearchIndexTests
         Assert.Equal(["b", "a"], results.Select(result => result.Id));
         Assert.False(results[0].IsWeak);
         Assert.True(results[1].IsWeak);
+    }
+
+    /// <summary>
+    ///     Proves that a card whose metadata matches the query is not weak even when a heading or its body scores more
+    ///     for the same word, such as a prefix of a summary word below an exact heading word.
+    /// </summary>
+    [Fact]
+    public void SearchIndex_Search_MetadataPrefixBelowExactHeading_IsNotWeak()
+    {
+        // Arrange
+        var catalog = CatalogBuilding.FromFiles(
+            ("a.md", SourceReading.Card(title: "Plain", summary: "Configure the tool.", body: "## Config\n\nText.")),
+            ("b.md", SourceReading.Card(title: "Other", summary: "The runner starts.", body: "## Run\n\nText.")));
+
+        // Act
+        var config = SearchAll(catalog, "config").Single();
+        var run = SearchAll(catalog, "run").Single();
+
+        // Assert: the summary matched as a prefix, so neither card is weak
+        Assert.Equal((false, true), (config.IsWeak, config.MatchedOn.Contains("summary")));
+        Assert.Equal((false, true), (run.IsWeak, run.MatchedOn.Contains("summary")));
     }
 
     /// <summary>

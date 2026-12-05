@@ -29,10 +29,14 @@ All tests in `SearchIndexTests.cs` pass, and the ranking report equals the golde
 - **Stemming**: plurals for neutral and English catalogs, none for German, none for short words; inflected forms
   (`suppressed`, `suppressing`, `suppression`, `suppresses`, `mappings`, `mapped`, `libraries`, `matches`,
   `configured`, a capitalized word, and `MD013`) match their stem; double `s` is kept; a German word is compared as
-  written.
+  written; singulars and plurals (`bus`/`buses`, `status`/`statuses`, `class`/`classes`, `analysis`/`analyses`,
+  `release`/`releases`, `box`/`boxes`, `policy`/`policies`, `rule`/`rules`) find each other both ways; `news`
+  does not find `new`, and `basis` and `bonus` keep their final `s`.
+- **Unicode**: a decomposed accented word is found by the precomposed one, full-width letters and digits by ASCII, and a
+  letter outside the Basic Multilingual Plane by its other case.
 - **Stop words**: a question keeps only its content words; a query of stop words only is searched as written.
 - **Weak**: a body-only match and a match of some of the words are weak; a title match is not, and its body is not
-  reported.
+  reported; a summary prefix below an exact heading word is not weak.
 - **Scale**: two hundred cards with a paragraph each find every card first by its own body word.
 - **Normalization**: repeated words, case, punctuation, and an empty query; null arguments throw.
 - **Order**: equal scores are ordered by depth and then by id.

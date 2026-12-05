@@ -13,7 +13,8 @@ sections:
             requirements:
               - id: HelpCards-Catalog-SearchIndex-Fields
                 title: >-
-                  The index shall split a query into lower-case words of letters and digits and score each word by the
+                  The index shall split a query into lower-case words of letters and digits, read by Unicode scalar
+                  value after normalization to form KC, and score each word by the
                   best field of a card that matches: exactly as a whole word for the aliases, the local id, the example
                   names, the title, the tags, the summary, the headings of the body, and the rest of the body with the
                   example descriptions, with falling weights, or as the start of a word of at least three letters for
@@ -29,6 +30,7 @@ sections:
                   - SearchIndex_Search_HeadingWord_MatchesOnHeading
                   - SearchIndex_Search_ExampleDescription_MatchesOnBody
                   - SearchIndex_Search_TwoHundredCards_FindEachCardByItsBodyWord
+                  - SearchIndex_Search_UnicodeForms_AreNormalizedAndReadByScalarValue
 
               - id: HelpCards-Catalog-SearchIndex-Bonuses
                 title: >-
@@ -58,12 +60,17 @@ sections:
               - id: HelpCards-Catalog-SearchIndex-Stemming
                 title: >-
                   When the culture of the catalog is English or neutral, the index shall match the plural and the
-                  -ing, -ed, and -ion forms of a word in the query to the other forms of that word in the cards, keep
-                  words of three letters or fewer and words with a digit as written, and, for any other culture,
-                  compare every word as written.
+                  -ing, -ed, and -ion forms of a word in the query to the other forms of that word in the cards, in
+                  both directions, keep words of three letters or fewer and words with a digit as written, keep a
+                  final s that is not a plural ending (a word of four letters or fewer, or an s after s, u, or i), and,
+                  for any other culture, compare every word as written.
                 justification: |
                   Readers write suppressed or mappings where the card says suppress or mapping, but only in English.
+                  A plural must find its singular and the singular its plural, and a word must never be folded into
+                  an unrelated one, such as news into new.
                 tests:
+                  - SearchIndex_Search_SingularAndPlural_FindEachOther
+                  - SearchIndex_Search_NonPluralFinalS_IsNotFolded
                   - SearchIndex_Search_Plurals_AreStemmedOnlyForEnglishAndNeutralCatalogs
                   - SearchIndex_Search_ShortWordEndingInS_IsNotStemmed
                   - SearchIndex_Search_InflectedForms_MatchTheirStem
@@ -81,8 +88,9 @@ sections:
 
               - id: HelpCards-Catalog-SearchIndex-Weak
                 title: >-
-                  The index shall mark a result weak when not every word of the query matched the card, or when every
-                  word that matched was found only in the headings or the body of the card.
+                  The index shall mark a result weak when not every word of the query matched the card, or when no
+                  word matched any of the alias, id, example, title, tag, or summary fields of the card, whichever
+                  field scored best.
                 justification: |
                   A reader or an agent must be able to tell a card that is about the query from one that merely
                   mentions it.
@@ -90,6 +98,7 @@ sections:
                   - SearchIndex_Search_BodyOnlyMatch_IsWeak
                   - SearchIndex_Search_PartialMatch_IsWeak
                   - SearchIndex_Search_TitleMatch_IsNotWeak
+                  - SearchIndex_Search_MetadataPrefixBelowExactHeading_IsNotWeak
 
               - id: HelpCards-Catalog-SearchIndex-Normalization
                 title: >-

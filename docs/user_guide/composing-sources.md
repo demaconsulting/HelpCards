@@ -162,7 +162,8 @@ language is English (or neutral), common words such as `how`, `do`, and `the` ar
 match each other: `suppressed`, `suppressing`, and `suppression` find `suppress`, and `mappings` finds `mapping`. An
 exact match scores more than a prefix match, and a card that matches every word gets a bonus, so cards that match more
 words rank higher. The result lists the id, the title, the summary, the score, the fields that matched, and `IsWeak`:
-true when not every word matched, or when the words were found only in the headings or the body. A weak result is a
+true when not every word matched, or when no word matched the title, an alias, a tag, the summary, the id, or an
+example name, so the card was found only by its headings or body. A weak result is a
 lead, not an answer. `HelpSearchOptions` limits the number of results, the sources, and
 the tags. `catalog.Suggest("instal")` returns up to three names, aliases, or ids that are within a small edit distance
 of the word.

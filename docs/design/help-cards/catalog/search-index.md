@@ -41,18 +41,28 @@ not a tested one: the tests prove that a catalog of two hundred cards finds each
 
 #### Key Methods
 
-- **`Build(data)`** reads the cards of the data into tokens. Tokens are runs of letters and digits in lower case with
-  the invariant culture. The body is read as written with the text of its links (not the titles of linked cards); a
-  line is a heading when it is an ATX heading outside a fenced code block, the fence lines are skipped, and code inside
-  a fence is body text, because readers search for the names in code. The descriptions of the examples are body text.
-- **`Stem(word)`** applies, when the culture of the catalog is neutral or English, the same light rules to the cards
-  and to the query: a word with a character other than `a` to `z` (such as `md013`) is kept; otherwise a plural ending
-  is removed (`ies` to `y` from five letters, `es` after `ss`, `x`, `ch`, or `sh`, or a final `s` that does
-  not follow `s`, from four letters), then `ing` or `ed` (not `eed`) leaving at least three letters, or `ion` after `s`
-  or `t` leaving at least four, then a final double consonant other than `l`, `s`, or `z` is made single when three
-  letters remain, then a final `e` of a word of five letters or more is dropped. A stem need not be a word; it only has
-  to be the same for the forms of one word (`suppressed`, `suppressing`, `suppression` give `suppress`; `mappings`,
-  `mapped`, `map` give `map`). Words of three letters or fewer never change.
+- **`Build(data)`** reads the cards of the data into tokens. The text is first normalized to Unicode form KC (NFKC), so
+  a letter with a combining accent equals the precomposed letter and full-width forms and ligatures equal the plain
+  characters; form KC rather than form C is used because a search must not depend on how a character was encoded or
+  typed, and only the index and the query are normalized, never the shown text. Tokens are runs of letters and digits,
+  read by Unicode scalar value (a letter outside the Basic Multilingual Plane is one letter), with a combining mark
+  inside a word kept in it, lower-cased by the invariant culture (a simple case mapping that is the same everywhere).
+  ASCII text skips normalization, and text that cannot be normalized is read as written. The ids, names, and aliases for
+  the whole-query bonus and the whole query are normalized the same way. The body is read as written with the text of
+  its links (not the titles of linked cards); a line is a heading when it is an ATX heading outside a fenced code block,
+  the fence lines are skipped, and code inside a fence is body text, because readers search for the names in code. The
+  descriptions of the examples are body text.
+- **`Stem(word)`** applies, when the culture of the catalog is neutral or English, the same light rules to the cards and
+  to the query: a word with a character other than `a` to `z` (such as `md013`) is kept; otherwise a plural ending is
+  removed, conservatively so that the singular and the plural meet and no unrelated words do: `ies` to `y` from five
+  letters (`libraries`), `ses` after `y` to `sis` (`analyses` to `analysis`), `es` after `ss`, `us`, `x`, `ch`, or `sh`
+  when at least three letters remain (`classes`, `buses`, `statuses`, `boxes`, `matches`), or else a final `s` from five
+  letters unless it follows `s`, `u`, or `i` (`rules`, but not `class`, `status`, `basis`, or the four-letter `news`,
+  which must not find `new`); a missed plural still finds its singular as a prefix. Then `ing` or `ed` (not `eed`)
+  leaving at least three letters, or `ion` after `s` or `t` leaving at least four, then a final double consonant other
+  than `l`, `s`, or `z` is made single when three letters remain, then a final `e` of a word of five letters or more is
+  dropped. A stem need not be a word; it only has to be the same for the forms of one word (`suppressed`, `suppressing`,
+  `suppression` give `suppress`; `mappings`, `mapped`, `map` give `map`). Words of three letters or fewer never change.
 - **`Search(cards, query)`** tokenizes the query; for a neutral or English catalog it drops the stop words (`a`, `an`,
   `and`, `are`, `as`, `at`, `be`, `by`, `can`, `do`, `does`, `for`, `from`, `how`, `i`, `in`, `is`, `it`, `my`, `of`,
   `on`, `or`, `the`, `to`, `what`, `when`, `where`, `which`, `with`) unless nothing else is left, stems the rest, drops
@@ -63,7 +73,9 @@ not a tested one: the tests prove that a catalog of two hundred cards finds each
   token matched and by 100 when the query, lower case with runs of spaces and slashes read as one slash, equals the
   global id, local id, name, or an alias of the card. Cards with a score of zero are left out. The order is score
   descending, depth ascending, global id ordinal. A result is weak (`IsWeak`) when a token matched nothing in the
-  card, or when every token that matched had the heading or the body as its best field.
+  card, or when no token matched any metadata field (alias, id, example, title, tag, summary) at all. A metadata match
+  is tracked apart from the best score, so a prefix of a summary word keeps a card strong even when an exact heading
+  word scored more for the same token.
 - **`Suggest(word, candidates, maxCount)`** compares the lower-cased word with each distinct candidate by Levenshtein
   distance and accepts a distance up to the larger of two and a third of the length of the word. A candidate whose
   length differs by more than that is skipped without computing, and the computation stops early once a whole row is

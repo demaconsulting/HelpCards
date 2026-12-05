@@ -249,7 +249,8 @@ The entries of the lists have these keys:
   names the fields that matched, from `alias`, `id`, `example`, `title`, `tag`, `summary`, `heading`, and `body`;
   the set is open, and a later release may add names, so ignore a name you do not know. `score` only orders the results
   of one search and may change between releases; compare results by their order, not by their scores. `weak` is `true`
-  when not every word of the query matched the card, or when the words were found only in its headings or body text.
+  when not every word of the query matched the card, or when no word matched its title, aliases, tags, summary, id, or
+  example names, so it was found only by its headings or body text.
 - `cards` of a tag listing: `id`, `title`, `summary`, `tags`, `source`, `command`.
 - `links` of a card: `cardId`, and `text`, `exampleName`, and `exampleCardId` when they apply.
 
