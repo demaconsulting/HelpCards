@@ -294,6 +294,52 @@ public partial class PresentationTests
     }
 
     /// <summary>
+    ///     Proves that a text card in the plain link style capitalizes a link that starts a sentence and keeps a link
+    ///     inside a sentence in lower case.
+    /// </summary>
+    [Fact]
+    public void Presentation_LinkStyles_PlainLinkStartingASentence_IsCapitalized()
+    {
+        // Arrange
+        var catalog = CatalogBuilding.FromFiles(
+            ("a.md", SourceReading.Card(title: "A", summary: "A card.", body: "Read on.\n\n[[x]] lists the colors. Use [[x]] first.")),
+            ("x.md", SourceReading.Card(title: "X", summary: "X card.")));
+
+        // Act
+        var text = catalog.Render(catalog.Find("a")!, new HelpRenderOptions { Width = 80 });
+
+        // Assert
+        Assert.Contains("\nThe card `x` lists the colors. Use the card `x` first.", text, StringComparison.Ordinal);
+    }
+
+    /// <summary>
+    ///     Proves that a text card in the command link style writes a link that starts a sentence as a capitalized phrase
+    ///     followed by the command, keeps a link inside a sentence the bare command, and still wraps within the width.
+    /// </summary>
+    [Fact]
+    public void Presentation_LinkStyles_CommandLinkStartingASentence_IsCapitalizedAndWraps()
+    {
+        // Arrange
+        var catalog = CatalogBuilding.FromFiles(
+            ("a.md", SourceReading.Card(title: "A", summary: "A card.", body: "Read on.\n\n[[x#run]] runs it. Use [[x]] first.")),
+            ("x.md", SourceReading.Card(
+                title: "X",
+                summary: "X card.",
+                extraFrontMatter: "examples:\n  - name: run\n    kind: command\n    language: shell\n    content: test run\n"
+                    + "    description: Run.\n")));
+
+        // Act
+        var text = catalog.Render(catalog.Find("a")!, new HelpRenderOptions { LinkStyle = HelpLinkStyle.Command, Width = 40 });
+
+        // Assert: the sentence reads the same once the line breaks are spaces, and every line fits
+        Assert.Contains(
+            "The example `run` (`test help x --example run`) runs it. Use `test help x` first.",
+            text.Replace('\n', ' '),
+            StringComparison.Ordinal);
+        Assert.All(text.Split('\n'), line => Assert.True(line.Length <= 40, line));
+    }
+
+    /// <summary>
     ///     Proves that the Markdown and JSON formats keep the body exactly as the link formatter writes it, whatever the
     ///     width.
     /// </summary>

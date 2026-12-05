@@ -25,4 +25,11 @@ All tests in `LinkFormatterTests.cs` pass.
 - **Labels**: the id, the command, the Markdown link, and the callback text.
 - **Bodies**: the command style over the `simple` guide card, and the plain style equal to the body of every card of the
   fixture.
+- **Sentence case**: a plain link at the start of the body, after a sentence end on the same and on the previous line,
+  after a blank line, and after a list, heading, and quote marker starts with a capital letter; a link inside a
+  sentence, after a line that ends without punctuation, after a colon, and after `e.g.` and `i.e.` stays in lower
+  case. A command link that starts a sentence is ``The card `x` `` or ``The example `run` `` followed by the command in
+  parentheses, for a card, an example of another card, and an example of the containing card, while one inside a
+  sentence is the bare command; a Markdown link to an example that starts a sentence is preceded by `The example`,
+  while a card link and a link inside a sentence are unchanged; the text of the callback is written as it is.
 - **Arguments**: null arguments throw.

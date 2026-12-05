@@ -22,7 +22,8 @@ exit code of the contract.
   that shows the command, and no footer; the options line, ending with the help options, with and
   without the language option; the whole tree; the
   JSON index with and without usage lines.
-- **Card**: the card with command links in text and Markdown, and the path as words, slashes, alias, and other case;
+- **Card**: the card with command links in text and Markdown, a link that starts a sentence beginning with a capital
+  letter, and the path as words, slashes, alias, and other case;
   the tags and aliases left out in text and Markdown (also when the card is found by its alias) and kept in JSON.
 - **Examples**: the examples in full with the cards below only listed, one example alone, the qualified name, a missing
   example (the card's own examples by name and those below by qualified name, the first ten of twelve listed and the

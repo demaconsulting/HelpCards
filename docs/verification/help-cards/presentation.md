@@ -34,7 +34,9 @@ keep the body exactly as the links are written, and the output must not depend o
 - **JSON golden files**: the card, the index, and the examples document as JSON.
 - **Link styles**: the command and the Markdown link style golden files, the JSON command, and a custom command
   template; a link to an example of the containing card is the full command in the command style, a link that names the
-  card in the Markdown style, and short in the plain style, and the JSON body and its links agree.
+  card in the Markdown style, and short in the plain style, and the JSON body and its links agree; a plain link that
+  starts a sentence of a text card starts with a capital letter, and one inside a sentence does not; a command link
+  that starts a sentence is a capitalized phrase followed by the command, still wrapped within the width.
 - **Examples**: the examples document with the own examples in full and the descendants only listed, the card with the
   content of its examples in fences, and one example alone as exactly its content.
 - **Expected results**: the examples document of the `runnable` fixture shows the exit code and the expected output

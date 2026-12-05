@@ -259,6 +259,158 @@ public class LinkFormatterTests
     }
 
     /// <summary>
+    ///     Writes the <c>examples</c> front matter of one command example named <c>run</c>.
+    /// </summary>
+    private const string RunExample =
+        "examples:\n  - name: run\n    kind: command\n    language: shell\n    content: tool run\n    description: Run.\n";
+
+    /// <summary>
+    ///     Formats the body of a card <c>a</c> in a catalog of the tool <c>tool</c> that also has the card <c>x</c>
+    ///     titled <c>X</c>; both cards have the example <c>run</c>.
+    /// </summary>
+    /// <param name="body">The body of the card.</param>
+    /// <param name="options">The options of the call, or <see langword="null"/> for the plain style.</param>
+    /// <returns>The formatted body.</returns>
+    private static string Body(string body, HelpRenderOptions? options = null)
+    {
+        var catalog = CatalogBuilding.Create(
+            HelpSource.FromFiles(
+                SourceReading.Files(
+                    ("a.md", SourceReading.Card(title: "A", summary: "A card.", extraFrontMatter: RunExample, body: body)),
+                    ("x.md", SourceReading.Card(title: "X", summary: "X card.", extraFrontMatter: RunExample))),
+                "lib"),
+            builder => builder.ToolName("tool"));
+        return LinkFormatter.FormatBody(RenderContext.Create(catalog, options), catalog.Find("a")!);
+    }
+
+    /// <summary>
+    ///     Formats the body of a card <c>a</c> in the plain style.
+    /// </summary>
+    /// <param name="body">The body of the card.</param>
+    /// <returns>The formatted body.</returns>
+    private static string PlainBody(string body) => Body(body);
+
+    /// <summary>
+    ///     Proves that a plain link that starts a sentence is written with a capital letter: at the start of the body,
+    ///     after the end of a sentence, after a blank line, and after a list, heading, or quote marker.
+    /// </summary>
+    /// <param name="body">The body of the card.</param>
+    /// <param name="expected">The formatted body.</param>
+    [Theory]
+    [InlineData("[[x]] explains it.", "The card `x` explains it.")]
+    [InlineData("Read this. [[x]] explains it.", "Read this. The card `x` explains it.")]
+    [InlineData("Is it here?\n[[x]] is.", "Is it here?\nThe card `x` is.")]
+    [InlineData("Intro\n\n[[x]] explains it.", "Intro\n\nThe card `x` explains it.")]
+    [InlineData("Intro.\n\n- [[x]] explains it.", "Intro.\n\n- The card `x` explains it.")]
+    [InlineData("Intro.\n\n## [[x]]", "Intro.\n\n## The card `x`")]
+    [InlineData("Intro.\n\n> [[x]] says so.", "Intro.\n\n> The card `x` says so.")]
+    public void LinkFormatter_FormatBody_PlainLinkAtSentenceStart_IsCapitalized(string body, string expected)
+    {
+        // Act
+        var formatted = PlainBody(body);
+
+        // Assert
+        Assert.Equal(expected, formatted);
+    }
+
+    /// <summary>
+    ///     Proves that a plain link inside a sentence stays in lower case, also at the start of a line that continues a
+    ///     sentence of the line before it.
+    /// </summary>
+    /// <param name="body">The body of the card.</param>
+    /// <param name="expected">The formatted body.</param>
+    [Theory]
+    [InlineData("See [[x]] for more.", "See the card `x` for more.")]
+    [InlineData("A line without punctuation\n[[x]] continues.", "A line without punctuation\nthe card `x` continues.")]
+    [InlineData("Note: [[x]].", "Note: the card `x`.")]
+    [InlineData("Use one, e.g. [[x]].", "Use one, e.g. the card `x`.")]
+    [InlineData("That is, i.e. [[x]].", "That is, i.e. the card `x`.")]
+    public void LinkFormatter_FormatBody_PlainLinkMidSentence_StaysLowerCase(string body, string expected)
+    {
+        // Act
+        var formatted = PlainBody(body);
+
+        // Assert
+        Assert.Equal(expected, formatted);
+        Assert.DoesNotContain("The card", formatted, StringComparison.Ordinal);
+    }
+
+    /// <summary>
+    ///     Proves that a command link that starts a sentence is written as a capitalized phrase that names the target,
+    ///     followed by the command in parentheses, for a card link and for an example link.
+    /// </summary>
+    /// <param name="body">The body of the card.</param>
+    /// <param name="expected">The formatted body.</param>
+    [Theory]
+    [InlineData("[[x]] explains it.", "The card `x` (`tool help x`) explains it.")]
+    [InlineData("Read this. [[x#run]] runs it.", "Read this. The example `run` (`tool help x --example run`) runs it.")]
+    [InlineData("Intro\n\n- [[x]] explains it.", "Intro\n\n- The card `x` (`tool help x`) explains it.")]
+    [InlineData("Is it?\n[[#run]] is.", "Is it?\nThe example `run` (`tool help a --example run`) is.")]
+    public void LinkFormatter_FormatBody_CommandLinkAtSentenceStart_StartsWithCapital(string body, string expected)
+    {
+        // Act
+        var formatted = Body(body, new HelpRenderOptions { LinkStyle = HelpLinkStyle.Command });
+
+        // Assert
+        Assert.Equal(expected, formatted);
+    }
+
+    /// <summary>
+    ///     Proves that a command link inside a sentence is the bare command, also at the start of a line that continues
+    ///     a sentence of the line before it.
+    /// </summary>
+    /// <param name="body">The body of the card.</param>
+    /// <param name="expected">The formatted body.</param>
+    [Theory]
+    [InlineData("See [[x]] for more.", "See `tool help x` for more.")]
+    [InlineData("A line\n[[x]] continues.", "A line\n`tool help x` continues.")]
+    public void LinkFormatter_FormatBody_CommandLinkMidSentence_IsTheCommand(string body, string expected)
+    {
+        // Act
+        var formatted = Body(body, new HelpRenderOptions { LinkStyle = HelpLinkStyle.Command });
+
+        // Assert
+        Assert.Equal(expected, formatted);
+        Assert.DoesNotContain("(`", formatted, StringComparison.Ordinal);
+    }
+
+    /// <summary>
+    ///     Proves that a Markdown link to an example that starts a sentence is preceded by <c>The example</c>, while a
+    ///     card link, which shows the title, and a link inside a sentence are written as they are.
+    /// </summary>
+    /// <param name="body">The body of the card.</param>
+    /// <param name="expected">The formatted body.</param>
+    [Theory]
+    [InlineData("[[x#run]] runs it.", "The example [run of X](x#run) runs it.")]
+    [InlineData("[[#run]] runs it.", "The example [run](a#run) runs it.")]
+    [InlineData("[[x]] explains it.", "[X](x) explains it.")]
+    [InlineData("See [[x#run]].", "See [run of X](x#run).")]
+    public void LinkFormatter_FormatBody_MarkdownExampleLinkAtSentenceStart_IsNamed(string body, string expected)
+    {
+        // Act
+        var formatted = Body(body, new HelpRenderOptions { LinkStyle = HelpLinkStyle.Markdown });
+
+        // Assert
+        Assert.Equal(expected, formatted);
+    }
+
+    /// <summary>
+    ///     Proves that the text of the link callback is written as it is, also at the start of a sentence.
+    /// </summary>
+    [Fact]
+    public void LinkFormatter_FormatBody_CallbackAtSentenceStart_IsWrittenAsItIs()
+    {
+        // Arrange
+        var options = new HelpRenderOptions { LinkStyle = HelpLinkStyle.Command, LinkFormatter = link => $"see {link.CardId}" };
+
+        // Act
+        var formatted = Body("[[x]] explains it. Read this. [[x]] too.", options);
+
+        // Assert
+        Assert.Equal("see x explains it. Read this. see x too.", formatted);
+    }
+
+    /// <summary>
     ///     Proves that the body of the simple card is written in the command style from its parsed pieces.
     /// </summary>
     [Fact]

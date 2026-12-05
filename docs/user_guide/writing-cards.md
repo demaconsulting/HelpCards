@@ -217,6 +217,16 @@ command that prints the example (`tool help guide --example run`), also when the
 the link; in Markdown it is a Markdown link whose target names the card (`[run](guide#run)`). Only the plain text style,
 which is prose for the card being read, writes the short ``the example `run` ``.
 
+You can begin a sentence with a link: in every built-in style a link that starts a sentence still starts with a capital
+letter. In plain text it reads ``The card `a/b` lists...``. In the command style it is a phrase that names the target
+followed by the command, ``The card `a/b` (`tool help a b`) lists...`` or
+``The example `run` (`tool help guide --example run`) shows...``. In Markdown a link to an example is preceded by
+`The example` (`The example [run](guide#run) shows...`), while a card link shows the title of the card. A link to a
+hidden example reads `An example`. A link starts a sentence at the start of the body, after a blank line, after only a
+list, heading, or quote marker on its line, or after a period, an exclamation mark, or a question mark. A line break
+alone does not start a sentence, and neither do the periods of `e.g.` and `i.e.`. Text written by a link callback of
+the host is shown as it is.
+
 ## Tokens
 
 A token is a name in double braces, such as `{{tool}}` or `{{version}}`. The library replaces tokens with text when it

@@ -51,13 +51,16 @@ sections:
 
               - id: HelpCards-Integration-CliDispatcher-Card
                 title: >-
-                  The dispatcher shall answer a path with the card, written with commands for its links, whether the
-                  path is written as words, with slashes, by alias, or in another case.
+                  The dispatcher shall answer a path with the card, written with commands for its links and a link
+                  that starts a sentence as a capitalized phrase followed by the command in parentheses, whether
+                  the path is written as words, with slashes, by alias, or in another case.
                 justification: |
-                  A reader follows a link by typing the command it shows.
+                  A reader follows a link by typing the command it shows, and a sentence must not start in lower
+                  case.
                 tests:
                   - CliDispatcher_Run_Card_WritesTheCardWithCommandLinks
                   - CliDispatcher_Run_CardPath_AcceptsWordsSlashesAliasesAndCase
+                  - CliDispatcher_Run_LinkStartingASentence_StartsWithACapital
 
               - id: HelpCards-Integration-CliDispatcher-Examples
                 title: >-

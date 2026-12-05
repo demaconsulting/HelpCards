@@ -158,6 +158,34 @@ public partial class CliDispatcherTests
     }
 
     /// <summary>
+    ///     Proves that a link that starts a sentence of a card starts with a capital letter: the help command writes a
+    ///     phrase that names the target, followed by the command in parentheses.
+    /// </summary>
+    [Fact]
+    public void CliDispatcher_Run_LinkStartingASentence_StartsWithACapital()
+    {
+        // Arrange
+        var harness = new CliHarness(CatalogBuilding.FromFiles(
+            ("a.md", SourceReading.Card(
+                title: "A",
+                summary: "A card.",
+                extraFrontMatter: "examples:\n  - name: run\n    kind: command\n    language: shell\n    content: tool run\n"
+                    + "    description: Run.\n",
+                body: "Read this first. [[a#run]] shows the output."))));
+
+        // Act
+        harness.Run("a");
+
+        // Assert: the sentence reads the same once the line breaks are spaces
+        var output = harness.Output.ToString().Replace('\n', ' ');
+        Assert.Contains(
+            "Read this first. The example `run` (`tool help a --example run`) shows the output.",
+            output,
+            StringComparison.Ordinal);
+        Assert.DoesNotContain("first. `tool", output, StringComparison.Ordinal);
+    }
+
+    /// <summary>
     ///     Proves that a card in text and in Markdown leaves out the lines of its tags and its aliases, and that an
     ///     alias still finds the card.
     /// </summary>

@@ -135,6 +135,25 @@ public class HelpCardTests
     }
 
     /// <summary>
+    ///     Proves that a link that starts a sentence of the body starts with a capital letter, and a link inside a
+    ///     sentence does not, as in the plain style of the link formatter.
+    /// </summary>
+    [Fact]
+    public void HelpCard_Body_PlainLinkAtSentenceStart_IsCapitalized()
+    {
+        // Arrange
+        var catalog = CatalogBuilding.FromFiles(
+            ("a.md", SourceReading.Card(title: "A", summary: "A card.", body: "[[x]] starts it. See [[x]] too.")),
+            ("x.md", SourceReading.Card(title: "X", summary: "X card.")));
+
+        // Act
+        var body = catalog.Find("a")!.Body;
+
+        // Assert
+        Assert.Equal("The card `x` starts it. See the card `x` too.", body);
+    }
+
+    /// <summary>
     ///     Proves that the body is computed once and shared by every reader.
     /// </summary>
     [Fact]
@@ -181,6 +200,29 @@ public class HelpCardTests
         Assert.Contains("read the card `guide/usage`", withoutSetup, StringComparison.Ordinal);
         Assert.Contains("Look at Guide for", withoutGuide.Find("reference")!.Body, StringComparison.Ordinal);
         Assert.Contains("The setting is shown in an example.", withoutGuide.Find("reference/limits")!.Body, StringComparison.Ordinal);
+    }
+
+    /// <summary>
+    ///     Proves that a link to a hidden example that starts a sentence is written as "An example", and as
+    ///     "an example" inside a sentence.
+    /// </summary>
+    [Fact]
+    public void HelpCard_Body_HiddenExampleAtSentenceStart_IsCapitalized()
+    {
+        // Arrange
+        var catalog = CatalogBuilding.FromFiles(
+            ("a.md", SourceReading.Card(title: "A", summary: "A card.", body: "Read on. [[x#run]] shows it. See [[x#run]] too.")),
+            ("x.md", SourceReading.Card(
+                title: "X",
+                summary: "X card.",
+                extraFrontMatter: "examples:\n  - name: run\n    kind: command\n    language: shell\n    content: test run\n"
+                    + "    description: Run.\n")));
+
+        // Act
+        var body = catalog.Without(["x"]).Find("a")!.Body;
+
+        // Assert
+        Assert.Equal("Read on. An example shows it. See an example too.", body);
     }
 
     /// <summary>

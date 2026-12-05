@@ -1,4 +1,5 @@
 using System.Text;
+using DemaConsulting.HelpCards.Presentation;
 
 namespace DemaConsulting.HelpCards.Catalog;
 
@@ -16,26 +17,32 @@ public sealed partial class HelpCard
     /// </summary>
     /// <remarks>
     ///     A link to a hidden card becomes the title of that card, a link to a hidden example becomes
-    ///     <c>an example</c>, and an external link to a hidden target becomes its display text. Adjacent text
-    ///     pieces are merged so the result does not depend on how the body was split.
+    ///     <c>an example</c> (<c>An example</c> where it starts a sentence, by the rule of the Presentation subsystem),
+    ///     and an external link to a hidden target becomes its display text. Adjacent text pieces are merged so the
+    ///     result does not depend on how the body was split.
     /// </remarks>
     /// <returns>The pieces in body order.</returns>
     private IReadOnlyList<BodyPiece> CreatePieces()
     {
+        // The body so far, with each visible link as a one-letter word, decides where a sentence starts
         var pieces = new List<BodyPiece>();
         var pending = new StringBuilder();
+        var written = new StringBuilder();
         foreach (var part in _node.Body)
         {
             if (part.Link is null)
             {
                 pending.Append(part.Text);
+                written.Append(part.Text);
                 continue;
             }
 
             var link = CreateVisibleLink(part.Link);
             if (link is null)
             {
-                pending.Append(CreateHiddenText(part.Link));
+                var hidden = CreateHiddenText(part.Link, written);
+                pending.Append(hidden);
+                written.Append(hidden);
                 continue;
             }
 
@@ -46,6 +53,7 @@ public sealed partial class HelpCard
             }
 
             pieces.Add(new BodyPiece(null, link));
+            written.Append('x');
         }
 
         if (pending.Length > 0)
@@ -77,15 +85,21 @@ public sealed partial class HelpCard
     ///     Writes the text that replaces a link to a hidden target.
     /// </summary>
     /// <param name="link">The resolved link.</param>
-    /// <returns>The display text of an external link, the text <c>an example</c>, or the title of the card.</returns>
-    private string CreateHiddenText(ResolvedLink link)
+    /// <param name="written">The body written so far, which decides whether <c>an example</c> starts a sentence.</param>
+    /// <returns>
+    ///     The display text of an external link, the text <c>an example</c> (capitalized where it starts a sentence),
+    ///     or the title of the card.
+    /// </returns>
+    private string CreateHiddenText(ResolvedLink link, StringBuilder written)
     {
         if (link.Text is not null)
         {
             return link.Text;
         }
 
-        return link.ExampleName is not null ? HiddenExampleText : _scope.Data.Find(link.CardId!)!.Title;
+        return link.ExampleName is not null
+            ? LinkFormatter.CapitalizeAtSentenceStart(written, HiddenExampleText)
+            : _scope.Data.Find(link.CardId!)!.Title;
     }
 
     /// <summary>
@@ -95,7 +109,9 @@ public sealed partial class HelpCard
     ///     This is the one place in the Catalog subsystem that writes link text. The plain style is defined by the
     ///     presentation rules: a card link reads <c>the card `a/b`</c>, an example link reads
     ///     <c>the example `x` of the card `a/b`</c>, and a local example link of the containing card reads
-    ///     <c>the example `x`</c>. The Presentation subsystem formats the same pieces in the other styles.
+    ///     <c>the example `x`</c>; a link that starts a sentence starts with a capital letter, by the rule of the
+    ///     Presentation subsystem, so the body equals the plain style of the formatter. The Presentation subsystem
+    ///     formats the same pieces in the other styles.
     /// </remarks>
     /// <returns>The Markdown body.</returns>
     private string CreateBody()
@@ -103,7 +119,7 @@ public sealed partial class HelpCard
         var builder = new StringBuilder();
         foreach (var piece in BodyPieces)
         {
-            builder.Append(piece.Text ?? WritePlainLink(piece.Link!));
+            builder.Append(piece.Text ?? LinkFormatter.CapitalizeAtSentenceStart(builder, WritePlainLink(piece.Link!)));
         }
 
         return builder.ToString();
