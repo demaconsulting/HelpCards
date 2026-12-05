@@ -26,10 +26,25 @@ public class HelpRenderOptionsTests
         Assert.Null(options.LinkFormatter);
         Assert.Equal(78, options.Width);
         Assert.True(options.IncludeTags);
+        Assert.True(options.IncludeAliases);
         Assert.False(options.IncludeExampleContent);
 #if NET
         Assert.Null(options.JsonEnvelope);
 #endif
+    }
+
+    /// <summary>
+    ///     Proves that the aliases are shown by default and that the option can be turned off and read back.
+    /// </summary>
+    [Fact]
+    public void HelpRenderOptions_IncludeAliases_DefaultsToTrue()
+    {
+        // Arrange / Act
+        var byDefault = new HelpRenderOptions();
+        var without = new HelpRenderOptions { IncludeAliases = false };
+
+        // Assert
+        Assert.Equal((true, false), (byDefault.IncludeAliases, without.IncludeAliases));
     }
 
     /// <summary>

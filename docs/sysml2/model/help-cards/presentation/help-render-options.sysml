@@ -4,7 +4,7 @@ package HelpCards_HelpRenderOptions {
     private import HelpCards_HelpCard::*;
 
     part def HelpRenderOptions {
-        doc /* The public options of a rendering (format, link style, command template, link callback, wrapping width, tags, example content, and JSON envelope callback, and the internal switch for the aliases) with their defaults and checks, the public enumerations HelpFormat and HelpLinkStyle, and the internal RenderContext that resolves the options against a catalog view for one call: tool name, wrapping width, depth-first listing, cards with examples, and the card of the rendering view. */
+        doc /* The public options of a rendering (format, link style, command template, link callback, wrapping width, tags, aliases, example content, and JSON envelope callback) with their defaults and checks, the public enumerations HelpFormat and HelpLinkStyle, and the internal RenderContext that resolves the options against a catalog view for one call: tool name, wrapping width, depth-first listing, cards with examples, and the card of the rendering view. */
 
         metadata info : SoftwareInfo {
             sourceFiles = (

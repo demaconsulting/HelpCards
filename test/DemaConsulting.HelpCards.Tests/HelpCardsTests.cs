@@ -1153,9 +1153,9 @@ public class HelpCardsTests
             "DemaConsulting.HelpCards.Presentation.HelpFormat: Json, Markdown, Text",
             "DemaConsulting.HelpCards.Presentation.HelpLinkStyle: Command, Markdown, Plain",
 #if NET
-            "DemaConsulting.HelpCards.Presentation.HelpRenderOptions: .ctor, CommandTemplate, Format, IncludeExampleContent, IncludeTags, JsonEnvelope, LinkFormatter, LinkStyle, Width",
+            "DemaConsulting.HelpCards.Presentation.HelpRenderOptions: .ctor, CommandTemplate, Format, IncludeAliases, IncludeExampleContent, IncludeTags, JsonEnvelope, LinkFormatter, LinkStyle, Width",
 #else
-            "DemaConsulting.HelpCards.Presentation.HelpRenderOptions: .ctor, CommandTemplate, Format, IncludeExampleContent, IncludeTags, LinkFormatter, LinkStyle, Width",
+            "DemaConsulting.HelpCards.Presentation.HelpRenderOptions: .ctor, CommandTemplate, Format, IncludeAliases, IncludeExampleContent, IncludeTags, LinkFormatter, LinkStyle, Width",
 #endif
             "DemaConsulting.HelpCards.Testing.ExampleCommandLine: TryParse",
             "DemaConsulting.HelpCards.Testing.HelpCardMarkdown [HELPCARDS007]: Bullets, GetSection, Headings",

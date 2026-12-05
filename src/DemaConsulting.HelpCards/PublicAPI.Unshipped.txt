@@ -249,6 +249,8 @@ DemaConsulting.HelpCards.Presentation.HelpRenderOptions.CommandTemplate.init -> 
 DemaConsulting.HelpCards.Presentation.HelpRenderOptions.Format.get -> DemaConsulting.HelpCards.Presentation.HelpFormat
 DemaConsulting.HelpCards.Presentation.HelpRenderOptions.Format.init -> void
 DemaConsulting.HelpCards.Presentation.HelpRenderOptions.HelpRenderOptions() -> void
+DemaConsulting.HelpCards.Presentation.HelpRenderOptions.IncludeAliases.get -> bool
+DemaConsulting.HelpCards.Presentation.HelpRenderOptions.IncludeAliases.init -> void
 DemaConsulting.HelpCards.Presentation.HelpRenderOptions.IncludeExampleContent.get -> bool
 DemaConsulting.HelpCards.Presentation.HelpRenderOptions.IncludeExampleContent.init -> void
 DemaConsulting.HelpCards.Presentation.HelpRenderOptions.IncludeTags.get -> bool

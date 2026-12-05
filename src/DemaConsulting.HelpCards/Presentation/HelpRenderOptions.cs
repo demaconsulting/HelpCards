@@ -169,11 +169,14 @@ public sealed class HelpRenderOptions
     ///     default.
     /// </summary>
     /// <remarks>
-    ///     The command-line helper turns the line off, because a person reads the card it asked for by name and the
-    ///     other names are noise there; the aliases still resolve and are still searched. JSON always carries them.
-    ///     The member is internal so that the public options do not grow for a choice of the helper.
+    ///     When <see langword="false"/>, the <c>Also known as:</c> line of a card is left out of text and Markdown; the
+    ///     aliases still resolve and are still searched, and JSON always carries them. The command-line helper turns
+    ///     the line off, because a person reads the card it asked for by name and the other names are noise there, so a
+    ///     host that renders a card itself reproduces the text of the helper with <see cref="IncludeTags"/> and
+    ///     <see cref="IncludeAliases"/> both <see langword="false"/> and the command link style. The options are
+    ///     immutable and safe for concurrent use.
     /// </remarks>
-    internal bool IncludeAliases { get; init; } = true;
+    public bool IncludeAliases { get; init; } = true;
 
     /// <summary>
     ///     Gets a value indicating whether a card shows the content of its examples in text and Markdown;

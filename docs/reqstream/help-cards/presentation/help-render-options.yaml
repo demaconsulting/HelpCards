@@ -14,12 +14,14 @@ sections:
               - id: HelpCards-Presentation-HelpRenderOptions-Defaults
                 title: >-
                   The options shall default to the text format, plain links, no command template, a width of 78,
-                  tags shown, example content hidden, and no callbacks, and shall return every setting that is given.
+                  tags and aliases shown, example content hidden, and no callbacks, and shall return every setting
+                  that is given.
                 justification: |
                   Callers render with no options at all most of the time, so the defaults are part of the contract.
                 tests:
                   - HelpRenderOptions_Defaults_AreTheDocumentedValues
                   - HelpRenderOptions_Initialization_StoresEverySetting
+                  - HelpRenderOptions_IncludeAliases_DefaultsToTrue
 
               - id: HelpCards-Presentation-HelpRenderOptions-Validation
                 title: >-

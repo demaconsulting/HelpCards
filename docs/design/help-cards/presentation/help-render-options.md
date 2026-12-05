@@ -18,7 +18,7 @@ the internal `RenderContext`, which resolves the options against a catalog view 
 | `LinkFormatter` | A callback that writes every link and overrides the link style |
 | `Width` | The wrapping width; 78 by default, 0 for none, 20 to 500 otherwise |
 | `IncludeTags`, `IncludeExampleContent` | Whether a card shows its tags (yes by default) and example content (no) |
-| `IncludeAliases` (internal) | Whether a card shows its aliases (yes by default); the helper turns it off |
+| `IncludeAliases` | Whether a card shows its aliases (yes by default); the helper turns it off |
 | `JsonEnvelope` | A callback that writes the top-level JSON object around the fields of a document |
 
 `RenderContext` holds the catalog view, the options (never null), the tool name, the version, and the derived values

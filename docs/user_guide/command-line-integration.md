@@ -152,7 +152,8 @@ Links in cards appear as commands that the user can paste. A card printed with `
 cards (`## Subtopics`), examples, and related cards (`## See also`, without the cards already listed as subtopics). A
 link to an example is always the full command, also when the example belongs to the card that holds the link, so it
 works wherever it is copied (the Markdown style likewise names the card in the target, `[run](guide#run)`). In text and
-Markdown the helper leaves out the `Also known as:` and `Tags:` lines of a card; the aliases still find the card and
+Markdown the helper leaves out the `Also known as:` and `Tags:` lines of a card (a tool that renders a card itself does
+the same with `IncludeTags = false` and `IncludeAliases = false`); the aliases still find the card and
 are searched, and the JSON card document keeps both. Examples are listed by name, with the file name in parentheses
 for an example that has one, such as `- settings (guide/settings.yaml): A settings file.`; the kind is in JSON.
 
@@ -402,6 +403,7 @@ string index = catalog.RenderIndex(options, maxDepth: 1);
 | `LinkFormatter` | A callback that writes every link of a visible target itself; overrides `LinkStyle` |
 | `Width` | The wrapping width, 78 by default, 0 for none, otherwise 20 to 500 |
 | `IncludeTags` | Show the tags line, `true` by default |
+| `IncludeAliases` | Show the `Also known as:` line, `true` by default |
 | `IncludeExampleContent` | List examples with their content, `false` by default |
 | `JsonEnvelope` | Replaces the top-level object of JSON documents |
 

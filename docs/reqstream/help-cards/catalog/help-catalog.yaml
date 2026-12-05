@@ -193,7 +193,8 @@ sections:
                 title: >-
                   The catalog shall render a card as text, Markdown, or JSON according to the format of the options,
                   with the defaults when no options are given, as the card is shown by the catalog view that renders
-                  it, and call the link callback only for targets that view shows.
+                  it, call the link callback only for targets that view shows, and leave out the tags or the aliases
+                  of a text or Markdown card when the options turn them off.
                 justification: |
                   A view must render exactly what it shows, whichever view the card object came from.
                 tests:
@@ -201,6 +202,7 @@ sections:
                   - HelpCatalog_Render_Format_SelectsTextMarkdownOrJson
                   - HelpCatalog_Render_CardOfOtherView_UsesTheRulesOfTheRenderingView
                   - HelpCatalog_Render_LinkFormatter_IsCalledOnlyForVisibleTargets
+                  - HelpCatalog_Render_IncludeAliasesFalse_LeavesOutTheAliasesLine
 
               - id: HelpCards-Catalog-HelpCatalog-RenderArguments
                 title: >-
