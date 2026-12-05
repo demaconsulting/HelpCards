@@ -55,7 +55,9 @@ internal sealed class DirectoryFileProvider : HelpFileProvider
     public override string ReadText(string path)
     {
         var root = Path.GetFullPath(_directory);
-        var full = Path.GetFullPath(Path.Combine(root, path));
+        // A rooted path is taken as it is, so the containment check below refuses it unless it names a file below the
+        // directory; any other path is joined below the directory
+        var full = Path.GetFullPath(Path.IsPathRooted(path) ? path : Path.Join(root, path));
 
         // Only paths below the directory are readable, so a crafted path cannot leave it
         var relative = Path.GetRelativePath(root, full);
