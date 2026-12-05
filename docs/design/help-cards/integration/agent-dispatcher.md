@@ -41,7 +41,9 @@ names nothing, and `Ambiguous` for a local id or an example name that matches se
   list `card#name` values; none lists the closest example names, or the closest card names when no example name is
   close.
 - **Query** searches the view that the source and tag arguments make, with the limit of the call or of the options, and
-  lists the cards; no match points to the index.
+  lists the cards; no match points to the index. Weak results are flagged like the `weak` key of the JSON of the
+  command-line helper: when some results are weak and some are not, a line after the list names the weak ones
+  (`WeakMatchesList`); when all are weak, the list ends with the note that none is a strong match.
 
 #### Error Handling
 

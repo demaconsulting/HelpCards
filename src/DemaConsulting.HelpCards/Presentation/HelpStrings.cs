@@ -223,6 +223,16 @@ internal static class HelpStrings
     }
 
     /// <summary>
+    ///     Gets the note written after search results of which some, but not all, are weak matches, naming them.
+    /// </summary>
+    /// <param name="ids">The ids of the weak results, best first.</param>
+    /// <returns>The sentence.</returns>
+    public static string WeakMatchesList(IEnumerable<string> ids)
+    {
+        return $"Weak matches, related but not about the query: {string.Join(", ", ids)}.";
+    }
+
+    /// <summary>
     ///     Gets the label of a labeled line, in plain text or in Markdown with a bold label.
     /// </summary>
     /// <param name="label">The label without a colon.</param>
