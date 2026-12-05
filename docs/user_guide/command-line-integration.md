@@ -248,9 +248,12 @@ The entries of the lists have these keys:
 - `results` of a search: `id`, `title`, `summary`, `source`, `score`, `matchedOn`, `weak`, `command`. `matchedOn`
   names the fields that matched, from `alias`, `id`, `example`, `title`, `tag`, `summary`, `heading`, and `body`;
   the set is open, and a later release may add names, so ignore a name you do not know. `score` only orders the results
-  of one search and may change between releases; compare results by their order, not by their scores. `weak` is `true`
-  when not every word of the query matched the card, or when no word matched its title, aliases, tags, summary, id, or
-  example names, so it was found only by its headings or body text.
+  of one search and may change between releases; compare results by their order, not by their scores.
+  `weak` is `true` when none of the significant words of the query (the words left after the common English words
+  are dropped) matched the card's id, aliases, title, summary, tags, or example names, so the card was found only
+  through its headings or body text. Strong results are always listed before weak ones. A weak result may be related
+  but is not about the query; a result missing some words of the query is not weak if its metadata matched one of
+  them, it only scores less.
 - `cards` of a tag listing: `id`, `title`, `summary`, `tags`, `source`, `command`.
 - `links` of a card: `cardId`, and `text`, `exampleName`, and `exampleCardId` when they apply.
 

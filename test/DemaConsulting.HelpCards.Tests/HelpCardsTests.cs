@@ -1453,6 +1453,25 @@ public class HelpCardsTests
     }
 
     /// <summary>
+    ///     Proves that a question in natural language ranks the card it names first and strong: connective words are
+    ///     ignored, and a card is not weak because a word of the question is missing from it.
+    /// </summary>
+    [Fact]
+    public void HelpCards_Search_NaturalLanguageQuestion_FindsTheNamedCardFirstAndStrong()
+    {
+        // Arrange
+        var catalog = CatalogBuilding.Create(CatalogBuilding.Fixture("search"));
+
+        // Act
+        var wrap = catalog.Search("how should I wrap lines between paragraphs");
+        var pdf = catalog.Search("pdf of the mappings");
+
+        // Assert
+        Assert.Equal(("wrapping", false), (wrap[0].Id, wrap[0].IsWeak));
+        Assert.Equal(("evidence", false), (pdf[0].Id, pdf[0].IsWeak));
+    }
+
+    /// <summary>
     ///     Proves that a search is limited by count, source, and tag, and never returns a card that a view hides.
     /// </summary>
     [Fact]

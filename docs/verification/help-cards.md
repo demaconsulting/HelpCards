@@ -352,12 +352,15 @@ are reported, in path order, with the rule `resources-mismatch`.
 
 **Tests**: `HelpCards_Search_BigFixture_MatchesRankingGolden`, `HelpCards_Search_LimitsAndViews_RestrictResults`,
 `HelpCards_Search_InflectedAndBodyWords_FindCardsAndFlagWeakMatches`,
+`HelpCards_Search_NaturalLanguageQuestion_FindsTheNamedCardFirstAndStrong`,
 `HelpCards_Suggestions_UnknownNames_SuggestClosest`
 
 Ranks ten queries over the twelve-card `big` fixture under the Turkish culture and compares the scores and matched
 fields with the golden report. A second test limits a search by count, tag, and source and asserts that a card hidden
 by a view is not found. A third test searches the `search` fixture, short excerpts of real tool cards, for an
-inflected word and for a word of the body only, and asserts the card found first and its weak flag. Asks for
+inflected word and for a word of the body only, and asserts the card found first and its weak flag. A fourth test
+asks two questions in natural language, with connective words and a word that the named card lacks, and asserts that
+the named card is first and strong. Asks for
 suggestions for a misspelled name, alias, and id, and for the closest segment
 of a failed path.
 

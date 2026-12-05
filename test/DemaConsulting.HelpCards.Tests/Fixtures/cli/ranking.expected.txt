@@ -11,39 +11,39 @@
 ? program package
   build/package 100 [id title summary]
   deploy 64 [summary body]
-  build 10 [summary] weak
-  test 10 [summary] weak
-  deploy/production 10 [summary] weak
-  test/coverage 10 [summary] weak
-  test/unit 10 [summary] weak
-  build/clean 4 [body] weak
+  build 35 [summary]
+  test 35 [summary]
+  deploy/production 35 [summary]
+  test/coverage 35 [summary]
+  test/unit 35 [summary]
+  build/clean 29 [body] weak
 ? ship
   deploy 190 [alias]
 ? build clean
   build/clean 230 [id title tag summary]
-  build 40 [id title tag] weak
-  build/compile 40 [id tag] weak
-  build/package 40 [id tag] weak
+  build 65 [id title tag]
+  build/compile 65 [id tag]
+  build/package 65 [id tag]
 ? build/clean
   build/clean 230 [id title tag summary]
-  build 40 [id title tag] weak
-  build/compile 40 [id tag] weak
-  build/package 40 [id tag] weak
+  build 65 [id title tag]
+  build/compile 65 [id tag]
+  build/package 65 [id tag]
 ? rel
   deploy/production 55 [summary]
   deploy/rollback 55 [summary]
   deploy/staging 55 [summary]
 ? unit test
   test/unit 130 [id title]
-  test 40 [id title] weak
-  test/coverage 40 [id summary] weak
-  test/integration 40 [id title] weak
+  test 65 [id title]
+  test/coverage 65 [id summary]
+  test/integration 65 [id title]
 ? make the program
   build 100 [alias summary]
   test 64 [summary body]
-  deploy 10 [summary] weak
-  build/package 10 [summary] weak
-  deploy/production 10 [summary] weak
-  test/coverage 10 [summary] weak
-  test/unit 10 [summary] weak
+  deploy 35 [summary]
+  build/package 35 [summary]
+  deploy/production 35 [summary]
+  test/coverage 35 [summary]
+  test/unit 35 [summary]
 ? zebra

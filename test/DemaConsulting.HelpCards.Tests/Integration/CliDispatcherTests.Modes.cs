@@ -469,8 +469,8 @@ public partial class CliDispatcherTests
     }
 
     /// <summary>
-    ///     Proves that a search of several words ranks the card that matches every word first, marks the card that
-    ///     matches only some of them weak in JSON, and notes in text when no card is a strong match.
+    ///     Proves that a search of several words ranks the card that matches every word first, keeps the card that
+    ///     matches only some of them in its metadata strong in JSON, and notes in text when no card is a strong match.
     /// </summary>
     [Fact]
     public void CliDispatcher_Run_SearchMultiWord_RanksAndMarksWeak()
@@ -491,7 +491,7 @@ public partial class CliDispatcherTests
         Assert.Equal("wrapping", results[0].GetProperty("id").GetString());
         Assert.False(results[0].GetProperty("weak").GetBoolean());
         Assert.Equal("suppression", results[1].GetProperty("id").GetString());
-        Assert.True(results[1].GetProperty("weak").GetBoolean());
+        Assert.False(results[1].GetProperty("weak").GetBoolean());
         Assert.EndsWith("None of these cards is a strong match for 'stale'.\n", text.Output.ToString(), StringComparison.Ordinal);
     }
 

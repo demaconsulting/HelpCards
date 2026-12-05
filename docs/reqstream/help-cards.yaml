@@ -496,9 +496,9 @@ sections:
       - id: HelpCards-Search-Ranking
         title: >-
           A catalog shall search the names, metadata, and text of its visible cards for the words of a query in any
-          common English inflection and return the best cards first, ranked by where and how well the words match,
-          marking the cards that only mention the query as weak matches, limited by count, source, and tag, and never
-          return a card that a view hides.
+          common English inflection, ignoring common connective words, and return the best cards first, ranked by
+          where and how well the words match, marking the cards that only mention the query as weak matches listed
+          after the others, limited by count, source, and tag, and never return a card that a view hides.
         tags: [system]
         justification: |
           Readers and agents find help by the words they know, not by the path of a card.
@@ -508,6 +508,7 @@ sections:
           - HelpCards_Search_BigFixture_MatchesRankingGolden
           - HelpCards_Search_LimitsAndViews_RestrictResults
           - HelpCards_Search_InflectedAndBodyWords_FindCardsAndFlagWeakMatches
+          - HelpCards_Search_NaturalLanguageQuestion_FindsTheNamedCardFirstAndStrong
 
       - id: HelpCards-Search-Suggestions
         title: >-

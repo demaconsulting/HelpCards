@@ -501,24 +501,107 @@ public class SearchIndexTests
     }
 
     /// <summary>
-    ///     Proves that a card that matches some but not all words of the query is a weak match, ranked below a card
-    ///     that matches every word.
+    ///     Proves that a card whose metadata matches some but not all significant words of the query is not weak: it
+    ///     scores less than a card that matches every word, but it is about the query.
     /// </summary>
     [Fact]
-    public void SearchIndex_Search_PartialMatch_IsWeak()
+    public void SearchIndex_Search_PartialWordsWithMetadataMatch_IsNotWeak()
+    {
+        // Arrange: the views card names the camera and the model but never the word angle
+        var catalog = CatalogBuilding.FromFiles(
+            ("views.md", SourceReading.Card(title: "Camera views", summary: "Point the camera at the 3d model.")),
+            ("other.md", SourceReading.Card(title: "Plain", summary: "Plain words.", body: "An angle of the light.")));
+
+        // Act
+        var results = SearchAll(catalog, "camera angle for 3d model");
+
+        // Assert: the views card is first and strong; the card found only by its body is weak
+        Assert.Equal(["views", "other"], results.Select(result => result.Id));
+        Assert.False(results[0].IsWeak);
+        Assert.True(results[1].IsWeak);
+    }
+
+    /// <summary>
+    ///     Proves that connective words such as <c>between</c> are stop words, so a question that names a card by its
+    ///     title ranks that card first and strong above cards that only contain every word of the question in their
+    ///     body.
+    /// </summary>
+    [Fact]
+    public void SearchIndex_Search_ConnectiveWords_AreStopWords()
+    {
+        // Arrange: the arrows card has no word between; the style card has every word, but only in its body
+        var catalog = CatalogBuilding.FromFiles(
+            ("arrows.md", SourceReading.Card(title: "Arrows", summary: "Arrowheads and connector lines.", body: "Connect two boxes.")),
+            ("style.md", SourceReading.Card(title: "Style", summary: "Colors and strokes.", body: "## Arrow styles\n\nA line between two boxes.")));
+
+        // Act
+        var results = SearchAll(catalog, "arrow between boxes");
+
+        // Assert: arrow in the id (40) and box in the body (4) are every significant word, +50
+        Assert.Equal(("arrows", 40 + 4 + 50, false), (results[0].Id, results[0].Score, results[0].IsWeak));
+    }
+
+    /// <summary>
+    ///     Proves that a card that matches part of the significant words of a query gains the same fraction of the
+    ///     coverage bonus, rounded down.
+    /// </summary>
+    [Fact]
+    public void SearchIndex_Search_PartialCoverage_ScoresAFractionOfTheBonus()
     {
         // Arrange
         var catalog = CatalogBuilding.FromFiles(
-            ("a.md", SourceReading.Card(title: "Review plan", summary: "Plain words.")),
-            ("b.md", SourceReading.Card(title: "Review report", summary: "The plan and the report.")));
+            ("a.md", SourceReading.Card(title: "Alpha beta", summary: "Plain words.")));
 
         // Act
-        var results = SearchAll(catalog, "review report");
+        var result = SearchAll(catalog, "alpha beta gamma").Single();
+
+        // Assert: two title words of three, plus 50 * 2 / 3 rounded down
+        Assert.Equal(30 + 30 + 33, result.Score);
+        Assert.False(result.IsWeak);
+    }
+
+    /// <summary>
+    ///     Proves that every strong result ranks above every weak result, even a weak result with a higher score.
+    /// </summary>
+    [Fact]
+    public void SearchIndex_Search_WeakResults_RankAfterStrongResults()
+    {
+        // Arrange: the body card has all three words in its body; the title card has one word in its title
+        var catalog = CatalogBuilding.FromFiles(
+            ("body.md", SourceReading.Card(title: "Plain", summary: "Plain words.", body: "Alpha, beta, and gamma.")),
+            ("title.md", SourceReading.Card(title: "Gamma", summary: "Other words.")));
+
+        // Act
+        var results = SearchAll(catalog, "alpha beta gamma");
+
+        // Assert: the body card scores 4 * 3 + 50 = 62 and the title card 30 + 16 = 46, yet the strong card is first
+        Assert.Equal(
+            [("title", 46, false), ("body", 62, true)],
+            results.Select(result => (result.Id, result.Score, result.IsWeak)));
+    }
+
+    /// <summary>
+    ///     Proves that a query whose words name a card in its metadata keeps that card first, as before the coverage
+    ///     ranking: a regression guard for questions that already ranked well.
+    /// </summary>
+    /// <param name="query">The query.</param>
+    /// <param name="expected">The id of the card that must be first.</param>
+    [Theory]
+    [InlineData("orphaned requirements", "orphans")]
+    [InlineData("child requirement not found", "errors")]
+    public void SearchIndex_Search_EarlierWins_StillRankFirst(string query, string expected)
+    {
+        // Arrange: cards shaped like the orphans and requirement-errors cards of a requirements tool
+        var catalog = CatalogBuilding.FromFiles(
+            ("orphans.md", SourceReading.Card(title: "Orphans", summary: "Find orphaned requirements.")),
+            ("requirements.md", SourceReading.Card(title: "Requirements", summary: "The requirements file.", body: "A child requirement and orphaned items.")),
+            ("errors.md", SourceReading.Card(title: "Requirement errors", summary: "Child requirement not found and other errors.")));
+
+        // Act
+        var first = SearchAll(catalog, query)[0];
 
         // Assert
-        Assert.Equal(["b", "a"], results.Select(result => result.Id));
-        Assert.False(results[0].IsWeak);
-        Assert.True(results[1].IsWeak);
+        Assert.Equal((expected, false), (first.Id, first.IsWeak));
     }
 
     /// <summary>

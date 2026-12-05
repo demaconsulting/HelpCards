@@ -42,8 +42,9 @@ see the same result.
   hides a card. Over the `search` fixture, short excerpts of the LintMark, ReqStream, and ReviewMark cards, the words
   `suppressed`, `suppressing`, `suppression`, `MD013`, `mappings`, and `CppUnitTest` rank the intended card first;
   `stale`, which only the bodies of two cards have, finds both first as weak matches; a card named by an alias ranks
-  above a card that only mentions the word; and a query of two words ranks the card with both above the weak card
-  with one.
+  above a card that only mentions the word; a query of two words ranks the card with both above the card with one,
+  both strong because each matched its metadata; and `pdf of the mappings` ranks the card with the `pdf` alias first
+  and strong above the weak card that has `mappings` only in its body.
 - **Suggestions**: a misspelled alias and a misspelled path segment get the closest visible name, and a hidden card is
   never suggested.
 - **Concurrency**: one hundred workers use one catalog, make views, and read bodies; every result is the same and every

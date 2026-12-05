@@ -244,8 +244,8 @@ public class CatalogTests
     }
 
     /// <summary>
-    ///     Proves that the card that matches more words of a query ranks above the card that matches fewer, which is
-    ///     a weak match.
+    ///     Proves that the card that matches more words of a query ranks above the card that matches fewer, and that
+    ///     both are strong because each matched a word in its metadata.
     /// </summary>
     [Fact]
     public void Catalog_Search_SeveralWords_RankCardsThatMatchMoreWordsFirst()
@@ -258,7 +258,26 @@ public class CatalogTests
 
         // Assert
         Assert.Equal(["wrapping", "suppression"], results.Select(result => result.Id));
-        Assert.Equal([false, true], results.Select(result => result.IsWeak));
+        Assert.Equal([false, false], results.Select(result => result.IsWeak));
+    }
+
+    /// <summary>
+    ///     Proves that a question whose words are partly in the metadata of a card ranks that card first and strong,
+    ///     and lists a card that has another of the words only in its body after it as a weak match.
+    /// </summary>
+    [Fact]
+    public void Catalog_Search_PartialQuestion_RanksMetadataMatchAboveBodyMatches()
+    {
+        // Arrange
+        var catalog = CatalogBuilding.Create(CatalogBuilding.Fixture("search"));
+
+        // Act: pdf is an alias of the evidence card; mappings appears only in the body of the test-linking card
+        var results = catalog.Search("pdf of the mappings");
+
+        // Assert
+        Assert.Equal(
+            [("evidence", false), ("test-linking", true)],
+            results.Select(result => (result.Id, result.IsWeak)));
     }
 
     /// <summary>

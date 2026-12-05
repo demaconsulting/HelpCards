@@ -21,6 +21,7 @@ All tests in `SearchIndexTests.cs` pass, and the ranking report equals the golde
 - **Ranking golden**: ten queries (a word, a plural, two words, an alias, a path, a prefix, a phrase, and one without a
   match) with scores, matched fields, and weak flags.
 - **Fields**: one card for each field scores the weight of that field plus the bonuses.
+- **Coverage**: a card that matches two of three words gains 33 of the coverage bonus of 50.
 - **Prefixes**: a prefix scores less than a word, needs three letters, and is not used for tags.
 - **Mounts**: the name of a mount does not make the cards below it match.
 - **Body and headings**: a word of the body scores the body weight, a word of a heading the heading weight, a number
@@ -34,9 +35,15 @@ All tests in `SearchIndexTests.cs` pass, and the ranking report equals the golde
   does not find `new`, and `basis` and `bonus` keep their final `s`.
 - **Unicode**: a decomposed accented word is found by the precomposed one, full-width letters and digits by ASCII, and a
   letter outside the Basic Multilingual Plane by its other case.
-- **Stop words**: a question keeps only its content words; a query of stop words only is searched as written.
-- **Weak**: a body-only match and a match of some of the words are weak; a title match is not, and its body is not
-  reported; a summary prefix below an exact heading word is not weak.
+- **Stop words**: a question keeps only its content words; a query of stop words only is searched as written;
+  `arrow between boxes` ranks the card named by `arrow` first and strong above a card that has all three words only in
+  its body.
+- **Weak**: a body-only match is weak; a card whose metadata matches some of the words (`camera angle for 3d model`
+  without `angle`) is not; a title match is not, and its body is not reported; a summary prefix below an exact heading
+  word is not weak.
+- **Strong first**: a strong card that scores 46 is listed before a weak card that scores 62.
+- **Earlier wins**: questions shaped like `orphaned requirements` and `child requirement not found` keep the named
+  card first and strong.
 - **Scale**: two hundred cards with a paragraph each find every card first by its own body word.
 - **Normalization**: repeated words, case, punctuation, and an empty query; null arguments throw.
 - **Order**: equal scores are ordered by depth and then by id.
