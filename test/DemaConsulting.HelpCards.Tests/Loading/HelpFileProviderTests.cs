@@ -237,7 +237,7 @@ public class HelpFileProviderTests
     {
         // Arrange: a file written with a UTF-8 byte order mark and a non-ASCII character
         using var directory = new TemporaryDirectory();
-        File.WriteAllBytes(Path.Combine(directory.FullPath, "a.md"), [0xEF, 0xBB, 0xBF, .. Encoding.UTF8.GetBytes("café")]);
+        File.WriteAllBytes(Path.Join(directory.FullPath, "a.md"), [0xEF, 0xBB, 0xBF, .. Encoding.UTF8.GetBytes("café")]);
         var provider = new DirectoryFileProvider(directory.FullPath);
 
         // Act: read it
@@ -255,7 +255,7 @@ public class HelpFileProviderTests
     {
         // Arrange: a file with a byte that cannot start a UTF-8 sequence
         using var directory = new TemporaryDirectory();
-        File.WriteAllBytes(Path.Combine(directory.FullPath, "a.md"), [0x61, 0xFF, 0x62]);
+        File.WriteAllBytes(Path.Join(directory.FullPath, "a.md"), [0x61, 0xFF, 0x62]);
         var provider = new DirectoryFileProvider(directory.FullPath);
 
         // Act / Assert: strict decoding fails (the decoder exception is an argument exception)
@@ -269,7 +269,7 @@ public class HelpFileProviderTests
     public void DirectoryFileProvider_ListFiles_MissingDirectory_ThrowsDirectoryNotFoundException()
     {
         // Arrange: a path that does not exist
-        var provider = new DirectoryFileProvider(Path.Combine(Path.GetTempPath(), Guid.NewGuid().ToString("N")));
+        var provider = new DirectoryFileProvider(Path.Join(Path.GetTempPath(), Guid.NewGuid().ToString("N")));
 
         // Act / Assert: listing fails
         Assert.Throws<DirectoryNotFoundException>(() => provider.ListFiles());
@@ -287,6 +287,6 @@ public class HelpFileProviderTests
 
         // Act / Assert: a parent-relative path and an absolute path elsewhere are refused
         Assert.Throws<ArgumentException>(() => provider.ReadText("../outside.md"));
-        Assert.Throws<ArgumentException>(() => provider.ReadText(Path.Combine(Path.GetTempPath(), "outside.md")));
+        Assert.Throws<ArgumentException>(() => provider.ReadText(Path.Join(Path.GetTempPath(), "outside.md")));
     }
 }

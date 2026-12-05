@@ -274,7 +274,7 @@ public partial class CardReaderTests
     public void CardReader_Read_MissingDirectory_ReportsSourceRead()
     {
         // Arrange
-        var directory = Path.Combine(Path.GetTempPath(), Guid.NewGuid().ToString("N"));
+        var directory = Path.Join(Path.GetTempPath(), Guid.NewGuid().ToString("N"));
 
         // Act
         var source = SourceReading.Read(HelpSource.FromProvider(new DirectoryFileProvider(directory)).WithName("test"));

@@ -442,9 +442,8 @@ public partial class TextRendererTests
         foreach (var format in new[] { HelpFormat.Text, HelpFormat.Markdown })
         {
             var context = RenderContext.Create(catalog, new HelpRenderOptions { Format = format, LinkStyle = HelpLinkStyle.Command });
-            foreach (var card in catalog.Cards)
+            foreach (var text in catalog.Cards.Select(card => TextRenderer.RenderCard(context, card)))
             {
-                var text = TextRenderer.RenderCard(context, card);
                 Assert.DoesNotContain('\r', text);
                 Assert.DoesNotContain('\u001b', text);
                 Assert.False(text.EndsWith('\n'));

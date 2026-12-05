@@ -1,3 +1,4 @@
+using System.Diagnostics.CodeAnalysis;
 using System.Globalization;
 using System.Reflection;
 using DemaConsulting.HelpCards.Catalog;
@@ -143,7 +144,7 @@ public class HelpCardsTests
     {
         // Arrange: the path of a directory that does not exist yet
         using var parent = new TemporaryDirectory();
-        var path = Path.Combine(parent.FullPath, "later");
+        var path = Path.Join(parent.FullPath, "later");
 
         // Act: create sources and derive others from them while the directory is absent
         var source = HelpSource.FromProvider(new DirectoryFileProvider(path))
@@ -152,7 +153,7 @@ public class HelpCardsTests
             .Imports(HelpSource.FromProvider(new DirectoryFileProvider(path)).WithName("other"));
         var assemblySource = HelpSource.FromAssembly(typeof(HelpCardsTests).Assembly, "No.Such.Prefix");
         Directory.CreateDirectory(path);
-        File.WriteAllText(Path.Combine(path, "note.md"), SourceReading.Card(title: "Created later"));
+        File.WriteAllText(Path.Join(path, "note.md"), SourceReading.Card(title: "Created later"));
 
         // Assert: nothing was read before the catalog was created, so the card that appeared later is found
         Assert.NotNull(assemblySource);
@@ -1206,9 +1207,8 @@ public class HelpCardsTests
     /// <returns>The name, marked when the type or member is experimental.</returns>
     private static string Mark(MemberInfo member, string name)
     {
-        var experimental = member.GetCustomAttributesData()
-            .FirstOrDefault(attribute => attribute.AttributeType.FullName == "System.Diagnostics.CodeAnalysis.ExperimentalAttribute");
-        return experimental is null ? name : $"{name} [{experimental.ConstructorArguments[0].Value}]";
+        var experimental = member.GetCustomAttribute<ExperimentalAttribute>();
+        return experimental is null ? name : $"{name} [{experimental.DiagnosticId}]";
     }
 
     /// <summary>
@@ -1327,7 +1327,7 @@ public class HelpCardsTests
         var correct = HelpExampleRunner.Run(catalog, invocation =>
         {
             arguments.Add(string.Join(' ', invocation.Arguments));
-            Assert.True(File.Exists(Path.Combine(invocation.WorkingDirectory, "notes.txt")) || invocation.Card.Id == "check/details");
+            Assert.True(File.Exists(Path.Join(invocation.WorkingDirectory, "notes.txt")) || invocation.Card.Id == "check/details");
             return invocation.Example.Name switch
             {
                 "ok" => new HelpExampleOutcome(0, "Checked 1 file\r\nNo problems\r\n"),
@@ -1395,7 +1395,7 @@ public class HelpCardsTests
             directory.Write(path[prefix.Length..], reader.ReadToEnd());
         }
 
-        File.Delete(Path.Combine(directory.FullPath, "guide.md"));
+        File.Delete(Path.Join(directory.FullPath, "guide.md"));
         directory.Write("added.md", "text");
 
         // Act
@@ -1764,8 +1764,8 @@ public class HelpCardsTests
     public void HelpCards_Cli_ToolContract_EnvelopeErrorBodyAndExitCodesFollowTheTool()
     {
         // Arrange
-        var output = new StringWriter();
-        var errors = new StringWriter();
+        using var output = new StringWriter();
+        using var errors = new StringWriter();
         var cli = HelpCli.Create(new HelpCliOptions
         {
             ToolName = "tool",
@@ -1833,8 +1833,8 @@ public class HelpCardsTests
     public void HelpCards_Cli_Writers_ProvidersRouteOutputAtCommandTime()
     {
         // Arrange
-        var output = new StringWriter();
-        var errors = new StringWriter();
+        using var output = new StringWriter();
+        using var errors = new StringWriter();
         var silent = false;
         var cli = HelpCli.Create(new HelpCliOptions
         {
@@ -2109,7 +2109,7 @@ public class HelpCardsTests
             {
                 var harness = new CliHarness(catalog);
                 harness.Run([.. page, "--width", widthOption]);
-                var written = harness.Output.ToString() + harness.Error.ToString();
+                var written = $"{harness.Output}{harness.Error}";
                 overflows.AddRange(WidthAudit.FindOverflows(written, width, commands)
                     .Select(line => $"{name} help {string.Join(' ', page)}: {line}"));
             }

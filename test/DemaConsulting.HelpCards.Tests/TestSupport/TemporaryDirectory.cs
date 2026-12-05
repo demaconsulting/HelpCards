@@ -14,7 +14,7 @@ internal sealed class TemporaryDirectory : IDisposable
     /// </summary>
     public TemporaryDirectory()
     {
-        FullPath = Path.Combine(Path.GetTempPath(), "help-cards-" + Guid.NewGuid().ToString("N"));
+        FullPath = Path.Join(Path.GetTempPath(), "help-cards-" + Guid.NewGuid().ToString("N"));
         Directory.CreateDirectory(FullPath);
     }
 
@@ -30,7 +30,7 @@ internal sealed class TemporaryDirectory : IDisposable
     /// <param name="text">The text.</param>
     public void Write(string relativePath, string text)
     {
-        var full = Path.Combine(FullPath, relativePath);
+        var full = Path.Join(FullPath, relativePath);
         Directory.CreateDirectory(Path.GetDirectoryName(full)!);
         File.WriteAllText(full, text);
     }

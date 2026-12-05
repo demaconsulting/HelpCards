@@ -155,7 +155,7 @@ internal static class PathResolver
     private static PathMatch Failure(
         CatalogScope scope,
         CardNode? parent,
-        IReadOnlyList<string> segments,
+        string[] segments,
         int failed,
         IReadOnlyList<CardNode> level,
         int maxSuggestions)

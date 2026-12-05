@@ -212,7 +212,7 @@ public partial class HelpCardValidatorTests
         // Arrange: a valid card plus a data file that no card references and that holds invalid UTF-8
         using var directory = new TemporaryDirectory();
         directory.Write("a.md", SourceReading.Card(body: "Uses {{used}}."));
-        File.WriteAllBytes(Path.Combine(directory.FullPath, "data.bin"), [0x61, 0xFF, 0x62]);
+        File.WriteAllBytes(Path.Join(directory.FullPath, "data.bin"), [0x61, 0xFF, 0x62]);
         var source = HelpSource.FromProvider(new DirectoryFileProvider(directory.FullPath))
             .WithName("test")
             .WithTokens(new Dictionary<string, string> { ["used"] = "1", ["spare"] = "2" });

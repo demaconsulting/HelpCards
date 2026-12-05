@@ -130,7 +130,10 @@ public static class HelpExampleRunner
         foreach (var example in card.Examples.Where(example => example.Kind == HelpExample.SourceKind && example.FileName is not null))
         {
             var name = example.FileName!;
-            var path = Path.GetFullPath(Path.Combine(root, name.Replace('/', Path.DirectorySeparatorChar)));
+            // A rooted name is taken as it is, so the containment check below refuses it unless it names a file in the
+            // folder; any other name is joined below the folder
+            var local = name.Replace('/', Path.DirectorySeparatorChar);
+            var path = Path.GetFullPath(Path.IsPathRooted(local) ? local : Path.Join(root, local));
             var relative = Path.GetRelativePath(root, path);
             if (relative.StartsWith("..", StringComparison.Ordinal) || Path.IsPathRooted(relative))
             {
@@ -207,7 +210,7 @@ public static class HelpExampleRunner
         var commandsRun = 0;
         foreach (var card in catalog.Cards.Where(card => card.Examples.Any(example => example.Kind == HelpExample.CommandKind)))
         {
-            var scratch = Path.Combine(Path.GetTempPath(), "help-cards-" + Guid.NewGuid().ToString("N"));
+            var scratch = Path.Join(Path.GetTempPath(), "help-cards-" + Guid.NewGuid().ToString("N"));
             try
             {
                 commandsRun += RunCard(card, scratch, execute, tool, problems);

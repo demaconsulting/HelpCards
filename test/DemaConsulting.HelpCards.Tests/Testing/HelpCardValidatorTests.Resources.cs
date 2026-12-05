@@ -52,7 +52,7 @@ public partial class HelpCardValidatorTests
         var source = CatalogBuilding.Fixture("simple");
         using var directory = new TemporaryDirectory();
         Copy(source, directory);
-        File.Delete(Path.Combine(directory.FullPath, "reference.md"));
+        File.Delete(Path.Join(directory.FullPath, "reference.md"));
         directory.Write("extra/new.md", "text");
         directory.Write("aaa.md", "text");
 
@@ -85,6 +85,6 @@ public partial class HelpCardValidatorTests
         Assert.Throws<ArgumentNullException>(() => HelpCardValidator.CompareToDirectory(null!, directory.FullPath));
         Assert.Throws<ArgumentNullException>(() => HelpCardValidator.CompareToDirectory(source, null!));
         Assert.Throws<ArgumentException>(() => HelpCardValidator.CompareToDirectory(source, " "));
-        Assert.Throws<ArgumentException>(() => HelpCardValidator.CompareToDirectory(source, Path.Combine(directory.FullPath, "missing")));
+        Assert.Throws<ArgumentException>(() => HelpCardValidator.CompareToDirectory(source, Path.Join(directory.FullPath, "missing")));
     }
 }
