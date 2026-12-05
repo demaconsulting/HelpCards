@@ -18,7 +18,7 @@ sections:
                   example of the card format, whatever the line ending and with or without a byte order mark.
                 justification: |
                   Authors write cards in a familiar subset of YAML; each accepted construct must work exactly as
-                  documented so that the README table of accepted constructs is true.
+                  documented so that the user guide table of accepted constructs is true.
                 tests:
                   - FrontMatterDecoder_TryDecode_PlainScalar_Accepted
                   - FrontMatterDecoder_TryDecode_SingleQuotedScalar_Accepted

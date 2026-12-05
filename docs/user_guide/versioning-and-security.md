@@ -91,12 +91,33 @@ The `schema` key of `_source.md` is the major version of the card format. Omitti
 - New keys that add to the format never change the schema; a change of what an existing key means does (as `save-as` and
   `file` did). An unknown key without the prefix `x-` is an error inside a schema, so a library
   that uses a key introduced in a later release must reference at least that release of HelpCards in its package
-  reference. The README lists the release that introduced each key.
+  reference. The table below lists the release that introduced each key.
 - **Beta note (0.1.0-beta.4).** Before this release there was no escape for a literal `{{`: `\{{tool}}` was a backslash
   followed by the value of `tool`. Since 0.1.0-beta.4 the text `\{{` is the escape: the backslash is dropped, the braces
   are kept, and the text after it is not read as a token. A card that has a backslash directly before `{{` changes
   meaning, so remove the backslash (or write the text another way) when you upgrade. See *Writing a Literal `{{`* in the
   guide to writing cards.
+
+### Keys and the Release That Introduced Them
+
+Every key of the first release is available from HelpCards 0.1.0. A library that uses a key introduced in a later
+release must reference at least that version in its `PackageReference`. The table also lists the API members that
+belong to a card-format feature.
+
+| Key | Introduced in |
+| --- | --- |
+| `title`, `summary`, `aliases`, `tags`, `order`, `children`, `see-also`, `examples` | 0.1.0 |
+| `extends`, `optional` (overlays) | 0.1.0 |
+| `schema`, `name`, `language` (`_source.md`) | 0.1.0 |
+| `x-*` (extensions) | 0.1.0 |
+| `exit`, `expect` (command examples) | 0.1.0-beta.3 |
+| `save-as` (examples), with `schema: 2` | 0.1.0-beta.3 |
+| Same example name in several cards of one source (per-card names) | 0.1.0-beta.3 |
+| `HelpCliOptions.ConfigureCatalog`, `GetCatalogConfiguration`, `OutputProvider`, `ErrorProvider` (API) | 0.1.0-beta.3 |
+| `HelpCliOptions.JsonEnvelope`, `JsonError`, `ExitCodes`, `HelpCliError`, `HelpCliExitCodes` (API) | 0.1.0-beta.4 |
+| `tokens` (examples) | 0.1.0-beta.4 |
+| The escape `\{{` for a literal `{{` | 0.1.0-beta.4 |
+| `HelpValidationOptions.MaxFenceLineLength` (API) | 0.1.0-beta.4 |
 
 ## JSON Compatibility
 
