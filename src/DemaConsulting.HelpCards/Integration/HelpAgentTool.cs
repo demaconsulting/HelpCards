@@ -1,5 +1,7 @@
 using System.Text;
+#if NET
 using System.Text.Json;
+#endif
 using System.Text.RegularExpressions;
 using DemaConsulting.HelpCards.Catalog;
 
@@ -380,12 +382,40 @@ public sealed partial class HelpAgentTool
             or InvalidOperationException
             or KeyNotFoundException
             or FormatException
+#if NET
             or JsonException)
+#else
+            || IsJsonException(exception))
+#endif
         {
             // The message of the exception is left out: it could hold text that the agent sent or a path
             return Failure($"The help tool could not answer ({exception.GetType().Name}).", HelpAgentErrorKind.InternalError);
         }
     }
+
+#if !NET
+    /// <summary>
+    ///     Determines whether an exception is a <c>System.Text.Json.JsonException</c> or derives from one.
+    /// </summary>
+    /// <remarks>
+    ///     .NET Standard 2.0 has no <c>System.Text.Json</c>, so the type is recognized by name: a tool whose answer
+    ///     callback parses JSON with the package recovers from the same exceptions as on .NET 8 and later.
+    /// </remarks>
+    /// <param name="exception">The exception.</param>
+    /// <returns><see langword="true"/> for a JSON exception.</returns>
+    private static bool IsJsonException(Exception exception)
+    {
+        for (var type = exception.GetType(); type is not null; type = type.BaseType)
+        {
+            if (type.FullName == "System.Text.Json.JsonException")
+            {
+                return true;
+            }
+        }
+
+        return false;
+    }
+#endif
 
     /// <summary>
     ///     Gets the pattern of a valid tool name.

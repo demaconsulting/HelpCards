@@ -1,6 +1,8 @@
 using System.Diagnostics.CodeAnalysis;
 using System.Globalization;
+#if NET
 using System.Text.Json;
+#endif
 using DemaConsulting.HelpCards.Catalog;
 using DemaConsulting.HelpCards.Composition;
 
@@ -160,6 +162,7 @@ public sealed class HelpCliOptions
     /// </remarks>
     public Func<TextWriter?>? ErrorProvider { get; init; }
 
+#if NET
     /// <summary>
     ///     Gets a callback that writes the top-level JSON object around the fields of every JSON document of the helper,
     ///     or <see langword="null"/> for the default envelope.
@@ -185,6 +188,10 @@ public sealed class HelpCliOptions
     ///         that the helper throws when the callback returns <see langword="null"/>. The callback does not apply to
     ///         the answer of <see cref="FallbackResolver"/>, which is written as it is.
     ///     </para>
+    ///     <para>
+    ///         The member exists on .NET 8 and later only: the .NET Standard 2.0 build has no <c>System.Text.Json</c>
+    ///         writer to hand to the callback, and always writes the default envelope.
+    ///     </para>
     /// </remarks>
     public Func<string, Action<Utf8JsonWriter>, string>? JsonEnvelope { get; init; }
 
@@ -207,8 +214,13 @@ public sealed class HelpCliOptions
     ///         on the calling thread and must be thread-safe. The helper does not catch what it throws: an exception
     ///         propagates out of <see cref="HelpCli.Run"/> and <see cref="HelpCli.TryRun"/>.
     ///     </para>
+    ///     <para>
+    ///         The member exists on .NET 8 and later only: the .NET Standard 2.0 build has no <c>System.Text.Json</c>
+    ///         writer to hand to the callback, and always writes the default error body.
+    ///     </para>
     /// </remarks>
     public Action<Utf8JsonWriter, HelpCliError>? JsonError { get; init; }
+#endif
 
     /// <summary>
     ///     Gets the exit codes of the helper; 0 for success, 2 for a usage error or a name that is not found, and 70 for

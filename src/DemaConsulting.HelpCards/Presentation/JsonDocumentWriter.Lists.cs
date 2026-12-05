@@ -1,4 +1,6 @@
+#if NET
 using System.Text.Json;
+#endif
 using DemaConsulting.HelpCards.Catalog;
 
 namespace DemaConsulting.HelpCards.Presentation;

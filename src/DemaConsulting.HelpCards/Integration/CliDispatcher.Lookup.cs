@@ -261,7 +261,7 @@ internal sealed partial class CliDispatcher
     private string CommandFor(string id)
     {
         return _commandTemplate
-            .Replace("{tool}", _options.ToolName, StringComparison.Ordinal)
-            .Replace("{path}", id.Replace('/', ' '), StringComparison.Ordinal);
+            .Replace("{tool}", _options.ToolName)
+            .Replace("{path}", id.Replace('/', ' '));
     }
 }

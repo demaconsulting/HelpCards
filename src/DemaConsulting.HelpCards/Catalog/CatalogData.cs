@@ -1,4 +1,6 @@
+#if NET
 using System.Collections.Frozen;
+#endif
 using System.Globalization;
 
 namespace DemaConsulting.HelpCards.Catalog;
@@ -48,7 +50,11 @@ internal sealed class CatalogData
         IReadOnlyList<HelpProblem> diagnostics,
         string? toolName,
         string? toolVersion,
+#if NET
         IReadOnlySet<string>? allowedTags)
+#else
+        HashSet<string>? allowedTags)
+#endif
     {
         Culture = culture;
         Cards = CardNode.Freeze(cards);
@@ -57,7 +63,12 @@ internal sealed class CatalogData
         Diagnostics = CardNode.Freeze(diagnostics);
         ToolName = toolName;
         ToolVersion = toolVersion;
+#if NET
         AllowedTags = allowedTags is null ? null : new HashSet<string>(allowedTags, StringComparer.Ordinal).ToFrozenSet(StringComparer.Ordinal);
+#else
+        // .NET Standard 2.0 has no frozen or read-only set; a private copy that is never modified keeps the data immutable
+        AllowedTags = allowedTags is null ? null : new HashSet<string>(allowedTags, StringComparer.Ordinal);
+#endif
         _search = new Lazy<SearchIndex>(() => SearchIndex.Build(this));
         _byId = cards.ToDictionary(node => node.Id, StringComparer.OrdinalIgnoreCase);
         TagNames = CardNode.Freeze(cards.SelectMany(node => node.Tags).Distinct(StringComparer.Ordinal).Order(StringComparer.Ordinal));
@@ -111,7 +122,11 @@ internal sealed class CatalogData
     /// <summary>
     ///     Gets the closed tag vocabulary, or <see langword="null"/> when tags are free-form.
     /// </summary>
+#if NET
     public IReadOnlySet<string>? AllowedTags { get; }
+#else
+    public HashSet<string>? AllowedTags { get; }
+#endif
 
     /// <summary>
     ///     Gets the distinct tags of all cards in ordinal order.

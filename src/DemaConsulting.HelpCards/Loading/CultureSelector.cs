@@ -85,6 +85,16 @@ internal static partial class CultureSelector
     ///     Matches the culture suffix grammar.
     /// </summary>
     /// <returns>The pattern.</returns>
+#if NET
     [GeneratedRegex(@"^[a-z]{2,3}(-[A-Za-z0-9]{2,8})*$", RegexOptions.CultureInvariant, 1000)]
     private static partial Regex CulturePattern();
+#else
+    private static Regex CulturePattern() => CulturePatternRegex;
+
+    /// <summary>
+    ///     The cached expression of <see cref="CulturePattern"/>; .NET Standard 2.0 has no regular expression source
+    ///     generator, so the expression is built once, with the same pattern, options, and timeout.
+    /// </summary>
+    private static readonly Regex CulturePatternRegex = new(@"^[a-z]{2,3}(-[A-Za-z0-9]{2,8})*$", RegexOptions.CultureInvariant, TimeSpan.FromMilliseconds(1000));
+#endif
 }

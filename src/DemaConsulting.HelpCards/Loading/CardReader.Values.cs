@@ -35,15 +35,35 @@ internal sealed partial class CardReader
     ///     Matches an order value.
     /// </summary>
     /// <returns>The pattern.</returns>
+#if NET
     [GeneratedRegex(@"^-?\d{1,7}$", RegexOptions.CultureInvariant, 1000)]
     private static partial Regex OrderPattern();
+#else
+    private static Regex OrderPattern() => OrderPatternRegex;
+
+    /// <summary>
+    ///     The cached expression of <see cref="OrderPattern"/>; .NET Standard 2.0 has no regular expression source
+    ///     generator, so the expression is built once, with the same pattern, options, and timeout.
+    /// </summary>
+    private static readonly Regex OrderPatternRegex = new(@"^-?\d{1,7}$", RegexOptions.CultureInvariant, TimeSpan.FromMilliseconds(1000));
+#endif
 
     /// <summary>
     ///     Matches a translation alias: lower-case letters, other letters, and digits, with single dashes.
     /// </summary>
     /// <returns>The pattern.</returns>
+#if NET
     [GeneratedRegex(@"^[\p{Ll}\p{Lo}\p{Nd}]+(-[\p{Ll}\p{Lo}\p{Nd}]+)*$", RegexOptions.CultureInvariant, 1000)]
     private static partial Regex TranslationAliasPattern();
+#else
+    private static Regex TranslationAliasPattern() => TranslationAliasPatternRegex;
+
+    /// <summary>
+    ///     The cached expression of <see cref="TranslationAliasPattern"/>; .NET Standard 2.0 has no regular expression source
+    ///     generator, so the expression is built once, with the same pattern, options, and timeout.
+    /// </summary>
+    private static readonly Regex TranslationAliasPatternRegex = new(@"^[\p{Ll}\p{Lo}\p{Nd}]+(-[\p{Ll}\p{Lo}\p{Nd}]+)*$", RegexOptions.CultureInvariant, TimeSpan.FromMilliseconds(1000));
+#endif
 
     /// <summary>
     ///     Finds an entry by key.

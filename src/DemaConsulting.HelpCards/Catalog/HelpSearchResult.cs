@@ -99,6 +99,7 @@ public sealed record HelpSearchResult
     /// <returns>The hash code.</returns>
     public override int GetHashCode()
     {
+#if NET
         var hash = new HashCode();
         hash.Add(Id);
         hash.Add(Title);
@@ -112,5 +113,23 @@ public sealed record HelpSearchResult
         }
 
         return hash.ToHashCode();
+#else
+        // .NET Standard 2.0 has no HashCode; the same members are combined by multiplying and adding
+        unchecked
+        {
+            var hash = 17;
+            hash = (hash * 31) + EqualityComparer<string>.Default.GetHashCode(Id);
+            hash = (hash * 31) + EqualityComparer<string>.Default.GetHashCode(Title);
+            hash = (hash * 31) + EqualityComparer<string>.Default.GetHashCode(Summary);
+            hash = (hash * 31) + EqualityComparer<string>.Default.GetHashCode(SourceName);
+            hash = (hash * 31) + Score;
+            foreach (var name in MatchedOn)
+            {
+                hash = (hash * 31) + EqualityComparer<string>.Default.GetHashCode(name);
+            }
+
+            return hash;
+        }
+#endif
     }
 }

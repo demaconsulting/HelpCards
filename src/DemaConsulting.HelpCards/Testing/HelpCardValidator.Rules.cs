@@ -400,6 +400,16 @@ public static partial class HelpCardValidator
     ///     Matches the start of the message of an absent-source note to read the name of the source.
     /// </summary>
     /// <returns>The pattern.</returns>
+#if NET
     [GeneratedRegex("^The source '(?<name>[^']*)'", RegexOptions.CultureInvariant, 1000)]
     private static partial Regex AbsentSourcePattern();
+#else
+    private static Regex AbsentSourcePattern() => AbsentSourcePatternRegex;
+
+    /// <summary>
+    ///     The cached expression of <see cref="AbsentSourcePattern"/>; .NET Standard 2.0 has no regular expression source
+    ///     generator, so the expression is built once, with the same pattern, options, and timeout.
+    /// </summary>
+    private static readonly Regex AbsentSourcePatternRegex = new("^The source '(?<name>[^']*)'", RegexOptions.CultureInvariant, TimeSpan.FromMilliseconds(1000));
+#endif
 }

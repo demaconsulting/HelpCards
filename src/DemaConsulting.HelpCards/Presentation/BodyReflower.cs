@@ -89,51 +89,111 @@ internal static partial class BodyReflower
     ///     Matches an ATX heading after the leading spaces of a line.
     /// </summary>
     /// <returns>The pattern.</returns>
+#if NET
     [GeneratedRegex(@"^#{1,6}(?:[ \t]|$)", RegexOptions.CultureInvariant, 1000)]
     private static partial Regex HeadingPattern();
+#else
+    private static Regex HeadingPattern() => HeadingPatternRegex;
+
+    /// <summary>
+    ///     The cached expression of <see cref="HeadingPattern"/>; .NET Standard 2.0 has no regular expression source
+    ///     generator, so the expression is built once, with the same pattern, options, and timeout.
+    /// </summary>
+    private static readonly Regex HeadingPatternRegex = new(@"^#{1,6}(?:[ \t]|$)", RegexOptions.CultureInvariant, TimeSpan.FromMilliseconds(1000));
+#endif
 
     /// <summary>
     ///     Matches a thematic break after the leading spaces of a line: three or more of one of <c>*</c>, <c>-</c>,
     ///     and <c>_</c>, optionally separated by spaces.
     /// </summary>
     /// <returns>The pattern.</returns>
+#if NET
     [GeneratedRegex(@"^(?:(?:\*[ \t]*){3,}|(?:-[ \t]*){3,}|(?:_[ \t]*){3,})$", RegexOptions.CultureInvariant, 1000)]
     private static partial Regex ThematicBreakPattern();
+#else
+    private static Regex ThematicBreakPattern() => ThematicBreakPatternRegex;
+
+    /// <summary>
+    ///     The cached expression of <see cref="ThematicBreakPattern"/>; .NET Standard 2.0 has no regular expression source
+    ///     generator, so the expression is built once, with the same pattern, options, and timeout.
+    /// </summary>
+    private static readonly Regex ThematicBreakPatternRegex = new(@"^(?:(?:\*[ \t]*){3,}|(?:-[ \t]*){3,}|(?:_[ \t]*){3,})$", RegexOptions.CultureInvariant, TimeSpan.FromMilliseconds(1000));
+#endif
 
     /// <summary>
     ///     Matches the underline of a setext heading.
     /// </summary>
     /// <returns>The pattern.</returns>
+#if NET
     [GeneratedRegex(@"^ {0,3}(?:=+|-+)[ \t]*$", RegexOptions.CultureInvariant, 1000)]
     private static partial Regex SetextUnderlinePattern();
+#else
+    private static Regex SetextUnderlinePattern() => SetextUnderlinePatternRegex;
+
+    /// <summary>
+    ///     The cached expression of <see cref="SetextUnderlinePattern"/>; .NET Standard 2.0 has no regular expression source
+    ///     generator, so the expression is built once, with the same pattern, options, and timeout.
+    /// </summary>
+    private static readonly Regex SetextUnderlinePatternRegex = new(@"^ {0,3}(?:=+|-+)[ \t]*$", RegexOptions.CultureInvariant, TimeSpan.FromMilliseconds(1000));
+#endif
 
     /// <summary>
     ///     Matches the delimiter row of a pipe table, such as <c>| --- | :-: |</c>.
     /// </summary>
     /// <returns>The pattern.</returns>
+#if NET
     [GeneratedRegex(
         @"^ {0,3}\|?[ \t]*:?-+:?[ \t]*(?:\|[ \t]*:?-+:?[ \t]*)*\|?[ \t]*$",
         RegexOptions.CultureInvariant,
         1000)]
     private static partial Regex DelimiterRowPattern();
+#else
+    private static Regex DelimiterRowPattern() => DelimiterRowPatternRegex;
+
+    /// <summary>
+    ///     The cached expression of <see cref="DelimiterRowPattern"/>; .NET Standard 2.0 has no regular expression source
+    ///     generator, so the expression is built once, with the same pattern, options, and timeout.
+    /// </summary>
+    private static readonly Regex DelimiterRowPatternRegex = new(@"^ {0,3}\|?[ \t]*:?-+:?[ \t]*(?:\|[ \t]*:?-+:?[ \t]*)*\|?[ \t]*$", RegexOptions.CultureInvariant, TimeSpan.FromMilliseconds(1000));
+#endif
 
     /// <summary>
     ///     Matches a link reference definition after the leading spaces of a line, such as <c>[id]: url</c>.
     /// </summary>
     /// <returns>The pattern.</returns>
+#if NET
     [GeneratedRegex(@"^\[[^\]]+\]:", RegexOptions.CultureInvariant, 1000)]
     private static partial Regex LinkReferencePattern();
+#else
+    private static Regex LinkReferencePattern() => LinkReferencePatternRegex;
+
+    /// <summary>
+    ///     The cached expression of <see cref="LinkReferencePattern"/>; .NET Standard 2.0 has no regular expression source
+    ///     generator, so the expression is built once, with the same pattern, options, and timeout.
+    /// </summary>
+    private static readonly Regex LinkReferencePatternRegex = new(@"^\[[^\]]+\]:", RegexOptions.CultureInvariant, TimeSpan.FromMilliseconds(1000));
+#endif
 
     /// <summary>
     ///     Matches the start of a list item: the indent, the marker (<c>-</c>, <c>*</c>, <c>+</c>, <c>1.</c>, or
     ///     <c>1)</c>), the spaces after it, and the content.
     /// </summary>
     /// <returns>The pattern.</returns>
+#if NET
     [GeneratedRegex(
         @"^(?<indent> *)(?<marker>[-*+]|[0-9]{1,9}[.)])(?:(?<gap> +)(?<content>.*))?$",
         RegexOptions.CultureInvariant,
         1000)]
     private static partial Regex ListItemPattern();
+#else
+    private static Regex ListItemPattern() => ListItemPatternRegex;
+
+    /// <summary>
+    ///     The cached expression of <see cref="ListItemPattern"/>; .NET Standard 2.0 has no regular expression source
+    ///     generator, so the expression is built once, with the same pattern, options, and timeout.
+    /// </summary>
+    private static readonly Regex ListItemPatternRegex = new(@"^(?<indent> *)(?<marker>[-*+]|[0-9]{1,9}[.)])(?:(?<gap> +)(?<content>.*))?$", RegexOptions.CultureInvariant, TimeSpan.FromMilliseconds(1000));
+#endif
 
     /// <summary>
     ///     Determines whether the text of a line, after its leading spaces, starts a block that is always copied
@@ -363,7 +423,7 @@ internal static partial class BodyReflower
             if (_fenceChar != '\0')
             {
                 Copy(line);
-                if (BodyParser.IsFenceClose(line.AsSpan().TrimStart(' '), _fenceChar, _fenceLength))
+                if (BodyParser.IsFenceClose(line.TrimStart(' '), _fenceChar, _fenceLength))
                 {
                     _fenceChar = '\0';
                 }
@@ -499,7 +559,7 @@ internal static partial class BodyReflower
             }
 
             return marker[^1] is '-' or '*' or '+'
-                || int.Parse(marker.AsSpan(0, marker.Length - 1), NumberStyles.None, CultureInfo.InvariantCulture) == 1;
+                || int.Parse(marker.Substring(0, marker.Length - 1), NumberStyles.None, CultureInfo.InvariantCulture) == 1;
         }
 
         /// <summary>
