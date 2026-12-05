@@ -58,7 +58,7 @@ compare it. It is written here in a readable form; the property returns it on on
     },
     "query": {
       "type": "string",
-      "description": "Words to search the cards for; they are matched against card ids, aliases, titles, summaries, tags, and example names."
+      "description": "Words to search the cards for; they are matched against card ids, aliases, titles, summaries, tags, example names, headings, and body text."
     },
     "source": {
       "type": "string",
@@ -95,7 +95,7 @@ that says what to send instead.
 | `{"topic":"build/compile"}` | The card in Markdown with its examples in full |
 | `{"example":"run"}` | The example, or the list of `card#name` choices when several cards have one |
 | `{"topic":"build","example":"run"}` | The example, searched in that card and the cards below it |
-| `{"query":"install"}` | The ranked search results |
+| `{"query":"install"}` | The ranked search results, with the weak matches named |
 | `{"source":"plexus"}` or `{"tag":"tutorial"}` | The index restricted to the source or the tag |
 | `{"query":"graph","source":"plexus","maxResults":3}` | A search restricted and shortened |
 | `{"topic":"build/compile","offset":1873}` | The part of a long answer that starts at that offset |

@@ -47,8 +47,8 @@ namespace DemaConsulting.HelpCards.Integration;
 ///         example of the card that holds the link. This differs from the plain style (<c>the card `id`</c>) of <c>HelpCatalog.Render</c> without options
 ///         and of the agent tool. <c>--examples</c> and <c>--example name</c> need the path of a card. Generated text is
 ///         wrapped to the width (78 by default, <c>--width</c>), and the continuation lines of a wrapped entry, such as
-///         a topic or the hint <c>Print them in full with: ...</c> at the end of the examples, are indented by two
-///         spaces; that is intended and part of the output contract, not a rendering defect.
+///         a subtopic, are indented by two spaces, while the hints at the end of the examples keep each command whole
+///         so that it can be copied; that is intended, not a rendering defect.
 ///     </para>
 /// </remarks>
 /// <example>
@@ -102,32 +102,33 @@ namespace DemaConsulting.HelpCards.Integration;
 ///     The output:
 ///     <code language="text">
 /// $ tool help
-/// Help topics:
-/// tool help getting-started  Install the tool and run it for the first time.
-/// tool help reports          Write a report from loaded data.
+/// Help topics (tool help &lt;topic&gt;):
+/// getting-started  Install the tool and run it for the first time.
+/// reports          Write a report from loaded data.
 ///
-/// Run 'tool help' for topics and examples.
+/// Options: --search &lt;words&gt;, --tag &lt;tag&gt;, --all, --examples, --example &lt;name&gt;,
+///   --json, --format &lt;text|markdown|json&gt;, --width &lt;n|auto&gt;, --source &lt;name&gt;,
+///   --help, -h
 /// [answered: True, exit code: 0]
 ///
 /// $ tool help getting-started
 /// # Getting started
 ///
 /// Install the tool and run it for the first time.
-/// Tags: tutorial
 ///
 /// Install the package, then run `tool help getting-started --example load`. Next, see `tool help getting-started install` and `tool help reports`.
 ///
-/// ## Cards
+/// ## Subtopics
 ///
 /// - tool help getting-started install
 ///   Install the tool with the dotnet CLI.
 ///
 /// ## Examples
 ///
-/// - load [command]: Load a data file.
+/// - load: Load a data file.
 ///
-/// Print them in full with: tool help getting-started --examples, or one alone
-///   with: tool help getting-started --example &lt;name&gt;.
+/// Print them in full with: tool help getting-started --examples
+/// Print one alone with: tool help getting-started --example &lt;name&gt;
 /// [answered: True, exit code: 0]
 ///
 /// $ tool help getting-started install
@@ -147,7 +148,7 @@ namespace DemaConsulting.HelpCards.Integration;
 /// $ tool help getting-started --examples
 /// # Getting started: examples
 ///
-/// ## load [command]
+/// ## load
 ///
 /// Load a data file.
 ///
@@ -163,12 +164,14 @@ namespace DemaConsulting.HelpCards.Integration;
 /// [answered: True, exit code: 0]
 ///
 /// $ tool help --search install --json
-/// {"helpSchemaVersion":1,"ok":true,"kind":"search","query":"install","results":[{"id":"getting-started/install","title":"Install","summary":"Install the tool with the dotnet CLI.","source":"demo","score":190,"matchedOn":["id","title","summary"],"command":"tool help getting-started install"},{"id":"getting-started","title":"Getting started","summary":"Install the tool and run it for the first time.","source":"demo","score":60,"matchedOn":["summary"],"command":"tool help getting-started"}]}
+/// {"helpSchemaVersion":1,"ok":true,"kind":"search","query":"install","results":[{"id":"getting-started/install","title":"Install","summary":"Install the tool with the dotnet CLI.","source":"demo","score":190,"matchedOn":["id","title","summary"],"weak":false,"command":"tool help getting-started install"},{"id":"getting-started","title":"Getting started","summary":"Install the tool and run it for the first time.","source":"demo","score":60,"matchedOn":["summary"],"weak":false,"command":"tool help getting-started"}]}
 /// [answered: True, exit code: 0]
 ///
 /// $ tool help nothing
 /// Error: Unknown help card 'nothing'.
-/// Help topics: getting-started, reports. Run 'tool help' for their summaries.
+/// Topics: getting-started, reports.
+/// List them with 'tool help'.
+/// Search with 'tool help --search "nothing"'.
 /// [answered: True, exit code: 2]
 /// </code>
 /// </example>

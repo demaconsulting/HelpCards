@@ -198,6 +198,70 @@ public class CatalogTests
     }
 
     /// <summary>
+    ///     Proves that the words a reader of the real tool cards searches for, in any inflection and found only in the
+    ///     body text, rank the intended card first.
+    /// </summary>
+    /// <param name="query">The query.</param>
+    /// <param name="expected">The id of the card that must rank first.</param>
+    [Theory]
+    [InlineData("suppressed", "suppression")]
+    [InlineData("suppressing", "suppression")]
+    [InlineData("suppression", "suppression")]
+    [InlineData("MD013", "wrapping")]
+    [InlineData("mappings", "test-linking")]
+    [InlineData("CppUnitTest", "test-linking")]
+    public void Catalog_Search_ToolCardExcerpts_RankTheIntendedCardFirst(string query, string expected)
+    {
+        // Arrange
+        var catalog = CatalogBuilding.Create(CatalogBuilding.Fixture("search"));
+
+        // Act
+        var results = catalog.Search(query);
+
+        // Assert
+        Assert.Equal(expected, results[0].Id);
+    }
+
+    /// <summary>
+    ///     Proves that a word found only in the body of two cards finds both, first, as weak matches, and that a card
+    ///     named by an alias ranks above a card that only mentions the word in its body.
+    /// </summary>
+    [Fact]
+    public void Catalog_Search_BodyOnlyWords_AreFoundAsWeakMatchesBelowNamedCards()
+    {
+        // Arrange
+        var catalog = CatalogBuilding.Create(CatalogBuilding.Fixture("search"));
+
+        // Act
+        var stale = catalog.Search("stale");
+        var suppressed = catalog.Search("suppressed");
+
+        // Assert
+        Assert.Equal(["evidence", "plan-and-report"], stale.Take(2).Select(result => result.Id).Order(StringComparer.Ordinal));
+        Assert.All(stale, result => Assert.True(result.IsWeak));
+        Assert.Equal(["suppression", "wrapping"], suppressed.Select(result => result.Id));
+        Assert.Equal([false, true], suppressed.Select(result => result.IsWeak));
+    }
+
+    /// <summary>
+    ///     Proves that the card that matches more words of a query ranks above the card that matches fewer, which is
+    ///     a weak match.
+    /// </summary>
+    [Fact]
+    public void Catalog_Search_SeveralWords_RankCardsThatMatchMoreWordsFirst()
+    {
+        // Arrange
+        var catalog = CatalogBuilding.Create(CatalogBuilding.Fixture("search"));
+
+        // Act
+        var results = catalog.Search("wrap suppressed");
+
+        // Assert
+        Assert.Equal(["wrapping", "suppression"], results.Select(result => result.Id));
+        Assert.Equal([false, true], results.Select(result => result.IsWeak));
+    }
+
+    /// <summary>
     ///     Proves that the big fixture loads as three groups of three below three roots.
     /// </summary>
     [Fact]

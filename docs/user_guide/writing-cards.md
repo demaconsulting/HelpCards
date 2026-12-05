@@ -124,8 +124,8 @@ block anywhere else is the error `block-scalar-not-allowed`.
 
 ### The Body
 
-The body is Markdown. It must not contain a line that starts with `# ` outside a fenced block, because the title is
-the first-level heading, and it must not contain the generated headings `## Cards`, `## Examples`, and `## See also`.
+The body is Markdown. It must not contain a line that starts with `# ` outside a fenced block, because the title is the
+first-level heading, and it must not contain the generated headings `## Subtopics`, `## Examples`, and `## See also`.
 The test helpers report both as the warning `heading-reserved`. Only those four headings are reserved: you may use `##`
 subheadings of your own, and deeper levels, to structure a long card. Give every fenced block a language so that readers
 and tools can format it.
@@ -159,6 +159,10 @@ The grammar of an alias depends on the file that declares it. An alias in a neut
 lower-case ASCII letters and digits in groups separated by single hyphens, 1 to 48 characters. An alias in a translation
 may use any Unicode lower-case letters (and other letters) and digits in groups separated by single hyphens, 1 to 48
 characters, and is normalized to Unicode form NFC; it never contains `/`, `:`, `#`, `|`, or white space.
+
+Search ranks a card first by its aliases, name, example names, title, tags, and summary, and only then by its `##`
+headings and body text, so put the words readers search for (the name of a rule, an error, or an option) in the title,
+an alias, or the summary of the card that is about them. A card found only by its body is marked as a weak match.
 
 Tags group cards across the tree. They are free-form segments by default. A catalog can declare a closed vocabulary
 and a set of tags that every card must have at least one of; see the chapter *Composing Sources*. Readers filter by

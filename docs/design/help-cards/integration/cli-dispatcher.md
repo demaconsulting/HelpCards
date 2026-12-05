@@ -19,8 +19,9 @@ examples. `CliOutcome` is the text or the `CliFailure` (code, message, hint, can
 #### Key Methods
 
 - **`Run(arguments)`** parses the arguments; a usage error is reported before any catalog exists, as JSON when the
-  arguments ask for JSON. It creates the render options (the command link style, the command template, and the width),
-  offers a card command to the fallback resolver, and then builds the catalog: with `HelpCatalog.Create` and the
+  arguments ask for JSON. It creates the render options (the command link style, the command template, the width, and
+  no tags or aliases in text and Markdown, which JSON keeps), offers a card command to the fallback resolver, and then
+  builds the catalog: with `HelpCatalog.Create` and the
   configuration of the options (`GetCatalogConfiguration` with the culture of the request) or, for options with a
   factory, by calling the factory with that culture.
   The fallback is offered for plain card commands only: `--examples` and `--example` with a subject that only the tool
@@ -28,14 +29,24 @@ examples. `CliOutcome` is the text or the `CliFailure` (code, message, hint, can
   (70 by default) with `Help is unavailable: {first problem}`; so does a factory that returns nothing. The mode then
   selects the answer and the outcome is written.
 - **Index** writes, in text, the usage lines under `Usage:`, the preamble, each section as its heading and indented
-  lines, `Help topics:` with the index lines of the roots (the whole tree for `--all`), and the footer, separated by
-  blank lines; in JSON it is the index document with the usage lines.
-- **Card, examples, example** resolve the path with `HelpCatalog.Resolve`; an unknown card is `not-found` with the
-  closest name, the names at that level, and the command for their summaries (built from the command template, also at
-  the first level). An example name is searched in the card
-  and below it with `FindExamples`, which returns only the card's own example when it has one of the name; none is
-  `not-found` with the example names, several (in cards below a card that has none) is `ambiguous` with the
-  qualified names.
+  lines, the heading `Help topics ({command}):` (the command template with `<topic>` as the path) with the index lines
+  of the roots (the whole tree for `--all`), and the line `Options:` with `CliArgumentParser.GetOptionsUsage` wrapped
+  at the width with a hanging indent of two spaces, separated by blank lines. The topics are rendered with the
+  command template `{path}`, so each line shows the path a person types after the command in the heading. There is no
+  footer: `Footer` stays for the usage text of the tool. In JSON the index is the index document with the usage lines.
+- **Card, examples, example** resolve the path with `HelpCatalog.Resolve`; an unknown card is `not-found` with a hint of
+  one sentence per line: `Did you mean '{name}'?` when a name is close, the names at that level when there are at most
+  ten (`Topics: ...` or `Subtopics of '{parent}': ...`), `List them with '{command}'.` (built from the command template,
+  also at the first level), or that the parent has no subtopics, and `Search with '{command} --search "<words>"'.`,
+  where `{command}` is the command template with an empty path and its runs of spaces collapsed (`tool help` by default,
+  `tool man` for `{tool} man {path}`), so the search hint runs with any template, and where the placeholder is replaced
+  by the typed words when there were several words or one word with no close name (and no word holds a double quote). In
+  text the lines are wrapped at the width with a hanging indent of two spaces; in JSON they are joined by line feeds and
+  the candidates hold every name. An example name is searched in the card and below it with `FindExamples`, which
+  returns only the card's own example when it has one of the name; none is `not-found` with the example names (the
+  card's own by name and those of the cards below as `card#name`, each once, left out above ten, and wrapped like the
+  not-found hint) and the command that prints them, several (in cards below a card that has none) is `ambiguous` with
+  the qualified names.
 - **Search and tags** validate the sources and tags against the catalog (an unknown one is `not-found` with the known
   ones), then call `Search` or filter by tag; the sources restrict the view first.
 - **Width** is the width of the command, else the default of the options; `auto` is the console width, from the provider
@@ -47,21 +58,23 @@ examples. `CliOutcome` is the text or the `CliFailure` (code, message, hint, can
 Failures are values (`CliFailure`) with a code; `usage-error`, `not-found`, and `ambiguous` exit with the usage error
 code of the options (2 by default) and `catalog-error` with the internal error code (70 by default); success exits with
 the success code (0 by default), and the exit code of a fallback answer is never mapped. Text and Markdown errors go to
-the error writer as `Error: {message}` and an optional second
-line; JSON errors are the error document on the output, written through the `JsonEnvelope` callback of the options when
-there is one and, when `JsonError` is set, with the members that the callback writes (given a `HelpCliError` with the
-code, message, hint, and candidates, which are empty for the codes that have none) in place of the default members. The
-same envelope is passed to every document of the modes through the render options, and to the usage errors that are
-reported before they exist. All writing uses a single line feed at the end and line feeds
-only inside. Null arguments throw `ArgumentNullException`. The dispatcher does not guard the callbacks of the tool: an
-exception from `JsonEnvelope`, `JsonError`, a writer provider, or the fallback resolver, and the `ArgumentException` for
-an envelope that returns null, propagate out of `Run`. The text of a fallback answer is written to the output as it
-is, also for JSON requests, so it bypasses the envelope and the error body.
+the error writer as `Error: {message}` and the lines of the optional hint, where a line wider than the wrap width of the
+request (the default width of the options for a usage error) is wrapped without an indent and a line that fits is kept
+as it is; JSON errors are the error document on the output, written through the `JsonEnvelope` callback of the options
+when there is one and, when `JsonError` is set, with the members that the callback writes (given a `HelpCliError` with
+the code, message, hint, and candidates, which are empty for the codes that have none) in place of the default members.
+The same envelope is passed to every document of the modes through the render options, and to the usage errors that are
+reported before they exist. All writing uses a single line feed at the end and line feeds only inside. Null arguments
+throw `ArgumentNullException`. The dispatcher does not guard the callbacks of the tool: an exception from
+`JsonEnvelope`, `JsonError`, a writer provider, or the fallback resolver, and the `ArgumentException` for an envelope
+that returns null, propagate out of `Run`. The text of a fallback answer is written to the output as it is, also for
+JSON requests, so it bypasses the envelope and the error body.
 
 #### Dependencies
 
-`CliArgumentParser`, `HelpCatalog` (lookup, views, search, rendering), `JsonDocumentWriter` for the error document, and
-`HelpRenderOptions`.
+`CliArgumentParser`, `HelpCatalog` (lookup, views, search, rendering), `JsonDocumentWriter` for the error document,
+`HelpRenderOptions`, and, from the Presentation subsystem, `HelpStrings` for the index heading and the not-found hint
+and `TextWrapper` to wrap the lines the dispatcher writes itself.
 
 #### Callers
 

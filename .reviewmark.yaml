@@ -396,6 +396,7 @@ reviews:
       - "docs/verification/help-cards/catalog.md"                   # subsystem verification
       - "src/DemaConsulting.HelpCards/Catalog/NamespaceDoc.cs"  # namespace documentation and usage example
       - "test/DemaConsulting.HelpCards.Tests/Catalog/CatalogTests.cs"  # subsystem tests
+      - "test/DemaConsulting.HelpCards.Tests/Fixtures/search/**"  # excerpts of real tool cards the search tests probe
 
   # HelpCards-Catalog-HelpCatalog Review (one per unit)
   - id: HelpCards-Catalog-HelpCatalog
@@ -564,6 +565,9 @@ reviews:
       - "docs/verification/help-cards/presentation.md"   # subsystem verification
       - "src/DemaConsulting.HelpCards/Presentation/NamespaceDoc.cs"  # namespace documentation and usage example
       - "test/DemaConsulting.HelpCards.Tests/Presentation/PresentationTests.cs"   # subsystem tests
+      - "test/DemaConsulting.HelpCards.Tests/Presentation/PresentationTests.Width.cs"   # subsystem tests of the width
+      - "test/DemaConsulting.HelpCards.Tests/TestSupport/WidthAudit.cs"   # test support: sample catalogs, wide lines
+      - "test/DemaConsulting.HelpCards.Tests/Fixtures/search/**"   # fixture cards the width tests also render
       - "test/DemaConsulting.HelpCards.Tests/Fixtures/render/**"   # golden files the renderers are compared with
       - "test/DemaConsulting.HelpCards.Tests/Fixtures/simple/**"   # fixture cards the subsystem tests render
       - "test/DemaConsulting.HelpCards.Tests/Fixtures/runnable/**"   # fixture cards whose commands state their results

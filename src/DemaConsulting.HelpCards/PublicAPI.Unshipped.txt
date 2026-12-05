@@ -99,6 +99,7 @@ DemaConsulting.HelpCards.Catalog.HelpSearchResult
 DemaConsulting.HelpCards.Catalog.HelpSearchResult.<Clone>$() -> DemaConsulting.HelpCards.Catalog.HelpSearchResult!
 DemaConsulting.HelpCards.Catalog.HelpSearchResult.Equals(DemaConsulting.HelpCards.Catalog.HelpSearchResult? other) -> bool
 DemaConsulting.HelpCards.Catalog.HelpSearchResult.Id.get -> string!
+DemaConsulting.HelpCards.Catalog.HelpSearchResult.IsWeak.get -> bool
 DemaConsulting.HelpCards.Catalog.HelpSearchResult.MatchedOn.get -> System.Collections.Generic.IReadOnlyList<string!>!
 DemaConsulting.HelpCards.Catalog.HelpSearchResult.Score.get -> int
 DemaConsulting.HelpCards.Catalog.HelpSearchResult.SourceName.get -> string!

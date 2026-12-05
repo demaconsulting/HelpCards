@@ -43,6 +43,10 @@ keep the body exactly as the links are written, and the output must not depend o
 - **Lists**: the index down to the roots, a card list, search results, and the sentence for no results.
 - **Wrapping**: a narrow width wraps the generated lines and the body to the same width, as the narrow golden file
   records, and a width of zero switches wrapping off.
+- **Width bound**: every card, the index, the card list, the examples documents, and a search of every sample source
+  (the embedded fixtures, including the `search` excerpts of real tool cards, and the default-embedding library) in
+  text at widths 80 and 40 keep every line within the width, except headings, code, tables, and one word, code span, or
+  command longer than the width; a second test proves that the audit tells these exceptions from a paragraph line.
 - **Body reflow**: a text card whose links expand to long commands fits the width with every command whole, its list
   item aligned, and its words in order; the Markdown card and the JSON body equal the formatted body, and the JSON
   document is the same at the widths 20, 78, and 0.

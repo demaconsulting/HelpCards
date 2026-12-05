@@ -66,9 +66,9 @@ public partial class TextRendererTests
 
         // Assert
         Assert.Equal(
-            "# Parent: examples\n\n## own [command]\n\nThe own example.\n\n```shell\ntool own\n```\n\n"
+            "# Parent: examples\n\n## own\n\nThe own example.\n\n```shell\ntool own\n```\n\n"
             + "Print one alone with: test help parent --example <name>\n\n"
-            + "## Cards below with examples\n\n- test help parent child --examples\n  Examples: one, two",
+            + "## Subtopics with examples\n\n- test help parent child --examples\n  Examples: one, two",
             text);
         Assert.DoesNotContain("key: value", text, StringComparison.Ordinal);
     }
@@ -88,8 +88,8 @@ public partial class TextRendererTests
 
         // Assert
         Assert.Equal(
-            "# Parent: examples\n\n## own [command]\n\nThe own example.\n\n```shell\ntool own\n```\n\n"
-            + "## Cards below with examples\n\n- parent/child\n  Examples: one, two",
+            "# Parent: examples\n\n## own\n\nThe own example.\n\n```shell\ntool own\n```\n\n"
+            + "## Subtopics with examples\n\n- parent/child\n  Examples: one, two",
             text);
     }
 
@@ -107,7 +107,7 @@ public partial class TextRendererTests
         var text = TextRenderer.RenderExamples(context, catalog.Find("parent/child")!);
 
         // Assert
-        Assert.Contains("## two [source] two.yaml\n\nSecond.\n\n```yaml\nkey: value\nother: 2\n```", text, StringComparison.Ordinal);
+        Assert.Contains("## two (two.yaml)\n\nSecond.\n\n```yaml\nkey: value\nother: 2\n```", text, StringComparison.Ordinal);
     }
 
     /// <summary>
@@ -165,7 +165,7 @@ public partial class TextRendererTests
 
         // Assert: fragments of one block come one per line; exit 2 is written; the source examples have nothing
         Assert.Contains(
-            "## ok [command]\n\nCheck the configuration file.\n\n```shell\ndemo check check/config.yaml\n```\n"
+            "## ok\n\nCheck the configuration file.\n\n```shell\ndemo check check/config.yaml\n```\n"
             + "Expected output contains: Checked 1 file\nExpected output contains: No problems\n",
             text,
             StringComparison.Ordinal);

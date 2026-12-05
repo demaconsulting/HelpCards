@@ -495,9 +495,10 @@ sections:
 
       - id: HelpCards-Search-Ranking
         title: >-
-          A catalog shall search its visible cards for the words of a query and return the best cards first, ranked
-          by where and how well the words match, limited by count, source, and tag, and never return a card that a view
-          hides.
+          A catalog shall search the names, metadata, and text of its visible cards for the words of a query in any
+          common English inflection and return the best cards first, ranked by where and how well the words match,
+          marking the cards that only mention the query as weak matches, limited by count, source, and tag, and never
+          return a card that a view hides.
         tags: [system]
         justification: |
           Readers and agents find help by the words they know, not by the path of a card.
@@ -506,6 +507,7 @@ sections:
         tests:
           - HelpCards_Search_BigFixture_MatchesRankingGolden
           - HelpCards_Search_LimitsAndViews_RestrictResults
+          - HelpCards_Search_InflectedAndBodyWords_FindCardsAndFlagWeakMatches
 
       - id: HelpCards-Search-Suggestions
         title: >-
@@ -536,7 +538,7 @@ sections:
         title: >-
           The help command shall show the index, a card, the examples of a card, one example, search results, and the
           cards that have a tag, in text, Markdown, and JSON, with the options and conflict rules of the command-line
-          grammar.
+          grammar, answer --help and -h with help, and search for several words without quotes.
         tags: [system]
         justification: |
           People and scripts navigate help by the same few questions, and the grammar must be learnable and exact.
@@ -546,6 +548,22 @@ sections:
         tests:
           - HelpCards_Cli_Options_SelectModesAndFormats
           - HelpCards_Cli_OptionRules_RejectConflictsAndFilterBySource
+          - HelpCards_Cli_HelpOption_PrintsIndex
+
+      - id: HelpCards-Cli-Width
+        title: >-
+          The help command shall keep every line it writes in text, including the lines of an error, within the width
+          of the command, except a heading, a line of code or of a table, and a line that holds one word, code span, or
+          command longer than the width.
+        tags: [system]
+        justification: |
+          A reader at a narrow terminal must be able to read every card of a tool without lines that run past the
+          edge.
+        children:
+          - HelpCards-Presentation-WidthBound
+          - HelpCards-Integration-CliExtensions
+        tests:
+          - HelpCards_Cli_EveryFixtureCard_FitsWidth
 
       - id: HelpCards-Cli-ExitCodes
         title: >-

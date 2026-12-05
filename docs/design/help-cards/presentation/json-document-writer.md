@@ -20,7 +20,7 @@ list documents. Documents are written with `Utf8JsonWriter` into a buffer.
 | `card` | the identity fields, `culture`, `body`, `children`, `seeAlso`, `examples`, `links` |
 | `examples` | `id`, `examples`, `cards` with `id`, `summary`, `command`, `examples` |
 | `example` | `id`, `example` with `card` and the fields of an item of `examples` |
-| `search` | `query`, `results` with `id`, `title`, `summary`, `source`, `score`, `matchedOn`, `command` |
+| `search` | `query`, `results` with `id`, `title`, `summary`, `source`, `score`, `matchedOn`, `weak`, `command` |
 | `cards` | `filter` with `tags` and `sources`, `cards` with `id`, `title`, `summary`, `tags`, `source`, `command` |
 | `error` | `code`, `message`, `hint` (optional), `candidates` (only for `not-found`, `ambiguous`); see `WriteError` |
 

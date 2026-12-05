@@ -52,6 +52,10 @@ internal static partial class JsonDocumentWriter
     /// <summary>
     ///     Writes the <c>search</c> document for results that were found elsewhere.
     /// </summary>
+    /// <remarks>
+    ///     Each result has <c>weak</c> after <c>matchedOn</c>: <see langword="true"/> when the card is only a weak
+    ///     match for the query (see <see cref="HelpSearchResult.IsWeak"/>).
+    /// </remarks>
     /// <param name="context">The settings of the call. Must not be null.</param>
     /// <param name="query">The query. Must not be null.</param>
     /// <param name="results">The results in the order to show. Must not be null.</param>
@@ -76,6 +80,7 @@ internal static partial class JsonDocumentWriter
                 writer.WriteString("source", result.SourceName);
                 writer.WriteNumber("score", result.Score);
                 WriteStrings(writer, "matchedOn", result.MatchedOn);
+                writer.WriteBoolean("weak", result.IsWeak);
                 WriteCommand(context, writer, result.Id);
                 writer.WriteEndObject();
             }

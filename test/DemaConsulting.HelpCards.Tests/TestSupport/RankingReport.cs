@@ -8,8 +8,8 @@ namespace DemaConsulting.HelpCards.Tests.TestSupport;
 ///     Writes the ranking of a set of queries as text, so that a golden file can pin the scoring of the search.
 /// </summary>
 /// <remarks>
-///     One block is written per query: the query on a line, then one line per result with the id, the score, and the
-///     fields that matched. Scores are written with the invariant culture, so the text is the same on every machine.
+///     One block is written per query: the query on a line, then one line per result with the id, the score, the
+///     fields that matched, and the word <c>weak</c> for a weak match. Scores are written with the invariant culture, so the text is the same on every machine.
 /// </remarks>
 internal static class RankingReport
 {
@@ -50,7 +50,7 @@ internal static class RankingReport
                     .Append(result.Score.ToString(CultureInfo.InvariantCulture))
                     .Append(" [")
                     .Append(string.Join(' ', result.MatchedOn))
-                    .Append("]\n");
+                    .Append(result.IsWeak ? "] weak\n" : "]\n");
             }
         }
 

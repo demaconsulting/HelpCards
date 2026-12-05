@@ -25,7 +25,7 @@ public partial class HelpCardValidatorTests
 
     /// <summary>
     ///     Proves that a root summary at the default limit is accepted and takes at most two lines of the topic index at
-    ///     the default width beside the command label of the longest topic of the adopter.
+    ///     the default width beside the label of the longest topic of the adopter.
     /// </summary>
     [Fact]
     public void HelpValidationOptions_RootSummaryAtDefaultLimit_FitsTwoIndexLines()
@@ -33,7 +33,7 @@ public partial class HelpCardValidatorTests
         // Arrange: a root card named like the adopter's longest topic and a summary of exactly 80 characters
         const string toolName = "reqstream";
         const string topic = "requirements-file";
-        var label = $"{toolName} help {topic}";
+        var label = topic;
         var summary = string.Join(" ", Enumerable.Repeat("abcdefg", 9)) + " abcdefgh";
         var output = new StringWriter();
         var cli = HelpCli.Create(new HelpCliOptions

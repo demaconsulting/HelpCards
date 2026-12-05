@@ -69,8 +69,10 @@ segment a child name or alias, ignoring case, after NFC normalization. Examples 
 examples before those of its children.
 
 **Search and suggestions.** The search index is built from the frozen data on first search, with a thread-safe `Lazy`,
-and is shared by every view. A view only decides which cards the search may return, so it cannot change a ranking, and
-a hidden card is never found or suggested. Source and tag restrictions of the options are applied as views.
+and is shared by every view. It indexes the names, the metadata, the headings, and the text of every card, with English
+stemming for English and neutral catalogs, and ranks the metadata above the text; a card found only by its text, or by
+some of the words, is a weak result. A view only decides which cards the search may return, so it cannot change a
+ranking, and a hidden card is never found or suggested. Source and tag restrictions of the options are applied as views.
 
 **Failure model.** Defective sources throw `HelpCatalogException` with every error; argument errors throw
 `ArgumentException` or `ArgumentNullException`; unknown tags (only for a closed vocabulary), sources, and ids in a

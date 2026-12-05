@@ -91,14 +91,14 @@ Tags: tutorial
 
 Install the package first, see the card `getting-started/install`, then run the example `load`.
 
-## Cards
+## Subtopics
 
 - getting-started/install
   Install the package.
 
 ## Examples
 
-- load [command]: Load a data file.
+- load: Load a data file.
 ```
 
 `catalog.RenderIndex()` lists every card with its summary. The overloads of `Render` take a `HelpRenderOptions` to

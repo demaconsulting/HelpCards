@@ -325,6 +325,28 @@ public class AgentDispatcherTests
     }
 
     /// <summary>
+    ///     Proves that a search answer flags weak matches like the <c>weak</c> key of JSON: the weak cards are named
+    ///     after a list that also has strong ones, and a list of weak cards only ends with the note that none is strong.
+    /// </summary>
+    [Fact]
+    public void AgentDispatcher_Answer_QueryWithWeakResults_NamesTheWeakCards()
+    {
+        // Arrange: a is about stale review sets; b only mentions the word in its body
+        var tool = HelpAgentTool.Create(CatalogBuilding.FromFiles(
+            ("a.md", SourceReading.Card(title: "Stale sets", summary: "Find stale review sets.")),
+            ("b.md", SourceReading.Card(title: "Evidence", summary: "The evidence of reviews.", body: "A stale set is old."))));
+
+        // Act
+        var mixed = tool.Invoke("{\"query\":\"stale\"}");
+        var allWeak = tool.Invoke("{\"query\":\"old\"}");
+
+        // Assert
+        Assert.Contains("\n\nWeak matches, related but not about the query: b.\n\nRead one with the topic argument.", mixed, StringComparison.Ordinal);
+        Assert.Contains("None of these cards is a strong match for 'old'.", allWeak, StringComparison.Ordinal);
+        Assert.DoesNotContain("Weak matches,", allWeak, StringComparison.Ordinal);
+    }
+
+    /// <summary>
     ///     Proves that a query lists the best cards, limited by the options and by <c>maxResults</c>, and that a query
     ///     without a match says so.
     /// </summary>

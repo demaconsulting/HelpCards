@@ -15,14 +15,14 @@ public class HelpStringsTests
     public void HelpStrings_Chrome_HeadingsAndLabels_AreEnglish()
     {
         // Assert
-        Assert.Equal("Cards", HelpStrings.CardsHeading);
+        Assert.Equal("Subtopics", HelpStrings.SubtopicsHeading);
         Assert.Equal("Examples", HelpStrings.ExamplesHeading);
         Assert.Equal("See also", HelpStrings.SeeAlsoHeading);
-        Assert.Equal("Cards below with examples", HelpStrings.ExamplesBelowHeading);
+        Assert.Equal("Subtopics with examples", HelpStrings.ExamplesBelowHeading);
         Assert.Equal("Examples", HelpStrings.ExampleNamesLabel);
         Assert.Equal("This card has no examples of its own.", HelpStrings.NoOwnExamples);
         Assert.Equal("There are no help cards.", HelpStrings.NoCards);
-        Assert.Equal("## Cards", HelpStrings.Heading(HelpStrings.CardsHeading));
+        Assert.Equal("## Subtopics", HelpStrings.Heading(HelpStrings.SubtopicsHeading));
         Assert.Equal("# Tags: examples", HelpStrings.ExamplesTitle("Tags"));
         Assert.Equal("Also known as:", HelpStrings.Label(HelpStrings.AliasesLabel, false));
         Assert.Equal("**Tags:**", HelpStrings.Label(HelpStrings.TagsLabel, true));
@@ -39,9 +39,31 @@ public class HelpStringsTests
         var one = HelpStrings.PrintOneExampleHint("tool help a");
 
         // Assert
-        Assert.Equal("Print them in full with: tool help a --examples, or one alone with: tool help a --example <name>.", many);
+        Assert.Equal("Print them in full with: tool help a --examples", many);
         Assert.Equal("Print one alone with: tool help a --example <name>", one);
         Assert.Equal("No help cards match 'x y'.", HelpStrings.NoResults("x y"));
+    }
+
+    /// <summary>
+    ///     Proves that the sentences of the index and of a path that names nothing name the commands and the names they
+    ///     are given, one sentence each.
+    /// </summary>
+    [Fact]
+    public void HelpStrings_LookupHints_IndexAndNotFound_NameTheCommandsAndNames()
+    {
+        // Act
+        var search = HelpStrings.SearchCommand("tool help", HelpStrings.SearchWordsPlaceholder);
+
+        // Assert
+        Assert.Equal("Options", HelpStrings.OptionsLabel);
+        Assert.Equal("Help topics (tool help <topic>):", HelpStrings.TopicsHeading("tool help <topic>"));
+        Assert.Equal("Did you mean 'setup'?", HelpStrings.DidYouMean("setup"));
+        Assert.Equal("Topics: a, b.", HelpStrings.ValidNames(null, ["a", "b"]));
+        Assert.Equal("Subtopics of 'a': b, c.", HelpStrings.ValidNames("a", ["b", "c"]));
+        Assert.Equal("tool help --search \"<words>\"", search);
+        Assert.Equal("List them with 'tool help a'.", HelpStrings.ListHint("tool help a"));
+        Assert.Equal("'a/b' has no subtopics.", HelpStrings.NoSubtopics("a/b"));
+        Assert.Equal("Search with 'tool help --search \"<words>\"'.", HelpStrings.SearchHint(search));
     }
 
     /// <summary>

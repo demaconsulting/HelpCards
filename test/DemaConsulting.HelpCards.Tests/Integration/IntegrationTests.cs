@@ -131,7 +131,8 @@ public class IntegrationTests
 
         // Assert
         Assert.Equal((0, 0), (index, answer));
-        Assert.Contains("Hello.\n\nCommands:\n  go  Run\n\nHelp topics:\nbig man build", harness.Output.ToString(), StringComparison.Ordinal);
+        Assert.Contains("Hello.\n\nCommands:\n  go  Run\n\nHelp topics (tool man <topic>):\nbuild", harness.Output.ToString(), StringComparison.Ordinal);
+        Assert.Contains("--source <name>, --lang <culture>", harness.Output.ToString(), StringComparison.Ordinal);
         Assert.EndsWith("Go help.\n", harness.Output.ToString(), StringComparison.Ordinal);
         Assert.Equal("de", harness.LastCulture!.Name);
     }
@@ -389,6 +390,59 @@ public class IntegrationTests
         // Assert: one example is its content and nothing else
         Assert.DoesNotContain("\n", exact.Output.ToString().TrimEnd('\n'), StringComparison.Ordinal);
         Assert.Empty(exact.Error.ToString());
+    }
+
+    /// <summary>
+    ///     Proves that the text index lists topic paths to type under a heading that shows the command and ends with the
+    ///     options, and that a card in text leaves out its tags and aliases while JSON keeps them.
+    /// </summary>
+    [Fact]
+    public void Integration_Cli_TextChrome_IndexOptionsAndCardWithoutMetadata()
+    {
+        // Arrange
+        var index = new CliHarness(CatalogBuilding.Simple());
+        var card = new CliHarness(CatalogBuilding.Simple());
+        var json = new CliHarness(CatalogBuilding.Simple());
+
+        // Act
+        index.Run("--all");
+        card.Run("start");
+        json.Run("start", "--json");
+
+        // Assert
+        var indexText = index.Output.ToString();
+        Assert.StartsWith("Help topics (tool help <topic>):\nguide ", indexText, StringComparison.Ordinal);
+        Assert.Contains("\n  guide setup ", indexText, StringComparison.Ordinal);
+        Assert.Contains("\n\nOptions: --search <words>,", indexText, StringComparison.Ordinal);
+        Assert.StartsWith("# Guide\n\nHow to set up and use the tool.\n\n", card.Output.ToString(), StringComparison.Ordinal);
+        Assert.Contains("\"tags\":[\"tutorial\",\"authoring\"]", json.Output.ToString(), StringComparison.Ordinal);
+    }
+
+    /// <summary>
+    ///     Proves that <c>--help</c> and <c>-h</c> are accepted, that a search of several unquoted words searches for all
+    ///     of them, and that an unknown path of several words suggests that search.
+    /// </summary>
+    [Fact]
+    public void Integration_Cli_HelpOptionAndSearchWords_AreAccepted()
+    {
+        // Arrange
+        var help = new CliHarness(CatalogBuilding.Simple());
+        var shortHelp = new CliHarness(CatalogBuilding.Simple());
+        var search = new CliHarness(CatalogBuilding.Simple());
+        var unknown = new CliHarness(CatalogBuilding.Simple());
+
+        // Act
+        var helpCode = help.Run("--help");
+        var shortCode = shortHelp.Run("guide", "-h");
+        var searchCode = search.Run("--search", "before", "first", "run");
+        var unknownCode = unknown.Run("first", "run");
+
+        // Assert
+        Assert.Equal((0, 0, 0, 2), (helpCode, shortCode, searchCode, unknownCode));
+        Assert.StartsWith("Help topics (tool help <topic>):", help.Output.ToString(), StringComparison.Ordinal);
+        Assert.StartsWith("# Guide\n", shortHelp.Output.ToString(), StringComparison.Ordinal);
+        Assert.Contains("tool help guide setup", search.Output.ToString(), StringComparison.Ordinal);
+        Assert.EndsWith("Search with 'tool help --search \"first run\"'.\n", unknown.Error.ToString(), StringComparison.Ordinal);
     }
 
     /// <summary>

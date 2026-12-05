@@ -1,3 +1,4 @@
+using System.Text;
 using DemaConsulting.HelpCards.Catalog;
 using DemaConsulting.HelpCards.Presentation;
 
@@ -36,7 +37,7 @@ internal sealed partial class CliDispatcher
     }
 
     /// <summary>
-    ///     Writes the index: the usage, the preamble, the sections of the tool, and the topics.
+    ///     Writes the index: the usage, the preamble, the sections of the tool, the topics, and the options.
     /// </summary>
     /// <param name="view">The catalog view.</param>
     /// <param name="request">The request.</param>
@@ -67,9 +68,62 @@ internal sealed partial class CliDispatcher
             blocks.Add(string.Join("\n", section.Lines.Select(line => "  " + line).Prepend(section.Heading)));
         }
 
-        blocks.Add("Help topics:\n" + view.RenderIndex(render, depth));
-        blocks.Add(Footer);
+        blocks.Add(HelpStrings.TopicsHeading(CommandFor(TopicPlaceholder)) + "\n" + view.RenderIndex(CreateIndexOptions(render), depth));
+
+        // One line of every option, so a person sees how to search, list, and format without asking for usage
+        var options = $"{HelpStrings.Label(HelpStrings.OptionsLabel, false)} "
+            + string.Join(", ", CliArgumentParser.GetOptionsUsage(_options.EnableLanguageOption));
+        blocks.Add(Wrap(options, render, "  "));
         return string.Join("\n\n", blocks);
+    }
+
+    /// <summary>
+    ///     Creates the render options of the topics of the index: those of the request, with each topic written as the
+    ///     path a person types after the help command instead of the whole command.
+    /// </summary>
+    /// <remarks>
+    ///     The heading of the topics shows the command once; repeating it on every line only pushed the summaries to the
+    ///     right. The path can be typed as it is, because a path may separate its segments with spaces.
+    /// </remarks>
+    /// <param name="render">The render options of the request.</param>
+    /// <returns>The options.</returns>
+    private static HelpRenderOptions CreateIndexOptions(HelpRenderOptions render)
+    {
+        return new HelpRenderOptions
+        {
+            Format = render.Format,
+            LinkStyle = render.LinkStyle,
+            CommandTemplate = "{path}",
+            JsonEnvelope = render.JsonEnvelope,
+            Width = render.Width,
+            IncludeTags = render.IncludeTags,
+            IncludeAliases = render.IncludeAliases,
+        };
+    }
+
+    /// <summary>
+    ///     Wraps one generated line at the width of the text format, or leaves it on one line in Markdown.
+    /// </summary>
+    /// <param name="text">The text.</param>
+    /// <param name="render">The render options of the request.</param>
+    /// <param name="hangingIndent">The indent of the lines after the first.</param>
+    /// <returns>The wrapped text without a trailing line feed.</returns>
+    private static string Wrap(string text, HelpRenderOptions render, string hangingIndent)
+    {
+        var builder = new StringBuilder();
+        TextWrapper.Append(builder, text, WrapWidth(render), string.Empty, hangingIndent);
+        return builder.ToString().TrimEnd('\n');
+    }
+
+    /// <summary>
+    ///     Gets the width at which the helper wraps the lines it writes itself: the width of the text format, and 0
+    ///     (no wrapping) for Markdown and JSON.
+    /// </summary>
+    /// <param name="render">The render options of the request.</param>
+    /// <returns>The width.</returns>
+    private static int WrapWidth(HelpRenderOptions render)
+    {
+        return render.Format == HelpFormat.Text ? render.Width : 0;
     }
 
     /// <summary>
@@ -124,7 +178,7 @@ internal sealed partial class CliDispatcher
     /// <returns>The document or the failure.</returns>
     private CliOutcome ShowCard(HelpCatalog view, CliRequest request, HelpRenderOptions render)
     {
-        var card = FindCard(view, request.Path, out var failure);
+        var card = FindCard(view, request.Path, render, out var failure);
         if (card is null)
         {
             return CliOutcome.Fail(failure!);

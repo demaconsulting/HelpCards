@@ -53,13 +53,17 @@ labels them as given, so a caller passes results found in the same view. The con
 context holds the tool name (the one given to the builder, else the name of the first source), the effective wrapping
 width (zero for Markdown), and the tree walks.
 
-**Layout.** The text layout is fixed: title, summary, aliases, tags, body, then the sections Cards, Examples, and See
-also, each left out when empty. Markdown is the same layout without wrapping and with bold labels. Examples are listed
-as one bullet each, or as sections with fenced content when the options ask for the content; the fence is one backtick
-longer than the longest run in the content, and a command that states its expected exit code or output is followed by
-the lines `Expected exit code: N` (only when not 0) and `Expected output contains: fragment`. The command link style
-adds one hint sentence after the examples list. The index is a two-column list with labels indented two spaces per level
-and padded to the widest.
+**Layout.** The text layout is fixed: title, summary, aliases, tags, body, then the sections Subtopics, Examples, and
+See also, each left out when empty; the aliases and tags lines are left out when the options turn them off, and See also
+leaves out the cards that are already listed under Subtopics. Markdown is the same layout without wrapping and with bold
+labels. Examples are listed as one bullet each with the name and the file name but not the kind, or as sections with
+fenced content (whose heading keeps the kind) when the options ask for the content; the fence is one
+backtick longer than the longest run in the content, and a command that states its expected exit code or output is
+followed by the lines `Expected exit code: N` (only when not 0) and `Expected output contains: fragment`. The command
+link style adds one hint sentence after the examples list, wrapped without a hanging indent. The index is a two-column
+list with labels indented two spaces per level and padded to the widest. The chrome strings of the command-line helper
+(the index heading and options label and the not-found hint lines) also live in `HelpStrings`, so all chrome is in one
+place.
 
 **Links.** The formatter takes the parsed pieces of the body and writes each visible link: plain words, a command, or a
 Markdown link, or whatever the callback returns. A link to an example of the card that holds the link is written in a
@@ -71,7 +75,10 @@ prefix counted and a hanging indent. The body of a card is written with its link
 paragraphs and list items again at the same width, so that a link that expands to a long command cannot make a line of
 the card wider than the others. List markers, indentation, code blocks, tables, headings, and blank lines are kept,
 and an inline code span (such as an expanded command) is never split. Markdown and JSON are never wrapped and keep the
-body exactly as the links are written; a width of 0 switches all wrapping off.
+body exactly as the links are written; a width of 0 switches all wrapping off. Together these keep every text line
+within the width; only a heading, code, a table row, and a single word, code span, or command longer than the width
+(which the wrapper never breaks, so that it stays copyable) can be wider, and a test renders every sample card at
+widths 80 and 40 to prove it.
 
 **JSON.** The writer produces one document per call with `Utf8JsonWriter`, in the key order of the contract, with the
 envelope `helpSchemaVersion`, `ok`, and `kind` or the envelope of the caller. Optional values are left out, arrays are

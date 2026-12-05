@@ -219,6 +219,348 @@ public class SearchIndexTests
     }
 
     /// <summary>
+    ///     Proves that a word of the body text is found with the body weight and reported as <c>body</c>.
+    /// </summary>
+    [Fact]
+    public void SearchIndex_Search_BodyWord_MatchesOnBody()
+    {
+        // Arrange
+        var catalog = CatalogBuilding.FromFiles(
+            ("a.md", SourceReading.Card(title: "Plain", summary: "Plain words.", body: "The fingerprint of the files.")));
+
+        // Act
+        var result = SearchAll(catalog, "fingerprint").Single();
+
+        // Assert
+        Assert.Equal(4 + 50, result.Score);
+        Assert.Equal(["body"], result.MatchedOn);
+    }
+
+    /// <summary>
+    ///     Proves that a word of a heading is found with the heading weight, above the body weight, and reported as
+    ///     <c>heading</c>, while a number sign inside fenced code is body text.
+    /// </summary>
+    [Fact]
+    public void SearchIndex_Search_HeadingWord_MatchesOnHeading()
+    {
+        // Arrange
+        var catalog = CatalogBuilding.FromFiles(
+            ("a.md", SourceReading.Card(title: "Plain", summary: "Plain words.", body: "Intro.\n\n## Fingerprints\n\nText.")),
+            ("b.md", SourceReading.Card(title: "Plain", summary: "Plain words.", body: "```shell\n# fingerprint\n```")));
+
+        // Act
+        var results = SearchAll(catalog, "fingerprint");
+
+        // Assert
+        Assert.Equal(["a", "b"], results.Select(result => result.Id));
+        Assert.Equal(8 + 50, results[0].Score);
+        Assert.Equal(["heading"], results[0].MatchedOn);
+        Assert.Equal(4 + 50, results[1].Score);
+        Assert.Equal(["body"], results[1].MatchedOn);
+    }
+
+    /// <summary>
+    ///     Proves that the description of an example is searched as body text.
+    /// </summary>
+    [Fact]
+    public void SearchIndex_Search_ExampleDescription_MatchesOnBody()
+    {
+        // Arrange
+        var catalog = CatalogBuilding.FromFiles(("e.md", SourceReading.Card(
+            title: "Plain",
+            summary: "Plain words.",
+            extraFrontMatter: "examples:\n  - name: run\n    kind: command\n    language: shell\n    content: test run\n    description: Writes the trace matrix.\n")));
+
+        // Act
+        var result = SearchAll(catalog, "matrix").Single();
+
+        // Assert
+        Assert.Equal(["body"], result.MatchedOn);
+    }
+
+    /// <summary>
+    ///     Proves that a word in the title or an alias ranks a card above a card that has the word only in its body.
+    /// </summary>
+    [Fact]
+    public void SearchIndex_Search_TitleMatch_RanksAboveBodyMatch()
+    {
+        // Arrange: the body card is listed first and repeats the word, but only its body has it
+        var catalog = CatalogBuilding.FromFiles(
+            ("a.md", SourceReading.Card(title: "Plain", summary: "Plain words.", body: "Stale here, stale there, stale everywhere.")),
+            ("b.md", SourceReading.Card(title: "Stale sets", summary: "Plain words.")),
+            ("c.md", SourceReading.Card(title: "Plain", summary: "Plain words.", extraFrontMatter: "aliases:\n  - stale\n")));
+
+        // Act
+        var ids = SearchAll(catalog, "stale").Select(result => result.Id);
+
+        // Assert
+        Assert.Equal(["c", "b", "a"], ids);
+    }
+
+    /// <summary>
+    ///     Proves that inflected forms of a word in the query and in the card reduce to the same stem in an English
+    ///     catalog, and that a word with a digit is kept as written.
+    /// </summary>
+    /// <param name="cardWord">The word written in the body of the card.</param>
+    /// <param name="query">The word searched for.</param>
+    [Theory]
+    [InlineData("suppress", "suppressed")]
+    [InlineData("suppress", "suppressing")]
+    [InlineData("suppress", "suppression")]
+    [InlineData("suppressed", "suppresses")]
+    [InlineData("mapping", "mappings")]
+    [InlineData("mappings", "map")]
+    [InlineData("mapped", "map")]
+    [InlineData("library", "libraries")]
+    [InlineData("matches", "match")]
+    [InlineData("configured", "configure")]
+    [InlineData("stale", "Stale")]
+    [InlineData("MD013", "md013")]
+    public void SearchIndex_Search_InflectedForms_MatchTheirStem(string cardWord, string query)
+    {
+        // Arrange
+        var catalog = CatalogBuilding.FromFiles(
+            ("a.md", SourceReading.Card(title: "Plain", summary: "Plain words.", body: $"Some {cardWord} here.")));
+
+        // Act
+        var result = SearchAll(catalog, query).Single();
+
+        // Assert: an exact body match plus the bonus for all words
+        Assert.Equal(4 + 50, result.Score);
+    }
+
+    /// <summary>
+    ///     Proves that plural folding is symmetric: the singular and the plural of a word find each other in both
+    ///     directions, also where the plural adds <c>es</c> to a word that ends in <c>s</c>.
+    /// </summary>
+    /// <param name="singular">The singular form.</param>
+    /// <param name="plural">The plural form.</param>
+    [Theory]
+    [InlineData("bus", "buses")]
+    [InlineData("status", "statuses")]
+    [InlineData("class", "classes")]
+    [InlineData("analysis", "analyses")]
+    [InlineData("release", "releases")]
+    [InlineData("box", "boxes")]
+    [InlineData("policy", "policies")]
+    [InlineData("rule", "rules")]
+    public void SearchIndex_Search_SingularAndPlural_FindEachOther(string singular, string plural)
+    {
+        // Arrange
+        var singularCard = CatalogBuilding.FromFiles(
+            ("a.md", SourceReading.Card(title: "Plain", summary: "Plain words.", body: $"One {singular} here.")));
+        var pluralCard = CatalogBuilding.FromFiles(
+            ("a.md", SourceReading.Card(title: "Plain", summary: "Plain words.", body: $"Two {plural} here.")));
+
+        // Act
+        var byPlural = SearchAll(singularCard, plural).Single().Score;
+        var bySingular = SearchAll(pluralCard, singular).Single().Score;
+
+        // Assert: an exact body match plus the bonus for all words, both ways
+        Assert.Equal((4 + 50, 4 + 50), (byPlural, bySingular));
+    }
+
+    /// <summary>
+    ///     Proves that a final <c>s</c> that is not a plural ending is kept, so a short word or a word that ends in
+    ///     <c>us</c>, <c>is</c>, or <c>ss</c> is not folded into another word.
+    /// </summary>
+    [Fact]
+    public void SearchIndex_Search_NonPluralFinalS_IsNotFolded()
+    {
+        // Arrange
+        var catalog = CatalogBuilding.FromFiles(
+            ("a.md", SourceReading.Card(title: "Plain", summary: "Plain words.", body: "A new tool.")),
+            ("b.md", SourceReading.Card(title: "Other", summary: "Other words.", body: "A basic statue.")));
+
+        // Act
+        var news = SearchAll(catalog, "news");
+        var basis = SearchAll(catalog, "basis");
+        var status = SearchAll(catalog, "status");
+
+        // Assert: news is not new, basis does not start basic, and status is not statue
+        Assert.Empty(news);
+        Assert.Empty(basis);
+        Assert.Empty(status);
+    }
+
+    /// <summary>
+    ///     Proves that a decomposed and a precomposed accented letter, a full-width form, and a letter outside the Basic
+    ///     Multilingual Plane are found, in either case, because the index and the query are normalized to form KC and
+    ///     read by Unicode scalar value.
+    /// </summary>
+    [Fact]
+    public void SearchIndex_Search_UnicodeForms_AreNormalizedAndReadByScalarValue()
+    {
+        // Arrange: e + U+0301, the precomposed e-acute, full-width letters and digits, and the capital letter U+10400,
+        // which is outside the Basic Multilingual Plane
+        const string decomposed = "cafe\u0301";
+        const string precomposed = "caf\u00E9";
+        var catalog = CatalogBuilding.FromFiles(
+            ("a.md", SourceReading.Card(title: "Plain", summary: "Plain words.", body: $"A {decomposed} here.")),
+            ("b.md", SourceReading.Card(title: "Other", summary: "Other words.", body: "Rule \uFF2D\uFF24\uFF10\uFF11\uFF13.")),
+            ("c.md", SourceReading.Card(title: "Third", summary: "Third words.", body: "The \U00010400x letter.")));
+
+        // Act
+        var cafe = SearchAll(catalog, precomposed).Single();
+        var rule = SearchAll(catalog, "md013").Single();
+        var supplementary = SearchAll(catalog, "\U00010428X").Single();
+
+        // Assert: each word is an exact body match; the small letter U+10428 finds the capital U+10400
+        Assert.Equal(("a", 4 + 50), (cafe.Id, cafe.Score));
+        Assert.Equal(("b", 4 + 50), (rule.Id, rule.Score));
+        Assert.Equal(("c", 4 + 50), (supplementary.Id, supplementary.Score));
+    }
+
+    /// <summary>
+    ///     Proves that a word that only shares its start with another stem is not stemmed into it, and that stemming is
+    ///     not applied for a catalog of another language.
+    /// </summary>
+    [Fact]
+    public void SearchIndex_Search_StemmingRules_KeepUnrelatedWordsAndOtherLanguagesApart()
+    {
+        // Arrange
+        var english = CatalogBuilding.FromFiles(
+            ("a.md", SourceReading.Card(title: "Plain", summary: "Plain words.", body: "The class of the address.")));
+        var source = HelpSource.FromFiles(
+            SourceReading.Files(("a.md", SourceReading.Card(title: "Plain", summary: "Plain words.", body: "Die mappings."))),
+            "test");
+        var german = CatalogBuilding.Create(source, builder => builder.Culture(CatalogBuilding.Culture("de-DE")));
+
+        // Act
+        var classes = SearchAll(english, "classes").Single().Score;
+        var addressing = SearchAll(english, "addressing").Single().Score;
+        var mapping = SearchAll(german, "mapping");
+
+        // Assert: "classes" and "addressing" keep their double s; a German word only matches the start of a word
+        Assert.Equal(4 + 50, classes);
+        Assert.Equal(4 + 50, addressing);
+        Assert.Equal(2 + 50, mapping.Single().Score);
+    }
+
+    /// <summary>
+    ///     Proves that English stop words are dropped from a query unless the query has nothing else.
+    /// </summary>
+    [Fact]
+    public void SearchIndex_Search_StopWords_AreIgnored()
+    {
+        // Arrange
+        var catalog = CatalogBuilding.FromFiles(
+            ("a.md", SourceReading.Card(title: "Suppress rules", summary: "Plain words.")),
+            ("b.md", SourceReading.Card(title: "Plain", summary: "How to do it.")));
+
+        // Act
+        var question = SearchAll(catalog, "how do I suppress a rule");
+        var onlyStopWords = SearchAll(catalog, "how to");
+
+        // Assert: the question scores the two content words and is not weak; "how to" is searched as written
+        Assert.Equal((30 + 30 + 50, false), (question.Single().Score, question.Single().IsWeak));
+        Assert.Equal("b", onlyStopWords.Single().Id);
+    }
+
+    /// <summary>
+    ///     Proves that a card found only by its body or headings is a weak match.
+    /// </summary>
+    [Fact]
+    public void SearchIndex_Search_BodyOnlyMatch_IsWeak()
+    {
+        // Arrange
+        var catalog = CatalogBuilding.FromFiles(
+            ("a.md", SourceReading.Card(title: "Plain", summary: "Plain words.", body: "## Stale\n\nA stale set.")));
+
+        // Act
+        var result = SearchAll(catalog, "stale").Single();
+
+        // Assert
+        Assert.True(result.IsWeak);
+    }
+
+    /// <summary>
+    ///     Proves that a card that matches some but not all words of the query is a weak match, ranked below a card
+    ///     that matches every word.
+    /// </summary>
+    [Fact]
+    public void SearchIndex_Search_PartialMatch_IsWeak()
+    {
+        // Arrange
+        var catalog = CatalogBuilding.FromFiles(
+            ("a.md", SourceReading.Card(title: "Review plan", summary: "Plain words.")),
+            ("b.md", SourceReading.Card(title: "Review report", summary: "The plan and the report.")));
+
+        // Act
+        var results = SearchAll(catalog, "review report");
+
+        // Assert
+        Assert.Equal(["b", "a"], results.Select(result => result.Id));
+        Assert.False(results[0].IsWeak);
+        Assert.True(results[1].IsWeak);
+    }
+
+    /// <summary>
+    ///     Proves that a card whose metadata matches the query is not weak even when a heading or its body scores more
+    ///     for the same word, such as a prefix of a summary word below an exact heading word.
+    /// </summary>
+    [Fact]
+    public void SearchIndex_Search_MetadataPrefixBelowExactHeading_IsNotWeak()
+    {
+        // Arrange
+        var catalog = CatalogBuilding.FromFiles(
+            ("a.md", SourceReading.Card(title: "Plain", summary: "Configure the tool.", body: "## Config\n\nText.")),
+            ("b.md", SourceReading.Card(title: "Other", summary: "The runner starts.", body: "## Run\n\nText.")));
+
+        // Act
+        var config = SearchAll(catalog, "config").Single();
+        var run = SearchAll(catalog, "run").Single();
+
+        // Assert: the summary matched as a prefix, so neither card is weak
+        Assert.Equal((false, true), (config.IsWeak, config.MatchedOn.Contains("summary")));
+        Assert.Equal((false, true), (run.IsWeak, run.MatchedOn.Contains("summary")));
+    }
+
+    /// <summary>
+    ///     Proves that a card that matches every word in its title is not weak, even when its body has the words too.
+    /// </summary>
+    [Fact]
+    public void SearchIndex_Search_TitleMatch_IsNotWeak()
+    {
+        // Arrange
+        var catalog = CatalogBuilding.FromFiles(
+            ("a.md", SourceReading.Card(title: "Evidence", summary: "Plain words.", body: "Evidence is recorded.")));
+
+        // Act
+        var result = SearchAll(catalog, "evidence").Single();
+
+        // Assert: the body repeats the word, but only the title is reported
+        Assert.False(result.IsWeak);
+        Assert.Equal(["title"], result.MatchedOn);
+    }
+
+    /// <summary>
+    ///     Proves that a catalog of two hundred cards with a paragraph of body each is indexed and finds every card by
+    ///     the one word that only its body has, first.
+    /// </summary>
+    [Fact]
+    public void SearchIndex_Search_TwoHundredCards_FindEachCardByItsBodyWord()
+    {
+        // Arrange: every card shares a paragraph of common words and has one word of its own
+        const string common = "The tool reads the settings, checks every file, and writes a report of the results. ";
+        var files = Enumerable.Range(0, 200)
+            .Select(number => ($"card{number:D3}.md", SourceReading.Card(
+                title: $"Card {number}",
+                summary: "One of many cards.",
+                body: string.Concat(Enumerable.Repeat(common, 5)) + $"Only here: unique{number:D3}.")))
+            .ToArray();
+        var catalog = CatalogBuilding.FromFiles(files);
+
+        // Act
+        var firsts = Enumerable.Range(0, 200).Select(number => SearchAll(catalog, $"unique{number:D3}")[0].Id).ToList();
+        var shared = SearchAll(catalog, "reports");
+
+        // Assert
+        Assert.Equal(Enumerable.Range(0, 200).Select(number => $"card{number:D3}"), firsts);
+        Assert.Equal(200, shared.Count);
+    }
+
+    /// <summary>
     ///     Proves that suggestions are the closest names within the distance rule, ordered by distance and then by the ordinal order of the candidates.
     /// </summary>
     [Fact]

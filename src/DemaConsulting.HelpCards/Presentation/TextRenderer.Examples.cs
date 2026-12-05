@@ -50,8 +50,8 @@ internal static partial class TextRenderer
         if (card.Examples.Count > 0 && context.UsesCommands)
         {
             builder.Append('\n');
-            var hint = HelpStrings.PrintOneExampleHint(LinkFormatter.Command(context, card.Id));
-            TextWrapper.Append(builder, hint, context.WrapWidth, string.Empty, EntryIndent);
+            var command = LinkFormatter.Command(context, card.Id);
+            AppendCommandHint(context, builder, HelpStrings.PrintOneExampleHint(command), command);
         }
 
         AppendDescendantsWithExamples(context, builder, card);
@@ -106,9 +106,30 @@ internal static partial class TextRenderer
         if (context.UsesCommands)
         {
             builder.Append('\n');
-            var hint = HelpStrings.PrintExamplesHint(LinkFormatter.Command(context, card.Id));
-            TextWrapper.Append(builder, hint, context.WrapWidth, string.Empty, EntryIndent);
+            var command = LinkFormatter.Command(context, card.Id);
+            AppendCommandHint(context, builder, HelpStrings.PrintExamplesHint(command), command);
+            AppendCommandHint(context, builder, HelpStrings.PrintOneExampleHint(command), command);
         }
+    }
+
+    /// <summary>
+    ///     Appends a hint line that ends with a command, wrapped so that the command is never split.
+    /// </summary>
+    /// <remarks>
+    ///     The command and its options, from the command of the card to the end of the hint, form one word, so a
+    ///     reader can copy it from one line; when it does not fit after the label it moves to the next line as a
+    ///     whole, and a command longer than the width stands on a line of its own.
+    /// </remarks>
+    /// <param name="context">The settings of the call.</param>
+    /// <param name="builder">The builder to append to.</param>
+    /// <param name="hint">The hint, which ends with the command and its options.</param>
+    /// <param name="command">The command of the card, as it appears in the hint.</param>
+    private static void AppendCommandHint(RenderContext context, StringBuilder builder, string hint, string command)
+    {
+        var start = hint.IndexOf(command, StringComparison.Ordinal);
+        var words = hint[..start].Split(' ', StringSplitOptions.RemoveEmptyEntries).ToList();
+        words.Add(hint[start..]);
+        TextWrapper.AppendWords(builder, words, context.WrapWidth, string.Empty, string.Empty);
     }
 
     /// <summary>
@@ -129,7 +150,7 @@ internal static partial class TextRenderer
             }
 
             first = false;
-            builder.Append("### ").Append(ExampleHeader(example)).Append("\n\n");
+            builder.Append("### ").Append(ExampleSectionHeader(example)).Append("\n\n");
             AppendExampleBody(context, builder, example);
         }
     }
@@ -209,12 +230,31 @@ internal static partial class TextRenderer
     }
 
     /// <summary>
-    ///     Writes the name, kind, and file name of an example, such as <c>run [command]</c> or
-    ///     <c>settings [source] settings.yaml</c>.
+    ///     Writes the name and the file name of an example, such as <c>run</c> or <c>settings (settings.yaml)</c>, for
+    ///     the examples list of a card and the headings of an examples document.
     /// </summary>
+    /// <remarks>
+    ///     The kind is left out: a person reads it from the description and the content, and JSON carries it as data.
+    ///     The file name stays, because it is the name the content is saved under.
+    /// </remarks>
     /// <param name="example">The example.</param>
     /// <returns>The header text.</returns>
     private static string ExampleHeader(HelpExample example)
+    {
+        return example.FileName is null ? example.Name : $"{example.Name} ({example.FileName})";
+    }
+
+    /// <summary>
+    ///     Writes the name, kind, and file name of an example, such as <c>run [command]</c> or
+    ///     <c>settings [source] settings.yaml</c>, for the content sections of a card that shows its examples in full.
+    /// </summary>
+    /// <remarks>
+    ///     Only a library caller or an agent asks for the content inside the card, and there the kind tells whether the
+    ///     content is a command to run or a file to save, so it stays in the heading.
+    /// </remarks>
+    /// <param name="example">The example.</param>
+    /// <returns>The header text.</returns>
+    private static string ExampleSectionHeader(HelpExample example)
     {
         var header = $"{example.Name} [{example.Kind}]";
         return example.FileName is null ? header : $"{header} {example.FileName}";

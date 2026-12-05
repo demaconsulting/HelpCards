@@ -84,21 +84,32 @@ internal sealed partial class CliDispatcher
     /// </summary>
     /// <param name="view">The catalog view.</param>
     /// <param name="words">The words of the path.</param>
+    /// <param name="render">The render options of the request, for the width of the hint.</param>
     /// <param name="failure">Receives the failure when no card was found.</param>
     /// <returns>The card, or <see langword="null"/>.</returns>
-    private HelpCard? FindCard(HelpCatalog view, IReadOnlyList<string> words, out CliFailure? failure)
+    private HelpCard? FindCard(HelpCatalog view, IReadOnlyList<string> words, HelpRenderOptions render, out CliFailure? failure)
     {
         var resolution = view.Resolve(string.Join(' ', words));
-        failure = resolution.Card is null ? CreateNotFound(resolution) : null;
+        failure = resolution.Card is null ? CreateNotFound(resolution, words, render) : null;
         return resolution.Card;
     }
 
     /// <summary>
-    ///     Writes the failure for a path that names no card, with the closest name and the names that were valid.
+    ///     Writes the failure for a path that names no card, with the closest name, the names that were valid, and how to
+    ///     list them or search instead.
     /// </summary>
+    /// <remarks>
+    ///     The hint has one sentence per line, so that the suggestion stands out. The valid names are listed only when
+    ///     there are at most ten of them; the JSON candidates always hold all of them. In the text format the lines are
+    ///     wrapped at the width of the request. When the request looks like a question rather than a misspelled name
+    ///     (several words, or one word with no close name), the search command carries those words, quoted, so that it
+    ///     can be run as written; otherwise it shows a placeholder.
+    /// </remarks>
     /// <param name="resolution">The resolution that failed.</param>
+    /// <param name="words">The words of the path that the user typed.</param>
+    /// <param name="render">The render options of the request.</param>
     /// <returns>The failure.</returns>
-    private CliFailure CreateNotFound(HelpPathResolution resolution)
+    private CliFailure CreateNotFound(HelpPathResolution resolution, IReadOnlyList<string> words, HelpRenderOptions render)
     {
         var parent = resolution.ParentId;
         var message = parent is null
@@ -109,26 +120,47 @@ internal sealed partial class CliDispatcher
         var hint = new List<string>();
         if (resolution.Suggestion is not null)
         {
-            hint.Add($"Did you mean '{resolution.Suggestion}'?");
+            hint.Add(HelpStrings.DidYouMean(resolution.Suggestion));
         }
 
-        var where = parent is null ? CommandFor(string.Empty).Trim() : CommandFor(parent);
+        var asQuestion = (words.Count >= 2 || (words.Count == 1 && resolution.Suggestion is null))
+            && !words.Any(word => word.Contains('"', StringComparison.Ordinal));
+        var search = HelpStrings.SearchCommand(
+            HelpCommand,
+            asQuestion ? string.Join(' ', words) : HelpStrings.SearchWordsPlaceholder);
         if (resolution.ValidNames.Count > 0)
         {
-            var label = parent is null ? "Help topics" : $"Cards under '{parent}'";
-            hint.Add($"{label}: {string.Join(", ", resolution.ValidNames)}. Run '{where}' for their summaries.");
+            if (resolution.ValidNames.Count <= MaxHintNames)
+            {
+                hint.Add(HelpStrings.ValidNames(parent, resolution.ValidNames));
+            }
+
+            var where = parent is null ? HelpCommand : CommandFor(parent);
+            hint.Add(HelpStrings.ListHint(where));
         }
         else if (parent is not null)
         {
-            hint.Add($"'{parent}' has no cards below it.");
+            hint.Add(HelpStrings.NoSubtopics(parent));
         }
+
+        hint.Add(HelpStrings.SearchHint(search));
 
         return new CliFailure(
             JsonDocumentWriter.NotFoundCode,
             message,
-            hint.Count == 0 ? null : string.Join(' ', hint),
+            string.Join("\n", hint.Select(line => Wrap(line, render, "  "))),
             candidates);
     }
+
+    /// <summary>
+    ///     Gets the help command of the tool without a path, such as <c>tool help</c>, from the command template, so
+    ///     that the list and search hints can be run as written with any template.
+    /// </summary>
+    /// <remarks>
+    ///     The template is filled with an empty path and every run of spaces that the empty path leaves is collapsed,
+    ///     so <c>{tool} man {path}</c> gives <c>tool man</c>.
+    /// </remarks>
+    private string HelpCommand => string.Join(' ', CommandFor(string.Empty).Split(' ', StringSplitOptions.RemoveEmptyEntries));
 
     /// <summary>
     ///     Prints one example of a card or of the cards below it.
@@ -143,7 +175,7 @@ internal sealed partial class CliDispatcher
         var matches = view.FindExamples(name, card.Id);
         if (matches.Count == 0)
         {
-            return CliOutcome.Fail(CreateNoExample(view, card, name));
+            return CliOutcome.Fail(CreateNoExample(view, card, name, render));
         }
 
         if (matches.Count > 1)
@@ -163,22 +195,46 @@ internal sealed partial class CliDispatcher
     /// <summary>
     ///     Writes the failure for an example that does not exist, with the examples that do.
     /// </summary>
+    /// <remarks>
+    ///     The card's own examples are named alone and the examples of the cards below it by their qualified name
+    ///     <c>card#name</c>, so that two cards below with an example of the same name are not listed as the same name
+    ///     twice, and every name in the hint can be typed after <c>--example</c>. The list is left out when it has more
+    ///     than ten names, like the names of a card that is not found; the JSON candidates always hold all of them.
+    /// </remarks>
     /// <param name="view">The catalog view.</param>
     /// <param name="card">The card the search started at.</param>
     /// <param name="name">The name the user gave.</param>
+    /// <param name="render">The render options of the request, for the width of the hint.</param>
     /// <returns>The failure.</returns>
-    private CliFailure CreateNoExample(HelpCatalog view, HelpCard card, string name)
+    private CliFailure CreateNoExample(HelpCatalog view, HelpCard card, string name, HelpRenderOptions render)
     {
         var available = new List<HelpExampleReference>();
         Collect(view, card, available);
         var choices = available.Select(item => $"{item.CardId}#{item.Example.Name}").ToList();
-        var hint = available.Count == 0
-            ? $"'{card.Id}' has no examples."
-            : $"Examples: {string.Join(", ", available.Select(item => item.Example.Name))}. Run '{CommandFor(card.Id)} --examples' to see them.";
+
+        var hint = new List<string>();
+        if (available.Count == 0)
+        {
+            hint.Add($"'{card.Id}' has no examples.");
+        }
+        else
+        {
+            var names = available
+                .Select(item => item.CardId == card.Id ? item.Example.Name : $"{item.CardId}#{item.Example.Name}")
+                .Distinct(StringComparer.Ordinal)
+                .ToList();
+            if (names.Count <= MaxHintNames)
+            {
+                hint.Add($"Examples: {string.Join(", ", names)}.");
+            }
+
+            hint.Add($"Run '{CommandFor(card.Id)} --examples' to see them.");
+        }
+
         return new CliFailure(
             JsonDocumentWriter.NotFoundCode,
             $"The help card '{card.Id}' has no example '{name}'.",
-            hint,
+            string.Join("\n", hint.Select(line => Wrap(line, render, "  "))),
             choices);
     }
 

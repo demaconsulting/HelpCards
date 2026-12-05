@@ -65,21 +65,26 @@ option can appear once, except `--tag` and `--source`, which can repeat and comb
 | `--format` | `text`, `markdown`, `json` | all | The output format; the default is `text` |
 | `--examples` | none | needs a PATH | Prints the card's examples in full and lists cards below it with examples |
 | `--example` | name | needs a PATH | Prints one example alone; `card#name` is accepted |
-| `--search` | one query | no PATH | Searches; quote several words; combines with `--tag` and `--source` |
+| `--search` | words | all words | Searches for the value and every other word; combines with `--tag` and `--source` |
 | `--tag` | tag | no PATH | Lists the cards that have any of the tags; repeatable |
 | `--source` | source name | no PATH | Limits the index, `--search`, and `--tag` to the sources; repeatable |
 | `--all` | none | no PATH | Lists the whole tree in the index instead of the roots |
-| `--width` | 20 to 500, or `auto` | text, Markdown | Wrapping width; `auto` is the console width, or 78 |
+| `--width` | 20 to 500, or `auto` | text | Wrapping width; `auto` is the console width, or 78; not for Markdown |
 | `--lang` | culture name | all | Chooses the culture; exists only when `EnableLanguageOption` is set |
+| `--help`, `-h` | none | all | Accepted anywhere and repeatable; the command answers with help as it would without it |
 
 The helper works in one of six modes: the **index** (no path, no mode option), a **card** (a path), **examples**
 (`--examples`), one **example** (`--example`), **search** (`--search`), and **tags** (`--tag`). These combinations are
 usage errors: two mode options together (`--examples`, `--example`, `--search`), `--examples` or `--example` with
-`--tag` or `--all`, `--search` with `--all`, `--search` with a path, `--examples` or `--example` without a path, and a
+`--tag` or `--all`, `--search` with `--all`, `--examples` or `--example` without a path, and a
 path together with `--tag`, `--source`, or `--all`. `--search` may be combined with `--tag` and `--source`. `--tag` with
 `--all` is also a usage error: this is an intentional addition to the option table of the specification (6.12), because
 `--all` widens the index to the whole tree while `--tag` lists the cards that have a tag, and the two cannot both apply.
 With `--width auto`, the console width is clamped to 40 to 120 columns, and 78 is used when the output is redirected.
+
+With `--search`, the words that are not options are part of the query in the order they were typed, so
+`tool help --search suppress a rule` searches for `suppress a rule` without quotes. `--help` and `-h` are accepted
+anywhere: `tool help --help` prints the index and `tool help guide -h` prints the card.
 
 `--lang` takes a culture name of 2 or 3 letters followed by subtags of 2 to 8 letters or digits, such as `de` or
 `de-DE`; any other value is a usage error. A well-formed name for which no card has a translation is not an error: the
@@ -102,8 +107,10 @@ output writer. The exit codes are:
 These are the defaults; a tool with exit codes of its own maps them with `HelpCliOptions.ExitCodes` (see [A Tool with
 a JSON Contract of Its Own](#a-tool-with-a-json-contract-of-its-own)).
 
-The index is the usage lines, a blank line, the preamble, the sections, the `Help topics:` list, a blank line, and
-the footer:
+The index is the usage lines, a blank line, the preamble, the sections, the topics, a blank line, and one line that
+lists the options of the help command (with `--lang` only when `EnableLanguageOption` is set). The heading of the topics
+shows the command once, and each topic is the path to type after it, indented by level with `--all`. The index has no
+footer; `HelpCli.Footer` is for the usage text of the tool:
 
 ```text
 Usage:
@@ -115,28 +122,48 @@ Tool does things.
 Commands:
   build  Build it
 
-Help topics:
-tool help guide      How to set up and use the tool.
-tool help reference  Facts about limits and options.
+Help topics (tool help <topic>):
+guide      How to set up and use the tool.
+reference  Facts about limits and options.
 
-Run 'tool help' for topics and examples.
+Options: --search <words>, --tag <tag>, --all, --examples, --example <name>,
+  --json, --format <text|markdown|json>, --width <n|auto>, --source <name>,
+  --help, -h
 ```
 
 Links in cards appear as commands that the user can paste. A card printed with `tool help guide` says ``Start with
 `tool help guide setup` `` and ``Run it with `tool help guide --example run` ``, and ends with the lists of child
-cards, examples, and related cards. A link to an example is always the full command, also when the example belongs to
-the card that holds the link, so it works wherever it is copied (the Markdown style likewise names the card in the
-target, `[run](guide#run)`). A path that does not exist gives a hint:
+cards (`## Subtopics`), examples, and related cards (`## See also`, without the cards already listed as subtopics). A
+link to an example is always the full command, also when the example belongs to the card that holds the link, so it
+works wherever it is copied (the Markdown style likewise names the card in the target, `[run](guide#run)`). In text and
+Markdown the helper leaves out the `Also known as:` and `Tags:` lines of a card; the aliases still find the card and
+are searched, and the JSON card document keeps both. Examples are listed by name, with the file name in parentheses
+for an example that has one, such as `- settings (guide/settings.yaml): A settings file.`; the kind is in JSON.
+
+A path that does not exist gives a hint with one sentence per line: the closest name, the names at that level (only when
+there are at most ten; the JSON `candidates` always hold all of them), the command that lists them, and how to search
+instead. When the path was several words, or one word with no close name, the search command carries those words, so
+`tool help how to suppress` suggests `tool help --search "how to suppress"`; otherwise it shows `<words>`. Both commands
+follow `CommandTemplate`, so with `{tool} man {path}` the hint says `tool man --search ...`. For example:
 
 ```text
 Error: Unknown help card 'usages' under 'guide'.
-Did you mean 'usage'? Cards under 'guide': setup, usage. Run 'tool help guide' for their summaries.
+Did you mean 'usage'?
+Subtopics of 'guide': setup, usage.
+List them with 'tool help guide'.
+Search with 'tool help --search "guide usages"'.
 ```
 
 `--examples` prints each example of the card in a fenced block, then a hint for printing one alone, and then lists the
 descendant cards with examples without printing their content. `--example run` prints exactly the content of that
-example and nothing else, so the output can be piped. An example name that matches several examples is ambiguous and
-exits with 2; use `card#name`.
+example and nothing else, so the output can be piped. An example name that does not exist exits with 2 and lists the
+examples that do: those of the card by name and those of the cards below as `card#name`. An example name that matches
+several examples is ambiguous and exits with 2; use `card#name`.
+
+At a narrow `--width`, a list whose labels leave too little room for the summaries (the index with `--all`, search
+results, tag listings) puts each summary on the line below its label instead of squeezing it into a narrow column.
+Every line of text output, including the lines of an error, fits the width; only a heading, code, a table, and one
+word, code span, or command that is longer than the width can be wider, because breaking them would change them.
 
 ## Customizing the Helper
 
@@ -218,7 +245,12 @@ The entries of the lists have these keys:
 - `examples` of a card or an examples document, and `example` of an example document (which adds `card`): `name`,
   `kind`, `language`, `fileName`, `description`, `content`.
 - `cards` of an examples document: `id`, `summary`, `command`, and `examples`, the names of the examples.
-- `results` of a search: `id`, `title`, `summary`, `source`, `score`, `matchedOn`, `command`.
+- `results` of a search: `id`, `title`, `summary`, `source`, `score`, `matchedOn`, `weak`, `command`. `matchedOn`
+  names the fields that matched, from `alias`, `id`, `example`, `title`, `tag`, `summary`, `heading`, and `body`;
+  the set is open, and a later release may add names, so ignore a name you do not know. `score` only orders the results
+  of one search and may change between releases; compare results by their order, not by their scores. `weak` is `true`
+  when not every word of the query matched the card, or when no word matched its title, aliases, tags, summary, id, or
+  example names, so it was found only by its headings or body text.
 - `cards` of a tag listing: `id`, `title`, `summary`, `tags`, `source`, `command`.
 - `links` of a card: `cardId`, and `text`, `exampleName`, and `exampleCardId` when they apply.
 
@@ -233,7 +265,7 @@ shows the card). A `card` document also has a `links` list of the visible link t
   "kind": "error",
   "code": "not-found",
   "message": "Unknown help card 'setups' under 'guide'.",
-  "hint": "Did you mean 'setup'? Cards under 'guide': setup, usage. Run 'tool help guide' for their summaries.",
+  "hint": "Did you mean 'setup'?\nSubtopics of 'guide': setup, usage.\nList them with 'tool help guide'.\nSearch with 'tool help --search \"guide setups\"'.",
   "candidates": ["guide/setup", "guide/usage"]
 }
 ```

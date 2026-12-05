@@ -155,10 +155,16 @@ an unknown id passed to `Without` is an `ArgumentException`.
 
 ### Search and Suggestions
 
-`catalog.Search("install tool")` ranks the cards by how well their aliases, ids, example names, titles, tags, and
-summaries match the words of the query. A word loses a trailing `s` when the language is English, an exact match
-scores more than a prefix match, and a card that matches every word gets a bonus. The result lists the id, the title,
-the summary, the score, and the fields that matched. `HelpSearchOptions` limits the number of results, the sources, and
+`catalog.Search("install tool")` ranks the cards by how well their aliases, ids, example names, titles, tags,
+summaries, `##` headings, and body text (with the example descriptions) match the words of the query, in that order of
+weight, so a card whose title or alias has a word ranks above a card that only mentions it in its text. When the
+language is English (or neutral), common words such as `how`, `do`, and `the` are ignored, and the forms of a word
+match each other: `suppressed`, `suppressing`, and `suppression` find `suppress`, and `mappings` finds `mapping`. An
+exact match scores more than a prefix match, and a card that matches every word gets a bonus, so cards that match more
+words rank higher. The result lists the id, the title, the summary, the score, the fields that matched, and `IsWeak`:
+true when not every word matched, or when no word matched the title, an alias, a tag, the summary, the id, or an
+example name, so the card was found only by its headings or body. A weak result is a
+lead, not an answer. `HelpSearchOptions` limits the number of results, the sources, and
 the tags. `catalog.Suggest("instal")` returns up to three names, aliases, or ids that are within a small edit distance
 of the word.
 

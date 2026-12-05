@@ -20,6 +20,7 @@ sections:
               People read help in a terminal; the layout must be stable so that it can be learned and tested.
             children:
               - HelpCards-Presentation-TextRenderer-Card
+              - HelpCards-Presentation-TextRenderer-ExampleList
               - HelpCards-Presentation-TextRenderer-Output
               - HelpCards-Presentation-TextRenderer-ExampleContent
               - HelpCards-Presentation-TextRenderer-Arguments
@@ -111,12 +112,14 @@ sections:
           - id: HelpCards-Presentation-Lists
             title: >-
               The subsystem shall render the index down to a depth, a list of cards, and search results as one line
-              per entry with aligned labels and wrapped summaries.
+              per entry with aligned labels and wrapped summaries, or, in text at a width too narrow for two columns,
+              with each summary below its label.
             justification: |
               Listings are how readers find the card they need.
             children:
               - HelpCards-Presentation-TextRenderer-Index
               - HelpCards-Presentation-TextRenderer-Lists
+              - HelpCards-Presentation-TextRenderer-NarrowColumns
             tests:
               - Presentation_Lists_IndexCardListAndSearch_RenderEntries
 
@@ -135,6 +138,21 @@ sections:
             tests:
               - Presentation_Wrapping_Width_WrapsGeneratedLinesAndBodyAtOneWidth
 
+          - id: HelpCards-Presentation-WidthBound
+            title: >-
+              The subsystem shall keep every line of a text card, index, card list, examples document, and search
+              result list within the width, except a heading, a line of code or of a table, and a line that holds one
+              word, code span, or command longer than the width.
+            justification: |
+              Help is read in terminals of a known width; a line that runs past it breaks the layout of every line
+              after it, and only text that cannot be broken without changing its meaning may be wider.
+            children:
+              - HelpCards-Presentation-TextRenderer-NarrowColumns
+              - HelpCards-Presentation-BodyReflower-Unbreakable
+              - HelpCards-Presentation-TextWrapper-LongWords
+            tests:
+              - Presentation_RenderText_EveryFixtureCard_FitsWidth
+
           - id: HelpCards-Presentation-BodyReflow
             title: >-
               The subsystem shall, in the text format, re-flow the paragraphs and list items of a card body after
@@ -149,6 +167,7 @@ sections:
               - HelpCards-Presentation-BodyReflower-ListItems
               - HelpCards-Presentation-BodyReflower-Unbreakable
               - HelpCards-Presentation-BodyReflower-Verbatim
+              - HelpCards-Presentation-BodyReflower-Uncertain
               - HelpCards-Presentation-BodyReflower-HardBreaks
               - HelpCards-Presentation-BodyReflower-NoWrapping
               - HelpCards-Presentation-BodyReflower-Arguments

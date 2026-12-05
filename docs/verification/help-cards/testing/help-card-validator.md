@@ -25,11 +25,12 @@ All tests in the four test files pass.
 - **Summary and size**: summaries at and over the limits for roots (80) and other cards (100), and an 80-character root
   summary rendered in the topic index beside a 32-character label, which takes two lines at the default width; a card
   over the card limit; a root with children over the index limit only.
-- **Body rules**: the reserved headings with their file lines and not inside a fence; a fence without a language and
-  one never closed with their lines; long lines only when a limit is set; the fence limit at its boundary (80 for prose
-  and 120 inside fences), prose after a fence, only the fence limit set (prose unchecked), and the lines of an unclosed
-  fence; the opening and closing fence lines checked against the fence limit, for backtick and tilde fences, a
-  closing fence that is longer than the opening one, an indented fence, an info string, and an unclosed fence.
+- **Body rules**: the reserved headings with their file lines and not inside a fence, and a `## Cards` heading, which is
+  not reserved; a fence without a language and one never closed with their lines; long lines only when a limit is set;
+  the fence limit at its boundary (80 for prose and 120 inside fences), prose after a fence, only the fence limit set
+  (prose unchecked), and the lines of an unclosed fence; the opening and closing fence lines checked against the fence
+  limit, for backtick and tilde fences, a closing fence that is longer than the opening one, an indented fence, an info
+  string, and an unclosed fence.
 - **Tokens**: a defined token that no file uses; a token used in a title; built-in tokens are never reported; a data
   file with invalid UTF-8 is reported as a `source-read` error at its path instead of throwing.
 - **Commands**: a pipe and another tool name are reported with the tool name of the builder; an unquoted `{` is

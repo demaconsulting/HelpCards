@@ -351,17 +351,20 @@ are reported, in path order, with the rule `resources-mismatch`.
 ### Search: Ranking and Suggestions
 
 **Tests**: `HelpCards_Search_BigFixture_MatchesRankingGolden`, `HelpCards_Search_LimitsAndViews_RestrictResults`,
+`HelpCards_Search_InflectedAndBodyWords_FindCardsAndFlagWeakMatches`,
 `HelpCards_Suggestions_UnknownNames_SuggestClosest`
 
 Ranks ten queries over the twelve-card `big` fixture under the Turkish culture and compares the scores and matched
 fields with the golden report. A second test limits a search by count, tag, and source and asserts that a card hidden
-by a view is not found. Asks for suggestions for a misspelled name, alias, and id, and for the closest segment
+by a view is not found. A third test searches the `search` fixture, short excerpts of real tool cards, for an
+inflected word and for a word of the body only, and asserts the card found first and its weak flag. Asks for
+suggestions for a misspelled name, alias, and id, and for the closest segment
 of a failed path.
 
 ### Command Line: Help Verb and Options
 
 **Tests**: `HelpCards_Cli_HelpVerb_RunsHelpAndLeavesOtherCommandsAlone`, `HelpCards_Cli_Options_SelectModesAndFormats`,
-`HelpCards_Cli_OptionRules_RejectConflictsAndFilterBySource`
+`HelpCards_Cli_OptionRules_RejectConflictsAndFilterBySource`, `HelpCards_Cli_HelpOption_PrintsIndex`
 
 Passes commands that are not help to a helper whose factory throws and asserts that none is answered and the catalog is
 never created; runs the help verb with a card path and compares the card with its golden file; runs the index, the
@@ -369,7 +372,17 @@ examples, a search, and a tag listing and compares each with its golden file; ru
 alone and asserts the Markdown layout and the exact content. The option-rules test runs nine combinations that cannot be
 combined and asserts exit code 2, the message that names the pair, and an empty output; runs a search with a tag and
 with a source and an index with a source over two mounted libraries and asserts that the results are restricted; and
-asserts the error of an unknown source.
+asserts the error of an unknown source. The help-option test runs `help --help` and `help -h` and asserts the same index
+with exit code 0, and a search of two unquoted words that finds its card.
+
+### Command Line: Width
+
+**Tests**: `HelpCards_Cli_EveryFixtureCard_FitsWidth`
+
+Runs the help command with `--width 80` and `--width 40` over every sample catalog (the embedded fixture sources and
+the default-embedding library): the index, the full index, every card, the examples of every card, an unknown topic,
+and a search. Every line of the output and of the error output must fit the width, except a heading, code, a table, or
+one word, code span, or command longer than the width.
 
 ### Command Line: Exit Codes and Extensions
 

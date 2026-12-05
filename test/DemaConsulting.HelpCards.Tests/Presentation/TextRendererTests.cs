@@ -153,7 +153,7 @@ public partial class TextRendererTests
         // Assert
         Assert.Equal(
             "# A\n\nThe first card.\nAlso known as: alpha, first\nTags: t1, t2\n\nBody of A. See the card `a/b`.\n\n"
-            + "## Cards\n\n- a/b\n  The child.\n\n## Examples\n\n- run [command]: Runs it.",
+            + "## Subtopics\n\n- a/b\n  The child.\n\n## Examples\n\n- run: Runs it.",
             text);
     }
 
@@ -300,7 +300,7 @@ public partial class TextRendererTests
         Assert.StartsWith(
             "# A\n\nSummary.\n\n"
             + "Run `test help a --example run` or read\n`test help a b` and then\n`test help a b --example more` for the\n"
-            + "details of the settings file.\n\n## Cards\n",
+            + "details of the settings file.\n\n## Subtopics\n",
             text,
             StringComparison.Ordinal);
         Assert.All(text.Split('\n'), line => Assert.True(line.Length <= 40, line));
@@ -355,7 +355,7 @@ public partial class TextRendererTests
 
         // Assert
         Assert.StartsWith(
-            $"# A\n\nSummary.\n\n{LinkFormatter.FormatBody(context, card)}\n\n## Cards\n",
+            $"# A\n\nSummary.\n\n{LinkFormatter.FormatBody(context, card)}\n\n## Subtopics\n",
             text,
             StringComparison.Ordinal);
     }
@@ -376,7 +376,7 @@ public partial class TextRendererTests
 
         // Assert
         Assert.StartsWith(
-            $"# A\n\nSummary.\n\n{LinkFormatter.FormatBody(context, card)}\n\n## Cards\n",
+            $"# A\n\nSummary.\n\n{LinkFormatter.FormatBody(context, card)}\n\n## Subtopics\n",
             text,
             StringComparison.Ordinal);
     }
@@ -397,8 +397,8 @@ public partial class TextRendererTests
 
         // Assert
         Assert.EndsWith(
-            "- run [command]: Runs it.\n\nPrint them in full with: test help a --examples, or one alone with: test help\n"
-            + "  a --example <name>.",
+            "- run: Runs it.\n\nPrint them in full with: test help a --examples\n"
+            + "Print one alone with: test help a --example <name>",
             withExamples,
             StringComparison.Ordinal);
         Assert.DoesNotContain("Print", without, StringComparison.Ordinal);
@@ -487,5 +487,135 @@ public partial class TextRendererTests
         // Act / Assert
         Assert.Throws<ArgumentNullException>(() => TextRenderer.RenderCard(null!, catalog.Find("a")!));
         Assert.Throws<ArgumentNullException>(() => TextRenderer.RenderCard(context, null!));
+    }
+
+    /// <summary>
+    ///     Proves that the children of a card are listed under the heading Subtopics.
+    /// </summary>
+    [Fact]
+    public void TextRenderer_RenderCard_Children_ListedUnderSubtopicsHeading()
+    {
+        // Arrange
+        var catalog = Tree();
+        var context = RenderContext.Create(catalog, null);
+
+        // Act
+        var text = TextRenderer.RenderCard(context, catalog.Find("a")!);
+
+        // Assert
+        Assert.Contains("\n## Subtopics\n\n- a/b\n  The child.\n", text, StringComparison.Ordinal);
+        Assert.DoesNotContain("## Cards", text, StringComparison.Ordinal);
+    }
+
+    /// <summary>
+    ///     Proves that a related card that is also a child is listed once, under the subtopics, and that the other
+    ///     related cards stay in the see-also list.
+    /// </summary>
+    [Fact]
+    public void TextRenderer_RenderCard_SeeAlsoChild_IsNotRepeated()
+    {
+        // Arrange
+        var catalog = CatalogBuilding.FromFiles(
+            ("a.md", SourceReading.Card(title: "A", summary: "Parent.", extraFrontMatter: "see-also:\n  - a/b\n  - c\n")),
+            ("a/b.md", SourceReading.Card(title: "B", summary: "The child.")),
+            ("c.md", SourceReading.Card(title: "C", summary: "Related.")));
+        var context = RenderContext.Create(catalog, null);
+
+        // Act
+        var text = TextRenderer.RenderCard(context, catalog.Find("a")!);
+
+        // Assert
+        Assert.EndsWith("## Subtopics\n\n- a/b\n  The child.\n\n## See also\n\n- c\n  Related.", text, StringComparison.Ordinal);
+    }
+
+    /// <summary>
+    ///     Proves that a card leaves out the line of its aliases when the options turn it off, and keeps it by default.
+    /// </summary>
+    [Fact]
+    public void TextRenderer_RenderCard_AliasesHidden_OmitsAliasLine()
+    {
+        // Arrange
+        var catalog = Tree();
+        var hidden = RenderContext.Create(catalog, new HelpRenderOptions { IncludeAliases = false });
+        var shown = RenderContext.Create(catalog, null);
+
+        // Act
+        var hiddenText = TextRenderer.RenderCard(hidden, catalog.Find("a")!);
+        var shownText = TextRenderer.RenderCard(shown, catalog.Find("a")!);
+
+        // Assert
+        Assert.StartsWith("# A\n\nThe first card.\nTags: t1, t2\n", hiddenText, StringComparison.Ordinal);
+        Assert.Contains("Also known as: alpha, first\n", shownText, StringComparison.Ordinal);
+    }
+
+    /// <summary>
+    ///     Proves that the examples list of a card names each example with its file name and description and without
+    ///     the kind.
+    /// </summary>
+    [Fact]
+    public void TextRenderer_RenderCard_Examples_ListedWithoutKindLabels()
+    {
+        // Arrange
+        var catalog = CatalogBuilding.FromFiles(("a.md", SourceReading.Card(
+            title: "A",
+            extraFrontMatter: "examples:\n  - name: run\n    kind: command\n    language: shell\n    content: tool run\n"
+                + "    description: Runs it.\n"
+                + "  - name: conf\n    kind: source\n    language: yaml\n    file: conf.yaml\n    content: 'a: 1'\n"
+                + "    description: A file.\n")));
+        var context = RenderContext.Create(catalog, null);
+
+        // Act
+        var text = TextRenderer.RenderCard(context, catalog.Find("a")!);
+
+        // Assert
+        Assert.EndsWith("## Examples\n\n- run: Runs it.\n- conf (conf.yaml): A file.", text, StringComparison.Ordinal);
+        Assert.DoesNotContain("[command]", text, StringComparison.Ordinal);
+    }
+
+    /// <summary>
+    ///     Proves that the hint after the examples list wraps at the width without a hanging indent.
+    /// </summary>
+    [Fact]
+    public void TextRenderer_RenderCard_ExamplesHint_HasNoHangingIndent()
+    {
+        // Arrange
+        var catalog = Tree();
+        var context = RenderContext.Create(catalog, new HelpRenderOptions { LinkStyle = HelpLinkStyle.Command, Width = 40 });
+
+        // Act
+        var text = TextRenderer.RenderCard(context, catalog.Find("a")!);
+        var hint = text[text.IndexOf("Print them", StringComparison.Ordinal)..].Split('\n').TakeWhile(line => line.Length > 0).ToList();
+
+        // Assert
+        Assert.True(hint.Count > 1);
+        Assert.All(hint, line => Assert.False(line.StartsWith(' '), line));
+    }
+
+    /// <summary>
+    ///     Proves that the examples hints of a card are one line each and that a command that does not fit after its
+    ///     label moves to the next line whole, so that it can be copied.
+    /// </summary>
+    [Fact]
+    public void TextRenderer_RenderCard_NarrowExamplesHint_KeepsCommandWhole()
+    {
+        // Arrange
+        var catalog = Tree();
+        var wide = RenderContext.Create(catalog, new HelpRenderOptions { LinkStyle = HelpLinkStyle.Command, Width = 78 });
+        var narrow = RenderContext.Create(catalog, new HelpRenderOptions { LinkStyle = HelpLinkStyle.Command, Width = 30 });
+
+        // Act
+        var wideText = TextRenderer.RenderCard(wide, catalog.Find("a")!);
+        var narrowText = TextRenderer.RenderCard(narrow, catalog.Find("a")!);
+
+        // Assert
+        Assert.EndsWith(
+            "\n\nPrint them in full with: test help a --examples\nPrint one alone with: test help a --example <name>",
+            wideText,
+            StringComparison.Ordinal);
+        Assert.EndsWith(
+            "\n\nPrint them in full with:\ntest help a --examples\nPrint one alone with:\n"
+            + "test help a --example <name>",
+            narrowText,
+            StringComparison.Ordinal);
     }
 }

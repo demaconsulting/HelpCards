@@ -1,3 +1,4 @@
+using System.Text;
 using DemaConsulting.HelpCards.Catalog;
 using DemaConsulting.HelpCards.Presentation;
 
@@ -37,6 +38,17 @@ internal sealed partial class CliDispatcher
     ///     The width of a wrapped line when the width of the console is asked for but not available.
     /// </summary>
     private const int FallbackWidth = HelpRenderOptions.DefaultWidth;
+
+    /// <summary>
+    ///     The placeholder for a topic in the command that the heading of the index shows.
+    /// </summary>
+    private const string TopicPlaceholder = "<topic>";
+
+    /// <summary>
+    ///     The most valid names a not-found hint lists; above it the list is left out, because a long list buries the
+    ///     sentence that tells how to list or search them, and the JSON candidates still hold every name.
+    /// </summary>
+    private const int MaxHintNames = 10;
 
     /// <summary>
     ///     The options of the helper.
@@ -80,7 +92,7 @@ internal sealed partial class CliDispatcher
         if (parsed.Request is not { } request)
         {
             var usage = new CliFailure(JsonDocumentWriter.UsageErrorCode, parsed.Message!, parsed.Hint, null);
-            return Report(usage, parsed.JsonRequested ? HelpFormat.Json : HelpFormat.Text);
+            return Report(usage, parsed.JsonRequested ? HelpFormat.Json : HelpFormat.Text, _options.DefaultWidth);
         }
 
         var render = CreateRenderOptions(request);
@@ -96,7 +108,7 @@ internal sealed partial class CliDispatcher
         var outcome = catalog is null ? CliOutcome.Fail(failure!) : Execute(catalog, request, render);
         if (outcome.Failure is not null)
         {
-            return Report(outcome.Failure, request.Format);
+            return Report(outcome.Failure, request.Format, WrapWidth(render));
         }
 
         Write(Output, outcome.Text!);
@@ -151,8 +163,9 @@ internal sealed partial class CliDispatcher
     /// </summary>
     /// <param name="failure">The failure.</param>
     /// <param name="format">The output format; JSON writes the error document to the output.</param>
+    /// <param name="width">The width at which the error lines are wrapped, or 0 for no wrapping.</param>
     /// <returns>The exit code.</returns>
-    private int Report(CliFailure failure, HelpFormat format)
+    private int Report(CliFailure failure, HelpFormat format, int width)
     {
         if (format == HelpFormat.Json)
         {
@@ -160,10 +173,46 @@ internal sealed partial class CliDispatcher
         }
         else
         {
-            Write(Error, $"Error: {failure.Message}" + (failure.Hint is null ? string.Empty : $"\n{failure.Hint}"));
+            Write(Error, FormatError(failure, width));
         }
 
         return failure.GetExitCode(_options.ExitCodes);
+    }
+
+    /// <summary>
+    ///     Writes the text of a failure: <c>Error: {message}</c> and the lines of the hint, each line wrapped at the width.
+    /// </summary>
+    /// <remarks>
+    ///     A line that fits is written as it is, so a hint keeps its own line breaks and spacing; only a line wider
+    ///     than the width is wrapped, without an indent, so that the error obeys the same width as the rest of the
+    ///     help. The width of a usage error is the default width of the helper, because the request that would name a
+    ///     width could not be read.
+    /// </remarks>
+    /// <param name="failure">The failure.</param>
+    /// <param name="width">The width, or 0 for no wrapping.</param>
+    /// <returns>The text, without a trailing line feed.</returns>
+    private static string FormatError(CliFailure failure, int width)
+    {
+        var lines = new List<string> { $"Error: {failure.Message}" };
+        if (failure.Hint is not null)
+        {
+            lines.AddRange(failure.Hint.Split('\n'));
+        }
+
+        var builder = new StringBuilder();
+        foreach (var line in lines)
+        {
+            if (width == 0 || line.Length <= width)
+            {
+                builder.Append(line).Append('\n');
+            }
+            else
+            {
+                TextWrapper.Append(builder, line, width, string.Empty, string.Empty);
+            }
+        }
+
+        return builder.ToString().TrimEnd('\n');
     }
 
     /// <summary>
@@ -208,6 +257,10 @@ internal sealed partial class CliDispatcher
     /// <summary>
     ///     Creates the render options of a request: commands for links, the template of the tool, and the width.
     /// </summary>
+    /// <remarks>
+    ///     The tags and the aliases of a card are left out of text and Markdown: a person asked for the card by a name
+    ///     and reads its content, and the extra lines only push the content down. JSON keeps both as data.
+    /// </remarks>
     /// <param name="request">The request.</param>
     /// <returns>The options.</returns>
     private HelpRenderOptions CreateRenderOptions(CliRequest request)
@@ -219,6 +272,8 @@ internal sealed partial class CliDispatcher
             CommandTemplate = _commandTemplate,
             JsonEnvelope = _options.JsonEnvelope,
             Width = request.AutoWidth ? ResolveAutoWidth() : request.Width ?? _options.DefaultWidth,
+            IncludeTags = false,
+            IncludeAliases = false,
         };
     }
 

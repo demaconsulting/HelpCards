@@ -4,7 +4,7 @@ package HelpCards_CliDispatcher {
     private import HelpCards_HelpCatalog::*;
 
     part def CliDispatcher {
-        doc /* Runs one help command: it reads the arguments, offers a card command to the fallback resolver of the tool, builds the catalog with the configuration or the factory of the tool only then, selects the answer of the mode (index, card, examples, example, search, or tags) with the command link style, and writes it, to the writer or the provider of the options at that moment, with the exit code of the contract: 0 for success, 2 for wrong arguments and unknown names, 70 for a defective catalog, unless the tool maps the exit codes in its options. A tool with a JSON contract of its own also supplies the envelope of every JSON document and the body of a JSON error, which the dispatcher passes through. The class is partial: the flow, the answers of the modes, and the lookups. Supporting types: CliOutcome and CliFailure. */
+        doc /* Runs one help command: it reads the arguments, offers a card command to the fallback resolver of the tool, builds the catalog with the configuration or the factory of the tool only then, selects the answer of the mode (index, card, examples, example, search, or tags) with the command link style, and writes it, to the writer or the provider of the options at that moment, with the exit code of the contract. In text the index lists the topics as paths to type under a heading that shows the command and ends with one line of every option, a card leaves out its tags and aliases, and an unknown card is reported with one hint sentence per line (the closest name, the valid names when there are at most ten, how to list them, and how to search). The exit codes are 0 for success, 2 for wrong arguments and unknown names, 70 for a defective catalog, unless the tool maps the exit codes in its options. A tool with a JSON contract of its own also supplies the envelope of every JSON document and the body of a JSON error, which the dispatcher passes through. The class is partial: the flow, the answers of the modes, and the lookups. Supporting types: CliOutcome and CliFailure. */
 
         metadata info : SoftwareInfo {
             sourceFiles = (
@@ -35,5 +35,7 @@ package HelpCards_CliDispatcher {
         dependency answersFrom from CliDispatcher to HelpCatalog;
         dependency writesErrorsThrough from CliDispatcher to HelpCards_JsonDocumentWriter::JsonDocumentWriter;
         dependency readsOptions from CliDispatcher to HelpCards_HelpRenderOptions::HelpRenderOptions;
+        dependency takesChromeFrom from CliDispatcher to HelpCards_HelpStrings::HelpStrings;
+        dependency wrapsLinesWith from CliDispatcher to HelpCards_TextWrapper::TextWrapper;
     }
 }

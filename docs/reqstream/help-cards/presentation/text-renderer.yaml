@@ -13,17 +13,32 @@ sections:
             requirements:
               - id: HelpCards-Presentation-TextRenderer-Card
                 title: >-
-                  The renderer shall write a card as its title, summary, aliases, tags, body, children, examples, and
-                  related cards in that order, leave out every empty section, leave out the tags when the options say
-                  so, and write the same document as the golden file for the guide card of the simple fixture.
+                  The renderer shall write a card as its title, summary, aliases, tags, body, children under the
+                  heading Subtopics, examples, and related cards in that order, leave out every empty section, leave
+                  out a related card that is also a child, leave out the tags or the aliases when the options say so,
+                  and write the same document as the golden file for the guide card of the simple fixture.
                 justification: |
-                  The layout of a card is what people read; it must be exact and stable.
+                  The layout of a card is what people read; it must be exact and stable, and a card listed under the
+                  subtopics needs no second mention.
                 tests:
                   - TextRenderer_RenderCard_SimpleGuide_Text_EqualsGolden
                   - TextRenderer_RenderCard_FullCard_WritesTheSectionsInOrder
                   - TextRenderer_RenderCard_PlainCard_OmitsEmptySections
                   - TextRenderer_RenderCard_EmptyBody_WritesNoBodyBlock
                   - TextRenderer_RenderCard_SeeAlsoAndTagsOption_AreRespected
+                  - TextRenderer_RenderCard_Children_ListedUnderSubtopicsHeading
+                  - TextRenderer_RenderCard_SeeAlsoChild_IsNotRepeated
+                  - TextRenderer_RenderCard_AliasesHidden_OmitsAliasLine
+
+              - id: HelpCards-Presentation-TextRenderer-ExampleList
+                title: >-
+                  The renderer shall list the examples of a card, and head the examples of an examples document, with
+                  the name of each example and its file name in parentheses when it has one, without its kind.
+                justification: |
+                  A person reads the kind from the description and the content; JSON carries the kind as data.
+                tests:
+                  - TextRenderer_RenderCard_Examples_ListedWithoutKindLabels
+                  - TextRenderer_RenderExamples_SourceExample_ShowsFileNameAndContent
 
               - id: HelpCards-Presentation-TextRenderer-Markdown
                 title: >-
@@ -61,13 +76,18 @@ sections:
               - id: HelpCards-Presentation-TextRenderer-LinkStyles
                 title: >-
                   The renderer shall write bodies and lists in the command and the Markdown link styles, and in the
-                  command style add the hint that tells how to print the examples, only for a card with examples.
+                  command style add the hints that tell how to print the examples in full and one alone, only for a
+                  card with examples, one line each, wrapped at the width without a hanging indent and without
+                  splitting the command.
                 justification: |
-                  A command-line tool and a document need different links and hints from the same card.
+                  A command-line tool and a document need different links and hints from the same card. A hint is a
+                  sentence, not a list entry, so its lines start at the margin, and its command is copied as a whole.
                 tests:
                   - TextRenderer_RenderCard_SimpleGuide_CommandStyle_EqualsGolden
                   - TextRenderer_RenderCard_SimpleGuide_MarkdownLinkStyle_EqualsGolden
                   - TextRenderer_RenderCard_CommandStyle_HintsOnlyWithExamples
+                  - TextRenderer_RenderCard_ExamplesHint_HasNoHangingIndent
+                  - TextRenderer_RenderCard_NarrowExamplesHint_KeepsCommandWhole
 
               - id: HelpCards-Presentation-TextRenderer-ExampleContent
                 title: >-
@@ -160,9 +180,25 @@ sections:
               - id: HelpCards-Presentation-TextRenderer-Lists
                 title: >-
                   The renderer shall write a list of cards and search results as one line each with the label and
-                  the summary, and a sentence that names the query when a search found nothing.
+                  the summary, a sentence that names the query when a search found nothing, and a note after search
+                  results that are all weak matches.
                 justification: |
                   Tag listings and searches use the same layout as the index.
                 tests:
                   - TextRenderer_RenderCardList_Cards_WritesOneLineEach
                   - TextRenderer_RenderSearch_Results_WritesLabelsAndSummaries
+                  - TextRenderer_RenderSearch_AllWeak_WritesNote
+
+              - id: HelpCards-Presentation-TextRenderer-NarrowColumns
+                title: >-
+                  The renderer shall, in the text format, write the index, a list of cards, and search results with
+                  each label on its own line and its summary below it, indented four spaces beyond the label and
+                  wrapped at the width, when the widest label leaves fewer than 20 columns, or fewer than half of the
+                  width, for the summaries.
+                justification: |
+                  At a narrow width two columns wrapped a summary beside a long label to one word per line, which
+                  cannot be read.
+                tests:
+                  - TextRenderer_RenderIndex_NarrowWidth_StacksSummaryBelowLabel
+                  - TextRenderer_RenderSearch_NarrowWidth_StacksSummaryBelowLabel
+                  - TextRenderer_RenderIndex_SimpleFixture_CommandStyle_EqualsGolden

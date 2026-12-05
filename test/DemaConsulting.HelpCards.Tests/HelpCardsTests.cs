@@ -1131,7 +1131,7 @@ public class HelpCardsTests
             "DemaConsulting.HelpCards.Catalog.HelpPathResolution: Card, ParentId, Suggestion, UnknownSegment, ValidNames",
             "DemaConsulting.HelpCards.Catalog.HelpProblem: .ctor, File, Line, Message, RuleId, Severity, SourceName",
             "DemaConsulting.HelpCards.Catalog.HelpSearchOptions: .ctor, MaxResults, Sources, Tags",
-            "DemaConsulting.HelpCards.Catalog.HelpSearchResult: Id, MatchedOn, Score, SourceName, Summary, Title",
+            "DemaConsulting.HelpCards.Catalog.HelpSearchResult: Id, IsWeak, MatchedOn, Score, SourceName, Summary, Title",
             "DemaConsulting.HelpCards.Catalog.HelpSeverity: Error, Info, Warning",
             "DemaConsulting.HelpCards.Catalog.HelpSourceInfo: Language, Mount, Name, Schema, Summary, Title",
             "DemaConsulting.HelpCards.Composition.HelpCatalogBuilder: AddMountedSource, AddSource, Culture, ExpectedRoots, TagVocabulary, ToolName, ToolVersion",
@@ -1425,6 +1425,26 @@ public class HelpCardsTests
     }
 
     /// <summary>
+    ///     Proves that a search finds a card by an inflected word and by a word of its body text, and marks a card found
+    ///     only by its body as a weak match.
+    /// </summary>
+    [Fact]
+    public void HelpCards_Search_InflectedAndBodyWords_FindCardsAndFlagWeakMatches()
+    {
+        // Arrange
+        var catalog = CatalogBuilding.Create(CatalogBuilding.Fixture("search"));
+
+        // Act
+        var inflected = catalog.Search("suppressing");
+        var body = catalog.Search("mappings");
+
+        // Assert
+        Assert.Equal(("suppression", false), (inflected[0].Id, inflected[0].IsWeak));
+        Assert.Equal(("test-linking", true), (body[0].Id, body[0].IsWeak));
+        Assert.Equal(["body"], body[0].MatchedOn);
+    }
+
+    /// <summary>
     ///     Proves that a search is limited by count, source, and tag, and never returns a card that a view hides.
     /// </summary>
     [Fact]
@@ -1448,7 +1468,8 @@ public class HelpCardsTests
         Assert.NotEmpty(tagged);
         Assert.All(tagged, result => Assert.Contains("quality", catalog.Find(result.Id)!.Tags));
         Assert.Contains(everything, result => !catalog.Find(result.Id)!.Tags.Contains("quality"));
-        Assert.Equal(["lib-b/chart"], fromSource.Select(result => result.Id));
+        Assert.Equal("lib-b/chart", fromSource[0].Id);
+        Assert.All(fromSource, result => Assert.Equal("lib-b", result.SourceName));
         Assert.Contains(libraries.Search("draw"), result => result.SourceName == "lib-a");
 
         // Assert: a card that a view hides is not found
@@ -1532,9 +1553,34 @@ public class HelpCardsTests
         GoldenFiles.AssertEqual("cli", "examples.text.expected.txt", examples.Output.ToString().TrimEnd('\n'));
         GoldenFiles.AssertEqual("cli", "search.expected.json", search.Output.ToString().TrimEnd('\n'));
         GoldenFiles.AssertEqual("cli", "tags.expected.json", tags.Output.ToString().TrimEnd('\n'));
-        Assert.StartsWith("# Guide\n", markdown.Output.ToString(), StringComparison.Ordinal);
-        Assert.Contains("**Also known as:** start\n**Tags:** tutorial, authoring", markdown.Output.ToString(), StringComparison.Ordinal);
+        Assert.StartsWith("# Guide\n\nHow to set up and use the tool.\n\n", markdown.Output.ToString(), StringComparison.Ordinal);
+        Assert.DoesNotContain("**Tags:**", markdown.Output.ToString(), StringComparison.Ordinal);
         Assert.Equal("simple --version", example.Output.ToString().TrimEnd('\n'));
+    }
+
+    /// <summary>
+    ///     Proves that a person who asks the help command for help with <c>--help</c> or <c>-h</c> gets the index, and
+    ///     that a search of several words needs no quotes.
+    /// </summary>
+    [Fact]
+    public void HelpCards_Cli_HelpOption_PrintsIndex()
+    {
+        // Arrange
+        var help = new CliHarness(CatalogBuilding.Simple());
+        var shortHelp = new CliHarness(CatalogBuilding.Simple());
+        var search = new CliHarness(CatalogBuilding.Simple());
+
+        // Act
+        var helpCode = help.Cli.TryRun(["help", "--help"], out var helpExit);
+        var shortCode = shortHelp.Cli.TryRun(["help", "-h"], out var shortExit);
+        var searchCode = search.Run("--search", "limits", "enforces");
+
+        // Assert
+        Assert.True(helpCode && shortCode);
+        Assert.Equal((0, 0, 0), (helpExit, shortExit, searchCode));
+        Assert.Equal(help.Output.ToString(), shortHelp.Output.ToString());
+        Assert.StartsWith("Help topics (tool help <topic>):\n", help.Output.ToString(), StringComparison.Ordinal);
+        Assert.StartsWith("tool help reference limits", search.Output.ToString(), StringComparison.Ordinal);
     }
 
     /// <summary>
@@ -1585,7 +1631,9 @@ public class HelpCardsTests
         Assert.Equal((0, 0, 0), (bySourceCode, searchedCode, taggedCode));
         Assert.Contains("lib-b  Chart cards", bySource.Output.ToString(), StringComparison.Ordinal);
         Assert.DoesNotContain("lib-a", bySource.Output.ToString(), StringComparison.Ordinal);
-        Assert.Equal("tool help lib-b chart  Draw a chart in the blue palette.", searched.Output.ToString().TrimEnd('\n'));
+        Assert.Equal(
+            "tool help lib-b chart  Draw a chart in the blue palette.\ntool help lib-b        Chart cards of the second fixture library.",
+            searched.Output.ToString().TrimEnd('\n'));
         Assert.Contains("tool help lib-a shapes  Draw circles and rectangles.", tagged.Output.ToString(), StringComparison.Ordinal);
         Assert.DoesNotContain("chart", tagged.Output.ToString(), StringComparison.Ordinal);
         Assert.Equal(2, unknownCode);
@@ -1787,15 +1835,15 @@ public class HelpCardsTests
 
         // Assert
         Assert.Equal((0, 5), (index, answered));
-        Assert.Contains("Commands:\n  run  Run the tool\n\nHelp topics:", harness.Output.ToString(), StringComparison.Ordinal);
+        Assert.Contains("Commands:\n  run  Run the tool\n\nHelp topics (tool help <topic>):", harness.Output.ToString(), StringComparison.Ordinal);
         Assert.EndsWith("Help of run.\n", harness.Output.ToString(), StringComparison.Ordinal);
         Assert.Equal("de-DE", harness.LastCulture!.Name);
 
         // Assert: the usage lines and the preamble lead the index and the command template writes the commands of topics and links
         Assert.Equal((0, 0), (decoratedIndex, decoratedCard));
         var decoratedText = decorated.Output.ToString();
-        Assert.StartsWith("Usage:\n  tool [options]\n\nAbout the tool.\n\nHelp topics:", decoratedText, StringComparison.Ordinal);
-        Assert.Contains("demo help guide      How to set up and use the tool.", decoratedText, StringComparison.Ordinal);
+        Assert.StartsWith("Usage:\n  tool [options]\n\nAbout the tool.\n\nHelp topics (demo help <topic>):\n", decoratedText, StringComparison.Ordinal);
+        Assert.Contains("\nguide      How to set up and use the tool.", decoratedText, StringComparison.Ordinal);
         Assert.Contains("Start with `demo help guide setup` and then read `demo help guide usage`.", decoratedText, StringComparison.Ordinal);
     }
 
@@ -1837,7 +1885,7 @@ public class HelpCardsTests
 
         // Assert
         Assert.Equal(
-            "{\"type\":\"object\",\"properties\":{\"topic\":{\"type\":\"string\",\"description\":\"Card id or path as listed by the index; names and aliases work, case does not matter.\"},\"example\":{\"type\":\"string\",\"description\":\"Example name, or card-id#name when several cards have an example of that name. With topic, only that card and the cards below it are searched.\"},\"query\":{\"type\":\"string\",\"description\":\"Words to search the cards for; they are matched against card ids, aliases, titles, summaries, tags, and example names.\"},\"source\":{\"type\":\"string\",\"description\":\"Restrict the index or the search to one source (library) name.\"},\"tag\":{\"type\":\"string\",\"description\":\"Restrict the index or the search to cards with this tag.\"},\"maxResults\":{\"type\":\"integer\",\"minimum\":1,\"maximum\":20,\"description\":\"The most search results to return.\"},\"offset\":{\"type\":\"integer\",\"minimum\":0,\"description\":\"Where to continue a long answer: copy the offset from the Truncated line of the previous answer. Omit it to start at the beginning.\"}},\"additionalProperties\":false}",
+            "{\"type\":\"object\",\"properties\":{\"topic\":{\"type\":\"string\",\"description\":\"Card id or path as listed by the index; names and aliases work, case does not matter.\"},\"example\":{\"type\":\"string\",\"description\":\"Example name, or card-id#name when several cards have an example of that name. With topic, only that card and the cards below it are searched.\"},\"query\":{\"type\":\"string\",\"description\":\"Words to search the cards for; they are matched against card ids, aliases, titles, summaries, tags, example names, headings, and body text.\"},\"source\":{\"type\":\"string\",\"description\":\"Restrict the index or the search to one source (library) name.\"},\"tag\":{\"type\":\"string\",\"description\":\"Restrict the index or the search to cards with this tag.\"},\"maxResults\":{\"type\":\"integer\",\"minimum\":1,\"maximum\":20,\"description\":\"The most search results to return.\"},\"offset\":{\"type\":\"integer\",\"minimum\":0,\"description\":\"Where to continue a long answer: copy the offset from the Truncated line of the previous answer. Omit it to start at the beginning.\"}},\"additionalProperties\":false}",
             schema);
         Assert.StartsWith("Unknown argument 'x'.", tool.Invoke("{\"x\":1}"), StringComparison.Ordinal);
     }
@@ -1955,6 +2003,45 @@ public class HelpCardsTests
         Assert.Equal("Unknown tag 'nope'. Valid tags: authoring, reference.", unknownTag);
         Assert.Contains("Example `render` of `lib-a/graph`", scoped, StringComparison.Ordinal);
         Assert.Contains("demo render graph.json", scoped, StringComparison.Ordinal);
+    }
+
+    /// <summary>
+    ///     Proves that the command-line helper keeps every prose line of every sample card within the width at a
+    ///     common and at a narrow width: the index, the full index, each card, each examples document, an unknown
+    ///     topic, and a search. Only a heading, a table, code, or one word longer than the width may be wider.
+    /// </summary>
+    /// <param name="width">The width given with <c>--width</c>.</param>
+    [Theory]
+    [InlineData(80)]
+    [InlineData(40)]
+    public void HelpCards_Cli_EveryFixtureCard_FitsWidth(int width)
+    {
+        // Arrange: every page that a reader can ask for, for every sample catalog
+        var widthOption = width.ToString(CultureInfo.InvariantCulture);
+        var overflows = new List<string>();
+        foreach (var (name, catalog) in WidthAudit.SampleCatalogs())
+        {
+            var commands = WidthAudit.Commands(catalog, "tool");
+            List<string[]> pages = [[], ["--all"], ["no-such-topic"], ["--search", "card"]];
+            foreach (var card in catalog.Cards)
+            {
+                pages.Add([card.Id]);
+                pages.Add([card.Id, "--examples"]);
+            }
+
+            // Act: run each page and audit what it writes on both outputs
+            foreach (var page in pages)
+            {
+                var harness = new CliHarness(catalog);
+                harness.Run([.. page, "--width", widthOption]);
+                var written = harness.Output.ToString() + harness.Error.ToString();
+                overflows.AddRange(WidthAudit.FindOverflows(written, width, commands)
+                    .Select(line => $"{name} help {string.Join(' ', page)}: {line}"));
+            }
+        }
+
+        // Assert: every offending line is listed in the message
+        Assert.True(overflows.Count == 0, string.Join('\n', overflows));
     }
 
     /// <summary>

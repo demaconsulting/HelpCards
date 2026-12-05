@@ -168,7 +168,16 @@ internal sealed partial class AgentDispatcher
             return Found($"No cards match '{query}'. Call with no arguments for the index.");
         }
 
+        // Like the weak flag of JSON search results, the weak matches are named, so an agent reads the strong ones
+        // first; when every result is weak the list itself ends with a note that says so
         var options = new HelpRenderOptions { Format = HelpFormat.Markdown, LinkStyle = HelpLinkStyle.Plain };
-        return Found($"Cards matching '{query}':\n\n{view.RenderSearch(query, results, options)}\n\nRead one with the topic argument.");
+        var list = view.RenderSearch(query, results, options);
+        var weak = results.Where(result => result.IsWeak).Select(result => result.Id).ToList();
+        if (weak.Count > 0 && weak.Count < results.Count)
+        {
+            list += $"\n\n{HelpStrings.WeakMatchesList(weak)}";
+        }
+
+        return Found($"Cards matching '{query}':\n\n{list}\n\nRead one with the topic argument.");
     }
 }

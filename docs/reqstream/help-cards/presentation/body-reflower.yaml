@@ -31,17 +31,19 @@ sections:
                   The reflower shall re-fill every list item, keeping its marker (-, *, +, 1., or 1)) and its
                   indentation exactly, aligning its continuation lines under the item text, keeping nested items and
                   the paragraphs of an item at their own indent, and starting a new item inside a paragraph or item
-                  only where Markdown does: at the next item of an open list, or at a bullet or the number 1 followed
-                  by text.
+                  at any list marker to the left of the text of an open item, and otherwise only at a bullet or the
+                  number 1 followed by text.
                 justification: |
                   Lists must keep their structure when their text is wrapped, as the lists the library generates do.
                   A wrapped line that happens to start with a number, such as a year, is text and must not become a
-                  list item.
+                  list item. A list marker of another kind below an item starts a new list in Markdown, so it must
+                  keep its line.
                 tests:
                   - BodyReflower_Reflow_BulletList_KeepsMarkersAndAlignsContinuation
                   - BodyReflower_Reflow_NumberedList_KeepsMarkersAndAlignsContinuation
                   - BodyReflower_Reflow_NestedList_KeepsTheIndentOfEachLevel
                   - BodyReflower_Reflow_MarkerThatCannotInterruptAParagraph_ContinuesTheBlock
+                  - BodyReflower_Reflow_DifferentListKindAfterItem_StartsNewList
                   - BodyReflower_Reflow_SiblingNumberedItems_StartTheirOwnItems
 
               - id: HelpCards-Presentation-BodyReflower-Unbreakable
@@ -57,8 +59,9 @@ sections:
               - id: HelpCards-Presentation-BodyReflower-Verbatim
                 title: >-
                   The reflower shall copy fenced code blocks, indented code blocks, pipe tables, headings, block
-                  quotes, thematic breaks, setext headings, and blank lines unchanged, even when their lines are
-                  longer than the width.
+                  quotes, thematic breaks, setext headings below a paragraph that is not the text of a list item and
+                  whose underline is indented at most three spaces from the margin, and blank lines unchanged, even
+                  when their lines are longer than the width.
                 justification: |
                   The lines of code and tables carry meaning, and headings and blank lines carry the structure of the
                   card.
@@ -69,6 +72,22 @@ sections:
                   - BodyReflower_Reflow_PipeTable_IsCopiedUnchanged
                   - BodyReflower_Reflow_HeadingsAndBlankLines_AreCopiedUnchanged
                   - BodyReflower_Reflow_QuotesRulesAndSetextHeadings_AreCopiedUnchanged
+                  - BodyReflower_Reflow_IndentedUnderline_IsSetextUpToThreeSpaces
+
+              - id: HelpCards-Presentation-BodyReflower-Uncertain
+                title: >-
+                  The reflower shall copy a line that it cannot classify with certainty, or read it as text of the
+                  open block, so that no text of the body is lost or reordered and a line that Markdown reads as a
+                  list item keeps its line break.
+                justification: |
+                  Tabs, setext underlines below list items, and deeply indented markers have more than one reading in
+                  Markdown. A wrong guess must never lose or reorder what the author wrote; at worst it keeps a line
+                  break or joins a line into the block above it.
+                tests:
+                  - BodyReflower_Reflow_UnderlineBelowListItemText_IsTextOfTheItem
+                  - BodyReflower_Reflow_UnderlineBelowParagraphOfItemIndentedFour_IsTextOrThematicBreak
+                  - BodyReflower_Reflow_TabInIndentOrAfterMarker_IsTextOfOpenBlock
+                  - BodyReflower_Reflow_DeepMarkerBelowItem_KeepsItsLine
 
               - id: HelpCards-Presentation-BodyReflower-HardBreaks
                 title: >-

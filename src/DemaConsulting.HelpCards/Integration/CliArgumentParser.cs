@@ -8,10 +8,12 @@ namespace DemaConsulting.HelpCards.Integration;
 /// </summary>
 /// <remarks>
 ///     <para>
-///         Words that are not options are the words of the card path. Options may stand anywhere; <c>--</c> ends them. A
-///         value option takes the next argument only, and an argument that starts with <c>--</c> is never taken as a
-///         value. Every option may appear once, except <c>--tag</c> and <c>--source</c>, which repeat. Option names are
-///         case sensitive.
+///         Words that are not options are the words of the card path, or, with <c>--search</c>, further words of the
+///         query in the order they were typed. Options may stand anywhere; <c>--</c> ends them. A value option takes
+///         the next argument only, and an argument that starts with <c>--</c> is never taken as a value. Every option
+///         may appear once, except <c>--tag</c> and <c>--source</c>, which repeat, and <c>--help</c> and <c>-h</c>,
+///         which ask for the help that the command gives anyway and are accepted anywhere. Option names are case
+///         sensitive.
 ///     </para>
 ///     <para>
 ///         The parser reports the first usage error it finds, in this order: errors found while reading the arguments from
@@ -41,6 +43,12 @@ internal sealed class CliArgumentParser
     ///     The options that take a value, without the language option.
     /// </summary>
     private static readonly string[] ValueOptions = ["--format", "--example", "--search", "--tag", "--source", "--width"];
+
+    /// <summary>
+    ///     The options that ask for help, which the help command gives anyway; they may repeat and combine with
+    ///     anything.
+    /// </summary>
+    private static readonly string[] HelpOptions = ["--help", "-h"];
 
     /// <summary>
     ///     The arguments to read.
@@ -93,9 +101,15 @@ internal sealed class CliArgumentParser
     private string? _example;
 
     /// <summary>
-    ///     The query of <c>--search</c>, or <see langword="null"/>.
+    ///     The value of <c>--search</c>, or <see langword="null"/>.
     /// </summary>
     private string? _search;
+
+    /// <summary>
+    ///     The number of words that stood before the value of <c>--search</c>, so that the query keeps the order in
+    ///     which the words were typed.
+    /// </summary>
+    private int _searchPosition;
 
     /// <summary>
     ///     The culture of <c>--lang</c>, or <see langword="null"/>.
@@ -148,13 +162,47 @@ internal sealed class CliArgumentParser
     /// <returns>The option names.</returns>
     public static IReadOnlyList<string> GetValidOptions(bool languageEnabled)
     {
-        var options = FlagOptions.Concat(ValueOptions).ToList();
+        var options = FlagOptions.Concat(ValueOptions).Concat(HelpOptions).ToList();
         if (languageEnabled)
         {
             options.Add("--lang");
         }
 
         return options;
+    }
+
+    /// <summary>
+    ///     Gets the options of a help command with the placeholders of their values, in the order in which the index
+    ///     lists them: the ways to find a card first, then the views of a card, then the output settings, and last the help options.
+    /// </summary>
+    /// <remarks>
+    ///     The index writes them on one line so that a person sees every option without asking for usage. The list is
+    ///     kept here, next to the options it describes, so that a new option cannot be forgotten in the index.
+    /// </remarks>
+    /// <param name="languageEnabled">Whether the language option is valid.</param>
+    /// <returns>The options, such as <c>--tag &lt;tag&gt;</c>.</returns>
+    public static IReadOnlyList<string> GetOptionsUsage(bool languageEnabled)
+    {
+        var usage = new List<string>
+        {
+            "--search <words>",
+            "--tag <tag>",
+            "--all",
+            "--examples",
+            "--example <name>",
+            "--json",
+            "--format <text|markdown|json>",
+            "--width <n|auto>",
+            "--source <name>",
+        };
+        if (languageEnabled)
+        {
+            usage.Add("--lang <culture>");
+        }
+
+        // The help options show the index too, so they close the list
+        usage.AddRange(HelpOptions);
+        return usage;
     }
 
     /// <summary>
@@ -170,6 +218,13 @@ internal sealed class CliArgumentParser
         while (index < _arguments.Count && _message is null)
         {
             var word = _arguments[index++];
+
+            // A person who types "help --help" asks for help, which is what the command answers anyway
+            if (!optionsEnded && HelpOptions.Contains(word))
+            {
+                continue;
+            }
+
             if (optionsEnded || word.Length < 2 || word[0] != '-')
             {
                 _words.Add(word);
@@ -178,6 +233,7 @@ internal sealed class CliArgumentParser
             {
                 optionsEnded = true;
             }
+
             else if (word == "--json")
             {
                 if (!Repeated(word))
@@ -281,6 +337,7 @@ internal sealed class CliArgumentParser
                 break;
             case "--search":
                 _search = value;
+                _searchPosition = _words.Count;
                 break;
             case "--tag":
                 _tags.Add(value);
@@ -384,7 +441,14 @@ internal sealed class CliArgumentParser
             format = HelpFormat.Json;
         }
 
-        var path = _words.Where(word => !string.IsNullOrWhiteSpace(word)).Select(word => word.Trim()).ToList();
+        // The words of a search are its query, in the order they were typed: quoting several words is not needed
+        if (_search is not null)
+        {
+            _search = string.Join(' ', Clean(_words.Take(_searchPosition).Append(_search).Concat(_words.Skip(_searchPosition))));
+            _words.Clear();
+        }
+
+        var path = Clean(_words);
         var modes = new List<string>();
         AddIf(modes, "--examples", _seen.Contains("--examples"));
         AddIf(modes, "--example", _example is not null);
@@ -440,10 +504,6 @@ internal sealed class CliArgumentParser
         {
             Fail("options '--tag' and '--all' cannot be combined.", null);
         }
-        else if (_search is not null && path.Count > 0)
-        {
-            Fail("option '--search' takes one query and no card path.", "Quote a query of several words, for example --search \"two words\".");
-        }
         else if (modes.Count == 1 && modes[0] != "--search" && path.Count == 0)
         {
             Fail($"option '{modes[0]}' needs a card path.", null);
@@ -490,6 +550,16 @@ internal sealed class CliArgumentParser
         }
 
         return path.Count > 0 ? CliMode.Card : CliMode.Index;
+    }
+
+    /// <summary>
+    ///     Removes the words that are only white space and trims the others.
+    /// </summary>
+    /// <param name="words">The words.</param>
+    /// <returns>The cleaned words, in order.</returns>
+    private static List<string> Clean(IEnumerable<string> words)
+    {
+        return words.Where(word => !string.IsNullOrWhiteSpace(word)).Select(word => word.Trim()).ToList();
     }
 
     /// <summary>

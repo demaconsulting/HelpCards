@@ -33,9 +33,9 @@ of the adopting product).
   imports, directly or transitively, each provider once and imports before importers (a depth-first walk of the
   imports), so a source with imports does not report `import-missing`; a callback adds exactly what it adds.
 - **Quality rules** (private, in the `Rules` part): summary length, card size (the length of
-  `HelpCatalog.Render(card)`), reserved headings (level one, and level two `Cards`, `Examples`, and `See also`), fences
-  without a language, an unclosed fence, long lines (checked against the fence limit for the fence kinds of the shared
-  `HelpCardMarkdown.Scan`, and against the line limit for the others), unused tokens (every file of the source is
+  `HelpCatalog.Render(card)`), reserved headings (level one, and level two `Subtopics`, `Examples`, and `See also`),
+  fences without a language, an unclosed fence, long lines (checked against the fence limit for the fence kinds of the
+  shared `HelpCardMarkdown.Scan`, and against the line limit for the others), unused tokens (every file of the source is
   scanned for `{{name}}`; a file that cannot be listed or read is reported as a `source-read` error with its path, the
   scan continues, and no token is reported as unused while a file is unreadable), command examples (parsed with
   `ExampleCommandLine` for the tool name of the builder, else the name of the first source), two source examples of one

@@ -39,8 +39,11 @@ Presentation, Integration, and Testing build on that catalog.
   overlays, and links across them, and reports the defects it finds in every source
 - **Cultures**: Translations in culture-suffixed files with a per-file fallback chain
 - **Presentation**: Text, Markdown, and JSON output with three link styles and a versioned JSON contract
-- **Command-Line Helper**: `HelpCli` answers `help`, `help <path>`, `--examples`, `--example`, `--search`, and
-  `--tag`, and is independent of any argument-parsing library
+- **Command-Line Helper**: `HelpCli` answers `help` (also `--help` and `-h`), `help <path>`, `--examples`,
+  `--example`, `--search` (several words, quoted or not), and `--tag`, lists its options on the index, and is
+  independent of any argument-parsing library
+- **Search**: Matches titles, aliases, tags, summaries, headings, and body text, folds word endings such as plurals and
+  `-ed`/`-ing`, ranks title, alias, and tag matches above body matches, and flags weak matches in JSON
 - **Agent Tool**: `HelpAgentTool` is a provider-neutral knowledge tool (index, card, example, and search) with a
   JSON schema, a hard output budget with paging of long answers, and structured results with error kinds
 - **Testing Helpers**: `HelpCardValidator` and example helpers prove in your own tests that your cards are valid, and

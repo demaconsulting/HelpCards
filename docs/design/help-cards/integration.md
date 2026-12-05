@@ -17,8 +17,10 @@ The subsystem contains these units:
 - **CliArgumentParser** (internal) reads the arguments after the verb into a request or the first usage error. The
   internal `CliRequest`, `CliMode`, and `CliParseResult` are its supporting types.
 - **CliDispatcher** (internal) runs one help command: it creates the catalog when it is needed, selects the answer of
-  the mode, and writes it with the exit code. It is a partial class: the flow, the answers of the modes, and the
-  lookups. The internal `CliOutcome` and `CliFailure` are its supporting types.
+  the mode, and writes it with the exit code. In text the index shows topic paths to type and one options line, a card
+  leaves out its tags and aliases, and a name that matches nothing gets one hint sentence per line. It is a partial
+  class: the flow, the answers of the modes, and the lookups. The internal `CliOutcome` and `CliFailure` are its
+  supporting types; it takes its chrome from `HelpStrings` and wraps its own lines with `TextWrapper`.
 - **HelpAgentTool** (public) is the knowledge tool for AI agents: name, description, JSON schema, and `Invoke`. With it
   go the public `HelpAgentToolOptions` and the static factory `HelpAgentTool.Create`.
 - **AgentArgumentReader** (internal) reads the JSON arguments of a call and checks them against the schema.

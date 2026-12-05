@@ -12,7 +12,7 @@ public static partial class HelpCardValidator
     /// <summary>
     ///     The headings that the renderer writes itself, which a body must not contain at level two.
     /// </summary>
-    private static readonly string[] ReservedHeadings = ["Cards", "Examples", "See also"];
+    private static readonly string[] ReservedHeadings = ["Subtopics", "Examples", "See also"];
 
     /// <summary>
     ///     Applies every quality rule and every rule of the options to the visible cards of a catalog.

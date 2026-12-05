@@ -16,7 +16,7 @@ namespace DemaConsulting.HelpCards.Tests.Presentation;
 ///     and the <c>Render</c> members of <see cref="HelpCatalog"/>. The error document, which only the command-line
 ///     helper writes, is reached through the internal writer. Nothing is mocked.
 /// </remarks>
-public class PresentationTests
+public partial class PresentationTests
 {
     /// <summary>
     ///     A letter that is not ASCII (u with a diaeresis), built at run time so that the source stays plain ASCII.
@@ -222,7 +222,7 @@ public class PresentationTests
 
         // Assert: every line of the narrow card, body included, fits the width unless it is one unbreakable word
         GoldenFiles.AssertEqual("guide.narrow.expected.txt", narrow);
-        Assert.Contains("- fragment [snippet] fragment.yaml: A fragment of a settings file.", unwrapped, StringComparison.Ordinal);
+        Assert.Contains("- fragment (fragment.yaml): A fragment of a settings file.", unwrapped, StringComparison.Ordinal);
         Assert.Contains("Run it with the example `run` or see the example `settings` of the card `guide` for the settings file.", unwrapped, StringComparison.Ordinal);
         Assert.All(narrow.Split('\n'), line => Assert.True(line.Length <= 30 || !line.Trim().Contains(' '), line));
     }
@@ -291,7 +291,7 @@ public class PresentationTests
         var jsonUnwrapped = catalog.Render(card, new HelpRenderOptions { Format = HelpFormat.Json, LinkStyle = HelpLinkStyle.Command, Width = 0 });
 
         // Assert: Markdown holds the formatted body as it is, and the JSON body is the formatted body at every width
-        Assert.StartsWith($"# A\n\nSummary.\n\n{catalog.FormatBody(card, markdownOptions)}\n\n## Cards\n", markdown, StringComparison.Ordinal);
+        Assert.StartsWith($"# A\n\nSummary.\n\n{catalog.FormatBody(card, markdownOptions)}\n\n## Subtopics\n", markdown, StringComparison.Ordinal);
         using var document = JsonDocument.Parse(json);
         Assert.Equal(catalog.FormatBody(card, jsonOptions), document.RootElement.GetProperty("body").GetString());
         Assert.Equal(json, jsonWide);

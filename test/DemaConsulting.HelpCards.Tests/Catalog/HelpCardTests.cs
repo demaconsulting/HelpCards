@@ -257,6 +257,8 @@ public class HelpCardTests
         Assert.Equal(matched, result.MatchedOn);
         Assert.Equal(result, result with { });
         Assert.NotEqual(result, new HelpSearchResult("a/b", "Title", "Summary.", "src", 1, matched));
+        Assert.False(result.IsWeak);
+        Assert.NotEqual(result, result with { IsWeak = true });
 
         // Equal values held in different list instances are equal; a different list is not
         var same = new HelpSearchResult("a/b", "Title", "Summary.", "src", 90, new List<string> { "id", "title" });

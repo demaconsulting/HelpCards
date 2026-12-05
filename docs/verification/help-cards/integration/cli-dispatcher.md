@@ -18,15 +18,24 @@ exit code of the contract.
 
 #### Test Scenarios
 
-- **Index**: the usage, preamble, section, topics, and footer in text; the whole tree; the JSON index with and without
-  usage lines.
-- **Card**: the card with command links in text and Markdown, and the path as words, slashes, alias, and other case.
+- **Index**: the usage, preamble, section, topics, and options in text; the topics as paths to type under the heading
+  that shows the command, and no footer; the options line, ending with the help options, with and
+  without the language option; the whole tree; the
+  JSON index with and without usage lines.
+- **Card**: the card with command links in text and Markdown, and the path as words, slashes, alias, and other case;
+  the tags and aliases left out in text and Markdown (also when the card is found by its alias) and kept in JSON.
 - **Examples**: the examples in full with the cards below only listed, one example alone, the qualified name, a missing
-  example, and an ambiguous name below a mount.
-- **Not found**: the closest name, the names at the level, a card without children, and a far name at the top whose
-  hint uses the command template.
+  example (the card's own examples by name and those below by qualified name), two cards below with examples of the
+  same names listed once each by qualified name, and an ambiguous name below a mount.
+- **Not found**: the closest name on its own line, the names at the level, a card without subtopics, and a far name at
+  the top whose hint uses the command template; more than ten names leave the list out while the JSON candidates keep
+  every name, and ten are listed; the hint tells how to search, in text and in the JSON hint, with the typed words for
+  several words or one far word and with the placeholder for a misspelled name.
+- **Error width**: an unknown topic at a width of 30 wraps the error line, at 80 keeps it on one line, and a usage
+  error wraps at the default width of the options.
 - **Search and tags**: ranked results with and without matches, restriction by tag and source, an unknown tag, and a
-  catalog without tags.
+  catalog without tags; a search of two words ranks the card with both first and marks the card with one weak in
+  JSON, and a search whose results are all weak ends with the note in text.
 - **Sources**: the index restricted by source, an unknown source, and the filter of the JSON tag listing.
 - **Failures and channels**: usage errors in text and JSON, a defective catalog, a factory that returns nothing, and
   line feeds only.

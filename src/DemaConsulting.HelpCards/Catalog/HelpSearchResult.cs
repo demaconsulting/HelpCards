@@ -63,10 +63,24 @@ public sealed record HelpSearchResult
     public IReadOnlyList<string> MatchedOn { get; }
 
     /// <summary>
+    ///     Gets a value indicating whether the card is only a weak match for the query.
+    /// </summary>
+    /// <remarks>
+    ///     A search marks a result weak when not every word of the query matched the card, or when no word matched the
+    ///     title, summary, id, aliases, tags, or example names of the card, so that it was found only by its headings or
+    ///     body text. A weak result may be related to the query without being about it, so a reader or an agent should
+    ///     treat it as a lead, not as the answer.
+    /// </remarks>
+    public bool IsWeak { get; internal init; }
+
+    /// <summary>
     ///     Determines whether another result has the same values, comparing <see cref="MatchedOn"/> by its items.
     /// </summary>
     /// <param name="other">The other result, or <see langword="null"/>.</param>
-    /// <returns><see langword="true"/> when every field is equal and the matched field names are the same in order.</returns>
+    /// <returns>
+    ///     <see langword="true"/> when every field, including <see cref="IsWeak"/>, is equal and the matched field names
+    ///     are the same in order.
+    /// </returns>
     public bool Equals(HelpSearchResult? other)
     {
         return other is not null
@@ -75,6 +89,7 @@ public sealed record HelpSearchResult
             && Summary == other.Summary
             && SourceName == other.SourceName
             && Score == other.Score
+            && IsWeak == other.IsWeak
             && MatchedOn.SequenceEqual(other.MatchedOn);
     }
 
@@ -90,6 +105,7 @@ public sealed record HelpSearchResult
         hash.Add(Summary);
         hash.Add(SourceName);
         hash.Add(Score);
+        hash.Add(IsWeak);
         foreach (var name in MatchedOn)
         {
             hash.Add(name);

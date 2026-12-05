@@ -155,8 +155,8 @@ namespace DemaConsulting.HelpCards.Loading;
 ///     </para>
 ///     <para>
 ///         <b>The body.</b> The body is Markdown. Do not start a line with <c># </c> (the title is the heading) and do
-///         not use the generated headings <c>## Cards</c>, <c>## Examples</c> and <c>## See also</c> (both are the
-///         validator warning <c>heading-reserved</c>). Give every fenced block a language
+///         not use the generated headings <c>## Subtopics</c>, <c>## Examples</c> and <c>## See also</c> (both are
+///         the validator warning <c>heading-reserved</c>). Give every fenced block a language
 ///         (<c>fence-language</c>).
 ///     </para>
 ///     <para>
@@ -174,8 +174,8 @@ namespace DemaConsulting.HelpCards.Loading;
 ///         check that <c>.gitignore</c> does not exclude its name (for example <c>*.xml</c> or <c>*.trx</c>); an ignored
 ///         file is present on your machine and missing in a clean checkout. Quote a <c>command</c> content that starts
 ///         with <c>{{tool}}</c>, because a plain value cannot start with a brace. Besides <c>#</c>, only the generated
-///         headings <c>## Cards</c>, <c>## Examples</c> and <c>## See also</c> are reserved; other <c>##</c> subheadings
-///         are fine.
+///         headings <c>## Subtopics</c>, <c>## Examples</c> and <c>## See also</c> are reserved; other <c>##</c>
+///         subheadings are fine.
 ///     </para>
 ///     <para>
 ///         <b>Schema 2: <c>save-as</c> and <c>file</c>.</b> A source that declares <c>schema: 2</c> in <c>_source.md</c>
@@ -416,15 +416,15 @@ namespace DemaConsulting.HelpCards.Loading;
 /// settings of the example `settings`. Reports are described in the card `reports`; the graph library has
 /// a layout card.
 ///
-/// ## Cards
+/// ## Subtopics
 ///
 /// - getting-started/install
 ///   Install MyLib with the dotnet CLI.
 ///
 /// ## Examples
 ///
-/// - load [command]: Load a data file.
-/// - settings [source] mylib.yaml: A settings file for the load command.
+/// - load: Load a data file.
+/// - settings (mylib.yaml): A settings file for the load command.
 ///
 /// ## See also
 ///
