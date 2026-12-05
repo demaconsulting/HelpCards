@@ -182,7 +182,7 @@ sections:
               The subsystem shall answer a call of the tool with the index, a card in Markdown with the content of
               its examples, one example in a fence, or ranked search results, restricted by source and tag, with the
               choices when a name is ambiguous, the card of a name or alias that one card has anywhere, suggestions
-              of global ids when it matches nothing, and a note when the query is ignored.
+              of global ids when it matches nothing.
             justification: |
               An agent gets the knowledge it asks for in as few calls as possible and can recover from every miss.
             children:
@@ -198,8 +198,8 @@ sections:
           - id: HelpCards-Integration-AgentArguments
             title: >-
               The subsystem shall read the arguments of a call as a JSON object with the specified properties and
-              answer every wrong argument, whether not JSON, not an object, unknown, or of the wrong type, with a
-              plain-text message that says what to send instead.
+              answer every wrong argument, whether not JSON, not an object, unknown, of the wrong type, or a query
+              together with a topic or an example, with a plain-text message that says what to send instead.
             justification: |
               An agent corrects its call from the message, so the message must be exact and the tool must not throw.
             children:
@@ -210,6 +210,7 @@ sections:
               - HelpCards-Integration-AgentArgumentReader-Unknown
               - HelpCards-Integration-AgentArgumentReader-Types
               - HelpCards-Integration-AgentArgumentReader-SameOnEveryTarget
+              - HelpCards-Integration-AgentArgumentReader-QueryAlone
               - HelpCards-Integration-AgentDispatcher-Errors
             tests:
               - Integration_Agent_Arguments_AreAnsweredAsTextAndNeverThrow

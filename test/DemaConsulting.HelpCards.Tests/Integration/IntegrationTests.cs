@@ -330,7 +330,7 @@ public class IntegrationTests
     {
         // Arrange
         var tool = HelpAgentTool.Create(CatalogBuilding.Simple());
-        string[] sent = ["{", "[]", "{\"x\":1}", "{\"topic\":1}", "{\"maxResults\":99}", "{\"topic\":\"nope\"}", "{\"example\":\"nope\"}", "{\"query\":\"qqq\"}", "\uD800", "{\"source\":\"nope\"}"];
+        string[] sent = ["{", "[]", "{\"x\":1}", "{\"topic\":1}", "{\"maxResults\":99}", "{\"topic\":\"nope\"}", "{\"example\":\"nope\"}", "{\"query\":\"qqq\"}", "\uD800", "{\"source\":\"nope\"}", "{\"topic\":\"guide\",\"query\":\"usage\"}"];
 
         // Act
         var answers = sent.Select(tool.Invoke).ToList();
@@ -342,6 +342,7 @@ public class IntegrationTests
         Assert.StartsWith("No help card matches 'nope'.", answers[5], StringComparison.Ordinal);
         Assert.StartsWith("No example named 'nope'", answers[6], StringComparison.Ordinal);
         Assert.Equal("No cards match 'qqq'. Call with no arguments for the index.", answers[7]);
+        Assert.Equal("Send 'query' alone: it searches the cards, while 'topic' reads one card and 'example' one example. Use separate calls.", answers[10]);
     }
 
     /// <summary>

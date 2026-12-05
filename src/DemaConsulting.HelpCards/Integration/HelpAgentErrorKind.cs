@@ -24,7 +24,7 @@ public enum HelpAgentErrorKind
 
     /// <summary>
     ///     The arguments cannot be used: not JSON, not an object, an unknown property, a value of the wrong type or out
-    ///     of range.
+    ///     of range, or a query together with a topic or an example.
     /// </summary>
     InvalidArguments = 1,
 

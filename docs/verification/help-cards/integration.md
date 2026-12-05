@@ -23,7 +23,8 @@ fixture are compared at unit level and in the system tests.
 
 The subsystem passes when every scenario below passes on every target framework. A command that is not a help command
 must never create the catalog or read a resource; every exit code and error channel must follow the contract; every
-wrong argument of the tool must be answered with text; and no answer may be longer than the limit plus the notice.
+wrong argument of the tool, a query together with a topic included, must be answered with text; and no answer may be
+longer than the limit.
 
 ### Test Scenarios
 

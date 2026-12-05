@@ -53,14 +53,12 @@ sections:
                 title: >-
                   The tool shall return no text longer than the output limit, the lines that end, start, and follow a
                   part included, cut an answer at the last line end within reach, or without one at the room of the
-                  part without splitting a surrogate pair, keep the line that names an ignored query in the first part,
-                  and cut a failure message that is too long with the number of omitted characters.
+                  part without splitting a surrogate pair, and cut a failure message that is too long with the number
+                  of omitted characters.
                 justification: |
-                  A host sizes the context of its agent on the limit, so the limit must hold for every text, and the
-                  agent must be told when part of its call was not used.
+                  A host sizes the context of its agent on the limit, so the limit must hold for every text.
                 tests:
                   - HelpAgentTool_Invoke_LongAnswer_IsCutAtALineEndWithinTheLimit
-                  - HelpAgentTool_Invoke_LongAnswerWithIgnoredQuery_KeepsTheNoticeWithinTheLimit
                   - HelpAgentTool_Invoke_LongSingleLine_IsCutWithoutSplittingAPair
                   - HelpAgentTool_Invoke_AnyBudgetAndAnswer_NeverExceedsTheLimit
                   - HelpAgentTool_Invoke_LongFailure_IsCutWithTheOmittedCount
@@ -104,6 +102,7 @@ sections:
                 tests:
                   - HelpAgentTool_InvokeResult_Kinds_ComeFromTheReaderDispatcherAndBoundary
                   - HelpAgentTool_InvokeResult_Text_EqualsInvoke
+                  - HelpAgentTool_InvokeResult_TopicAndQuery_IsInvalidArguments
 
               - id: HelpCards-Integration-HelpAgentTool-NoIo
                 title: >-

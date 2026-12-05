@@ -463,31 +463,6 @@ public class AgentDispatcherTests
     }
 
     /// <summary>
-    ///     Proves that a topic wins over a query and an example wins over both, and that the answer says what was
-    ///     ignored in one last line.
-    /// </summary>
-    [Fact]
-    public void AgentDispatcher_Answer_Conflicts_NameTheIgnoredQuery()
-    {
-        // Arrange
-        var tool = SimpleTool();
-
-        // Act
-        var topic = tool.Invoke("{\"topic\":\"guide/setup\",\"query\":\"usage\"}");
-        var example = tool.Invoke("{\"example\":\"run\",\"query\":\"usage\"}");
-        var all = tool.Invoke("{\"example\":\"run\",\"topic\":\"guide\",\"query\":\"usage\"}");
-        var noConflict = tool.Invoke("{\"topic\":\"guide/setup\",\"source\":\"simple\"}");
-
-        // Assert
-        Assert.StartsWith("# Setup\n", topic, StringComparison.Ordinal);
-        Assert.EndsWith("\nIgnored 'query' because 'topic' was given.", topic, StringComparison.Ordinal);
-        Assert.EndsWith("\nIgnored 'query' because 'example' was given.", example, StringComparison.Ordinal);
-        Assert.StartsWith("Example `run`", all, StringComparison.Ordinal);
-        Assert.EndsWith("\nIgnored 'query' because 'example' was given.", all, StringComparison.Ordinal);
-        Assert.DoesNotContain("Ignored", noConflict, StringComparison.Ordinal);
-    }
-
-    /// <summary>
     ///     Proves that the dispatcher gives every reply its kind: answers and empty searches are none, names that match
     ///     nothing are not found, and names that match several are ambiguous.
     /// </summary>
@@ -532,7 +507,7 @@ public class AgentDispatcherTests
 
     /// <summary>
     ///     Proves that the call that continues a long answer repeats only the arguments that shaped the answer, in the
-    ///     order of the choice of the answer, and never an ignored query or an offset.
+    ///     order of the choice of the answer, and never an offset.
     /// </summary>
     [Fact]
     public void AgentDispatcher_ContinuationArguments_KeepOnlyTheArgumentsThatShapeTheAnswer()

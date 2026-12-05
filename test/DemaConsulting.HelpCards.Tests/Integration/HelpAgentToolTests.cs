@@ -17,7 +17,7 @@ public class HelpAgentToolTests
     ///     The schema of the specification, written out a second time so that a change of the constant is noticed.
     /// </summary>
     private const string ExpectedSchema =
-        "{\"type\":\"object\",\"properties\":{\"topic\":{\"type\":\"string\",\"description\":\"Card id or path as listed by the index; names and aliases work, case does not matter.\"},\"example\":{\"type\":\"string\",\"description\":\"Example name, or card-id#name when several cards have an example of that name. With topic, only that card and the cards below it are searched.\"},\"query\":{\"type\":\"string\",\"description\":\"Words to search the cards for; they are matched against card ids, aliases, titles, summaries, tags, example names, headings, and body text.\"},\"source\":{\"type\":\"string\",\"description\":\"Restrict the index or the search to one source (library) name.\"},\"tag\":{\"type\":\"string\",\"description\":\"Restrict the index or the search to cards with this tag.\"},\"maxResults\":{\"type\":\"integer\",\"minimum\":1,\"maximum\":20,\"description\":\"The most search results to return.\"},\"offset\":{\"type\":\"integer\",\"minimum\":0,\"description\":\"Where to continue a long answer: copy the offset from the Truncated line of the previous answer. Omit it to start at the beginning.\"}},\"additionalProperties\":false}";
+        "{\"type\":\"object\",\"properties\":{\"topic\":{\"type\":\"string\",\"description\":\"Card id or path as listed by the index; names and aliases work, case does not matter.\"},\"example\":{\"type\":\"string\",\"description\":\"Example name, or card-id#name when several cards have an example of that name. With topic, only that card and the cards below it are searched.\"},\"query\":{\"type\":\"string\",\"description\":\"Words to search the cards for; they are matched against card ids, aliases, titles, summaries, tags, example names, headings, and body text. Not together with topic or example.\"},\"source\":{\"type\":\"string\",\"description\":\"Restrict the index or the search to one source (library) name.\"},\"tag\":{\"type\":\"string\",\"description\":\"Restrict the index or the search to cards with this tag.\"},\"maxResults\":{\"type\":\"integer\",\"minimum\":1,\"maximum\":20,\"description\":\"The most search results to return.\"},\"offset\":{\"type\":\"integer\",\"minimum\":0,\"description\":\"Where to continue a long answer: copy the offset from the Truncated line of the previous answer. Omit it to start at the beginning.\"}},\"additionalProperties\":false}";
 
     /// <summary>
     ///     Proves that the schema is exactly the text of the specification, on one line, and valid JSON.
@@ -143,24 +143,21 @@ public class HelpAgentToolTests
     }
 
     /// <summary>
-    ///     Proves that the line that says the query was ignored is kept within the limit after the trailer of the first
-    ///     part, and that the continuation call drops the ignored query.
+    ///     Proves that a topic together with a query is refused as invalid arguments with a message that says to send
+    ///     the query alone, instead of answering the topic and ignoring the query.
     /// </summary>
     [Fact]
-    public void HelpAgentTool_Invoke_LongAnswerWithIgnoredQuery_KeepsTheNoticeWithinTheLimit()
+    public void HelpAgentTool_InvokeResult_TopicAndQuery_IsInvalidArguments()
     {
         // Arrange
-        var tool = HelpAgentTool.Create(LongCatalog(), new HelpAgentToolOptions { MaxOutputChars = 1000 });
+        var tool = HelpAgentTool.Create(CatalogBuilding.Simple());
 
         // Act
-        var first = tool.InvokeResult("{\"topic\":\"long\",\"query\":\"line\"}");
-        var second = tool.Invoke($"{{\"topic\":\"long\",\"query\":\"line\",\"offset\":{first.NextOffset}}}");
+        var result = tool.InvokeResult("{\"topic\":\"guide\",\"query\":\"usage\"}");
 
         // Assert
-        Assert.True(first.Text.Length <= 1000);
-        Assert.Contains($"Continue with: {{\"topic\":\"long\",\"offset\":{first.NextOffset}}}]", first.Text, StringComparison.Ordinal);
-        Assert.EndsWith("]\nIgnored 'query' because 'topic' was given.", first.Text, StringComparison.Ordinal);
-        Assert.DoesNotContain("Ignored", second, StringComparison.Ordinal);
+        Assert.Equal((true, HelpAgentErrorKind.InvalidArguments), (result.IsError, result.ErrorKind));
+        Assert.Equal("Send 'query' alone: it searches the cards, while 'topic' reads one card and 'example' one example. Use separate calls.", result.Text);
     }
 
     /// <summary>
@@ -188,7 +185,7 @@ public class HelpAgentToolTests
     ///     that the parts cover the whole answer.
     /// </summary>
     /// <param name="max">The output limit.</param>
-    /// <param name="shape">The shape of the answer: lines, single, surrogates, notice, or longTopic.</param>
+    /// <param name="shape">The shape of the answer: lines, single, surrogates, or longTopic.</param>
     [Theory]
     [InlineData(1000, "lines")]
     [InlineData(1001, "lines")]
@@ -197,8 +194,6 @@ public class HelpAgentToolTests
     [InlineData(1000, "single")]
     [InlineData(1001, "surrogates")]
     [InlineData(16000, "surrogates")]
-    [InlineData(1000, "notice")]
-    [InlineData(2000, "notice")]
     [InlineData(1000, "longTopic")]
     public void HelpAgentTool_Invoke_AnyBudgetAndAnswer_NeverExceedsTheLimit(int max, string shape)
     {
@@ -211,11 +206,10 @@ public class HelpAgentToolTests
         };
         var json = shape switch
         {
-            "notice" => "{\"topic\":\"long\",\"query\":\"line\"}",
             "longTopic" => $"{{\"topic\":\"{new string('t', 600)}\"}}",
             _ => "{\"topic\":\"long\"}",
         };
-        var tool = new HelpAgentTool("help", "d", _ => Found(answer), max, AgentDispatcher.IgnoredNotice, AgentDispatcher.ContinuationArguments);
+        var tool = new HelpAgentTool("help", "d", _ => Found(answer), max, AgentDispatcher.ContinuationArguments);
 
         // Act
         var parts = ReadParts(tool, json);
@@ -262,7 +256,7 @@ public class HelpAgentToolTests
     public void HelpAgentTool_Invoke_ContinuationCallBeyondAscii_IsWrittenAlikeOnEveryTarget()
     {
         // Arrange
-        var tool = new HelpAgentTool("help", "d", _ => Found(LongBody(400)), 1000, AgentDispatcher.IgnoredNotice, AgentDispatcher.ContinuationArguments);
+        var tool = new HelpAgentTool("help", "d", _ => Found(LongBody(400)), 1000, AgentDispatcher.ContinuationArguments);
         var byteOrderMark = "\\u" + 0xFEFF.ToString("X4", System.Globalization.CultureInfo.InvariantCulture);
         var json = "{\"query\":\"caf\\u00e9\\u00a0\\ufb01\\u2028" + byteOrderMark + "\\ue000\\ud835\\udc07\\u00ad<>&'`x\"}";
 
@@ -283,13 +277,13 @@ public class HelpAgentToolTests
     {
         // Arrange
         var answer = LongBody(400);
-        var tool = new HelpAgentTool("help", "d", _ => Found(answer), 1000, AgentDispatcher.IgnoredNotice, AgentDispatcher.ContinuationArguments);
+        var tool = new HelpAgentTool("help", "d", _ => Found(answer), 1000, AgentDispatcher.ContinuationArguments);
         var calls = new (string Json, string Call)[]
         {
             ("{}", "{{\"offset\":{0}}}"),
             ("{\"tag\":\"t\",\"source\":\"s\"}", "{{\"source\":\"s\",\"tag\":\"t\",\"offset\":{0}}}"),
             ("{\"maxResults\":3,\"query\":\"say \\\"hi\\\"\",\"tag\":\"t\"}", "{{\"query\":\"say \\\"hi\\\"\",\"tag\":\"t\",\"maxResults\":3,\"offset\":{0}}}"),
-            ("{\"example\":\"run\",\"topic\":\"guide\",\"query\":\"x\"}", "{{\"topic\":\"guide\",\"example\":\"run\",\"offset\":{0}}}"),
+            ("{\"example\":\"run\",\"topic\":\"guide\",\"tag\":\"t\"}", "{{\"topic\":\"guide\",\"example\":\"run\",\"offset\":{0}}}"),
         };
 
         // Act / Assert
@@ -310,7 +304,7 @@ public class HelpAgentToolTests
     {
         // Arrange
         var answer = LongBody(400);
-        var tool = new HelpAgentTool("help", "d", _ => Found(answer), 1000, AgentDispatcher.IgnoredNotice, AgentDispatcher.ContinuationArguments);
+        var tool = new HelpAgentTool("help", "d", _ => Found(answer), 1000, AgentDispatcher.ContinuationArguments);
         var json = $"{{\"topic\":\"{new string('t', 300)}\"}}";
 
         // Act
@@ -446,7 +440,7 @@ public class HelpAgentToolTests
     }
 
     /// <summary>
-    ///     Gets the text of a part without the header, the trailer, and the notice.
+    ///     Gets the text of a part without the header and the trailer.
     /// </summary>
     /// <param name="text">The text of the part.</param>
     /// <returns>The characters of the full answer that the part holds.</returns>
@@ -456,13 +450,7 @@ public class HelpAgentToolTests
             ? text.IndexOf("\n\n", StringComparison.Ordinal) + 2
             : 0;
         var trailer = text.LastIndexOf(TrailerStart, StringComparison.Ordinal);
-        var notice = text.LastIndexOf("\nIgnored 'query'", StringComparison.Ordinal);
-        var end = notice >= 0 ? notice : text.Length;
-        if (trailer >= 0)
-        {
-            end = trailer;
-        }
-
+        var end = trailer >= 0 ? trailer : text.Length;
         return text[start..end];
     }
 

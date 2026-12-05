@@ -14,8 +14,8 @@ namespace DemaConsulting.HelpCards.Integration;
 /// </summary>
 /// <remarks>
 ///     <para>
-///         The limit is a hard ceiling: every text the tool returns, with the line that names the next call, the line
-///         that says where a part continues, and the line that names an ignored query, is at most
+///         The limit is a hard ceiling: every text the tool returns, with the line that names the next call and the line
+///         that says where a part continues, is at most
 ///         <see cref="HelpAgentToolOptions.MaxOutputChars"/> characters (UTF-16 code units). Offsets count characters of the full answer,
 ///         the text that the same call gives with an unlimited budget and without any of these lines, so the agent
 ///         copies them from the trailer and never computes them.
@@ -77,9 +77,8 @@ public sealed partial class HelpAgentTool
     /// </summary>
     /// <param name="full">The full answer.</param>
     /// <param name="arguments">The checked arguments of the call.</param>
-    /// <param name="notice">The line that names an ignored query, or <see langword="null"/>; shown with the first part only.</param>
     /// <returns>The part, or an argument error when the offset is at or past the end.</returns>
-    private HelpAgentResult Page(string full, AgentArguments arguments, string? notice)
+    private HelpAgentResult Page(string full, AgentArguments arguments)
     {
         // An offset at or past the end cannot be served; offset 0 of an empty answer is the empty answer
         var total = full.Length;
@@ -96,13 +95,12 @@ public sealed partial class HelpAgentTool
             offset--;
         }
 
-        // The header marks a continuation, and the notice belongs to the first part only
+        // The header marks a continuation
         var header = offset > 0 ? string.Format(CultureInfo.InvariantCulture, HeaderFormat, offset, total) : string.Empty;
-        var tail = offset == 0 && notice is not null ? "\n" + notice : string.Empty;
-        var fixedLength = header.Length + tail.Length;
+        var fixedLength = header.Length;
         if (fixedLength + (total - offset) <= _maxOutputChars)
         {
-            return new HelpAgentResult(header + full[offset..] + tail, HelpAgentErrorKind.None, null);
+            return new HelpAgentResult(header + full[offset..], HelpAgentErrorKind.None, null);
         }
 
         // Reserve the trailer for the largest numbers it can hold, so the actual trailer always fits
@@ -120,7 +118,7 @@ public sealed partial class HelpAgentTool
         }
 
         var next = full[end] == '\n' ? end + 1 : end;
-        var text = header + full[offset..end] + Trailer(useShort, total - next, total, next, arguments) + tail;
+        var text = header + full[offset..end] + Trailer(useShort, total - next, total, next, arguments);
         return new HelpAgentResult(Clamp(text, _maxOutputChars), HelpAgentErrorKind.None, next);
     }
 

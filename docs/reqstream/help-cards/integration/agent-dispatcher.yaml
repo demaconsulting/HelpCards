@@ -74,12 +74,13 @@ sections:
 
               - id: HelpCards-Integration-AgentDispatcher-Conflicts
                 title: >-
-                  The dispatcher shall answer an example before a topic and a topic before a query, and end the answer
-                  with one line that names the query as ignored, with the argument that took its place.
+                  The dispatcher shall answer an example before a topic, looking for the example only in the card of
+                  the topic and the cards below it when both are given.
                 justification: |
-                  The agent must know that part of its call was not used.
+                  A topic given with an example names where the agent expects the example, so it limits the search
+                  instead of being answered on its own.
                 tests:
-                  - AgentDispatcher_Answer_Conflicts_NameTheIgnoredQuery
+                  - AgentDispatcher_Answer_ExampleWithTopic_SearchesTheSubtreeOnly
 
               - id: HelpCards-Integration-AgentDispatcher-ErrorKinds
                 title: >-
@@ -95,9 +96,9 @@ sections:
                 title: >-
                   The dispatcher shall give the arguments that the call continuing a long answer repeats: the topic and
                   the example for an example, the topic for a topic, the query, source, tag, and maximum for a search,
-                  and the source and tag for the index, never an ignored query.
+                  and the source and tag for the index, never an argument that did not shape the answer.
                 justification: |
-                  The next part must be the next part of the same answer, without a second notice.
+                  The next part must be the next part of the same answer.
                 tests:
                   - AgentDispatcher_ContinuationArguments_KeepOnlyTheArgumentsThatShapeTheAnswer
 

@@ -89,7 +89,9 @@ the verb, so every link in an answer is something the reader can type. The width
 default of the options, or, for `auto`, the console width clamped to 40 to 120.
 
 **One tool for the catalog.** The knowledge tool serves a whole catalog; sources are told apart by the `source`
-argument. The first rule that applies decides an answer: an example, else a topic, else a query, else the index. Every
+argument. The first rule that applies decides an answer: an example (limited to the card of a topic when both are
+given), else a topic, else a query, else the index; a query together with a topic or an example is a wrong argument.
+Every
 miss says what to send instead, with suggestions, and every wrong argument is a plain-text message, because an agent
 corrects itself from the text.
 

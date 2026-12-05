@@ -37,8 +37,7 @@ public sealed class HelpAgentToolOptions
     /// </summary>
     /// <remarks>
     ///     The limit is a hard ceiling, counted in UTF-16 code units (<see cref="string.Length"/>): the line that ends a
-    ///     cut part with the call that continues it, the line that starts a later part, and the line that names an
-    ///     ignored query all count against it. An answer that does not fit is served in parts, each cut at a line end
+    ///     cut part with the call that continues it and the line that starts a later part both count against it. An answer that does not fit is served in parts, each cut at a line end
     ///     when one is within reach; the agent continues with the <c>offset</c> argument that the last line names.
     /// </remarks>
     public int MaxOutputChars { get; init; } = 16000;

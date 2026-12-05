@@ -34,17 +34,41 @@ public partial class AgentArgumentReaderTests
     public void AgentArgumentReader_Read_ValidProperties_AreReadAndBlankTextIsAbsent()
     {
         // Arrange
-        const string full = "{\"topic\":\" svg \",\"example\":\"a#b\",\"query\":\"words here\",\"source\":\"s\",\"tag\":\"t\",\"maxResults\":20,\"offset\":1873}";
+        const string full = "{\"topic\":\" svg \",\"example\":\"a#b\",\"source\":\"s\",\"tag\":\"t\",\"maxResults\":20,\"offset\":1873}";
+        const string search = "{\"query\":\" words here \",\"source\":\"s\"}";
         const string blank = "{\"topic\":null,\"example\":\"\",\"query\":\"  \",\"source\":null,\"maxResults\":null,\"offset\":null}";
 
         // Act
         var read = AgentArgumentReader.Read(full);
+        var searched = AgentArgumentReader.Read(search);
         var absent = AgentArgumentReader.Read(blank);
 
         // Assert
-        Assert.Equal(new AgentArguments("svg", "a#b", "words here", "s", "t", 20, 1873), read.Arguments);
+        Assert.Equal(new AgentArguments("svg", "a#b", null, "s", "t", 20, 1873), read.Arguments);
+        Assert.Equal(new AgentArguments(null, null, "words here", "s", null, null), searched.Arguments);
         Assert.Equal(0, AgentArgumentReader.Read("{\"offset\":0}").Arguments!.Offset);
         Assert.Equal(new AgentArguments(null, null, null, null, null, null), absent.Arguments);
+    }
+
+    /// <summary>
+    ///     Proves that a query together with a topic or an example is rejected with a message that says to send the
+    ///     query alone, while a topic with an example (which limits where the example is looked for) is accepted.
+    /// </summary>
+    /// <param name="json">The arguments.</param>
+    [Theory]
+    [InlineData("{\"topic\":\"svg\",\"query\":\"arrow\"}")]
+    [InlineData("{\"example\":\"run\",\"query\":\"arrow\"}")]
+    [InlineData("{\"query\":\"arrow\",\"example\":\"run\",\"topic\":\"svg\"}")]
+    public void AgentArgumentReader_Read_QueryWithTopicOrExample_Fails(string json)
+    {
+        // Arrange / Act
+        var result = AgentArgumentReader.Read(json);
+        var scoped = AgentArgumentReader.Read("{\"topic\":\"svg\",\"example\":\"run\"}");
+
+        // Assert
+        Assert.Null(result.Arguments);
+        Assert.Equal("Send 'query' alone: it searches the cards, while 'topic' reads one card and 'example' one example. Use separate calls.", result.Error);
+        Assert.Null(scoped.Error);
     }
 
     /// <summary>
