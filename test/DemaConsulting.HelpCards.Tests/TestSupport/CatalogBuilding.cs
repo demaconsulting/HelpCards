@@ -223,6 +223,19 @@ internal static class CatalogBuilding
     }
 
     /// <summary>
+    ///     Creates a catalog with one card, <c>gallery</c>, that has eight examples with long names, so that the hint of
+    ///     an example that does not exist lists them in a sentence much wider than 80 columns.
+    /// </summary>
+    /// <returns>The catalog.</returns>
+    public static HelpCatalog LongExampleNames()
+    {
+        var examples = string.Concat(Enumerable.Range(1, 8).Select(number =>
+            $"  - name: render-a-diagram-with-a-long-example-name-{number}\n    kind: command\n    language: shell\n"
+            + $"    content: tool render {number}\n    description: Renders diagram {number}.\n"));
+        return FromFiles(("gallery.md", SourceReading.Card(title: "Gallery", summary: "Examples to copy.", extraFrontMatter: "examples:\n" + examples)));
+    }
+
+    /// <summary>
     ///     Composes in-memory files and returns every problem, whether or not composition succeeds.
     /// </summary>
     /// <param name="files">The path and text of each file.</param>

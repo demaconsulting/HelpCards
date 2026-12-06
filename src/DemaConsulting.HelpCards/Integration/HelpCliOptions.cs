@@ -162,6 +162,30 @@ public sealed class HelpCliOptions
     /// </remarks>
     public Func<TextWriter?>? ErrorProvider { get; init; }
 
+    /// <summary>
+    ///     Gets a callback that writes the text of a failed command in the layout of the tool, or
+    ///     <see langword="null"/> for the default text.
+    /// </summary>
+    /// <remarks>
+    ///     <para>
+    ///         When it is set, a command that fails in text or Markdown writes the string that the callback returns,
+    ///         followed by one line feed, to the error writer instead of the default <c>Error: {message}</c> and the lines
+    ///         of the hint; an empty or <see langword="null"/> string writes nothing, so a tool can capture the error and
+    ///         report it itself. The callback receives the <see cref="HelpCliError"/> with the same code, message,
+    ///         unwrapped hint, and candidates as the JSON error, and the <see cref="HelpCliError.Width"/> of the request,
+    ///         so <see cref="HelpCliError.FormatHint"/> can wrap the hint after a label of the tool within that width.
+    ///         The exit code and the JSON errors are not changed.
+    ///     </para>
+    ///     <para>
+    ///         For example, a tool whose errors read <c>Error: {code}: {message}</c> followed by <c>Hint: ...</c> sets
+    ///         <c>TextError = error => $"Error: {error.Code}: {error.Message}\n{error.FormatHint("Hint: ")}"</c>
+    ///         (leaving out the second line when <see cref="HelpCliError.Hint"/> is null). The callback runs on the
+    ///         calling thread, may be called concurrently, and must be thread-safe. The helper does not catch what it
+    ///         throws: an exception propagates out of <see cref="HelpCli.Run"/> and <see cref="HelpCli.TryRun"/>.
+    ///     </para>
+    /// </remarks>
+    public Func<HelpCliError, string>? TextError { get; init; }
+
 #if NET
     /// <summary>
     ///     Gets a callback that writes the top-level JSON object around the fields of every JSON document of the helper,
@@ -210,7 +234,8 @@ public sealed class HelpCliOptions
     ///         and <c>candidates</c> for the codes <c>not-found</c> and <c>ambiguous</c>.
     ///     </para>
     ///     <para>
-    ///         It applies to the JSON errors of the helper only; text and Markdown errors are not JSON. The callback runs
+    ///         It applies to the JSON errors of the helper only; text and Markdown errors are not JSON (see
+    ///         <see cref="TextError"/>). The callback runs
     ///         on the calling thread and must be thread-safe. The helper does not catch what it throws: an exception
     ///         propagates out of <see cref="HelpCli.Run"/> and <see cref="HelpCli.TryRun"/>.
     ///     </para>

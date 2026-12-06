@@ -53,6 +53,63 @@ public partial class HelpCliTests
 #endif
 
     /// <summary>
+    ///     Proves that the hint of an error, formatted after a label, keeps every line within the width of the request:
+    ///     the first sentence after the label, the later sentences under it, and the continuations of a long sentence
+    ///     two spaces deeper; that a width of 0 wraps nothing; that no hint gives null; and that a null label throws.
+    /// </summary>
+    [Fact]
+    public void HelpCliError_FormatHint_LabelAndWidth_KeepsEveryLineWithinTheWidth()
+    {
+        // Arrange: capture the error of an example that does not exist, in text at width 80 and in Markdown
+        HelpCliError? text = null;
+        HelpCliError? markdown = null;
+        HelpCliError? catalogError = null;
+        var harness = new CliHarness(CatalogBuilding.LongExampleNames(), textError: error =>
+        {
+            text = error;
+            return string.Empty;
+        });
+        var markdownHarness = new CliHarness(CatalogBuilding.LongExampleNames(), textError: error =>
+        {
+            markdown = error;
+            return string.Empty;
+        });
+        var noCatalog = new CliHarness(factory: _ => null!, textError: error =>
+        {
+            catalogError = error;
+            return string.Empty;
+        });
+        harness.Run("gallery", "--example", "missing", "--width", "80");
+        markdownHarness.Run("gallery", "--example", "missing", "--format", "markdown");
+        noCatalog.Run("guide");
+
+        // Act
+        var labeled = text!.FormatHint("Hint: ")!.Split('\n');
+        var unwrapped = markdown!.FormatHint("Hint: ")!.Split('\n');
+        var plain = text.FormatHint(string.Empty)!.Split('\n');
+
+        // Assert: within 80 columns, sentences at column 6, continuations at column 8
+        Assert.Equal(80, text.Width);
+        Assert.All(labeled, line => Assert.True(line.Length <= 80, line));
+        Assert.StartsWith("Hint: Examples: render-a-diagram", labeled[0], StringComparison.Ordinal);
+        Assert.StartsWith("        render-a-diagram", labeled[1], StringComparison.Ordinal);
+        Assert.StartsWith("      List the examples of 'gallery'", labeled[^1], StringComparison.Ordinal);
+        Assert.All(plain, line => Assert.True(line.Length <= 80, line));
+        Assert.StartsWith("  render-a-diagram", plain[1], StringComparison.Ordinal);
+
+        // Assert: Markdown is not wrapped, one labeled or indented line per sentence
+        Assert.Equal(0, markdown.Width);
+        Assert.Equal(2, unwrapped.Length);
+        Assert.StartsWith("Hint: Examples: ", unwrapped[0], StringComparison.Ordinal);
+        Assert.StartsWith("      List the examples", unwrapped[1], StringComparison.Ordinal);
+
+        // Assert: an error without a hint gives null, and the label is required
+        Assert.Equal(("catalog-error", null), (catalogError!.Code, catalogError.Hint));
+        Assert.Null(catalogError.FormatHint("Hint: "));
+        Assert.Throws<ArgumentNullException>(() => text.FormatHint(null!));
+    }
+
+    /// <summary>
     ///     Proves that the exit codes are checked when they are set: from 0 to 255, and the mapping is never null.
     /// </summary>
     [Fact]
@@ -106,6 +163,7 @@ public partial class HelpCliTests
 
         // Assert
         Assert.Equal((0, 2, 70), (options.ExitCodes.Success, options.ExitCodes.UsageError, options.ExitCodes.InternalError));
+        Assert.Null(options.TextError);
 #if NET
         Assert.Null(options.JsonEnvelope);
         Assert.Null(options.JsonError);

@@ -384,13 +384,16 @@ with exit code 0, and a search of two unquoted words that finds its card.
 
 ### Command Line: Width
 
-**Tests**: `HelpCards_Cli_EveryFixtureCard_FitsWidth`, `HelpCards_Cli_LongCommandSpanInBody_FitsWidth`
+**Tests**: `HelpCards_Cli_EveryFixtureCard_FitsWidth`, `HelpCards_Cli_LongCommandSpanInBody_FitsWidth`,
+`HelpCards_Cli_HostHintLabel_FitsWidth`
 
 A card whose body holds a command of more than eighty characters in a code span is printed at `--width 80` with every
 line within the width. Runs the help command with `--width 80` and `--width 40` over every sample catalog (the embedded
 fixture sources and the default-embedding library): the index, the full index, every card, the examples of every card,
 an unknown topic, and a search. Every line of the output and of the error output must fit the width, except a heading,
-code, a table, or one word, code span, or command longer than the width.
+code, a table, or one word, code span, or command longer than the width. A tool that writes the errors itself as
+`Error: {code}: {message}` with the hint after `Hint: ` (through the text error callback and `FormatHint`) keeps every
+line of an unknown example with long names and of an unknown word after a valid path within 80 columns.
 
 ### Command Line: Exit Codes and Extensions
 
@@ -416,7 +419,7 @@ writer, runs two more commands, and asserts that the silent ones wrote nothing.
 ### Command Line: Tool Contract
 
 **Tests**: `HelpCards_Cli_ToolContract_EnvelopeErrorBodyAndExitCodesFollowTheTool`,
-`HelpCards_Cli_ToolContract_UnsetKeepsTheDefaultDocumentsAndExitCodes`
+`HelpCards_Cli_ToolContract_UnsetKeepsTheDefaultDocumentsAndExitCodes`, `HelpCards_Cli_HostHintLabel_FitsWidth`
 
 Creates a helper whose options hold an envelope, an error body, and the exit code 1 for every failure, as a tool with an
 established JSON contract sets them, and routes the writes through providers. Runs a card as JSON, a usage error as

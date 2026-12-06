@@ -195,7 +195,7 @@ internal sealed partial class CliDispatcher
     /// <returns>The document or the failure.</returns>
     private CliOutcome ShowCard(HelpCatalog view, CliRequest request, HelpRenderOptions render)
     {
-        var card = FindCard(view, request.Path, render, out var failure);
+        var card = FindCard(view, request.Path, out var failure);
         if (card is null)
         {
             return CliOutcome.Fail(failure!);

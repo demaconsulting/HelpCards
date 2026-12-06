@@ -118,6 +118,7 @@ belong to a card-format feature.
 | `tokens` (examples) | 0.1.0-beta.4 |
 | The escape `\{{` for a literal `{{` | 0.1.0-beta.4 |
 | `HelpValidationOptions.MaxFenceLineLength` (API) | 0.1.0-beta.4 |
+| `HelpCliOptions.TextError`, `HelpCliError.Width`, `HelpCliError.FormatHint` (API) | 0.1.0-beta.8 |
 
 ## JSON Compatibility
 
@@ -133,6 +134,8 @@ count a quarter of their weight and only the other words of the query make a res
 more results of a query that contains the main noun of a tool are weak; the text and Markdown lists keep the rank order
 and group under `Possibly related:` only the weak results that rank after the last strong one. A path whose later word
 is unknown now suggests a card below its valid part, or that valid part itself, instead of a close card anywhere.
+A tool that writes text errors itself sets `HelpCliOptions.TextError` and labels the unwrapped hint with
+`HelpCliError.FormatHint`, which keeps every line within `HelpCliError.Width`.
 With the default
 settings the documents of the command-line helper and of the catalog are the same contract. A tool that sets
 `HelpCliOptions.JsonEnvelope` or `JsonError` (0.1.0-beta.4) replaces the top-level object or the body of the errors of

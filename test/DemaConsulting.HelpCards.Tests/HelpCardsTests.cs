@@ -1142,12 +1142,12 @@ public class HelpCardsTests
             "DemaConsulting.HelpCards.Integration.HelpAgentToolOptions: .ctor, Description, IndexDepth, MaxOutputChars, MaxResults, Name, ToolName",
             "DemaConsulting.HelpCards.Integration.HelpCli: Create, Footer, Run, TryRun",
             "DemaConsulting.HelpCards.Integration.HelpCliAnswer: .ctor, ExitCode, Text",
-            "DemaConsulting.HelpCards.Integration.HelpCliError: Candidates, Code, Hint, Message",
+            "DemaConsulting.HelpCards.Integration.HelpCliError: Candidates, Code, FormatHint, Hint, Message, Width",
             "DemaConsulting.HelpCards.Integration.HelpCliExitCodes: .ctor, InternalError, Success, UsageError",
 #if NET
-            "DemaConsulting.HelpCards.Integration.HelpCliOptions: .ctor, CatalogFactory, CommandTemplate, ConfigureCatalog, DefaultWidth, EnableLanguageOption [HELPCARDS002], Error, ErrorProvider, ExitCodes, FallbackResolver, GetCatalogConfiguration, IndexPreamble, IndexSections, JsonEnvelope, JsonError, Output, OutputProvider, OutputWidthProvider [HELPCARDS003], ToolName, UsageLines, Verb, Version",
+            "DemaConsulting.HelpCards.Integration.HelpCliOptions: .ctor, CatalogFactory, CommandTemplate, ConfigureCatalog, DefaultWidth, EnableLanguageOption [HELPCARDS002], Error, ErrorProvider, ExitCodes, FallbackResolver, GetCatalogConfiguration, IndexPreamble, IndexSections, JsonEnvelope, JsonError, Output, OutputProvider, OutputWidthProvider [HELPCARDS003], TextError, ToolName, UsageLines, Verb, Version",
 #else
-            "DemaConsulting.HelpCards.Integration.HelpCliOptions: .ctor, CatalogFactory, CommandTemplate, ConfigureCatalog, DefaultWidth, EnableLanguageOption [HELPCARDS002], Error, ErrorProvider, ExitCodes, FallbackResolver, GetCatalogConfiguration, IndexPreamble, IndexSections, Output, OutputProvider, OutputWidthProvider [HELPCARDS003], ToolName, UsageLines, Verb, Version",
+            "DemaConsulting.HelpCards.Integration.HelpCliOptions: .ctor, CatalogFactory, CommandTemplate, ConfigureCatalog, DefaultWidth, EnableLanguageOption [HELPCARDS002], Error, ErrorProvider, ExitCodes, FallbackResolver, GetCatalogConfiguration, IndexPreamble, IndexSections, Output, OutputProvider, OutputWidthProvider [HELPCARDS003], TextError, ToolName, UsageLines, Verb, Version",
 #endif
             "DemaConsulting.HelpCards.Integration.HelpCliSection: .ctor, Heading, Lines",
             "DemaConsulting.HelpCards.Loading.HelpSource: FromAssembly, FromFiles, Imports, WithName, WithTokens",
@@ -2082,6 +2082,36 @@ public class HelpCardsTests
         Assert.Equal(0, code);
         Assert.All(lines, line => Assert.True(line.Length <= 80, line));
         Assert.Contains("--verbose`", harness.Output.ToString(), StringComparison.Ordinal);
+    }
+
+    /// <summary>
+    ///     Proves that a tool that writes its own text errors, with its code before the message and the hint after a
+    ///     <c>Hint: </c> label, keeps every line within the width of the request for an unknown example and an unknown
+    ///     card, so the label never pushes a hint past the width.
+    /// </summary>
+    [Fact]
+    public void HelpCards_Cli_HostHintLabel_FitsWidth()
+    {
+        // Arrange: the host layout of a tool that labels the hint
+        static string HostLayout(HelpCliError error)
+        {
+            var hint = error.FormatHint("Hint: ");
+            return hint is null ? $"Error: {error.Code}: {error.Message}" : $"Error: {error.Code}: {error.Message}\n{hint}";
+        }
+
+        var example = new CliHarness(CatalogBuilding.LongExampleNames(), textError: HostLayout);
+        var card = new CliHarness(CatalogBuilding.Diagrams(), textError: HostLayout);
+
+        // Act
+        var exampleCode = example.Run("gallery", "--example", "missing", "--width", "80");
+        var cardCode = card.Run("diagram", "chart", "settings", "more", "--width", "80");
+
+        // Assert
+        var lines = (example.Error.ToString() + card.Error.ToString()).TrimEnd('\n').Split('\n');
+        Assert.Equal((2, 2), (exampleCode, cardCode));
+        Assert.All(lines, line => Assert.True(line.Length <= 80, line));
+        Assert.Contains("\nHint: Did you mean 'tool help diagram chart settings', without 'more'?\n", card.Error.ToString(), StringComparison.Ordinal);
+        Assert.StartsWith("Error: not-found: The help card 'gallery' has no example 'missing'.\nHint: Examples: ", example.Error.ToString(), StringComparison.Ordinal);
     }
 
     /// <summary>

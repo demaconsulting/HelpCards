@@ -95,10 +95,24 @@ sections:
                 tests:
                   - HelpCliOptions_ContractSettings_AreReturnedAsSet
 
+              - id: HelpCards-Integration-HelpCli-HintFormat
+                title: >-
+                  The error data shall carry the unwrapped hint and the width at which the helper wraps the text of the
+                  error, and shall format the hint after a label with each sentence on its own line, the first after
+                  the label, the later ones indented by the length of the label, and a sentence wider than the width
+                  continued on lines indented two spaces further, so that no line exceeds the width unless it holds a
+                  single longer word, without wrapping at a width of 0, giving nothing when there is no hint, and
+                  rejecting a null label.
+                justification: |
+                  A tool that writes the hint after a label of its own, such as Hint, pushed every line of a hint that
+                  the helper had already wrapped at the full width past the width of the request.
+                tests:
+                  - HelpCliError_FormatHint_LabelAndWidth_KeepsEveryLineWithinTheWidth
+
               - id: HelpCards-Integration-HelpCli-ContractDefaults
                 title: >-
-                  The options shall default to no envelope callback, no error body callback, and the exit codes 0, 2,
-                  and 70.
+                  The options shall default to no envelope callback, no error body callback, no text error callback,
+                  and the exit codes 0, 2, and 70.
                 justification: |
                   The defaults keep the contract of the helper for a tool that sets none of the settings.
                 tests:

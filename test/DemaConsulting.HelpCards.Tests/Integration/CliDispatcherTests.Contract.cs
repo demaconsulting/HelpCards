@@ -409,4 +409,69 @@ public partial class CliDispatcherTests
         Assert.Equal(plain.Error.ToString(), explicitDefaults.Error.ToString());
         Assert.StartsWith("{\"helpSchemaVersion\":1,\"ok\":true,\"kind\":\"card\",", plain.Output.ToString(), StringComparison.Ordinal);
     }
+
+    /// <summary>
+    ///     Proves that the text error callback of the tool receives the error with its unwrapped hint, its candidates,
+    ///     and the width of the request, and that its text is written instead of the default lines, in text and in
+    ///     Markdown, for a usage error at the default width, with the exit codes unchanged and JSON untouched.
+    /// </summary>
+    [Fact]
+    public void CliDispatcher_Run_TextError_ReceivesUnwrappedHintAndWidthAndWritesItsText()
+    {
+        // Arrange
+        var errors = new List<HelpCliError>();
+        var harness = new CliHarness(CatalogBuilding.LongExampleNames(), textError: error =>
+        {
+            errors.Add(error);
+            return $"Tool error {errors.Count}: {error.Code}";
+        });
+        var silent = new CliHarness(CatalogBuilding.LongExampleNames(), textError: _ => string.Empty);
+
+        // Act
+        var textCode = harness.Run("gallery", "--example", "missing", "--width", "80");
+        var markdownCode = harness.Run("qqqqqqqq", "--format", "markdown");
+        var usageCode = harness.Run("--width");
+        var jsonCode = harness.Run("qqqqqqqq", "--json");
+        var silentCode = silent.Run("qqqqqqqq");
+
+        // Assert: the text of the tool replaces the default lines; JSON does not call the callback
+        Assert.Equal((2, 2, 2, 2, 2), (textCode, markdownCode, usageCode, jsonCode, silentCode));
+        Assert.Equal("Tool error 1: not-found\nTool error 2: not-found\nTool error 3: usage-error\n", harness.Error.ToString());
+        Assert.Equal(3, errors.Count);
+        Assert.Empty(silent.Error.ToString());
+
+        // Assert: the hint is one unwrapped sentence per line, with every name in the candidates
+        var example = errors[0];
+        Assert.Equal(80, example.Width);
+        Assert.Equal(2, example.Hint!.Split('\n').Length);
+        Assert.True(example.Hint.Split('\n')[0].Length > 80);
+        Assert.Equal(8, example.Candidates.Count);
+
+        // Assert: Markdown is not wrapped, and a usage error has the default width and no candidates
+        Assert.Equal((0, "not-found"), (errors[1].Width, errors[1].Code));
+        Assert.Equal((78, 0), (errors[2].Width, errors[2].Candidates.Count));
+    }
+
+    /// <summary>
+    ///     Proves that without a text error callback the default text wraps each long hint sentence at the width with a
+    ///     hanging indent of two spaces, as the hint did before it was left unwrapped for the callback.
+    /// </summary>
+    [Fact]
+    public void CliDispatcher_Run_WithoutTextError_WritesTheDefaultLines()
+    {
+        // Arrange
+        var harness = new CliHarness(CatalogBuilding.LongExampleNames());
+
+        // Act
+        var code = harness.Run("gallery", "--example", "missing", "--width", "80");
+
+        // Assert
+        var lines = harness.Error.ToString().TrimEnd('\n').Split('\n');
+        Assert.Equal(2, code);
+        Assert.Equal("Error: The help card 'gallery' has no example 'missing'.", lines[0]);
+        Assert.StartsWith("Examples: render-a-diagram", lines[1], StringComparison.Ordinal);
+        Assert.StartsWith("  render-a-diagram", lines[2], StringComparison.Ordinal);
+        Assert.Equal("List the examples of 'gallery' with 'tool help gallery --examples'.", lines[^1]);
+        Assert.All(lines, line => Assert.True(line.Length <= 80, line));
+    }
 }

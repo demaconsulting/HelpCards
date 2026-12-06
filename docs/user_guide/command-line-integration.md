@@ -204,9 +204,10 @@ several examples is ambiguous and exits with 2; use `card#name`.
 At a narrow `--width`, a list whose labels leave too little room for the summaries (the index with `--all`, search
 results, tag listings) puts each summary on the line below its label instead of squeezing it into a narrow column. Each
 sentence of an error and of its hint starts at column 0, and a sentence wider than the width continues on lines indented
-by two spaces, such as the `Valid options:` line of an unknown option. A tool that writes the hint itself (from
-`HelpCliError.Hint`, which has one unwrapped sentence per line) with a label such as `Hint: ` should indent the later
-lines by the width of that label. Every line of text output, including the lines of an error, fits the width; only a
+by two spaces, such as the `Valid options:` line of an unknown option. A tool that writes the errors in its own layout
+sets `TextError` (see *Writing Errors in the Layout of the Tool* below) and writes the hint with
+`HelpCliError.FormatHint("Hint: ")`, which keeps every line within the width. Every line of text output, including the
+lines of an error, fits the width; only a
 heading, code, a table, and one word, code span without a space, or command that is longer than the width can be
 wider (a code span with spaces that is longer than a line is broken at its spaces), because breaking
 them would change them.
@@ -229,6 +230,7 @@ them would change them.
 | `OutputProvider`, `ErrorProvider` | Return the writer when a command writes; `null` is the console |
 | `JsonEnvelope` | The top-level object of every JSON document, errors included |
 | `JsonError` | The members of a JSON error, from a `HelpCliError` |
+| `TextError` | The text of an error in text and Markdown, from a `HelpCliError`; empty writes nothing |
 | `ExitCodes` | `HelpCliExitCodes`: `Success`, `UsageError`, `InternalError`; 0, 2, 70 by default |
 | `CommandTemplate` | The template for command links, `{tool}` and `{path}`; the default is `{tool} help {path}` |
 | `DefaultWidth` | The wrapping width, 78 by default |
@@ -397,6 +399,44 @@ The helper makes the result ASCII, as it does for the default envelope. Text and
 propagates out of `Run` and `TryRun`, so the tool decides how it fails. To send everything through the writers or the
 logger of the host, give `OutputProvider` and `ErrorProvider` (see [Customizing the Helper](#customizing-the-helper)).
 The agent tool does not read any of these options.
+
+### Writing Errors in the Layout of the Tool
+
+A tool whose text errors have a layout of their own, such as `Error: {code}: {message}` followed by a hint after
+`Hint: `, sets `TextError` (on every target, netstandard2.0 included). When a command fails in text or Markdown, the
+helper calls it with the `HelpCliError` of the failure and writes the string it returns, followed by one line feed, to
+the error writer instead of its own lines; an empty string writes nothing, so a tool can also capture the error and
+report it later. The exit code and the JSON errors do not change.
+
+The error carries the same code, message, hint, and candidates as for `JsonError`, and `Width`: the width at which the
+helper wraps the text of this error, which is the width of the request (`--width`, the console width for
+`--width auto`, else `DefaultWidth`), `DefaultWidth` for a usage error whose request could not be read, and 0 for
+Markdown. `Hint` is never wrapped: one sentence per line. `FormatHint(label)` lays it out after a label: the first
+sentence after the label, each later sentence indented by the length of the label, and a sentence wider than `Width`
+continued on lines indented two spaces further, so no line is wider than `Width` unless it holds one longer word:
+
+```csharp
+TextError = error =>
+{
+    var text = $"Error: {error.Code}: {error.Message}";
+    var hint = error.FormatHint("Hint: ");
+    return hint is null ? text : $"{text}\n{hint}";
+},
+```
+
+At `--width 80` an example that does not exist then reads:
+
+```text
+Error: not-found: The help card 'gallery' has no example 'missing'.
+Hint: Examples: render-a-diagram-with-a-long-example-name-1,
+        render-a-diagram-with-a-long-example-name-2,
+        ...
+      List the examples of 'gallery' with 'tool help gallery --examples'.
+```
+
+`FormatHint` returns `null` when there is no hint and throws `ArgumentNullException` for a `null` label; with an empty
+label it gives the layout of the default text. The callback runs on the calling thread and must be thread-safe, and the
+helper does not catch what it throws.
 
 ## Rendering Without the Helper
 

@@ -60,5 +60,11 @@ exit code of the contract.
   text errors are unchanged; the exit codes of the tool apply to usage errors, names that are not found, and a defective
   or missing catalog, success and the other codes are mapped independently, and the exit code of a fallback answer is
   kept; with nothing set the documents and exit codes are those of the contract of the helper.
+- **Text errors** (`CliDispatcher_Run_TextError_ReceivesUnwrappedHintAndWidthAndWritesItsText`,
+  `CliDispatcher_Run_WithoutTextError_WritesTheDefaultLines`): the text that the callback returns replaces the default
+  lines for an unknown example at width 80, an unknown card in Markdown, and a usage error, and an empty text writes
+  nothing; the callback gets the unwrapped hint (one sentence wider than 80), every candidate, the width 80, 0 for
+  Markdown, and the default width 78 with no candidates for a usage error; JSON does not call it; the exit codes stay 2;
+  without the callback the default lines wrap each long hint sentence with a hanging indent of two spaces within 80.
 - **Extensions**: the fallback answer before the catalog is created, no answer, the language, the default and explicit
   widths, `auto` with and without a console, and the command template.

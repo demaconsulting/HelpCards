@@ -246,6 +246,21 @@ sections:
                   - CliDispatcher_Run_NotFoundInJson_WritesTheHintAndGivesTheCandidatesToTheBody
                   - CliDispatcher_Run_EnvelopeAndErrorBody_AreIndependentSettings
 
+              - id: HelpCards-Integration-CliDispatcher-TextErrorBody
+                title: >-
+                  The dispatcher shall, when the text error callback of the options is set, write the text that the
+                  callback returns for a failure in text or Markdown instead of the default error lines, writing
+                  nothing for an empty text, and shall give the callback the code, message, unwrapped hint, and
+                  candidates of the failure with the width of the request, the default width for a usage error, and 0
+                  for Markdown, without changing the exit code or the JSON errors; without the callback it shall wrap
+                  each hint sentence at the width only when it writes the error.
+                justification: |
+                  A tool that lays out its errors in its own way, with its code before the message and a label before
+                  the hint, needs the unwrapped hint and the width so that its lines fit the terminal.
+                tests:
+                  - CliDispatcher_Run_TextError_ReceivesUnwrappedHintAndWidthAndWritesItsText
+                  - CliDispatcher_Run_WithoutTextError_WritesTheDefaultLines
+
               - id: HelpCards-Integration-CliDispatcher-ErrorData
                 title: >-
                   The dispatcher shall give the error callback the code, message, hint, and candidates of the failure,

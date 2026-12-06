@@ -244,6 +244,32 @@ public class IntegrationTests
 #endif
 
     /// <summary>
+    ///     Proves that the helper, its parser, and its dispatcher hand every text failure to the text error callback of
+    ///     the tool, whose labeled hint stays within the width of the request, with the exit code of the tool.
+    /// </summary>
+    [Fact]
+    public void Integration_Cli_TextError_WritesTheLayoutOfTheToolWithinTheWidth()
+    {
+        // Arrange: a tool that writes its code before the message and labels the hint
+        var tool = new CliHarness(
+            CatalogBuilding.Simple(),
+            exitCodes: new HelpCliExitCodes { UsageError = 1 },
+            textError: error => $"Error: {error.Code}: {error.Message}" + (error.Hint is null ? string.Empty : "\n" + error.FormatHint("Hint: ")));
+
+        // Act
+        var usage = tool.Run("--bogus");
+        var notFound = tool.Run("guide", "deploy", "--width", "40");
+
+        // Assert
+        var lines = tool.Error.ToString().TrimEnd('\n').Split('\n');
+        Assert.Equal((1, 1), (usage, notFound));
+        Assert.StartsWith("Error: usage-error: ", lines[0], StringComparison.Ordinal);
+        Assert.Contains("Error: not-found: Unknown help card 'deploy' under 'guide'.", lines);
+        Assert.Contains("Hint: Did you mean 'tool help guide',", lines);
+        Assert.All(lines.SkipWhile(line => !line.StartsWith("Error: not-found", StringComparison.Ordinal)).Skip(1), line => Assert.True(line.Length <= 40, line));
+    }
+
+    /// <summary>
     ///     Proves that the providers choose the writers when a command writes, so a quiet mode that is read after the
     ///     helper was created silences help, and that an error still reaches the error provider.
     /// </summary>

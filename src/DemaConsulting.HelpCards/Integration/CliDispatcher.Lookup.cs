@@ -90,10 +90,9 @@ internal sealed partial class CliDispatcher
     /// </remarks>
     /// <param name="view">The catalog view.</param>
     /// <param name="words">The words of the path.</param>
-    /// <param name="render">The render options of the request, for the width of the hint.</param>
     /// <param name="failure">Receives the failure when no card was found.</param>
     /// <returns>The card, or <see langword="null"/>.</returns>
-    private HelpCard? FindCard(HelpCatalog view, IReadOnlyList<string> words, HelpRenderOptions render, out CliFailure? failure)
+    private HelpCard? FindCard(HelpCatalog view, IReadOnlyList<string> words, out CliFailure? failure)
     {
         var resolution = view.Resolve(string.Join(' ', words));
         if (resolution.Card is not null)
@@ -106,8 +105,8 @@ internal sealed partial class CliDispatcher
             && words[0].IndexOf('/') < 0;
         var named = bare ? view.FindByName(words[0]) : [];
         failure = named.Count >= 2
-            ? CreateAmbiguousName(words[0], named.Select(card => card.Id).ToList(), render)
-            : CreateNotFound(resolution, words, render);
+            ? CreateAmbiguousName(words[0], named.Select(card => card.Id).ToList())
+            : CreateNotFound(resolution, words);
         return null;
     }
 
@@ -116,14 +115,13 @@ internal sealed partial class CliDispatcher
     /// </summary>
     /// <param name="name">The name the user typed.</param>
     /// <param name="ids">The global ids of the cards that have the name or alias, shallowest first.</param>
-    /// <param name="render">The render options of the request, for the width of the hint.</param>
     /// <returns>The failure.</returns>
-    private static CliFailure CreateAmbiguousName(string name, IReadOnlyList<string> ids, HelpRenderOptions render)
+    private static CliFailure CreateAmbiguousName(string name, IReadOnlyList<string> ids)
     {
         return new CliFailure(
             JsonDocumentWriter.AmbiguousCode,
             $"The name '{name}' matches several help cards.",
-            Wrap($"Use one of: {string.Join(", ", ids)}.", render, HintIndent),
+            $"Use one of: {string.Join(", ", ids)}.",
             ids);
     }
 
@@ -144,9 +142,8 @@ internal sealed partial class CliDispatcher
     /// </remarks>
     /// <param name="resolution">The resolution that failed.</param>
     /// <param name="words">The words of the path that the user typed.</param>
-    /// <param name="render">The render options of the request.</param>
     /// <returns>The failure.</returns>
-    private CliFailure CreateNotFound(HelpPathResolution resolution, IReadOnlyList<string> words, HelpRenderOptions render)
+    private CliFailure CreateNotFound(HelpPathResolution resolution, IReadOnlyList<string> words)
     {
         var parent = resolution.ParentId;
         var message = parent is null
@@ -194,7 +191,7 @@ internal sealed partial class CliDispatcher
         return new CliFailure(
             JsonDocumentWriter.NotFoundCode,
             message,
-            string.Join("\n", hint.Select(line => Wrap(line, render, HintIndent))),
+            string.Join("\n", hint),
             candidates);
     }
 
@@ -221,7 +218,7 @@ internal sealed partial class CliDispatcher
         var matches = view.FindExamples(name, card.Id);
         if (matches.Count == 0)
         {
-            return CliOutcome.Fail(CreateNoExample(view, card, name, render));
+            return CliOutcome.Fail(CreateNoExample(view, card, name));
         }
 
         if (matches.Count > 1)
@@ -251,9 +248,8 @@ internal sealed partial class CliDispatcher
     /// <param name="view">The catalog view.</param>
     /// <param name="card">The card the search started at.</param>
     /// <param name="name">The name the user gave.</param>
-    /// <param name="render">The render options of the request, for the width of the hint.</param>
     /// <returns>The failure.</returns>
-    private CliFailure CreateNoExample(HelpCatalog view, HelpCard card, string name, HelpRenderOptions render)
+    private CliFailure CreateNoExample(HelpCatalog view, HelpCard card, string name)
     {
         var available = new List<HelpExampleReference>();
         Collect(view, card, available);
@@ -277,7 +273,7 @@ internal sealed partial class CliDispatcher
         return new CliFailure(
             JsonDocumentWriter.NotFoundCode,
             $"The help card '{card.Id}' has no example '{name}'.",
-            string.Join("\n", hint.Select(line => Wrap(line, render, HintIndent))),
+            string.Join("\n", hint),
             choices);
     }
 

@@ -26,14 +26,16 @@ namespace DemaConsulting.HelpCards.Integration;
 ///     <para>
 ///         A tool that has a JSON contract of its own adopts the helper end to end: <see cref="HelpCliOptions.JsonEnvelope"/>
 ///         replaces the top-level object of every JSON document, <see cref="HelpCliOptions.JsonError"/> writes the body
-///         of an error in the shape of the tool, and <see cref="HelpCliOptions.ExitCodes"/> maps the exit codes.
+///         of an error in the shape of the tool, <see cref="HelpCliOptions.TextError"/> writes a text error in the
+///         layout of the tool, and <see cref="HelpCliOptions.ExitCodes"/> maps the exit codes.
 ///         <see cref="HelpCliOptions.OutputProvider"/> and <see cref="HelpCliOptions.ErrorProvider"/> route the output
 ///         through the writers or the logger of the host. With none of these set the output and the exit codes are
 ///         those described here.
 ///     </para>
 ///     <para>
 ///         A helper is immutable and safe for concurrent use as far as its writers, writer providers, the
-///         <see cref="HelpCliOptions.JsonEnvelope"/> and <see cref="HelpCliOptions.JsonError"/> callbacks, the
+///         <see cref="HelpCliOptions.JsonEnvelope"/>, <see cref="HelpCliOptions.JsonError"/>, and
+///         <see cref="HelpCliOptions.TextError"/> callbacks, the
 ///         <see cref="HelpCliOptions.FallbackResolver"/>, and its catalog configuration are: the helper calls each of
 ///         them from the thread that runs the command, possibly from several threads at once, and does not
 ///         synchronize them. The tool name and the version are set once, in the options: with

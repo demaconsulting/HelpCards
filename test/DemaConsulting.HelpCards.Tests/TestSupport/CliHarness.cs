@@ -31,6 +31,7 @@ internal sealed class CliHarness
     /// <param name="jsonEnvelope">The JSON envelope callback, or <see langword="null"/> for the default envelope.</param>
     /// <param name="jsonError">The JSON error body callback, or <see langword="null"/> for the default body.</param>
     /// <param name="exitCodes">The exit codes, or <see langword="null"/> for the defaults.</param>
+    /// <param name="textError">The text error callback, or <see langword="null"/> for the default text.</param>
     public CliHarness(
         HelpCatalog? catalog = null,
         Func<CultureInfo?, HelpCatalog>? factory = null,
@@ -45,7 +46,8 @@ internal sealed class CliHarness
         string? template = null,
         Func<string, Action<Utf8JsonWriter>, string>? jsonEnvelope = null,
         Action<Utf8JsonWriter, HelpCliError>? jsonError = null,
-        HelpCliExitCodes? exitCodes = null)
+        HelpCliExitCodes? exitCodes = null,
+        Func<HelpCliError, string>? textError = null)
     {
         Func<CultureInfo?, HelpCatalog> inner = factory ?? (_ => catalog!);
         var options = new HelpCliOptions
@@ -74,6 +76,7 @@ internal sealed class CliHarness
             JsonError = jsonError,
 #endif
             ExitCodes = exitCodes ?? new HelpCliExitCodes(),
+            TextError = textError,
         };
         Cli = HelpCli.Create(options);
     }

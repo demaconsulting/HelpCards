@@ -57,7 +57,8 @@ examples. `CliOutcome` is the text or the `CliFailure` (code, message, hint, can
 - **Search and tags** validate the sources and tags against the catalog (an unknown one is `not-found` with the known
   ones), then call `Search` or filter by tag; the sources restrict the view first. In text and Markdown the search
   results are written as paths (the command template `{path}`, as for the topics of the index) under the heading
-  `Help cards matching '{query}' ({command} <topic>):`, wrapped like a hint, in rank order with the weak results that
+  `Help cards matching '{query}' ({command} <topic>):`, wrapped at the width with a hanging indent of two spaces, in
+  rank order with the weak results that
   rank after the last strong one under `Possibly related:`; at a width of 80 a path of 35 characters leaves 43 columns
   for the summaries instead of 36. JSON keeps the full `command` of every result, and a search that finds nothing is one
   sentence without a heading.
@@ -72,17 +73,20 @@ code of the options (2 by default) and `catalog-error` with the internal error c
 the success code (0 by default), and the exit code of a fallback answer is never mapped. Text and Markdown errors go to
 the error writer as `Error: {message}` and the lines of the optional hint, where a line wider than the wrap width of the
 request (the default width of the options for a usage error) is wrapped with a hanging indent of two spaces, so every
-sentence starts at column 0 and its continuation lines are indented like those of the hints, and a line that fits is
-kept
-as it is; JSON errors are the error document on the output, written through the `JsonEnvelope` callback of the options
-when there is one and, when `JsonError` is set, with the members that the callback writes (given a `HelpCliError` with
-the code, message, hint, and candidates, which are empty for the codes that have none) in place of the default members.
-The same envelope is passed to every document of the modes through the render options, and to the usage errors that are
-reported before they exist. All writing uses a single line feed at the end and line feeds only inside. Null arguments
-throw `ArgumentNullException`. The dispatcher does not guard the callbacks of the tool: an exception from
-`JsonEnvelope`, `JsonError`, a writer provider, or the fallback resolver, and the `ArgumentException` for an envelope
-that returns null, propagate out of `Run`. The text of a fallback answer is written to the output as it is, also for
-JSON requests, so it bypasses the envelope and the error body.
+sentence starts at column 0 and its continuation lines are indented by two spaces, and a line that fits is kept as it
+is. The hints are built unwrapped, one sentence per line, and wrapped only here, so the text is the same as when they
+were wrapped as they were built. When `TextError` is set, the dispatcher instead writes the text that the callback
+returns (nothing for an empty text), giving it a `HelpCliError` with the code, message, unwrapped hint, candidates
+(empty for the codes that have none), and the wrap width (0 for Markdown); JSON errors are the error document on the
+output, written through the `JsonEnvelope` callback of the options when there is one and, when `JsonError` is set, with
+the members that the callback writes (given a `HelpCliError` with the code, message, hint, and candidates, which are
+empty for the codes that have none) in place of the default members. The same envelope is passed to every document of
+the modes through the render options, and to the usage errors that are reported before they exist. All writing uses a
+single line feed at the end and line feeds only inside. Null arguments throw `ArgumentNullException`. The dispatcher
+does not guard the callbacks of the tool: an exception from `JsonEnvelope`, `JsonError`, a writer provider, or the
+fallback resolver, and the `ArgumentException` for an envelope that returns null, propagate out of `Run`. The text of a
+fallback answer is written to the output as it is, also for JSON requests, so it bypasses the envelope and the error
+body.
 
 #### Dependencies
 

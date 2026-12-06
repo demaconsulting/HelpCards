@@ -31,4 +31,9 @@ All tests in `HelpCliTests.cs` and `HelpCliTests.Contract.cs` pass.
 - **Contract settings** (`HelpCliTests.Contract.cs`): the envelope, the error body, and the exit codes are returned as
   set; the defaults of the options (no envelope, no error body, exit codes 0, 2, and 70); an exit code outside 0 to 255
   and a null set of exit codes are rejected; an exception of the error body or the envelope callback, and an envelope
-  that returns null, propagate out of `Run` and `TryRun`.
+  that returns null, propagate out of `Run` and `TryRun`; no text error callback by default.
+- **Hint format** (`HelpCliError_FormatHint_LabelAndWidth_KeepsEveryLineWithinTheWidth`): the error of an example that
+  does not exist, captured through the text error callback at `--width 80`, has `Width` 80, and its hint after
+  `Hint: ` keeps every line within 80 columns, with the first sentence after the label, the continuations at column 8,
+  and the next sentence at column 6; with an empty label the continuations are at column 2; in Markdown (`Width` 0) the
+  two sentences are two unwrapped lines; an error without a hint gives null; a null label throws.
