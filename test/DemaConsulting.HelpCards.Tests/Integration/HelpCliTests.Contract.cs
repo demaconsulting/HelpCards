@@ -9,6 +9,11 @@ namespace DemaConsulting.HelpCards.Tests.Integration;
 /// </summary>
 public partial class HelpCliTests
 {
+    /// <summary>
+    ///     A label of 44 characters, longer than a narrow width, for the hint format tests.
+    /// </summary>
+    private const string LongHintLabel = "A hint from the tool that has a long label: ";
+
 #if NET
     /// <summary>
     ///     Proves that an exception of the error body callback of the tool is not caught: it propagates out of
@@ -110,6 +115,107 @@ public partial class HelpCliTests
     }
 
     /// <summary>
+    ///     Proves that a label longer than the width stands on lines of its own, wrapped at the width, and that the hint
+    ///     follows below it in the layout of the default text, so that no line is wider than the width.
+    /// </summary>
+    [Fact]
+    public void HelpCliError_FormatHint_LabelLongerThanTheWidth_WrapsTheLabelAndPutsTheHintBelowIt()
+    {
+        // Arrange
+        var error = CreateHintError(20);
+
+        // Act
+        var lines = error.FormatHint(LongHintLabel)!.Split('\n');
+
+        // Assert
+        Assert.Equal(
+            [
+                "A hint from the tool",
+                "that has a long",
+                "label:",
+                "Did you mean 'tool",
+                "  help guide'?",
+                "Topics: guide,",
+                "  reference.",
+            ],
+            lines);
+        Assert.All(lines, line => Assert.True(line.Length <= 20, line));
+    }
+
+    /// <summary>
+    ///     Proves that a label without spaces that is longer than the width stands alone on its first line, as the one
+    ///     word that does not fit, and that every line of the hint below it fits the width.
+    /// </summary>
+    [Fact]
+    public void HelpCliError_FormatHint_LabelWithoutSpacesLongerThanTheWidth_StandsAloneAndTheHintFits()
+    {
+        // Arrange
+        var error = CreateHintError(20);
+        var label = new string('x', 30) + ": ";
+
+        // Act
+        var lines = error.FormatHint(label)!.Split('\n');
+
+        // Assert
+        Assert.Equal(new string('x', 30) + ":", lines[0]);
+        Assert.Equal("Did you mean 'tool", lines[1]);
+        Assert.All(lines.Skip(1), line => Assert.True(line.Length <= 20, line));
+    }
+
+    /// <summary>
+    ///     Proves the threshold of the stacked layout: at width 40 a label of 18 characters keeps the aligned layout and a
+    ///     label of 19 characters stands on its own line above the hint, and at width 20 a label as long as the width
+    ///     stands on its own line as it is, without its trailing space.
+    /// </summary>
+    [Fact]
+    public void HelpCliError_FormatHint_LabelLeavingTooLittleRoom_StacksFromTheThreshold()
+    {
+        // Arrange
+        var wide = CreateHintError(40);
+        var narrow = CreateHintError(20);
+        var widthLabel = new string('h', 18) + ": ";
+
+        // Act
+        var aligned = wide.FormatHint("Hint for my tool: ");
+        var stacked = wide.FormatHint("Hint for the tool: ");
+        var atWidth = narrow.FormatHint(widthLabel);
+
+        // Assert
+        Assert.Equal(
+            "Hint for my tool: Did you mean 'tool\n" +
+            "                    help guide'?\n" +
+            "                  Topics: guide,\n" +
+            "                    reference.",
+            aligned);
+        Assert.Equal("Hint for the tool:\nDid you mean 'tool help guide'?\nTopics: guide, reference.", stacked);
+        Assert.Equal(
+            new string('h', 18) + ":\nDid you mean 'tool\n  help guide'?\nTopics: guide,\n  reference.",
+            atWidth);
+    }
+
+    /// <summary>
+    ///     Proves that a long label keeps the aligned layout at a width of 0, which wraps nothing, and that an empty hint
+    ///     gives an empty text whatever the label, so a label is never written alone.
+    /// </summary>
+    [Fact]
+    public void HelpCliError_FormatHint_LongLabelAtWidthZeroOrEmptyHint_KeepsItsLayout()
+    {
+        // Arrange
+        var unwrapped = CreateHintError(0);
+        var empty = CreateHintError(20, string.Empty);
+
+        // Act
+        var lines = unwrapped.FormatHint(LongHintLabel)!.Split('\n');
+        var nothing = empty.FormatHint(LongHintLabel);
+
+        // Assert
+        Assert.Equal(
+            [LongHintLabel + "Did you mean 'tool help guide'?", new string(' ', LongHintLabel.Length) + "Topics: guide, reference."],
+            lines);
+        Assert.Equal(string.Empty, nothing);
+    }
+
+    /// <summary>
     ///     Proves that the exit codes are checked when they are set: from 0 to 255, and the mapping is never null.
     /// </summary>
     [Fact]
@@ -190,4 +296,16 @@ public partial class HelpCliTests
         Assert.Null(options.JsonError);
 #endif
     }
+
+    /// <summary>
+    ///     Creates the data of a not-found error with a hint of two sentences, as the helper would hand it to the text
+    ///     error callback at a width.
+    /// </summary>
+    /// <param name="width">The width at which the hint is wrapped, or 0 for none.</param>
+    /// <param name="hint">The hint, one sentence per line.</param>
+    /// <returns>The error.</returns>
+    private static HelpCliError CreateHintError(
+        int width,
+        string hint = "Did you mean 'tool help guide'?\nTopics: guide, reference.") =>
+        new("not-found", "No help card matches 'gide'.", hint, [], width);
 }

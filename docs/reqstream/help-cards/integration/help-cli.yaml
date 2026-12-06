@@ -104,14 +104,21 @@ sections:
                   The error data shall carry the unwrapped hint and the width at which the helper wraps the text of the
                   error, and shall format the hint after a label with each sentence on its own line, the first after
                   the label, the later ones indented by the length of the label, and a sentence wider than the width
-                  continued on lines indented two spaces further, so that no line exceeds the width unless it holds a
-                  single longer word, without wrapping at a width of 0, giving nothing when there is no hint, and
-                  rejecting a null label.
+                  continued on lines indented two spaces further, and, when the label leaves fewer than 20 columns or
+                  fewer than half of the width after the continuation indent, shall put the label on a line of its own,
+                  wrapped at the width when it is wider, and the hint below it in the layout of the default text, so
+                  that no line exceeds the width unless it holds a single word that does not fit, without wrapping at a
+                  width of 0, giving nothing when there is no hint, and rejecting a null label.
                 justification: |
                   A tool that writes the hint after a label of its own, such as Hint, pushed every line of a hint that
-                  the helper had already wrapped at the full width past the width of the request.
+                  the helper had already wrapped at the full width past the width of the request. At a narrow width a
+                  long label alone would push every line past the width, so the label then stands above the hint.
                 tests:
                   - HelpCliError_FormatHint_LabelAndWidth_KeepsEveryLineWithinTheWidth
+                  - HelpCliError_FormatHint_LabelLongerThanTheWidth_WrapsTheLabelAndPutsTheHintBelowIt
+                  - HelpCliError_FormatHint_LabelWithoutSpacesLongerThanTheWidth_StandsAloneAndTheHintFits
+                  - HelpCliError_FormatHint_LabelLeavingTooLittleRoom_StacksFromTheThreshold
+                  - HelpCliError_FormatHint_LongLabelAtWidthZeroOrEmptyHint_KeepsItsLayout
 
               - id: HelpCards-Integration-HelpCli-ContractDefaults
                 title: >-

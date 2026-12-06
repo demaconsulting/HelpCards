@@ -39,3 +39,13 @@ All tests in `HelpCliTests.cs` and `HelpCliTests.Contract.cs` pass.
   `Hint: ` keeps every line within 80 columns, with the first sentence after the label, the continuations at column 8,
   and the next sentence at column 6; with an empty label the continuations are at column 2; in Markdown (`Width` 0) the
   two sentences are two unwrapped lines; an error without a hint gives null; a null label throws.
+- **Long labels**: a 44-character label at width 20 is wrapped on lines of its own and the hint follows below it in the
+  layout of the default text, every line within 20 columns
+  (`HelpCliError_FormatHint_LabelLongerThanTheWidth_WrapsTheLabelAndPutsTheHintBelowIt`); a label of one 31-character
+  word stands alone as the one word that does not fit, and every hint line fits
+  (`HelpCliError_FormatHint_LabelWithoutSpacesLongerThanTheWidth_StandsAloneAndTheHintFits`); at width 40 an
+  18-character label keeps the aligned layout and a 19-character label is stacked, and at width 20 a label as long as
+  the width stands on its own line as it is
+  (`HelpCliError_FormatHint_LabelLeavingTooLittleRoom_StacksFromTheThreshold`); at width 0 the long label keeps the
+  aligned layout, and an empty hint gives an empty string
+  (`HelpCliError_FormatHint_LongLabelAtWidthZeroOrEmptyHint_KeepsItsLayout`).

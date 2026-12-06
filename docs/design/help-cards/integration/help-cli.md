@@ -24,11 +24,17 @@ the members of a JSON error inside the envelope), and `ExitCodes`. `HelpCliError
 after a label of the tool: each sentence on its own line, the first after the label, the later ones indented by the
 length of the label, and the continuations of a sentence wider than `Width` two spaces deeper, with
 `TextWrapper.Append`, so no line exceeds `Width` unless it holds one longer word; a `Width` of 0 wraps nothing, and an
-empty label gives the layout of the default text. The hint is unwrapped because a host that prefixed `Hint: ` to a hint
-that the helper had already wrapped at the full width ran 6 columns past it (CanvasNet, 82 columns at `--width 80`);
-giving the host the width and a label-aware wrap is additive and keeps the default text byte-identical. The helper keeps
-the options object by reference; the checks are made at `Create`, and the writers, usage lines, sections, fallback, and
-other settings are read from the object each time a command runs.
+empty label gives the layout of the default text. When the label leaves fewer than 20 columns, or fewer than half of
+`Width`, after the continuation indent (`Width - (label length + 2) < Math.Min(20, Width / 2)`), the label stands on a
+line of its own, without its trailing spaces and wrapped at `Width` when it is wider, and the hint follows below it in
+the layout of the default text; an empty hint gives an empty string, never the label alone. This is the stacking rule of
+two-column lists (`TextRenderer.Lists`), so a long label at a narrow `--width` cannot push every line past `Width`. The
+rule lives in `FormatHint` and `TextWrapper` is unchanged: the wrapper always keeps the first word with its prefix, and
+every rendering and the default error text share it, so they stay byte-identical. The hint is unwrapped because a host
+that prefixed `Hint: ` to a hint that the helper had already wrapped at the full width ran 6 columns past it (CanvasNet,
+82 columns at `--width 80`); giving the host the width and a label-aware wrap is additive and keeps the default text
+byte-identical. The helper keeps the options object by reference; the checks are made at `Create`, and the writers,
+usage lines, sections, fallback, and other settings are read from the object each time a command runs.
 
 `HelpCliOptions.ConfigureCatalog` is the single place where a tool describes how its catalog is built. The helper sets
 `ToolName`, `ToolVersion` (when `Version` is set), and `Culture` (when the `--lang` option gave one) on the builder and

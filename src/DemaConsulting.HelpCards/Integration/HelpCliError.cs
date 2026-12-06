@@ -16,6 +16,12 @@ namespace DemaConsulting.HelpCards.Integration;
 public sealed record HelpCliError
 {
     /// <summary>
+    ///     The fewest columns that the hint must keep after the continuation indent of the label before the label is put
+    ///     on a line of its own; it mirrors the stacking rule of two-column lists.
+    /// </summary>
+    private const int MinimumHintColumn = 20;
+
+    /// <summary>
     ///     Creates the data of an error.
     /// </summary>
     /// <param name="code">The code of the error.</param>
@@ -51,7 +57,8 @@ public sealed record HelpCliError
     ///     The hint has one sentence per line, joined by line feeds, and is never wrapped: the helper wraps it only when
     ///     it writes the default text, writing each sentence at column 0 and continuing a sentence that is wider than
     ///     the width on lines indented by two spaces. A host that writes the hint after a label such as <c>Hint: </c>
-    ///     uses <see cref="FormatHint"/>, which keeps every line within <see cref="Width"/>.
+    ///     uses <see cref="FormatHint"/>, which keeps every line within <see cref="Width"/>, except a single word that
+    ///     does not fit.
     /// </remarks>
     public string? Hint { get; }
 
@@ -73,14 +80,26 @@ public sealed record HelpCliError
     ///     Formats the hint after a label, wrapped at <see cref="Width"/>.
     /// </summary>
     /// <remarks>
-    ///     Each sentence of the hint starts a line: the first after the label, every later one indented by as many spaces
-    ///     as the label is long, so the sentences line up under each other. A sentence wider than the width continues on
-    ///     lines indented two spaces further, so a reader sees where each sentence starts. No line is wider than
-    ///     <see cref="Width"/> unless it holds a single word that is longer; a width of 0 wraps nothing. With an empty
-    ///     label the layout is that of the default text of the helper. For example, a tool that writes
-    ///     <c>Error: {message}</c> and then <c>error.FormatHint("Hint: ")</c> gets
-    ///     <c>Hint: Did you mean 'tool help guide'?</c> followed by <c>      Topics: guide, reference.</c>, within the
-    ///     width of the request.
+    ///     <para>
+    ///         Each sentence of the hint starts a line: the first after the label, every later one indented by as many
+    ///         spaces as the label is long, so the sentences line up under each other. A sentence wider than the width
+    ///         continues on lines indented two spaces further, so a reader sees where each sentence starts. With an
+    ///         empty label the layout is that of the default text of the helper. For example, a tool that writes
+    ///         <c>Error: {message}</c> and then <c>error.FormatHint("Hint: ")</c> gets
+    ///         <c>Hint: Did you mean 'tool help guide'?</c> followed by <c>      Topics: guide, reference.</c>, within
+    ///         the width of the request.
+    ///     </para>
+    ///     <para>
+    ///         When the label leaves fewer than 20 columns, or fewer than half of the width, after the continuation
+    ///         indent, as a long label does at a narrow <c>--width</c>, the label stands on a line of its own, without
+    ///         its trailing spaces and wrapped at the width when it is wider, and the hint follows below it in the
+    ///         layout of the default text. This is the rule by which two-column lists put a summary below its name.
+    ///     </para>
+    ///     <para>
+    ///         No line is wider than <see cref="Width"/> unless it holds a single word, of the label or of the hint,
+    ///         that does not fit after its indent; a width of 0 wraps nothing and never stacks the label. An empty hint
+    ///         gives an empty string, without the label.
+    ///     </para>
     /// </remarks>
     /// <param name="label">The text before the first line, such as <c>Hint: </c>; may be empty. Must not be null.</param>
     /// <returns>The lines joined by line feeds, without a trailing line feed; <see langword="null"/> when there is no hint.</returns>
@@ -93,17 +112,75 @@ public sealed record HelpCliError
             return null;
         }
 
-        // Later sentences align under the first; continuations of a sentence sit two spaces deeper
-        var indent = new string(' ', label.Length);
-        var continuation = new string(' ', label.Length + 2);
-        var builder = new StringBuilder();
-        var first = true;
-        foreach (var sentence in Hint.Split('\n'))
+        // The continuation lines are the narrowest column, so they decide whether the label leaves enough room
+        if (Width > 0 && Width - (label.Length + 2) < Math.Min(MinimumHintColumn, Width / 2))
         {
-            TextWrapper.Append(builder, sentence, Width, first ? label : indent, continuation);
-            first = false;
+            return FormatStackedHint(Hint, label);
         }
 
+        // Later sentences align under the first; continuations of a sentence sit two spaces deeper
+        var builder = new StringBuilder();
+        AppendSentences(builder, Hint, label, new string(' ', label.Length), new string(' ', label.Length + 2));
         return builder.ToString().TrimEnd('\n');
+    }
+
+    /// <summary>
+    ///     Formats the hint below a label that stands on lines of its own.
+    /// </summary>
+    /// <param name="hint">The hint, one sentence per line.</param>
+    /// <param name="label">The label, which leaves too little room for the hint after it.</param>
+    /// <returns>The lines joined by line feeds, without a trailing line feed; empty when the hint has no words.</returns>
+    private string FormatStackedHint(string hint, string label)
+    {
+        // The hint below the label has the layout of the default text
+        var body = new StringBuilder();
+        AppendSentences(body, hint, string.Empty, string.Empty, "  ");
+        if (body.Length == 0)
+        {
+            return string.Empty;
+        }
+
+        // A label of spaces only is an indent that does not fit, so the hint stands alone
+        var head = label.TrimEnd(' ');
+        if (head.Length == 0)
+        {
+            return body.ToString().TrimEnd('\n');
+        }
+
+        // A label that fits is kept as it is; a wider one is wrapped at its spaces
+        var builder = new StringBuilder();
+        if (head.Length <= Width)
+        {
+            builder.Append(head).Append('\n');
+        }
+        else
+        {
+            TextWrapper.Append(builder, head, Width, string.Empty, string.Empty);
+        }
+
+        return builder.Append(body).ToString().TrimEnd('\n');
+    }
+
+    /// <summary>
+    ///     Appends each sentence of the hint, wrapped at <see cref="Width"/>.
+    /// </summary>
+    /// <param name="builder">The builder to append to.</param>
+    /// <param name="hint">The hint, one sentence per line.</param>
+    /// <param name="firstPrefix">The text before the first sentence.</param>
+    /// <param name="indent">The text before every later sentence.</param>
+    /// <param name="continuation">The text before the continuation lines of a sentence.</param>
+    private void AppendSentences(
+        StringBuilder builder,
+        string hint,
+        string firstPrefix,
+        string indent,
+        string continuation)
+    {
+        var first = true;
+        foreach (var sentence in hint.Split('\n'))
+        {
+            TextWrapper.Append(builder, sentence, Width, first ? firstPrefix : indent, continuation);
+            first = false;
+        }
     }
 }
