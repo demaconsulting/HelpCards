@@ -159,9 +159,10 @@ the same with `IncludeTags = false` and `IncludeAliases = false`); the aliases s
 are searched, and the JSON card document keeps both. Examples are listed by name, with the file name in parentheses
 for an example that has one, such as `- settings (guide/settings.yaml): A settings file.`; the kind is in JSON.
 
-A path that does not exist gives a hint with one sentence per line: the command that prints the closest card anywhere in
-the help (also when you typed the name or an alias of a card at the wrong level, so `tool help matrix` suggests
-`tool help reports matrix`), the names at that level (the first ten, then `and N more`; the JSON `candidates` always
+A path that does not exist gives a hint with one sentence per line: the command that prints the closest card (anywhere
+in the help when the first word is unknown, also when you typed the name or an alias of a card at the wrong level, so
+`tool help matrix` suggests `tool help reports matrix`; below the valid part of the path when a later word is
+unknown), the names at that level (the first ten, then `and N more`; the JSON `candidates` always
 hold all of them), a line that names what it lists (the topics, or the subtopics of a card) with the command that lists
 them, and how to search instead. When the path was several words, or one word with no close name, the search command
 carries those words, so `tool help how to suppress` suggests `tool help --search "how to suppress"`; otherwise it shows
@@ -174,6 +175,18 @@ Did you mean 'tool help guide usage'?
 Subtopics of 'guide': setup, usage.
 List the subtopics of 'guide' with 'tool help guide'.
 Search with 'tool help --search "guide usages"'.
+```
+
+When the words up to the unknown one form a valid path and no card below it is close to that word (only a card whose
+name or alias is exactly the word is still suggested from elsewhere), the suggestion is that valid path, and the hint
+names the words to leave out; the line that lists the subtopics is then left out, because its command is the
+suggestion:
+
+```text
+Error: Unknown help card 'more' under 'guide/usage'.
+Did you mean 'tool help guide usage', without 'more'?
+'guide/usage' has no subtopics.
+Search with 'tool help --search "guide usage more"'.
 ```
 
 A single word that is not a topic but is the name or an alias of two or more cards elsewhere is ambiguous: the command

@@ -19,6 +19,6 @@ All tests in `HelpStringsTests.cs` pass.
   sentences.
 - **Expected results**: the lines for the expected exit code and for one expected output fragment.
 - **Lookup hints**: the options label and the heading of the help index, and the lines of a path that names nothing:
-  the closest name, the topics and the subtopics of a card, how to list them, a card without subtopics, and how to
-  search with the words quoted.
+  the closest name, the valid prefix with the words to leave out, the topics and the subtopics of a card, how to list
+  them, a card without subtopics, and how to search with the words quoted.
 - **Culture**: the headings and titles are the same under a culture with unusual casing rules.

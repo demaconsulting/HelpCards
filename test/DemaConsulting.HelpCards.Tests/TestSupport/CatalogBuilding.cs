@@ -209,6 +209,20 @@ internal static class CatalogBuilding
     }
 
     /// <summary>
+    ///     Creates the catalog of a diagram tool in miniature, in which <c>diagram/chart/settings</c> and
+    ///     <c>diagram/class/settings</c> are cousins and <c>svg/arrows</c> is elsewhere.
+    /// </summary>
+    /// <remarks>
+    ///     The typed path <c>diagram/chart/settings/more</c> is eight changes from the id <c>diagram/class/settings</c>,
+    ///     which a third of its 27 characters accepts, so a search of the whole view would suggest that cousin.
+    /// </remarks>
+    /// <returns>The catalog.</returns>
+    public static HelpCatalog Diagrams()
+    {
+        return FromIds("diagram", "diagram/chart", "diagram/chart/settings", "diagram/class", "diagram/class/settings", "svg", "svg/arrows");
+    }
+
+    /// <summary>
     ///     Composes in-memory files and returns every problem, whether or not composition succeeds.
     /// </summary>
     /// <param name="files">The path and text of each file.</param>

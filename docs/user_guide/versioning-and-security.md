@@ -131,7 +131,9 @@ longer also means that a word of the query was missing). The results are still o
 come before one that is not weak. In 0.1.0-beta.8 the words that most cards of a catalog share became common words: they
 count a quarter of their weight and only the other words of the query make a result not weak, so scores change and
 more results of a query that contains the main noun of a tool are weak; the text and Markdown lists keep the rank order
-and group under `Possibly related:` only the weak results that rank after the last strong one. With the default
+and group under `Possibly related:` only the weak results that rank after the last strong one. A path whose later word
+is unknown now suggests a card below its valid part, or that valid part itself, instead of a close card anywhere.
+With the default
 settings the documents of the command-line helper and of the catalog are the same contract. A tool that sets
 `HelpCliOptions.JsonEnvelope` or `JsonError` (0.1.0-beta.4) replaces the top-level object or the body of the errors of
 the helper with its own contract; the documents of such a helper follow the contract of the tool, not

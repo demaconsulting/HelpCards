@@ -38,21 +38,22 @@ examples. `CliOutcome` is the text or the `CliFailure` (code, message, hint, can
   while two or more cards anywhere have that word as their name or an alias (`HelpCatalog.FindByName`) is `ambiguous`:
   `The name '{name}' matches several help cards.` with the hint `Use one of: {ids}.` and the global ids as candidates.
   Otherwise an unknown card is `not-found` with a hint of one sentence per line: `Did you mean '{command}'?` with the
-  command that prints the suggested card (the closest visible card of the whole catalog) when one is close, the names at
-  that level, the first ten of them followed by `, and N more` when there are more (`Topics: ...` or
+  command that prints the suggested card (see `PathResolver`) when there is one, or, when the suggestion is the valid
+  prefix of the path, `Did you mean '{command}', without '{words}'?` with the words after the prefix; the names at that
+  level, the first ten of them followed by `, and N more` when there are more (`Topics: ...` or
   `Subtopics of '{parent}': ...`), a line that names what it lists (`List the topics with '{command}'.` or
-  `List the subtopics of '{parent}' with '{command}'.`)
-  (built from the command template, also at the first level), or that the parent has no subtopics, and
+  `List the subtopics of '{parent}' with '{command}'.`, left out when the suggestion is the prefix, whose command is the
+  same) (built from the command template, also at the first level), or that the parent has no subtopics, and
   `Search with '{command} --search "<words>"'.`, where `{command}` is the command template with an empty path and its
   runs of spaces collapsed (`tool help` by default, `tool man` for `{tool} man {path}`), so the search hint runs with
   any template, and where the placeholder is replaced by the typed words when there were several words or one word with
-  no close name (and no word holds a double quote). In text the lines are wrapped at the width with a hanging indent of
-  two spaces; in JSON they are joined by line feeds and the candidates hold every name. An example name is searched in
-  the card and below it with `FindExamples`, which returns only the card's own example when it has one of the name; none
-  is `not-found` with the example names (the card's own by name and those of the cards below as `card#name`, each once,
-  the first ten followed by `, and N more`, and wrapped like the not-found hint) and
-  `List the examples of '{card}' with '{command} --examples'.`, several (in cards below a
-  card that has none) is `ambiguous` with the qualified names.
+  no close name other than its valid prefix (and no word holds a double quote). In text the lines are wrapped at the
+  width with a hanging indent of two spaces; in JSON they are joined by line feeds and the candidates hold every name.
+  An example name is searched in the card and below it with `FindExamples`, which returns only the card's own example
+  when it has one of the name; none is `not-found` with the example names (the card's own by name and those of the cards
+  below as `card#name`, each once, the first ten followed by `, and N more`, and wrapped like the not-found hint) and
+  `List the examples of '{card}' with '{command} --examples'.`, several (in cards below a card that has none) is
+  `ambiguous` with the qualified names.
 - **Search and tags** validate the sources and tags against the catalog (an unknown one is `not-found` with the known
   ones), then call `Search` or filter by tag; the sources restrict the view first. In text and Markdown the search
   results are written as paths (the command template `{path}`, as for the topics of the index) under the heading

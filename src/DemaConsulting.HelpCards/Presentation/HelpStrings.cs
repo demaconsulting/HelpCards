@@ -91,6 +91,17 @@ internal static class HelpStrings
     }
 
     /// <summary>
+    ///     Gets the line that suggests the longest valid prefix of a path and names the words to leave out.
+    /// </summary>
+    /// <param name="suggestion">The command that prints the prefix, such as <c>tool help guide setup</c>.</param>
+    /// <param name="dropped">The words after the prefix, joined by spaces, such as <c>more</c>.</param>
+    /// <returns>The sentence, such as <c>Did you mean 'tool help guide setup', without 'more'?</c>.</returns>
+    public static string DidYouMeanWithout(string suggestion, string dropped)
+    {
+        return $"Did you mean '{suggestion}', without '{dropped}'?";
+    }
+
+    /// <summary>
     ///     Gets the line that lists the names a path may take at the place where it named nothing.
     /// </summary>
     /// <param name="parent">The id of the card the names are below, or <see langword="null"/> for the roots.</param>

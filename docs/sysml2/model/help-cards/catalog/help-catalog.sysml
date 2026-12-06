@@ -10,7 +10,7 @@ package HelpCards_HelpCatalog {
     private import HelpCards_HelpProblem::*;
 
     part def HelpCatalog {
-        doc /* The public face of the library: creates an immutable, thread-safe catalog from a configuration callback (throwing one exception with every error when a source is defective), exposes the cards, roots, sources, tags, and diagnostics, looks up cards by path, by name or alias anywhere in the tree, and examples by name, suggests the global ids of the cards closest to a path that names nothing, makes filtered views by tag, source, predicate, and id that share the frozen data, searches the visible cards and suggests close names, and renders cards, indexes, examples, search results, and card lists through the Presentation subsystem. The class is partial: creation and lookup, views, search and suggestions, and the Render members. */
+        doc /* The public face of the library: creates an immutable, thread-safe catalog from a configuration callback (throwing one exception with every error when a source is defective), exposes the cards, roots, sources, tags, and diagnostics, looks up cards by path, by name or alias anywhere in the tree, and examples by name, suggests the global ids of the cards closest to a path that names nothing (or its longest valid prefix), makes filtered views by tag, source, predicate, and id that share the frozen data, searches the visible cards and suggests close names, and renders cards, indexes, examples, search results, and card lists through the Presentation subsystem. The class is partial: creation and lookup, views, search and suggestions, and the Render members. */
 
         metadata info : SoftwareInfo {
             sourceFiles = (

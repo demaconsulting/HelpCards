@@ -31,7 +31,7 @@ sections:
                   examples, resolve a path, an alias, any case, an unambiguous unqualified local id, and the name or an
                   alias of exactly one card anywhere in the tree, list the global ids of a local id, name, or alias
                   that several cards have as an ambiguous topic, and suggest up to five global ids that resolve for an
-                  unknown topic.
+                  unknown topic, naming the word that is not below the valid prefix when that prefix is the suggestion.
                 justification: |
                   An agent may know a card by a name that is not its global id. A name it saw must never be answered
                   as unknown, and a suggestion must be something it can send back as written.
@@ -43,6 +43,7 @@ sections:
                   - AgentDispatcher_Answer_TopicSharedByTwoCards_IsAmbiguous
                   - AgentDispatcher_Answer_TopicIsUniqueNameOrAlias_AnswersTheCard
                   - AgentDispatcher_Answer_UnknownTopic_SuggestsIdsThatResolve
+                  - AgentDispatcher_Answer_UnknownWordAfterValidTopic_SuggestsThePrefix
 
               - id: HelpCards-Integration-AgentDispatcher-Example
                 title: >-

@@ -132,9 +132,13 @@ The catalog and every object it returns are immutable and safe to use from sever
 
 A lookup is strict: the local id of a mounted source does not resolve, and the global id does. The path is split on
 slashes and white space, and the first segment matches a root name or alias. When a path fails,
-`HelpPathResolution.Suggestion` is the global id of the closest visible card anywhere in the catalog, compared by name
-and alias with the segment that failed and by id with the path typed so far, so `Resolve("trace-matrix")` suggests
-`reports/matrix` when that card has the alias; the suggestion is always a path that resolves.
+`HelpPathResolution.Suggestion` is the global id of the closest visible card, compared by name and alias with the
+segment that failed and by id with the path typed so far. When the first segment failed, every visible card is a
+candidate, so `Resolve("trace-matrix")` suggests `reports/matrix` when that card has the alias. When a later segment
+failed, the candidates are the visible cards below the valid prefix and the cards whose name or alias is exactly the
+failing segment; when none of them is close, the suggestion is the valid prefix itself (`ParentId`), so
+`Resolve("diagram chart settings more")` suggests `diagram/chart/settings`, not a cousin such as
+`diagram/class/settings`. The suggestion is always a path that resolves.
 
 ### Views
 

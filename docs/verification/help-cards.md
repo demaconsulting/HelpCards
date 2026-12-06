@@ -366,7 +366,7 @@ of a two-word query that every card carries, and one card has both words in its 
 the knowledge tool keep that card first, that every result is weak, and that the knowledge tool lists them under
 `Possibly related:`. Asks for
 suggestions for a misspelled name, alias, and id, and for the global id of the closest card of a failed path, also for a
-leaf name typed at the top level.
+leaf name typed at the top level, and for the longest valid prefix of `diagram chart settings more`.
 
 ### Command Line: Help Verb and Options
 

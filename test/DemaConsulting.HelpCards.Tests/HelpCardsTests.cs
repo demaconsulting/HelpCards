@@ -1527,8 +1527,9 @@ public class HelpCardsTests
     }
 
     /// <summary>
-    ///     Proves that a word that was not found gets the closest names, aliases, and ids of visible cards, and that a
-    ///     failed path suggests the global id of the closest card anywhere in the catalog.
+    ///     Proves that a word that was not found gets the closest names, aliases, and ids of visible cards, that a
+    ///     failed path suggests the global id of the closest card anywhere in the catalog, and that an unknown word after
+    ///     a valid path suggests the longest valid prefix rather than a cousin of it.
     /// </summary>
     [Fact]
     public void HelpCards_Suggestions_UnknownNames_SuggestClosest()
@@ -1549,6 +1550,7 @@ public class HelpCardsTests
         Assert.Equal("deploy/staging", path.Suggestion);
         Assert.Equal("deploy/rollback", catalog.Resolve("rollback").Suggestion);
         Assert.Empty(catalog.Suggest("qqqqqqqq"));
+        Assert.Equal("diagram/chart/settings", CatalogBuilding.Diagrams().Resolve("diagram chart settings more").Suggestion);
     }
 
     /// <summary>

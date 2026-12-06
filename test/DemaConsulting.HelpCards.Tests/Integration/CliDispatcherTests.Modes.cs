@@ -377,8 +377,8 @@ public partial class CliDispatcherTests
     }
 
     /// <summary>
-    ///     Proves that an unknown first word lists the topics, that no suggestion is written when nothing is close, and
-    ///     that a card without children says so.
+    ///     Proves that an unknown first word lists the topics, that no suggestion is written when nothing is close at the
+    ///     top level, and that a card without children says so and suggests itself without the unknown word.
     /// </summary>
     [Fact]
     public void CliDispatcher_Run_UnknownCard_TopLevelFarNameAndLeafParent()
@@ -399,10 +399,41 @@ public partial class CliDispatcherTests
             + "List the topics with 'tool help'.\nSearch with 'tool help --search \"qqqqqqqq\"'.\n",
             top.Error.ToString());
         Assert.Equal(
-            "Error: Unknown help card 'x' under 'guide/usage'.\n'guide/usage' has no subtopics.\n"
-            + "Search with 'tool help --search \"guide/usage/x\"'.\n",
+            "Error: Unknown help card 'x' under 'guide/usage'.\nDid you mean 'tool help guide usage', without 'x'?\n"
+            + "'guide/usage' has no subtopics.\nSearch with 'tool help --search \"guide/usage/x\"'.\n",
             leaf.Error.ToString());
         Assert.StartsWith("Error: Unknown help card 'guid'.\nDid you mean 'tool help guide'?\nTopics: guide, reference.\n", close.Error.ToString(), StringComparison.Ordinal);
+    }
+
+    /// <summary>
+    ///     Proves that an unknown word after a valid path suggests the command of that path and names the word to leave
+    ///     out, instead of a cousin of the path, and leaves out the list line, whose command would be the same.
+    /// </summary>
+    [Fact]
+    public void CliDispatcher_Run_UnknownWordAfterValidPath_SuggestsThePrefixWithoutTheWord()
+    {
+        // Arrange
+        var leaf = new CliHarness(CatalogBuilding.Diagrams());
+        var inner = new CliHarness(CatalogBuilding.Diagrams());
+
+        // Act
+        var code = leaf.Run("diagram", "chart", "settings", "more");
+        inner.Run("diagram", "chart", "more");
+
+        // Assert
+        Assert.Equal(2, code);
+        Assert.Equal(
+            "Error: Unknown help card 'more' under 'diagram/chart/settings'.\n"
+            + "Did you mean 'tool help diagram chart settings', without 'more'?\n"
+            + "'diagram/chart/settings' has no subtopics.\n"
+            + "Search with 'tool help --search \"diagram chart settings more\"'.\n",
+            leaf.Error.ToString());
+        Assert.Equal(
+            "Error: Unknown help card 'more' under 'diagram/chart'.\n"
+            + "Did you mean 'tool help diagram chart', without 'more'?\n"
+            + "Subtopics of 'diagram/chart': settings.\n"
+            + "Search with 'tool help --search \"diagram chart more\"'.\n",
+            inner.Error.ToString());
     }
 
     /// <summary>

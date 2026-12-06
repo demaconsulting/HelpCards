@@ -85,10 +85,11 @@ sections:
               - id: HelpCards-Integration-CliDispatcher-NotFound
                 title: >-
                   The dispatcher shall report a card that does not exist by name, with a hint of one sentence per line:
-                  the command that prints the closest card of the whole catalog on its own line, the names at the level
-                  that failed (the first ten followed by the count of the others), a line that names what it lists
-                  (the topics, or the subtopics of the parent) with the command that lists them, and the command that
-                  searches instead,
+                  the command that prints the suggested card on its own line, followed by the words to leave out when
+                  the suggestion is the valid prefix of the path, the names at the level that failed (the first ten
+                  followed by the count of the others), a line that names what it lists (the topics, or the subtopics of
+                  the parent) with the command that lists them unless that command is the suggestion, and the command
+                  that searches instead,
                   both built from the command template, with the words that were typed when there were several words or
                   one word with no close name, wrapped at the width in text, with every name in the JSON candidates.
                 justification: |
@@ -102,6 +103,7 @@ sections:
                   - CliDispatcher_Run_UnknownTopic_SuggestsSearch
                   - CliDispatcher_Run_UnknownPathOfSeveralWords_SuggestsSearchWithTheWords
                   - CliDispatcher_Run_AliasOfDeeperCard_SuggestsItsCommand
+                  - CliDispatcher_Run_UnknownWordAfterValidPath_SuggestsThePrefixWithoutTheWord
 
               - id: HelpCards-Integration-CliDispatcher-AmbiguousName
                 title: >-

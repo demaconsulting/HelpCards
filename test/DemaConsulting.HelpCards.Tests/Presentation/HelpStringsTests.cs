@@ -58,6 +58,7 @@ public class HelpStringsTests
         Assert.Equal("Options", HelpStrings.OptionsLabel);
         Assert.Equal("Help topics (tool help <topic>):", HelpStrings.TopicsHeading("tool help <topic>"));
         Assert.Equal("Did you mean 'tool help setup'?", HelpStrings.DidYouMean("tool help setup"));
+        Assert.Equal("Did you mean 'tool help a b', without 'c d'?", HelpStrings.DidYouMeanWithout("tool help a b", "c d"));
         Assert.Equal("Topics: a, b.", HelpStrings.ValidNames(null, ["a", "b"], 10));
         Assert.Equal("Subtopics of 'a': b, c.", HelpStrings.ValidNames("a", ["b", "c"], 10));
         Assert.Equal("Topics: a, b, and 2 more.", HelpStrings.ValidNames(null, ["a", "b", "c", "d"], 2));

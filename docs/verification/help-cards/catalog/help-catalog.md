@@ -38,7 +38,7 @@ never returned, and parallel use gives consistent results with every predicate c
   result, restriction by source and tag, a view that hides cards, and the argument errors (a null query, a maximum
   below one, an unknown source, a tag outside a closed vocabulary).
 - **Suggestions**: names, aliases, and ids, the count limit, the view, the argument errors, and the global id of the
-  card suggested for a failed path.
+  card suggested for a failed path, which is the parent when no child is close (`guide deploy` suggests `guide`).
 - **Names**: the cards that have a name or an alias anywhere, in a view that hides one of them; the suggested ids of an
   unknown topic resolve as paths, and a count below one is rejected.
 - **Concurrency and determinism**: sixty-four workers; two creations under two different current cultures.

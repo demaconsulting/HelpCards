@@ -132,11 +132,14 @@ internal sealed partial class CliDispatcher
     ///     list them or search instead.
     /// </summary>
     /// <remarks>
-    ///     The hint has one sentence per line, so that the suggestion stands out. The valid names are always listed, the
+    ///     The hint has one sentence per line, so that the suggestion stands out. When the suggestion is the longest valid
+    ///     prefix of the path, the first line names its command and the words to leave out, and the line that tells how
+    ///     to list the subtopics is left out, because its command is the same. The valid names are always listed, the
     ///     first ten of them followed by the count of the others, and the next line names what it lists and the command
     ///     that lists them all; the JSON candidates always hold every name. In the text format a sentence that is wider
     ///     than the width of the request continues on lines indented by two spaces. When the request looks like a question rather than a misspelled name
-    ///     (several words, or one word with no close name), the search command carries those words, quoted, so that it
+    ///     (several words, or one word with no close name other than its valid prefix), the search command carries those
+    ///     words, quoted, so that it
     ///     can be run as written; otherwise it shows a placeholder.
     /// </remarks>
     /// <param name="resolution">The resolution that failed.</param>
@@ -152,13 +155,20 @@ internal sealed partial class CliDispatcher
         var candidates = resolution.ValidNames.Select(name => parent is null ? name : $"{parent}/{name}").ToList();
 
         var hint = new List<string>();
-        if (resolution.Suggestion is not null)
+        var prefix = parent is not null && string.Equals(resolution.Suggestion, parent, StringComparison.Ordinal);
+        if (prefix)
+        {
+            // The suggestion is the valid part of the path, so the hint names the words that took it astray
+            hint.Add(HelpStrings.DidYouMeanWithout(CommandFor(parent!), string.Join(' ', resolution.Remainder)));
+        }
+        else if (resolution.Suggestion is not null)
         {
             // The suggestion is a card anywhere in the catalog, so it is named by the command that prints it
             hint.Add(HelpStrings.DidYouMean(CommandFor(resolution.Suggestion)));
         }
 
-        var asQuestion = (words.Count >= 2 || (words.Count == 1 && resolution.Suggestion is null))
+        // The valid prefix is not a close name, so a request that only reaches it is searched as written too
+        var asQuestion = (words.Count >= 2 || (words.Count == 1 && (resolution.Suggestion is null || prefix)))
             && !words.Any(word => word.Contains('"', StringComparison.Ordinal));
         var search = HelpStrings.SearchCommand(
             HelpCommand,
@@ -166,8 +176,13 @@ internal sealed partial class CliDispatcher
         if (resolution.ValidNames.Count > 0)
         {
             hint.Add(HelpStrings.ValidNames(parent, resolution.ValidNames, MaxHintNames));
-            var where = parent is null ? HelpCommand : CommandFor(parent);
-            hint.Add(HelpStrings.ListHint(parent, where));
+
+            // The command that lists the subtopics is the suggestion itself when the prefix is suggested
+            if (!prefix)
+            {
+                var where = parent is null ? HelpCommand : CommandFor(parent);
+                hint.Add(HelpStrings.ListHint(parent, where));
+            }
         }
         else if (parent is not null)
         {

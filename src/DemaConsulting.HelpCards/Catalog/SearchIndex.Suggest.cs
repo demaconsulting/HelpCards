@@ -71,11 +71,12 @@ internal sealed partial class SearchIndex
     ///         The order is distance ascending, then the cards at the level that failed (the children of
     ///         <paramref name="levelParentId"/>, or the roots when it is <see langword="null"/>) before the others, then
     ///         global depth ascending, then global id in ordinal order, so the result is complete and deterministic. The
-    ///         caller passes only the cards a view shows, so a hidden card is never suggested, and the card whose
-    ///         children were searched is left out, because the failure already names it.
+    ///         caller passes only the cards a view shows, so a hidden card is never suggested, and chooses the candidates
+    ///         (the path resolver passes the whole view at the top level and the subtree of the valid prefix below it);
+    ///         the card whose children were searched is left out, because the failure already names it.
     ///     </para>
     /// </remarks>
-    /// <param name="cards">The visible cards to choose from. Must not be null.</param>
+    /// <param name="cards">The visible candidate cards to choose from. Must not be null.</param>
     /// <param name="segment">The segment that matched nothing. Must not be null.</param>
     /// <param name="path">The path typed up to and including that segment, segments joined by <c>/</c>. Must not be null.</param>
     /// <param name="levelParentId">The global id of the card whose children were searched, or <see langword="null"/> for the roots.</param>

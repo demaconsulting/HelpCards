@@ -34,7 +34,11 @@ exit code of the contract.
   command template; more than ten names list the first ten and count the others while the JSON candidates keep every
   name, and ten are listed without a count; the line after the names says what it lists (the topics, or the subtopics of
   the parent); the hint tells how to search, in text and in the JSON hint, with the typed words for several words or one
-  far word and with the placeholder for a misspelled name.
+  far word and with the placeholder for a misspelled name. An unknown word after a valid path suggests the command of
+  that path and names the word to leave out (`Did you mean 'tool help diagram chart settings', without 'more'?`), with
+  no list line, for a leaf and for a card with subtopics, and so does the leaf `guide/usage/x`
+  (`CliDispatcher_Run_UnknownWordAfterValidPath_SuggestsThePrefixWithoutTheWord`,
+  `CliDispatcher_Run_UnknownCard_TopLevelFarNameAndLeafParent`).
 - **Ambiguous name**: a bare name that two cards share exits with 2 and lists their global ids, in text and in JSON.
 - **Error width**: a usage hint wider than the width continues on lines indented by two spaces; an unknown topic at a
   width of 30 wraps the error line with the same indent, at 80 keeps it on one line, and a usage

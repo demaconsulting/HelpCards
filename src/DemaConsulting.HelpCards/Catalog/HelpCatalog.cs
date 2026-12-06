@@ -156,9 +156,10 @@ public sealed partial class HelpCatalog
     ///     Resolves a path and reports where and why it failed.
     /// </summary>
     /// <remarks>
-    ///     When the path fails, <see cref="HelpPathResolution.Suggestion"/> is the global id of the closest visible card
-    ///     of the whole view, not only of the level that failed, so a name or an alias typed at the wrong level still
-    ///     leads to its card.
+    ///     When the path fails, <see cref="HelpPathResolution.Suggestion"/> is the global id of the closest visible card:
+    ///     of the whole view when the first segment failed, so a name or an alias typed at the wrong level still leads
+    ///     to its card; below the valid prefix (or named exactly by the failing word) when a later segment failed, and
+    ///     the longest valid prefix itself when no such card is close.
     /// </remarks>
     /// <param name="path">The path, as for <see cref="Find"/>. Must not be null.</param>
     /// <returns>
@@ -169,7 +170,10 @@ public sealed partial class HelpCatalog
     {
         var match = PathResolver.Resolve(Scope, path);
         var card = match.Card is null ? null : _byId[match.Card.Id];
-        return new HelpPathResolution(card, match.ParentId, match.UnknownSegment, CardNode.Freeze(match.ValidNames), match.Suggestion);
+        return new HelpPathResolution(card, match.ParentId, match.UnknownSegment, CardNode.Freeze(match.ValidNames), match.Suggestion)
+        {
+            Remainder = CardNode.Freeze(match.Remainder),
+        };
     }
 
     /// <summary>

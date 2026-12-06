@@ -214,6 +214,26 @@ public class AgentDispatcherTests
     }
 
     /// <summary>
+    ///     Proves that an unknown word after a valid topic suggests that topic, the longest valid prefix, and says which
+    ///     word is not below it, instead of suggesting a cousin of the topic.
+    /// </summary>
+    [Fact]
+    public void AgentDispatcher_Answer_UnknownWordAfterValidTopic_SuggestsThePrefix()
+    {
+        // Arrange
+        var tool = HelpAgentTool.Create(CatalogBuilding.Diagrams());
+
+        // Act
+        var answer = tool.Invoke("{\"topic\":\"diagram/chart/settings/more\"}");
+
+        // Assert
+        Assert.Equal(
+            "No help card matches 'diagram/chart/settings/more': 'more' is not below 'diagram/chart/settings'. "
+                + "Did you mean: diagram/chart/settings? Call with no arguments for the index.",
+            answer);
+    }
+
+    /// <summary>
     ///     Proves that a bare name that several cards share is ambiguous and lists the global ids of those cards, never
     ///     a not-found answer that suggests the name itself.
     /// </summary>
