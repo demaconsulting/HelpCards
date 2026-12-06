@@ -41,8 +41,18 @@ All tests in `SearchIndexTests.cs` pass, and the ranking report equals the golde
 - **Weak**: a body-only match is weak; a card whose metadata matches some of the words (`camera angle for 3d model`
   without `angle`) is not; a title match is not, and its body is not reported; a summary prefix below an exact heading
   word is not weak.
-- **Score order**: a weak card that scores 62 is listed before a strong card that scores 46, and a card with both words
-  of `render turbulence` in its body (58, weak) before nine cards with `Render` in their title (55, strong).
+- **Score order**: a weak card that scores 62 is listed before a strong card that scores 46, and, with twelve more
+  cards so that `render` is not common, a card with both words of `render turbulence` in its body (58, weak) before
+  nine cards with `Render` in their title (55, strong).
+- **Common words**: with `render` on ten of ten cards, `render turbulence` scores the body card 55 and each title card
+  17 (`title` still reported) and every result is weak (`SearchIndex_Search_WordOnMostCards_DoesNotMakeAResultStrong`,
+  `SearchIndex_Search_CommonWord_CountsAQuarterOfItsWeight`); `render` alone keeps full weights
+  (`SearchIndex_Search_QueryOfCommonWordsOnly_KeepsFullWeights`); four cards have no common word and five cards do
+  (`SearchIndex_Search_SmallCatalog_HasNoCommonWords`); a view of two of the ten cards gives the same scores
+  (`SearchIndex_Search_CommonWordsAcrossViews_AreCountedOnTheWholeCatalog`).
+- **Coverage of rare words**: in ten requirement-tool cards that all carry `requirement` and `file`,
+  `split requirements across multiple files` ranks `includes/hierarchy` (64, summary) above
+  `requirements-file/sections` (51, id) (`SearchIndex_Search_CoverageOfRareWords_OutranksIdMatchOfCommonWords`).
 - **Earlier wins**: questions shaped like `orphaned requirements` and `child requirement not found` keep the named
   card first and strong.
 - **Scale**: two hundred cards with a paragraph each find every card first by its own body word.

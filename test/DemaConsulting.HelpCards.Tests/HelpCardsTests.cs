@@ -1472,13 +1472,14 @@ public class HelpCardsTests
     }
 
     /// <summary>
-    ///     Proves that a search keeps the card that matches every word of a query when more cards match only a
-    ///     generic word of it in their metadata than a search returns, for the catalog and for the knowledge tool.
+    ///     Proves that a search keeps the card that matches every word of a query when many cards match only a word that
+    ///     most cards share, and that such a word does not make those cards strong, for the catalog and for the
+    ///     knowledge tool.
     /// </summary>
     [Fact]
     public void HelpCards_Search_GenericWordQuery_KeepsTheCardThatMatchesEveryWord()
     {
-        // Arrange
+        // Arrange: render is on every card, turbulence on one
         var catalog = CatalogBuilding.GenericTitlesAndOneFullMatch();
         var tool = HelpAgentTool.Create(catalog);
 
@@ -1486,9 +1487,10 @@ public class HelpCardsTests
         var results = catalog.Search("render turbulence");
         var answer = tool.Invoke("{\"query\":\"render turbulence\"}");
 
-        // Assert
-        Assert.Equal(("supported", true), (results[0].Id, results[0].IsWeak));
-        Assert.Contains("**Possibly related:**\nsupported", answer, StringComparison.Ordinal);
+        // Assert: every result is weak, so the reply is one Possibly related group with the full match first
+        Assert.Equal("supported", results[0].Id);
+        Assert.All(results, result => Assert.True(result.IsWeak));
+        Assert.StartsWith("Cards matching 'render turbulence':\n\n**Possibly related:**\nsupported", answer, StringComparison.Ordinal);
     }
 
     /// <summary>

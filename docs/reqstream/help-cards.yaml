@@ -497,12 +497,14 @@ sections:
         title: >-
           A catalog shall search the names, metadata, and text of its visible cards for the words of a query in any
           common English inflection, ignoring common connective words, and return the best cards first, ranked by
-          where and how well the words match, marking the cards that only mention the query as weak matches without
-          lowering their rank, so that a weak card that matches the whole query is never left out for cards that
-          match one word of it, limited by count, source, and tag, and never return a card that a view hides.
+          where and how well the words match, counting words that most cards of the catalog share for little and never
+          as a sign that a card is about the query, marking the cards that only mention the query as weak matches
+          without lowering their rank, so that a weak card that matches the whole query is never left out for cards
+          that match one word of it, limited by count, source, and tag, and never return a card that a view hides.
         tags: [system]
         justification: |
-          Readers and agents find help by the words they know, not by the path of a card.
+          Readers and agents find help by the words they know, not by the path of a card. The main noun of a tool is
+          on nearly every card, so it cannot tell the reader which card answers a question.
         children:
           - HelpCards-Catalog-Search
         tests:

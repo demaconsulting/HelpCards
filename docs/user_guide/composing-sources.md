@@ -164,13 +164,17 @@ card whose title or alias has a word ranks above a card that only mentions it in
 (or neutral), common words such as `how`, `do`, `the`, and `between` are ignored, and the forms of a word match each
 other: `suppressed`, `suppressing`, and `suppression` find `suppress`, and `mappings` finds `mapping`. An exact match
 scores more than a prefix match, and a card gains a coverage bonus in proportion to the share of the words it matched,
-so cards that match more words rank higher. The result lists the id, the title, the summary, the score, the fields that
-matched, and `IsWeak`: true when none of the significant words of the query (the words left after the common English
-words are dropped) matched the id, aliases, title, summary, tags, or example names of the card, so the card was found
-only through its headings or body text. The results are ordered by score alone: `IsWeak` does not move a result, so a
-weak card that matches every word of the query can rank above cards that match one word in their metadata. A weak
-result may be related but is not about the query, so treat it as a lead, not an answer; a result missing some words of
-the query is not weak if its metadata matched one of them, it only scores less. `HelpSearchOptions` limits the number of
+so cards that match more words rank higher. A word that at least five cards of the catalog, and more than half of its
+cards, contain (such as the main noun of the tool) is common: it counts a quarter of its weight in the score and in the
+coverage bonus, unless every significant word of the query is common. The result lists the id, the title, the summary,
+the score, the fields that matched, and `IsWeak`: true when none of the significant words of the query (the words left
+after the common English words are dropped) that are not common matched the id, aliases, title, summary, tags, or
+example names of the card, so the card was found only through its headings, its body text, or common words. The common
+words are counted on the whole catalog, so a view or a restriction never changes a ranking. The results are ordered by
+score alone: `IsWeak` does not move a result, so a weak card that matches every word of the query can rank above cards
+that match one word in their metadata. A weak result may be related but is not about the query, so treat it as a lead,
+not an answer; a result missing some words of the query is not weak if its metadata matched one word that is not
+common, it only scores less. `HelpSearchOptions` limits the number of
 results, the sources, and the tags. `catalog.Suggest("instal")` returns up to three names, aliases, or ids that are
 within a small edit distance of the word.
 

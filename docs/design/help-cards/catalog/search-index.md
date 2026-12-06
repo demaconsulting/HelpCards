@@ -16,7 +16,9 @@ the English stop words and stemming rules, and `SearchIndex.Suggest.cs` holds th
 eight fields (aliases, local id, example names, title, tags, summary, headings, body), each as a sorted array without
 repeats, the lower-case global id, local id, name, and aliases for the whole-query bonus, and the depth of the local
 id. It never changes after it is built, so any number of threads and views can use it. A view does not own an index;
-it passes the cards it shows.
+it passes the cards it shows. The document frequency of a query token, the number of cards of the data (all of them,
+also those a view hides) with a field that the token matches by the scoring rule, is counted for each search from the
+index and is not stored, so no state is shared between searches.
 
 | Field | Exact weight | Prefix weight |
 | --- | --- | --- |
@@ -35,9 +37,11 @@ summary outranks a card that only has it in its text.
 
 **Performance.** The text of a card is tokenized once, when the index is built; a search looks each query token up in
 each field with one binary search (an exact hit, or else the next token, which is the only one that can start with
-the query token). A search costs about the number of cards times the number of query tokens times eight lookups, so a
-catalog of a few hundred cards with long bodies answers without scanning any text again. The cost is a design property,
-not a tested one: the tests prove that a catalog of two hundred cards finds each card, not how fast.
+the query token). A search costs about the number of cards times the number of query tokens times eight lookups, twice:
+once over every card of the data for the document frequencies of the tokens, and once over the given cards for the
+scores. A catalog of a few hundred cards with long bodies therefore answers without scanning any text again. The cost
+is a design property, not a tested one: the tests prove that a catalog of two hundred cards finds each card, not how
+fast.
 
 #### Key Methods
 
@@ -75,15 +79,20 @@ not a tested one: the tests prove that a catalog of two hundred cards finds each
   `or`, `should`, `so`, `than`, `that`, `the`, `their`, `them`, `then`, `there`, `these`, `they`, `this`, `those`, `to`,
   `was`, `we`, `were`, `what`, `when`, `where`, `which`, `why`, `will`, `with`, `would`, `you`, `your`. Words that carry
   meaning in help text are deliberately not stop words: `not` (as in "not found"), `use`, `make`, `get`, `need`,
-  `all`, `any`, and the number words. For each query token the best field counts: the exact weight when a field has
-  the token, else the prefix weight when the token has at least three letters and a field token starts with it. Every
-  metadata field that matched is reported, and the heading or the body only for a token whose best field it is, in
-  the fixed order alias, id, example, title, tag, summary, heading, body. The sum is raised by the coverage bonus,
-  `50 * matched / tokens` in integer arithmetic (rounded down), and by 100 when the query, lower case with runs of
-  spaces and slashes read as one slash, equals the global id, local id, name, or an alias of the card. Cards with a
-  score of zero are left out. A result is weak (`IsWeak`) when no token matched any metadata field (alias, id, example,
-  title, tag, summary), so that the card was found only through its headings or its body; a card that matched only
-  some tokens is not weak when one of them matched its metadata. A metadata match is tracked apart from the best
+  `all`, `any`, and the number words. Each token is then weighed: a token is **common** when its document frequency
+  `df` is at least five and `2 * df > N`, where `N` is the number of cards of the data; a common token weighs 1 and
+  any other (a **discriminating** token) weighs 4, except that when every token is common none is treated as common.
+  For each query token the best field counts: the exact weight when a field has the token, else the prefix weight when
+  the token has at least three letters and a field token starts with it, multiplied by the weight of the token and
+  divided by 4, rounded down. Every metadata field that matched is reported, and the heading or the body only for a
+  token whose best field it is, in the fixed order alias, id, example, title, tag, summary, heading, body. The sum is
+  raised by the coverage bonus, `50 * matched weight / total weight` in integer arithmetic (rounded down), and by 100
+  when the query, lower case with runs of spaces and slashes read as one slash, equals the global id, local id, name,
+  or an alias of the card. Without a common token every weight is 4, so the score is the sum of the field scores plus
+  `50 * matched / tokens`, exactly the rule before common words. Cards with a score of zero are left out. A result is
+  weak (`IsWeak`) when no discriminating token matched any metadata field (alias, id, example, title, tag, summary),
+  so that the card was found only through its headings, its body, or common words; a card that matched only some
+  tokens is not weak when a discriminating one matched its metadata. A metadata match is tracked apart from the best
   score, so a prefix of a summary word keeps a card strong even when an exact heading word scored more for the same
   token. The order is score descending, depth ascending, global id ordinal; `IsWeak` is a label and never changes the
   order.
@@ -114,6 +123,24 @@ not a tested one: the tests prove that a catalog of two hundred cards finds each
   a two-word query in its body (at least 58) always outranks a card with one of them in its title, tag, summary, or an
   example name (at most 55), but not a card whose id or alias is one of the words (40 + 25 = 65); such a card is named
   by that word, so it is a fair lead, and the full match still outranks every card that matched only title or summary.
+
+  **Why common words count a quarter.** In the help of the three adopting tools the main noun of each tool is on
+  nearly every card: `requirement` and `file` on 22 of the 22 ReqStream cards, `render` on 72 of the 119 CanvasNet
+  cards, `draw` on 113 of the 120 CanvasPilot cards. Counted in full, such a word in an id outranked the summary that
+  answers the question (`split requirements across multiple files` put `includes/hierarchy` sixth, behind
+  `requirements-file/*` at 120 against 100), and it made every result strong, so the weak label said nothing. With the
+  quarter weight in the field score and in the coverage bonus, `includes/hierarchy` scores 64 against 51, and only a
+  discriminating word in the metadata makes a result strong. The rule is two integer thresholds, so it is stated
+  exactly and is the same on every target: at least five cards keeps small catalogs (where one card is a fifth of the
+  data) free of common words, and more than half names the words that most cards share. Variants measured on the same
+  three catalogs and rejected: a share of a third made `chart colors look good` fall from fourth to eighteenth and weak;
+  a share of three fifths left `render` uncommon in CanvasPilot; an extra bonus of 25 or 50 for the weighted share of
+  metadata matches moved `put a label on the arrow` and `transparent background png` down; a coverage weight of 100
+  moved `transparent background png` to nineteenth; and an inverse document frequency with logarithms would need
+  floating point, which is harder to state and to keep the same on every target. One target became weak but rose:
+  `font size of node labels` finds `mermaid/style` fifth instead of seventh, because its summary has only the common
+  word `size`. The fallback for a query of common words only keeps one-word queries, and every query without a common
+  word, exactly as before.
 - **`Suggest(word, candidates, maxCount)`** compares the lower-cased word with each distinct candidate by Levenshtein
   distance and accepts a distance up to the larger of two and a third of the length of the word. A candidate whose
   length differs by more than that is skipped without computing, and the computation stops early once a whole row is

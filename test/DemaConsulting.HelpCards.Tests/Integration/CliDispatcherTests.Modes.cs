@@ -602,8 +602,8 @@ public partial class CliDispatcherTests
     [Fact]
     public void CliDispatcher_Run_SearchBestCardIsWeak_KeepsItAndLabelsIt()
     {
-        // Arrange
-        var catalog = CatalogBuilding.GenericTitlesAndOneFullMatch();
+        // Arrange: render is on ten of twenty-two cards, so the title cards are strong
+        var catalog = CatalogBuilding.GenericTitlesAmongOthers();
         var json = new CliHarness(catalog);
         var text = new CliHarness(catalog);
 

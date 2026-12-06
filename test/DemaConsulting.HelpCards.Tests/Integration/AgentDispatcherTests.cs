@@ -409,8 +409,8 @@ public class AgentDispatcherTests
     [Fact]
     public void AgentDispatcher_Answer_QueryWhoseBestCardIsWeak_ListsItUnderPossiblyRelated()
     {
-        // Arrange
-        var tool = HelpAgentTool.Create(CatalogBuilding.GenericTitlesAndOneFullMatch());
+        // Arrange: render is on ten of twenty-two cards, so the title cards are strong
+        var tool = HelpAgentTool.Create(CatalogBuilding.GenericTitlesAmongOthers());
 
         // Act
         var answer = tool.Invoke("{\"query\":\"render turbulence\"}");

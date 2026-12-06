@@ -128,7 +128,9 @@ with the key `weak`), and `score` is relative: it only orders the results of one
 change in any release, so a reader compares results by their order and never stores or compares scores. In 0.1.0 the
 meaning of `weak` changed: it now means that no significant word of the query matched the metadata of the card (it no
 longer also means that a word of the query was missing). The results are still ordered by score, so a weak result can
-come before one that is not weak. With the default
+come before one that is not weak. In 0.1.0-beta.8 the words that most cards of a catalog share became common words: they
+count a quarter of their weight and only the other words of the query make a result not weak, so scores change and
+more results of a query that contains the main noun of a tool are weak. With the default
 settings the documents of the command-line helper and of the catalog are the same contract. A tool that sets
 `HelpCliOptions.JsonEnvelope` or `JsonError` (0.1.0-beta.4) replaces the top-level object or the body of the errors of
 the helper with its own contract; the documents of such a helper follow the contract of the tool, not

@@ -164,7 +164,11 @@ characters, and is normalized to Unicode form NFC; it never contains `/`, `:`, `
 Search ranks a card first by its aliases, name, example names, title, tags, and summary, and only then by its `##`
 headings and body text, so put the words readers search for (the name of a rule, an error, or an option) in the title,
 an alias, or the summary of the card that is about them. A card found only by its headings or body is marked as a weak
-match: it still ranks by how well it matches, and the text lists show it under `Possibly related:`.
+match: it still ranks by how well it matches, and the text lists show it under `Possibly related:`. Words that most
+cards of the catalog contain, typically the main noun of the tool (`requirement` in a requirements tool, `render` in a
+renderer), count only a quarter and never make a card a match by themselves, so a title such as `Render options` is not
+found as an answer to `render turbulence`. Put the words that tell a card apart from its siblings in its title, aliases,
+and summary.
 
 Tags group cards across the tree. They are free-form segments by default. A catalog can declare a closed vocabulary
 and a set of tags that every card must have at least one of; see the chapter *Composing Sources*. Readers filter by

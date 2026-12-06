@@ -138,23 +138,74 @@ internal static class CatalogBuilding
     }
 
     /// <summary>
-    ///     Creates the catalog of a search in which one word of the query is generic: nine cards
-    ///     (<c>options1</c> to <c>options9</c>) have <c>Render</c> in their title, and the card <c>supported</c> has
-    ///     both <c>render</c> and <c>turbulence</c> only in its body.
+    ///     Creates the catalog of a search in which one word of the query is on most cards: the title cards
+    ///     (<c>options1</c> to <c>options9</c> unless given) have <c>Render</c> in their title, and the card
+    ///     <c>supported</c> has both <c>render</c> and <c>turbulence</c> only in its body.
     /// </summary>
     /// <remarks>
-    ///     For the query <c>render turbulence</c> each title card scores 30 + 50 * 1 / 2 = 55 and is not weak, and the
-    ///     body card scores 4 + 4 + 50 = 58 and is weak, so the body card is the best result although it is weak, and
-    ///     there are more title cards than the eight results of a default search.
+    ///     <para>
+    ///         With nine title cards and no other card, <c>render</c> is on ten of ten cards and is common, so for the
+    ///         query <c>render turbulence</c> (weights 1 and 4) each title card scores 30 / 4 + 50 * 1 / 5 = 7 + 10 = 17
+    ///         and the body card 4 / 4 + 4 + 50 = 55, and every result is weak: no discriminating word matched any
+    ///         metadata.
+    ///     </para>
+    ///     <para>
+    ///         With twelve other cards (<c>other01</c> to <c>other12</c>, which carry neither word), <c>render</c> is on
+    ///         ten of twenty-two cards and is not common, so each title card scores 30 + 50 * 1 / 2 = 55 and is strong,
+    ///         and the body card scores 4 + 4 + 50 = 58 and is weak: the best result is weak, and there are more title
+    ///         cards than the eight results of a default search.
+    ///     </para>
     /// </remarks>
+    /// <param name="titleCards">The number of title cards.</param>
+    /// <param name="otherCards">The number of cards that carry neither word of the query.</param>
     /// <returns>The catalog.</returns>
-    public static HelpCatalog GenericTitlesAndOneFullMatch()
+    public static HelpCatalog GenericTitlesAndOneFullMatch(int titleCards = 9, int otherCards = 0)
     {
-        var files = Enumerable.Range(1, 9)
+        var files = Enumerable.Range(1, titleCards)
             .Select(number => ($"options{number}.md", SourceReading.Card(title: $"Render options {number}", summary: $"Size and background of format {number}.")))
             .Append(("supported.md", SourceReading.Card(title: "Supported features", summary: "What is drawn and what is not.", body: "Render filters such as turbulence are drawn.")))
+            .Concat(Enumerable.Range(1, otherCards)
+                .Select(number => ($"other{number:D2}.md", SourceReading.Card(title: $"Other topic {number}", summary: $"Plain words about topic {number}."))))
             .ToArray();
         return FromFiles(files);
+    }
+
+    /// <summary>
+    ///     Creates the catalog of <see cref="GenericTitlesAndOneFullMatch"/> with twelve other cards, in which
+    ///     <c>render</c> is not common, so the title cards are strong and the best result, the body card, is weak.
+    /// </summary>
+    /// <returns>The catalog.</returns>
+    public static HelpCatalog GenericTitlesAmongOthers()
+    {
+        return GenericTitlesAndOneFullMatch(otherCards: 12);
+    }
+
+    /// <summary>
+    ///     Creates the catalog of a requirements tool in miniature: ten cards that all mention <c>requirement</c> and
+    ///     <c>file</c>, among them <c>requirements-file/sections</c>, which has both words in its id, and
+    ///     <c>includes/hierarchy</c>, whose summary covers the question of splitting requirements across files.
+    /// </summary>
+    /// <remarks>
+    ///     For the query <c>split requirements across multiple files</c> the words <c>requirement</c> and <c>file</c>
+    ///     are common (weight 1 of 4). <c>includes/hierarchy</c> scores split 10 + requirement 30 / 4 + across 10 +
+    ///     file 10 / 4 + 50 * 10 / 14 = 10 + 7 + 10 + 2 + 35 = 64, and <c>requirements-file/sections</c> scores
+    ///     requirement 40 / 4 + file 40 / 4 + across 10 + 50 * 6 / 14 = 10 + 10 + 10 + 21 = 51. Without the rule the
+    ///     scores were 100 and 120, so the id of common words outranked the summary that answers the question.
+    /// </remarks>
+    /// <returns>The catalog.</returns>
+    public static HelpCatalog RequirementsLike()
+    {
+        return FromFiles(
+            ("requirements-file.md", SourceReading.Card(title: "Requirements file", summary: "The layout of a requirement file.")),
+            ("requirements-file/sections.md", SourceReading.Card(title: "Sections", summary: "Nest sections and merge sections that repeat across files.")),
+            ("requirements-file/ids.md", SourceReading.Card(title: "Identifiers", summary: "Name each requirement uniquely in its file.")),
+            ("requirements-file/tests.md", SourceReading.Card(title: "Tests", summary: "Link tests to a requirement in the file.")),
+            ("includes.md", SourceReading.Card(title: "Includes", summary: "Read more requirement files from one root file.")),
+            ("includes/hierarchy.md", SourceReading.Card(title: "Three-level requirement tree", summary: "Split system, subsystem and unit requirements across files.")),
+            ("orphans.md", SourceReading.Card(title: "Orphans", summary: "Find orphaned requirements in a file.")),
+            ("enforcement.md", SourceReading.Card(title: "Enforcement", summary: "Fail when a requirement in the file is not satisfied.")),
+            ("reports.md", SourceReading.Card(title: "Reports", summary: "Write a report of each requirement file.")),
+            ("matrix.md", SourceReading.Card(title: "Trace matrix", summary: "Trace every requirement of the file to its tests.")));
     }
 
     /// <summary>

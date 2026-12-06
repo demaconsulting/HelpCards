@@ -277,15 +277,21 @@ The entries of the lists have these keys:
 - `examples` of a card or an examples document, and `example` of an example document (which adds `card`): `name`,
   `kind`, `language`, `fileName`, `description`, `content`.
 - `cards` of an examples document: `id`, `summary`, `command`, and `examples`, the names of the examples.
-- `results` of a search: `id`, `title`, `summary`, `source`, `score`, `matchedOn`, `weak`, `command`. `matchedOn`
-  names the fields that matched, from `alias`, `id`, `example`, `title`, `tag`, `summary`, `heading`, and `body`;
-  the set is open, and a later release may add names, so ignore a name you do not know. `score` only orders the results
-  of one search and may change between releases; compare results by their order, not by their scores.
-  `weak` is `true` when none of the significant words of the query (the words left after the common English words
-  are dropped) matched the card's id, aliases, title, summary, tags, or example names, so the card was found only
-  through its headings or body text. The results are ordered by score; `weak` does not change the order. A weak result
-  may be related but is not about the query; a result missing some words of the query is not weak if its metadata
-  matched one of them, it only scores less.
+- `results` of a search: `id`, `title`, `summary`, `source`, `score`, `matchedOn`, `weak`, `command`. `matchedOn` names
+  the fields that matched, from `alias`, `id`, `example`, `title`, `tag`, `summary`, `heading`, and `body`; the set is
+  open, and a later release may add names, so ignore a name you do not know. `score` only orders the results of one
+  search and may change between releases; compare results by their order, not by their scores. `weak` is `true` when
+  none of the discriminating words of the query matched the card's id, aliases, title, summary, tags, or example names,
+  so the card was found only through its headings, its body text, or words that most cards share. The significant words
+  of a query are the words left after the common English words are dropped; a significant word is common when at least
+  five cards of the catalog, and more than half of all its cards, contain it in any field (as a whole word, or for a
+  word of three letters or more as the start of a word, except in the tags), and the discriminating words are the
+  significant words that are not common. When every significant word of the query is common, none is treated as common,
+  so a one-word query of the main noun of a tool behaves as without the rule. A common word still matches, is listed in
+  `matchedOn`, and counts a quarter of its weight in the score, but it never makes a result strong. The common words are
+  counted on the whole catalog, not on the cards a source or tag restriction keeps. The results are ordered by score;
+  `weak` does not change the order. A weak result may be related but is not about the query; a result missing some words
+  of the query is not weak if its metadata matched one discriminating word, it only scores less.
 - `cards` of a tag listing: `id`, `title`, `summary`, `tags`, `source`, `command`.
 - `links` of a card: `cardId`, and `text`, `exampleName`, and `exampleCardId` when they apply.
 

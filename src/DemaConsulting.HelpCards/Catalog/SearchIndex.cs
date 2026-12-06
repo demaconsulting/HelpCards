@@ -28,14 +28,24 @@ namespace DemaConsulting.HelpCards.Catalog;
 ///         of a question is not outranked by a card that happens to contain every word somewhere in its body.
 ///     </para>
 ///     <para>
-///         A result is weak when no token of the query matched any metadata field (alias, id, example name, title,
-///         tag, or summary), so that the card was found only by its headings or its body: the card may be related,
-///         but it is not about the query. A card that matched only some tokens is not weak when one of them matched
-///         its metadata; it only scores less. A metadata match counts even when a heading or the body scored more for
-///         the same token, so an exact heading word never hides a prefix of the summary. The weak flag is a label, not
-///         a rank: the results are ordered by score alone, so a weak card that matches every word of the query can rank
-///         above a strong card that matches one of them, and a caller that groups the weak results does so only after
-///         it has taken the best results.
+///         Words that most cards of the catalog share, such as the main noun of a tool, say little about which card a
+///         question is about. A token is common when at least five cards of the catalog data, and more than half of
+///         them, carry it in any field (by the same exact or prefix rule as the scoring; the whole catalog counts, not
+///         the view, so a view never changes a ranking). A common token counts a quarter of its field score, rounded
+///         down, and a quarter of the share of a discriminating token in the coverage bonus, which becomes
+///         <c>50 * matched weight / total weight</c> with weight 1 for a common token and 4 for any other. When every
+///         token of the query is common, none is treated as common, so a one-word query and a query without common
+///         words score exactly as before the rule. A catalog of fewer than five cards has no common words.
+///     </para>
+///     <para>
+///         A result is weak when no discriminating token of the query (a token that is not common) matched any
+///         metadata field (alias, id, example name, title, tag, or summary), so that the card was found only by its
+///         headings, its body, or words that most cards share: the card may be related, but it is not about the query.
+///         A card that matched only some tokens is not weak when a discriminating one matched its metadata; it only
+///         scores less. A metadata match counts even when a heading or the body scored more for the same token, so an
+///         exact heading word never hides a prefix of the summary. The weak flag is a label, not a rank: the results
+///         are ordered by score alone, so a weak card that matches every word of the query can rank above a strong
+///         card that matches one of them.
 ///     </para>
 /// </remarks>
 internal sealed partial class SearchIndex
@@ -88,6 +98,21 @@ internal sealed partial class SearchIndex
     private const int WholeQueryBonus = 100;
 
     /// <summary>
+    ///     The least number of cards that carry a word before it can be common.
+    /// </summary>
+    private const int CommonMinimumCards = 5;
+
+    /// <summary>
+    ///     The weight of a common word: a quarter of <see cref="DiscriminatingWeight"/>.
+    /// </summary>
+    private const int CommonWeight = 1;
+
+    /// <summary>
+    ///     The weight of a word that is not common; field scores are scaled by <c>weight / DiscriminatingWeight</c>.
+    /// </summary>
+    private const int DiscriminatingWeight = 4;
+
+    /// <summary>
     ///     The indexed cards by global id.
     /// </summary>
     private readonly Dictionary<string, IndexedCard> _cards;
@@ -124,6 +149,10 @@ internal sealed partial class SearchIndex
     /// <summary>
     ///     Ranks cards for a query.
     /// </summary>
+    /// <remarks>
+    ///     The common words of the query are found once per search over every card of the catalog (see the class
+    ///     remarks), which about doubles the cost of a search; it stays linear in the cards and reads only the index.
+    /// </remarks>
     /// <param name="cards">The cards to search, in any order. Must not be null.</param>
     /// <param name="query">The query. Must not be null.</param>
     /// <returns>
@@ -143,12 +172,14 @@ internal sealed partial class SearchIndex
             return [];
         }
 
+        // The weights depend on the whole catalog, never on the view, so a view never changes a ranking
         var whole = NormalizeWholeQuery(query);
+        var weights = Weights(tokens);
         var scored = new List<(HelpSearchResult Result, int Depth)>();
         foreach (var node in cards)
         {
             var indexed = _cards[node.Id];
-            var result = Score(indexed, tokens, whole);
+            var result = Score(indexed, tokens, weights, whole);
             if (result is not null)
             {
                 scored.Add((result, indexed.Depth));
@@ -517,27 +548,82 @@ internal sealed partial class SearchIndex
     }
 
     /// <summary>
+    ///     Weighs the tokens of a query by how many cards of the catalog carry them.
+    /// </summary>
+    /// <remarks>
+    ///     The document frequency of a token is the number of cards of the catalog data (every card, also those that a
+    ///     view hides) with a field that the token matches by the rule of the scoring: an exact field token, or, for a
+    ///     token of three or more letters, the start of one, except in the tags, which match only exactly. A token is
+    ///     common when it is on at least <see cref="CommonMinimumCards"/> cards and on more than half of them; a common
+    ///     token weighs <see cref="CommonWeight"/> and any other token <see cref="DiscriminatingWeight"/>. When every
+    ///     token is common, none is treated as common, so a query of the main noun of a tool alone still ranks by it.
+    ///     The frequencies are counted for each search from the frozen index, so no state is shared or cached.
+    /// </remarks>
+    /// <param name="tokens">The distinct tokens of the query.</param>
+    /// <returns>The weight of each token, in the order of the tokens.</returns>
+    private int[] Weights(IReadOnlyList<string> tokens)
+    {
+        var common = new bool[tokens.Count];
+        for (var index = 0; index < tokens.Count; index++)
+        {
+            var frequency = _cards.Values.Count(card => Matches(card, tokens[index]));
+            common[index] = frequency >= CommonMinimumCards && 2 * frequency > _cards.Count;
+        }
+
+        // A query of common words only keeps full weights, so it ranks as it would without the rule
+        var allCommon = Array.TrueForAll(common, value => value);
+        return common.Select(value => value && !allCommon ? CommonWeight : DiscriminatingWeight).ToArray();
+    }
+
+    /// <summary>
+    ///     Determines whether a token matches any field of a card.
+    /// </summary>
+    /// <param name="card">The card.</param>
+    /// <param name="token">The query token.</param>
+    /// <returns><see langword="true"/> when the token scores in at least one field.</returns>
+    private static bool Matches(IndexedCard card, string token)
+    {
+        for (var field = 0; field < FieldNames.Length; field++)
+        {
+            if (ScoreField(card.Fields[field], token, field) > 0)
+            {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    /// <summary>
     ///     Scores one card for the tokens of a query.
     /// </summary>
     /// <remarks>
-    ///     For each token the best field counts. Every field among alias, id, example, title, tag, and summary that
-    ///     matched the token is reported; the heading and the body are reported only for a token whose best field
-    ///     they are, so that a card found by its title does not also list the body that repeats the word. The
-    ///     coverage bonus is computed in integers (<c>50 * matched / tokens</c>, rounded down), so the score is the
-    ///     same on every target and machine.
+    ///     For each token the best field counts, scaled by the weight of the token (a common token counts a quarter of
+    ///     its field score, rounded down). Every field among alias, id, example, title, tag, and summary that matched
+    ///     the token is reported; the heading and the body are reported only for a token whose best field they are, so
+    ///     that a card found by its title does not also list the body that repeats the word. The coverage bonus is the
+    ///     weighted share of the matched tokens (<c>50 * matched weight / total weight</c>, rounded down); with no
+    ///     common token it is <c>50 * matched / tokens</c>. Only a discriminating token that matched a metadata field
+    ///     makes the result strong. Everything is computed in integers, so the score is the same on every target and
+    ///     machine.
     /// </remarks>
     /// <param name="indexed">The card.</param>
     /// <param name="tokens">The distinct tokens of the query.</param>
+    /// <param name="weights">The weight of each token (see <see cref="Weights"/>).</param>
     /// <param name="whole">The normalized whole query.</param>
     /// <returns>The result, or <see langword="null"/> when the score is zero.</returns>
-    private static HelpSearchResult? Score(IndexedCard indexed, IReadOnlyList<string> tokens, string whole)
+    private static HelpSearchResult? Score(IndexedCard indexed, IReadOnlyList<string> tokens, int[] weights, string whole)
     {
         var total = 0;
-        var matched = 0;
+        var matchedWeight = 0;
+        var totalWeight = 0;
         var strong = false;
         var fieldMatched = new bool[FieldNames.Length];
-        foreach (var token in tokens)
+        for (var index = 0; index < tokens.Count; index++)
         {
+            var token = tokens[index];
+            var weight = weights[index];
+            totalWeight += weight;
             var best = 0;
             var bestField = -1;
             for (var field = 0; field < FieldNames.Length; field++)
@@ -548,11 +634,12 @@ internal sealed partial class SearchIndex
                     continue;
                 }
 
-                // A match in any metadata field makes the card about the query, whichever field scored best
+                // A metadata match of a discriminating word makes the card about the query, whichever field scored
+                // best; a common word is still reported but never makes a result strong
                 if (field < FirstWeakField)
                 {
                     fieldMatched[field] = true;
-                    strong = true;
+                    strong |= weight == DiscriminatingWeight;
                 }
 
                 if (score > best)
@@ -567,16 +654,16 @@ internal sealed partial class SearchIndex
                 continue;
             }
 
-            total += best;
-            matched++;
+            total += best * weight / DiscriminatingWeight;
+            matchedWeight += weight;
             if (bestField is HeadingField or BodyField)
             {
                 fieldMatched[bestField] = true;
             }
         }
 
-        // Every matched token earns its share of the coverage bonus; one token of one matched earns all of it
-        total += CoverageBonus * matched / tokens.Count;
+        // Every matched token earns its weighted share of the coverage bonus; one token of one matched earns all of it
+        total += CoverageBonus * matchedWeight / totalWeight;
 
         if (indexed.Names.Contains(whole, StringComparer.Ordinal))
         {
@@ -593,7 +680,7 @@ internal sealed partial class SearchIndex
         var node = indexed.Node;
         return new HelpSearchResult(node.Id, node.Title, node.Summary, node.SourceName, total, CardNode.Freeze(matchedOn))
         {
-            // Weak means found only by headings or body; a missing word only lowers the coverage bonus
+            // Weak means no discriminating word in the metadata; a missing word only lowers the coverage bonus
             IsWeak = !strong,
         };
     }

@@ -44,8 +44,11 @@ see the same result.
   `stale`, which only the bodies of two cards have, finds both first as weak matches; a card named by an alias ranks
   above a card that only mentions the word; a query of two words ranks the card with both above the card with one,
   both strong because each matched its metadata; and `pdf of the mappings` ranks the card with the `pdf` alias first
-  and strong above the weak card that has `mappings` only in its body; and a two-word query of which nine titles share
-  one generic word ranks the card with both words in its body first, weak, within the limit.
+  and strong above the weak card that has `mappings` only in its body; a two-word query of which nine titles share
+  one word that every card carries ranks the card with both words in its body first and leaves every result weak
+  (`Catalog_Search_WordOnMostCards_LeavesEveryResultWeak`); and in ten cards that all carry `requirement` and `file`,
+  `split requirements across multiple files` ranks the card whose summary covers the question above the card whose id
+  holds the two shared words (`Catalog_Search_SummaryCoverage_OutranksIdOfWordsOnEveryCard`).
 - **Suggestions**: a misspelled alias gets the closest visible name, a misspelled path segment the global id of the
   closest visible card, and a hidden card is never suggested.
 - **Names anywhere**: a name that two cards share is found on both, and a leaf name typed at the top level suggests the
