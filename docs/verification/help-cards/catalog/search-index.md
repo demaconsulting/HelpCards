@@ -58,6 +58,10 @@ All tests in `SearchIndexTests.cs` pass, and the ranking report equals the golde
 - **Scale**: two hundred cards with a paragraph each find every card first by its own body word.
 - **Normalization**: repeated words, case, punctuation, and an empty query; null arguments throw.
 - **Order**: equal scores are ordered by depth and then by id.
+- **Score range** (`SearchIndex_CombineScore_HugeMatchedWeight_KeepsTheShareOfTheCoverageBonus`,
+  `SearchIndex_CombineScore_SumBeyondTheIntRange_SaturatesAtMaxValue`, through the internal seam `CombineScore`): a
+  matched weight of 100 million of 100 million earns the full coverage bonus of 50 and 200 million of 300 million earns
+  33, without wrapping; a sum beyond `int.MaxValue` saturates at it, and a sum 200 below it gains both bonuses in full.
 - **Suggestions**: distance, order, the count limit, case, the third of the length for long words, and the arguments.
 - **Same on every target**: a ligature, mathematical letters, digits of another script, a combining tilde, and a lone
   surrogate give the same results and scores on .NET 8 and later and on .NET Framework 4.8.1, which runs the

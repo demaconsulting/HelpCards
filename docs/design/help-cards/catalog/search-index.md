@@ -89,13 +89,16 @@ fast.
   raised by the coverage bonus, `50 * matched weight / total weight` in integer arithmetic (rounded down), and by 100
   when the query, lower case with runs of spaces and slashes read as one slash, equals the global id, local id, name,
   or an alias of the card. Without a common token every weight is 4, so the score is the sum of the field scores plus
-  `50 * matched / tokens`, exactly the rule before common words. Cards with a score of zero are left out. A result is
-  weak (`IsWeak`) when no discriminating token matched any metadata field (alias, id, example, title, tag, summary),
-  so that the card was found only through its headings, its body, or common words; a card that matched only some
-  tokens is not weak when a discriminating one matched its metadata. A metadata match is tracked apart from the best
-  score, so a prefix of a summary word keeps a card strong even when an exact heading word scored more for the same
-  token. The order is score descending, depth ascending, global id ordinal; `IsWeak` is a label and never changes the
-  order.
+  `50 * matched / tokens`, exactly the rule before common words. The sums and the bonuses are computed in 64-bit
+  integers by `CombineScore`, an internal seam that the tests reach with synthetic weights, and a score above
+  `int.MaxValue` is saturated at that value, so no query, however long, can wrap a score negative and reorder the
+  results; for every ordinary query the arithmetic, and so every score, is unchanged. Cards with a score of zero are
+  left out. A result is weak (`IsWeak`) when no discriminating token matched any metadata field (alias, id, example,
+  title, tag, summary), so that the card was found only through its headings, its body, or common words; a card that
+  matched only some tokens is not weak when a discriminating one matched its metadata. A metadata match is tracked
+  apart from the best score, so a prefix of a summary word keeps a card strong even when an exact heading word scored
+  more for the same token. The order is score descending, depth ascending, global id ordinal; `IsWeak` is a label and
+  never changes the order.
 
   **Why this ranking.** An earlier rule added a bonus of 50 only when every token matched and marked a card weak when
   any token was missing. A connective such as `between` in `arrow between boxes` was a token that the card about arrows
@@ -104,11 +107,11 @@ fast.
   the bonus is proportional to the share of the significant words that matched, so a card that names most of a question
   keeps most of the bonus; and weak means "found only through headings or body", so a card about the query is strong
   even when it lacks a word. For a one-word query the coverage bonus is 50 exactly as before, so single-word scores,
-  stemming, plural, and normalization behavior are unchanged. The arithmetic is integer and every tie is broken by depth
-  and ordinal id, so the order is deterministic and the same on every target, including .NET Standard 2.0. Alternatives
-  that were measured on the help of three adopting tools and rejected: stop words alone left questions such as
-  `camera angle for 3d model` weak, and an extra term for the share of metadata matches added constants without
-  improving any target query.
+  stemming, plural, and normalization behavior are unchanged. The arithmetic is 64-bit integer, saturated at
+  `int.MaxValue`, and every tie is broken by depth and ordinal id, so the order is deterministic and the same on every
+  target, including .NET Standard 2.0. Alternatives that were measured on the help of three adopting tools and
+  rejected: stop words alone left questions such as `camera angle for 3d model` weak, and an extra term for the share
+  of metadata matches added constants without improving any target query.
 
   **Why the weak flag does not order the results.** A first version listed the strong results before the weak ones. With
   the combined help of the CanvasNet viewer and tool (119 cards), `render turbulence` then put the nine cards with

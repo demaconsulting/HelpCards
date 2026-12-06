@@ -567,7 +567,7 @@ internal sealed partial class SearchIndex
         for (var index = 0; index < tokens.Count; index++)
         {
             var frequency = _cards.Values.Count(card => Matches(card, tokens[index]));
-            common[index] = frequency >= CommonMinimumCards && 2 * frequency > _cards.Count;
+            common[index] = frequency >= CommonMinimumCards && frequency > _cards.Count - frequency;
         }
 
         // A query of common words only keeps full weights, so it ranks as it would without the rule
@@ -604,8 +604,9 @@ internal sealed partial class SearchIndex
     ///     that a card found by its title does not also list the body that repeats the word. The coverage bonus is the
     ///     weighted share of the matched tokens (<c>50 * matched weight / total weight</c>, rounded down); with no
     ///     common token it is <c>50 * matched / tokens</c>. Only a discriminating token that matched a metadata field
-    ///     makes the result strong. Everything is computed in integers, so the score is the same on every target and
-    ///     machine.
+    ///     makes the result strong. Everything is computed in 64-bit integers and saturated at
+    ///     <see cref="int.MaxValue"/> (see <see cref="CombineScore"/>), so the score is the same on every target and
+    ///     machine and never wraps.
     /// </remarks>
     /// <param name="indexed">The card.</param>
     /// <param name="tokens">The distinct tokens of the query.</param>
@@ -614,9 +615,9 @@ internal sealed partial class SearchIndex
     /// <returns>The result, or <see langword="null"/> when the score is zero.</returns>
     private static HelpSearchResult? Score(IndexedCard indexed, IReadOnlyList<string> tokens, int[] weights, string whole)
     {
-        var total = 0;
-        var matchedWeight = 0;
-        var totalWeight = 0;
+        var total = 0L;
+        var matchedWeight = 0L;
+        var totalWeight = 0L;
         var strong = false;
         var fieldMatched = new bool[FieldNames.Length];
         for (var index = 0; index < tokens.Count; index++)
@@ -654,7 +655,7 @@ internal sealed partial class SearchIndex
                 continue;
             }
 
-            total += best * weight / DiscriminatingWeight;
+            total += (long)best * weight / DiscriminatingWeight;
             matchedWeight += weight;
             if (bestField is HeadingField or BodyField)
             {
@@ -663,26 +664,41 @@ internal sealed partial class SearchIndex
         }
 
         // Every matched token earns its weighted share of the coverage bonus; one token of one matched earns all of it
-        total += CoverageBonus * matchedWeight / totalWeight;
-
-        if (indexed.Names.Contains(whole, StringComparer.Ordinal))
-        {
-            total += WholeQueryBonus;
-        }
+        var cardScore = CombineScore(total, matchedWeight, totalWeight, indexed.Names.Contains(whole, StringComparer.Ordinal));
 
         // Zero scores are not results
-        if (total == 0)
+        if (cardScore == 0)
         {
             return null;
         }
 
         var matchedOn = FieldNames.Where((_, field) => fieldMatched[field]);
         var node = indexed.Node;
-        return new HelpSearchResult(node.Id, node.Title, node.Summary, node.SourceName, total, CardNode.Freeze(matchedOn))
+        return new HelpSearchResult(node.Id, node.Title, node.Summary, node.SourceName, cardScore, CardNode.Freeze(matchedOn))
         {
             // Weak means no discriminating word in the metadata; a missing word only lowers the coverage bonus
             IsWeak = !strong,
         };
+    }
+
+    /// <summary>
+    ///     Combines the weighted field scores of a card with its coverage and whole-query bonuses, in 64-bit arithmetic,
+    ///     saturating at <see cref="int.MaxValue"/> so that no query can wrap a score.
+    /// </summary>
+    /// <remarks>
+    ///     The coverage bonus is <c>50 * matched weight / total weight</c>, rounded down, and the whole-query bonus is
+    ///     added when the whole query is a name of the card. Every value is non-negative, so only the upper bound is
+    ///     clamped.
+    /// </remarks>
+    /// <param name="fieldTotal">The sum of the weighted best field scores of the matched tokens.</param>
+    /// <param name="matchedWeight">The sum of the weights of the matched tokens.</param>
+    /// <param name="totalWeight">The sum of the weights of all tokens; at least 1, as a search has at least one token.</param>
+    /// <param name="wholeQuery">Whether the whole query is a name of the card.</param>
+    /// <returns>The score, at most <see cref="int.MaxValue"/>.</returns>
+    internal static int CombineScore(long fieldTotal, long matchedWeight, long totalWeight, bool wholeQuery)
+    {
+        var total = fieldTotal + (CoverageBonus * matchedWeight / totalWeight) + (wholeQuery ? WholeQueryBonus : 0);
+        return (int)Math.Min(total, int.MaxValue);
     }
 
     /// <summary>

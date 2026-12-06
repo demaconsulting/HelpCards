@@ -860,4 +860,37 @@ public class SearchIndexTests
         Assert.Throws<ArgumentNullException>(() => SearchIndex.Suggest("a", null!, 3));
         Assert.Throws<ArgumentOutOfRangeException>(() => SearchIndex.Suggest("a", [], 0));
     }
+
+    /// <summary>
+    ///     Proves that the coverage bonus of huge aggregate weights is the share of the matched weight, computed without
+    ///     wrapping: a weight of 100 million of 100 million earns the full bonus of 50, and 200 million of 300 million
+    ///     earns 33.
+    /// </summary>
+    [Fact]
+    public void SearchIndex_CombineScore_HugeMatchedWeight_KeepsTheShareOfTheCoverageBonus()
+    {
+        // Act
+        var full = SearchIndex.CombineScore(0, 100_000_000, 100_000_000, false);
+        var twoThirds = SearchIndex.CombineScore(0, 200_000_000, 300_000_000, false);
+
+        // Assert
+        Assert.Equal(50, full);
+        Assert.Equal(33, twoThirds);
+    }
+
+    /// <summary>
+    ///     Proves that a score whose sum is beyond the largest 32-bit integer saturates at that value instead of wrapping
+    ///     negative, and that a sum just below it is not clamped early.
+    /// </summary>
+    [Fact]
+    public void SearchIndex_CombineScore_SumBeyondTheIntRange_SaturatesAtMaxValue()
+    {
+        // Act
+        var beyond = SearchIndex.CombineScore(int.MaxValue, 4, 4, true);
+        var below = SearchIndex.CombineScore(int.MaxValue - 200, 4, 4, true);
+
+        // Assert: the coverage bonus of 50 and the whole-query bonus of 100 are added in full below the limit
+        Assert.Equal(int.MaxValue, beyond);
+        Assert.Equal(int.MaxValue - 50, below);
+    }
 }
