@@ -20,7 +20,14 @@ All tests in `PathResolverTests.cs` pass.
 - **Suggestions**: a misspelled segment gets the global id of the closest card; an alias (`trace-matrix`) and a leaf
   name (`matrix`) typed at the top level, and a misspelled leaf at its own level, get the global id of the card below;
   at the same distance a card at the failing level wins, then the shallower card, then the id; a hidden card is never
-  suggested, even for its exact alias; a far segment, an empty path, and a resolved path get none.
+  suggested, even for its exact alias; a far first segment, an empty path, and a resolved path get none, and a far
+  later segment gets the valid prefix. Inside the subtree of a valid prefix the sibling wins, then the id, and a close
+  root outside it is not a candidate.
+- **Longest valid prefix**: `diagram chart settings more`, whose typed path is eight changes from the cousin id
+  `diagram/class/settings`, suggests `diagram/chart/settings` with the remainder `more`
+  (`PathResolver_Resolve_UnknownWordAfterValidPath_SuggestsTheLongestValidPrefix`), while `diagram arrows` still
+  suggests `svg/arrows`, whose name is exactly the failing word
+  (`PathResolver_Resolve_ExactNameElsewhereAfterValidPath_IsStillSuggested`).
 - **Names anywhere**: the cards named by a word or having it as an alias are found in any case, visible ones only, by
   depth and then by id.
 - **Hidden cards**: a hidden target is reported like an unknown segment with the visible names at its level; a hidden

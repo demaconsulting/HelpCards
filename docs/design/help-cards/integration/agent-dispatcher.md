@@ -34,7 +34,9 @@ names nothing, and `Ambiguous` for a local id, a name or an alias, or an example
   schema promises that names and aliases work. A card is rendered in Markdown with plain links and the content of its
   examples. A local id, a name, or an alias that several cards have is `Ambiguous` and lists their global ids, so an
   agent is never told that a name it saw does not exist; an unknown topic gets up to five suggested global ids
-  (`HelpCatalog.SuggestIds`), each of which the agent can send back as the topic, and a pointer to the index.
+  (`HelpCatalog.SuggestIds`), each of which the agent can send back as the topic, and a pointer to the index. When the
+  only suggestion is the longest valid prefix of the topic, the message names the word that is not below it:
+  `No help card matches '{topic}': '{word}' is not below '{prefix}'. Did you mean: {prefix}?`.
 - **Example** searches with `FindExamples`, limited to the card of the topic and the cards below it when a topic is
   given. One match is the description line with the kind, language, and file, and the content in a fence one backtick
   longer than the longest run in the content. A topic that owns an example of the name gives that one. Several matches
@@ -42,8 +44,8 @@ names nothing, and `Ambiguous` for a local id, a name or an alias, or an example
   close.
 - **Query** searches the view that the source and tag arguments make, with the limit of the call or of the options, and
   lists the cards; no match points to the index. Weak results are flagged like the `weak` key of the JSON of the
-  command-line helper: the rendered list puts them after the others under `**Possibly related:**`, and a list of weak
-  results only is that group alone.
+  command-line helper: the rendered list keeps the rank order and puts the weak results that rank after the last strong
+  one under `**Possibly related:**`, and a list of weak results only is that group alone.
 
 #### Error Handling
 

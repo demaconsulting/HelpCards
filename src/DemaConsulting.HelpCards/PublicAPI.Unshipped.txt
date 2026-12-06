@@ -177,8 +177,10 @@ DemaConsulting.HelpCards.Integration.HelpCliError.<Clone>$() -> DemaConsulting.H
 DemaConsulting.HelpCards.Integration.HelpCliError.Candidates.get -> System.Collections.Generic.IReadOnlyList<string!>!
 DemaConsulting.HelpCards.Integration.HelpCliError.Code.get -> string!
 DemaConsulting.HelpCards.Integration.HelpCliError.Equals(DemaConsulting.HelpCards.Integration.HelpCliError? other) -> bool
+DemaConsulting.HelpCards.Integration.HelpCliError.FormatHint(string! label) -> string?
 DemaConsulting.HelpCards.Integration.HelpCliError.Hint.get -> string?
 DemaConsulting.HelpCards.Integration.HelpCliError.Message.get -> string!
+DemaConsulting.HelpCards.Integration.HelpCliError.Width.get -> int
 DemaConsulting.HelpCards.Integration.HelpCliExitCodes
 DemaConsulting.HelpCards.Integration.HelpCliExitCodes.HelpCliExitCodes() -> void
 DemaConsulting.HelpCards.Integration.HelpCliExitCodes.InternalError.get -> int
@@ -214,6 +216,8 @@ DemaConsulting.HelpCards.Integration.HelpCliOptions.Output.get -> System.IO.Text
 DemaConsulting.HelpCards.Integration.HelpCliOptions.Output.init -> void
 DemaConsulting.HelpCards.Integration.HelpCliOptions.OutputProvider.get -> System.Func<System.IO.TextWriter?>?
 DemaConsulting.HelpCards.Integration.HelpCliOptions.OutputProvider.init -> void
+DemaConsulting.HelpCards.Integration.HelpCliOptions.TextError.get -> System.Func<DemaConsulting.HelpCards.Integration.HelpCliError!, string?>?
+DemaConsulting.HelpCards.Integration.HelpCliOptions.TextError.init -> void
 DemaConsulting.HelpCards.Integration.HelpCliOptions.ToolName.get -> string!
 DemaConsulting.HelpCards.Integration.HelpCliOptions.ToolName.init -> void
 DemaConsulting.HelpCards.Integration.HelpCliOptions.UsageLines.get -> System.Collections.Generic.IReadOnlyList<string!>?

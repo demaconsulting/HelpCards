@@ -182,6 +182,15 @@ internal sealed partial class CliDispatcher
             Write(Output, JsonDocumentWriter.WriteError(null, failure.Code, failure.Message, failure.Hint, failure.Candidates));
 #endif
         }
+        else if (_options.TextError is { } textError)
+        {
+            // The tool writes the error in its own layout; an empty or null text writes nothing
+            var text = textError(CreateError(failure, width));
+            if (text is { Length: > 0 })
+            {
+                Write(Error, text);
+            }
+        }
         else
         {
             Write(Error, FormatError(failure, width));
@@ -191,15 +200,35 @@ internal sealed partial class CliDispatcher
     }
 
     /// <summary>
+    ///     Creates the data of a failure for the callbacks of the tool.
+    /// </summary>
+    /// <remarks>
+    ///     The candidates belong to the codes that name something; every other code has none, as in the default body of
+    ///     a JSON error.
+    /// </remarks>
+    /// <param name="failure">The failure.</param>
+    /// <param name="width">The width at which the helper wraps the text of the error, or 0 for none.</param>
+    /// <returns>The data of the error.</returns>
+    private static HelpCliError CreateError(CliFailure failure, int width)
+    {
+        IReadOnlyList<string> candidates = failure.Code is JsonDocumentWriter.NotFoundCode or JsonDocumentWriter.AmbiguousCode
+            ? failure.Candidates ?? []
+            : [];
+        return new HelpCliError(failure.Code, failure.Message, failure.Hint, candidates, width);
+    }
+
+    /// <summary>
     ///     Writes the text of a failure: <c>Error: {message}</c> and the lines of the hint, each line wrapped at the width.
     /// </summary>
     /// <remarks>
-    ///     A line that fits is written as it is, so a hint keeps its own line breaks and spacing; only a line wider
-    ///     than the width is wrapped, so that the error obeys the same width as the rest of the help. Every sentence
-    ///     starts at column 0 and its continuation lines are indented by two spaces, the same hanging indent as the
-    ///     sentences that the hints wrap themselves and as the options line of the index, so a reader sees where each
-    ///     sentence starts. The width of a usage error is the default width of the helper, because the request that
-    ///     would name a width could not be read.
+    ///     The hints are made of whole sentences, one per line, and are wrapped only here, when they are written, so
+    ///     that <see cref="HelpCliOptions.TextError"/> receives them unwrapped. A line that fits is written as it is, so
+    ///     a hint keeps its own line breaks and spacing; only a line wider than the width is wrapped, so that the error
+    ///     obeys the same width as the rest of the help. Every sentence starts at column 0 and its continuation lines
+    ///     are indented by two spaces, the same hanging indent as the options line of the index, so a reader sees where
+    ///     each sentence starts (the same layout as <see cref="HelpCliError.FormatHint"/> with an empty label). The
+    ///     width of a usage error is the default width of the helper, because the request that would name a width could
+    ///     not be read.
     /// </remarks>
     /// <param name="failure">The failure.</param>
     /// <param name="width">The width, or 0 for no wrapping.</param>
@@ -243,11 +272,8 @@ internal sealed partial class CliDispatcher
             return JsonDocumentWriter.WriteError(options, failure.Code, failure.Message, failure.Hint, failure.Candidates);
         }
 
-        // The candidates belong to the codes that name something; every other code has none, as in the default body
-        IReadOnlyList<string> candidates = failure.Code is JsonDocumentWriter.NotFoundCode or JsonDocumentWriter.AmbiguousCode
-            ? failure.Candidates ?? []
-            : [];
-        var error = new HelpCliError(failure.Code, failure.Message, failure.Hint, candidates);
+        // JSON is never wrapped, so the width of the error is 0
+        var error = CreateError(failure, 0);
         return JsonDocumentWriter.WriteError(
             options,
             failure.Code,

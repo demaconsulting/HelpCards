@@ -1142,12 +1142,12 @@ public class HelpCardsTests
             "DemaConsulting.HelpCards.Integration.HelpAgentToolOptions: .ctor, Description, IndexDepth, MaxOutputChars, MaxResults, Name, ToolName",
             "DemaConsulting.HelpCards.Integration.HelpCli: Create, Footer, Run, TryRun",
             "DemaConsulting.HelpCards.Integration.HelpCliAnswer: .ctor, ExitCode, Text",
-            "DemaConsulting.HelpCards.Integration.HelpCliError: Candidates, Code, Hint, Message",
+            "DemaConsulting.HelpCards.Integration.HelpCliError: Candidates, Code, FormatHint, Hint, Message, Width",
             "DemaConsulting.HelpCards.Integration.HelpCliExitCodes: .ctor, InternalError, Success, UsageError",
 #if NET
-            "DemaConsulting.HelpCards.Integration.HelpCliOptions: .ctor, CatalogFactory, CommandTemplate, ConfigureCatalog, DefaultWidth, EnableLanguageOption [HELPCARDS002], Error, ErrorProvider, ExitCodes, FallbackResolver, GetCatalogConfiguration, IndexPreamble, IndexSections, JsonEnvelope, JsonError, Output, OutputProvider, OutputWidthProvider [HELPCARDS003], ToolName, UsageLines, Verb, Version",
+            "DemaConsulting.HelpCards.Integration.HelpCliOptions: .ctor, CatalogFactory, CommandTemplate, ConfigureCatalog, DefaultWidth, EnableLanguageOption [HELPCARDS002], Error, ErrorProvider, ExitCodes, FallbackResolver, GetCatalogConfiguration, IndexPreamble, IndexSections, JsonEnvelope, JsonError, Output, OutputProvider, OutputWidthProvider [HELPCARDS003], TextError, ToolName, UsageLines, Verb, Version",
 #else
-            "DemaConsulting.HelpCards.Integration.HelpCliOptions: .ctor, CatalogFactory, CommandTemplate, ConfigureCatalog, DefaultWidth, EnableLanguageOption [HELPCARDS002], Error, ErrorProvider, ExitCodes, FallbackResolver, GetCatalogConfiguration, IndexPreamble, IndexSections, Output, OutputProvider, OutputWidthProvider [HELPCARDS003], ToolName, UsageLines, Verb, Version",
+            "DemaConsulting.HelpCards.Integration.HelpCliOptions: .ctor, CatalogFactory, CommandTemplate, ConfigureCatalog, DefaultWidth, EnableLanguageOption [HELPCARDS002], Error, ErrorProvider, ExitCodes, FallbackResolver, GetCatalogConfiguration, IndexPreamble, IndexSections, Output, OutputProvider, OutputWidthProvider [HELPCARDS003], TextError, ToolName, UsageLines, Verb, Version",
 #endif
             "DemaConsulting.HelpCards.Integration.HelpCliSection: .ctor, Heading, Lines",
             "DemaConsulting.HelpCards.Loading.HelpSource: FromAssembly, FromFiles, Imports, WithName, WithTokens",
@@ -1472,13 +1472,14 @@ public class HelpCardsTests
     }
 
     /// <summary>
-    ///     Proves that a search keeps the card that matches every word of a query when more cards match only a
-    ///     generic word of it in their metadata than a search returns, for the catalog and for the knowledge tool.
+    ///     Proves that a search keeps the card that matches every word of a query when many cards match only a word that
+    ///     most cards share, and that such a word does not make those cards strong, for the catalog and for the
+    ///     knowledge tool.
     /// </summary>
     [Fact]
     public void HelpCards_Search_GenericWordQuery_KeepsTheCardThatMatchesEveryWord()
     {
-        // Arrange
+        // Arrange: render is on every card, turbulence on one
         var catalog = CatalogBuilding.GenericTitlesAndOneFullMatch();
         var tool = HelpAgentTool.Create(catalog);
 
@@ -1486,9 +1487,10 @@ public class HelpCardsTests
         var results = catalog.Search("render turbulence");
         var answer = tool.Invoke("{\"query\":\"render turbulence\"}");
 
-        // Assert
-        Assert.Equal(("supported", true), (results[0].Id, results[0].IsWeak));
-        Assert.Contains("**Possibly related:**\nsupported", answer, StringComparison.Ordinal);
+        // Assert: every result is weak, so the reply is one Possibly related group with the full match first
+        Assert.Equal("supported", results[0].Id);
+        Assert.All(results, result => Assert.True(result.IsWeak));
+        Assert.StartsWith("Cards matching 'render turbulence':\n\n**Possibly related:**\nsupported", answer, StringComparison.Ordinal);
     }
 
     /// <summary>
@@ -1525,8 +1527,9 @@ public class HelpCardsTests
     }
 
     /// <summary>
-    ///     Proves that a word that was not found gets the closest names, aliases, and ids of visible cards, and that a
-    ///     failed path suggests the global id of the closest card anywhere in the catalog.
+    ///     Proves that a word that was not found gets the closest names, aliases, and ids of visible cards, that a
+    ///     failed path suggests the global id of the closest card anywhere in the catalog, and that an unknown word after
+    ///     a valid path suggests the longest valid prefix rather than a cousin of it.
     /// </summary>
     [Fact]
     public void HelpCards_Suggestions_UnknownNames_SuggestClosest()
@@ -1547,6 +1550,7 @@ public class HelpCardsTests
         Assert.Equal("deploy/staging", path.Suggestion);
         Assert.Equal("deploy/rollback", catalog.Resolve("rollback").Suggestion);
         Assert.Empty(catalog.Suggest("qqqqqqqq"));
+        Assert.Equal("diagram/chart/settings", CatalogBuilding.Diagrams().Resolve("diagram chart settings more").Suggestion);
     }
 
     /// <summary>
@@ -2078,6 +2082,36 @@ public class HelpCardsTests
         Assert.Equal(0, code);
         Assert.All(lines, line => Assert.True(line.Length <= 80, line));
         Assert.Contains("--verbose`", harness.Output.ToString(), StringComparison.Ordinal);
+    }
+
+    /// <summary>
+    ///     Proves that a tool that writes its own text errors, with its code before the message and the hint after a
+    ///     <c>Hint: </c> label, keeps every line within the width of the request for an unknown example and an unknown
+    ///     card, so the label never pushes a hint past the width.
+    /// </summary>
+    [Fact]
+    public void HelpCards_Cli_HostHintLabel_FitsWidth()
+    {
+        // Arrange: the host layout of a tool that labels the hint
+        static string HostLayout(HelpCliError error)
+        {
+            var hint = error.FormatHint("Hint: ");
+            return hint is null ? $"Error: {error.Code}: {error.Message}" : $"Error: {error.Code}: {error.Message}\n{hint}";
+        }
+
+        var example = new CliHarness(CatalogBuilding.LongExampleNames(), textError: HostLayout);
+        var card = new CliHarness(CatalogBuilding.Diagrams(), textError: HostLayout);
+
+        // Act
+        var exampleCode = example.Run("gallery", "--example", "missing", "--width", "80");
+        var cardCode = card.Run("diagram", "chart", "settings", "more", "--width", "80");
+
+        // Assert
+        var lines = (example.Error.ToString() + card.Error.ToString()).TrimEnd('\n').Split('\n');
+        Assert.Equal((2, 2), (exampleCode, cardCode));
+        Assert.All(lines, line => Assert.True(line.Length <= 80, line));
+        Assert.Contains("\nHint: Did you mean 'tool help diagram chart settings', without 'more'?\n", card.Error.ToString(), StringComparison.Ordinal);
+        Assert.StartsWith("Error: not-found: The help card 'gallery' has no example 'missing'.\nHint: Examples: ", example.Error.ToString(), StringComparison.Ordinal);
     }
 
     /// <summary>

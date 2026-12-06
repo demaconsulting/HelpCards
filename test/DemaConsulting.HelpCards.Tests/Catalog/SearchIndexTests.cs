@@ -587,8 +587,8 @@ public class SearchIndexTests
     [Fact]
     public void SearchIndex_Search_FullCoverageBodyMatch_RanksAbovePartialMetadataMatches()
     {
-        // Arrange
-        var catalog = CatalogBuilding.GenericTitlesAndOneFullMatch();
+        // Arrange: render is on ten of twenty-two cards, so it is not common
+        var catalog = CatalogBuilding.GenericTitlesAmongOthers();
 
         // Act
         var results = SearchAll(catalog, "render turbulence");
@@ -598,6 +598,123 @@ public class SearchIndexTests
         Assert.Equal(
             Enumerable.Range(1, 9).Select(number => ($"options{number}", 55, false)),
             results.Skip(1).Select(result => (result.Id, result.Score, result.IsWeak)));
+    }
+
+    /// <summary>
+    ///     Proves that a word on most cards of the catalog does not make a result strong: when the only word that
+    ///     matched the metadata of a card is common, the card is weak.
+    /// </summary>
+    [Fact]
+    public void SearchIndex_Search_WordOnMostCards_DoesNotMakeAResultStrong()
+    {
+        // Arrange: render is on ten of ten cards, so it is common; turbulence is on one
+        var catalog = CatalogBuilding.GenericTitlesAndOneFullMatch();
+
+        // Act
+        var results = SearchAll(catalog, "render turbulence");
+
+        // Assert: the card with both words is first and every result is weak
+        Assert.Equal("supported", results[0].Id);
+        Assert.All(results, result => Assert.True(result.IsWeak));
+    }
+
+    /// <summary>
+    ///     Proves that a common word counts a quarter of its field score and a quarter of the share of a discriminating
+    ///     word in the coverage bonus, and that it is still reported in the matched fields.
+    /// </summary>
+    [Fact]
+    public void SearchIndex_Search_CommonWord_CountsAQuarterOfItsWeight()
+    {
+        // Arrange
+        var catalog = CatalogBuilding.GenericTitlesAndOneFullMatch();
+
+        // Act
+        var results = SearchAll(catalog, "render turbulence");
+
+        // Assert: body card 4 / 4 + 4 + 50 * 5 / 5 = 55; each title card 30 / 4 + 50 * 1 / 5 = 7 + 10 = 17
+        Assert.Equal(("supported", 55, true), (results[0].Id, results[0].Score, results[0].IsWeak));
+        Assert.Equal(
+            Enumerable.Range(1, 9).Select(number => ($"options{number}", 17, true, "title")),
+            results.Skip(1).Select(result => (result.Id, result.Score, result.IsWeak, string.Join(",", result.MatchedOn))));
+    }
+
+    /// <summary>
+    ///     Proves that a query whose words are all common keeps their full weights, so a one-word query of the main noun
+    ///     of a tool ranks and labels the results as without the rule.
+    /// </summary>
+    [Fact]
+    public void SearchIndex_Search_QueryOfCommonWordsOnly_KeepsFullWeights()
+    {
+        // Arrange
+        var catalog = CatalogBuilding.GenericTitlesAndOneFullMatch();
+
+        // Act
+        var results = SearchAll(catalog, "render");
+
+        // Assert: each title card 30 + 50 and strong, the body card 4 + 50 and weak
+        Assert.Equal(
+            Enumerable.Range(1, 9).Select(number => ($"options{number}", 80, false)).Append(("supported", 54, true)),
+            results.Select(result => (result.Id, result.Score, result.IsWeak)));
+    }
+
+    /// <summary>
+    ///     Proves that a catalog of fewer than five cards has no common word, and that from five cards on a word on
+    ///     every card is common.
+    /// </summary>
+    [Fact]
+    public void SearchIndex_Search_SmallCatalog_HasNoCommonWords()
+    {
+        // Arrange: render is on four of four cards in the first catalog and on five of five in the second
+        var four = CatalogBuilding.GenericTitlesAndOneFullMatch(titleCards: 3);
+        var five = CatalogBuilding.GenericTitlesAndOneFullMatch(titleCards: 4);
+
+        // Act
+        var fourTitle = SearchAll(four, "render turbulence").Single(result => result.Id == "options1");
+        var fiveTitle = SearchAll(five, "render turbulence").Single(result => result.Id == "options1");
+
+        // Assert: four cards keep the full weight (30 + 25), five cards make render common (7 + 10)
+        Assert.Equal((55, false), (fourTitle.Score, fourTitle.IsWeak));
+        Assert.Equal((17, true), (fiveTitle.Score, fiveTitle.IsWeak));
+    }
+
+    /// <summary>
+    ///     Proves that the common words are counted on the whole catalog, not on the view that is searched, so a view
+    ///     that hides cards gives the same scores.
+    /// </summary>
+    [Fact]
+    public void SearchIndex_Search_CommonWordsAcrossViews_AreCountedOnTheWholeCatalog()
+    {
+        // Arrange: the view shows only two of the ten cards, on which render would not be common alone
+        var catalog = CatalogBuilding.GenericTitlesAndOneFullMatch();
+        var view = catalog.Where(card => card.Id is "options1" or "supported");
+
+        // Act
+        var whole = SearchAll(catalog, "render turbulence").Where(result => result.Id is "options1" or "supported");
+        var shown = SearchAll(view, "render turbulence");
+
+        // Assert
+        Assert.Equal(
+            whole.Select(result => (result.Id, result.Score, result.IsWeak)),
+            shown.Select(result => (result.Id, result.Score, result.IsWeak)));
+    }
+
+    /// <summary>
+    ///     Proves that a card whose summary covers the rare words of a question outranks a card whose id holds only words
+    ///     that every card shares.
+    /// </summary>
+    [Fact]
+    public void SearchIndex_Search_CoverageOfRareWords_OutranksIdMatchOfCommonWords()
+    {
+        // Arrange
+        var catalog = CatalogBuilding.RequirementsLike();
+
+        // Act
+        var results = SearchAll(catalog, "split requirements across multiple files");
+
+        // Assert: the summary card scores 64 and comes first; the id card scores 51
+        Assert.Equal(("includes/hierarchy", 64, false), (results[0].Id, results[0].Score, results[0].IsWeak));
+        var sections = results.Single(result => result.Id == "requirements-file/sections");
+        Assert.Equal(51, sections.Score);
     }
 
     /// <summary>
@@ -742,5 +859,38 @@ public class SearchIndexTests
         Assert.Throws<ArgumentNullException>(() => SearchIndex.Suggest(null!, [], 3));
         Assert.Throws<ArgumentNullException>(() => SearchIndex.Suggest("a", null!, 3));
         Assert.Throws<ArgumentOutOfRangeException>(() => SearchIndex.Suggest("a", [], 0));
+    }
+
+    /// <summary>
+    ///     Proves that the coverage bonus of huge aggregate weights is the share of the matched weight, computed without
+    ///     wrapping: a weight of 100 million of 100 million earns the full bonus of 50, and 200 million of 300 million
+    ///     earns 33.
+    /// </summary>
+    [Fact]
+    public void SearchIndex_CombineScore_HugeMatchedWeight_KeepsTheShareOfTheCoverageBonus()
+    {
+        // Act
+        var full = SearchIndex.CombineScore(0, 100_000_000, 100_000_000, false);
+        var twoThirds = SearchIndex.CombineScore(0, 200_000_000, 300_000_000, false);
+
+        // Assert
+        Assert.Equal(50, full);
+        Assert.Equal(33, twoThirds);
+    }
+
+    /// <summary>
+    ///     Proves that a score whose sum is beyond the largest 32-bit integer saturates at that value instead of wrapping
+    ///     negative, and that a sum just below it is not clamped early.
+    /// </summary>
+    [Fact]
+    public void SearchIndex_CombineScore_SumBeyondTheIntRange_SaturatesAtMaxValue()
+    {
+        // Act
+        var beyond = SearchIndex.CombineScore(int.MaxValue, 4, 4, true);
+        var below = SearchIndex.CombineScore(int.MaxValue - 200, 4, 4, true);
+
+        // Assert: the coverage bonus of 50 and the whole-query bonus of 100 are added in full below the limit
+        Assert.Equal(int.MaxValue, beyond);
+        Assert.Equal(int.MaxValue - 50, below);
     }
 }

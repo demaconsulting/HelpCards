@@ -190,7 +190,8 @@ public partial class HelpCatalogTests
     }
 
     /// <summary>
-    ///     Proves that a failing segment names its parent, itself, and the valid names at that level.
+    ///     Proves that a failing segment names its parent, itself, and the valid names at that level, and suggests the
+    ///     parent, the longest valid prefix, when no card below it is close.
     /// </summary>
     [Fact]
     public void HelpCatalog_Resolve_UnknownChild_ReportsParentSegmentAndValidNames()
@@ -201,12 +202,12 @@ public partial class HelpCatalogTests
         // Act
         var resolution = catalog.Resolve("guide deploy");
 
-        // Assert
+        // Assert: no child of guide is close to deploy, so the valid prefix is the suggestion
         Assert.Null(resolution.Card);
         Assert.Equal("guide", resolution.ParentId);
         Assert.Equal("deploy", resolution.UnknownSegment);
         Assert.Equal(["setup", "usage"], resolution.ValidNames);
-        Assert.Null(resolution.Suggestion);
+        Assert.Equal("guide", resolution.Suggestion);
     }
 
     /// <summary>

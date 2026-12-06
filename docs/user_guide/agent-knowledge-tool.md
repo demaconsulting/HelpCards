@@ -95,7 +95,7 @@ that says what to send instead.
 | `{"topic":"build/compile"}` | The card in Markdown with its examples in full |
 | `{"example":"run"}` | The example, or the list of `card#name` choices when several cards have one |
 | `{"topic":"build","example":"run"}` | The example, searched in that card and the cards below it |
-| `{"query":"install"}` | The ranked search results, the weak matches under **Possibly related:** |
+| `{"query":"install"}` | The search results in rank order, trailing weak matches under **Possibly related:** |
 | `{"source":"plexus"}` or `{"tag":"tutorial"}` | The index restricted to the source or the tag |
 | `{"query":"graph","source":"plexus","maxResults":3}` | A search restricted and shortened |
 | `{"topic":"build/compile","offset":1873}` | The part of a long answer that starts at that offset |
@@ -116,7 +116,7 @@ leading and trailing white space. A number for `maxResults` must be written as a
 | A property of the wrong type | `The argument 'topic' must be a string.`, or the range of `maxResults` or `offset` |
 | `query` with `topic` or `example` | `Send 'query' alone: ...` (send the search and the read as separate calls) |
 | An offset at or past the end | `The offset 9000 is past the end of the answer, which has 8000 characters. ...` |
-| A topic that is not found | Up to five suggested ids, each of which can be sent as the topic |
+| A topic that is not found | Up to five suggested ids that can be sent as the topic; the valid prefix names the word |
 | A topic that several cards have | `The topic 'marks' matches several cards: ...` with their ids |
 | An example that is not found | Up to five suggestions of example names, then card names |
 | A search without results | `No cards match 'x'. Call with no arguments for the index.` |

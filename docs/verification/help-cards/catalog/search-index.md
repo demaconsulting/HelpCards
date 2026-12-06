@@ -41,13 +41,27 @@ All tests in `SearchIndexTests.cs` pass, and the ranking report equals the golde
 - **Weak**: a body-only match is weak; a card whose metadata matches some of the words (`camera angle for 3d model`
   without `angle`) is not; a title match is not, and its body is not reported; a summary prefix below an exact heading
   word is not weak.
-- **Score order**: a weak card that scores 62 is listed before a strong card that scores 46, and a card with both words
-  of `render turbulence` in its body (58, weak) before nine cards with `Render` in their title (55, strong).
+- **Score order**: a weak card that scores 62 is listed before a strong card that scores 46, and, with twelve more
+  cards so that `render` is not common, a card with both words of `render turbulence` in its body (58, weak) before
+  nine cards with `Render` in their title (55, strong).
+- **Common words**: with `render` on ten of ten cards, `render turbulence` scores the body card 55 and each title card
+  17 (`title` still reported) and every result is weak (`SearchIndex_Search_WordOnMostCards_DoesNotMakeAResultStrong`,
+  `SearchIndex_Search_CommonWord_CountsAQuarterOfItsWeight`); `render` alone keeps full weights
+  (`SearchIndex_Search_QueryOfCommonWordsOnly_KeepsFullWeights`); four cards have no common word and five cards do
+  (`SearchIndex_Search_SmallCatalog_HasNoCommonWords`); a view of two of the ten cards gives the same scores
+  (`SearchIndex_Search_CommonWordsAcrossViews_AreCountedOnTheWholeCatalog`).
+- **Coverage of rare words**: in ten requirement-tool cards that all carry `requirement` and `file`,
+  `split requirements across multiple files` ranks `includes/hierarchy` (64, summary) above
+  `requirements-file/sections` (51, id) (`SearchIndex_Search_CoverageOfRareWords_OutranksIdMatchOfCommonWords`).
 - **Earlier wins**: questions shaped like `orphaned requirements` and `child requirement not found` keep the named
   card first and strong.
 - **Scale**: two hundred cards with a paragraph each find every card first by its own body word.
 - **Normalization**: repeated words, case, punctuation, and an empty query; null arguments throw.
 - **Order**: equal scores are ordered by depth and then by id.
+- **Score range** (`SearchIndex_CombineScore_HugeMatchedWeight_KeepsTheShareOfTheCoverageBonus`,
+  `SearchIndex_CombineScore_SumBeyondTheIntRange_SaturatesAtMaxValue`, through the internal seam `CombineScore`): a
+  matched weight of 100 million of 100 million earns the full coverage bonus of 50 and 200 million of 300 million earns
+  33, without wrapping; a sum beyond `int.MaxValue` saturates at it, and a sum 200 below it gains both bonuses in full.
 - **Suggestions**: distance, order, the count limit, case, the third of the length for long words, and the arguments.
 - **Same on every target**: a ligature, mathematical letters, digits of another script, a combining tilde, and a lone
   surrogate give the same results and scores on .NET 8 and later and on .NET Framework 4.8.1, which runs the

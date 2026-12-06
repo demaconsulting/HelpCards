@@ -244,22 +244,41 @@ public class CatalogTests
     }
 
     /// <summary>
-    ///     Proves that the weak flag does not change the rank of a result: a card that matches every word of a query
-    ///     only in its body ranks first and is kept within the limit, above the many cards that match only a generic
-    ///     word of the query in their titles.
+    ///     Proves that a word that most cards of the catalog carry does not make a result strong: for a query of that
+    ///     word and a rare one, the card that matches both words in its body ranks first and every result is weak.
     /// </summary>
     [Fact]
-    public void Catalog_Search_GenericWordQuery_RanksTheFullMatchFirstEvenWhenWeak()
+    public void Catalog_Search_WordOnMostCards_LeavesEveryResultWeak()
     {
-        // Arrange
+        // Arrange: render is on every card, turbulence on one
         var catalog = CatalogBuilding.GenericTitlesAndOneFullMatch();
 
         // Act
         var results = catalog.Search("render turbulence");
 
         // Assert
-        Assert.Equal(("supported", true), (results[0].Id, results[0].IsWeak));
-        Assert.All(results.Skip(1), result => Assert.False(result.IsWeak));
+        Assert.Equal("supported", results[0].Id);
+        Assert.All(results, result => Assert.True(result.IsWeak));
+    }
+
+    /// <summary>
+    ///     Proves that a card whose summary covers the rare words of a question ranks above a card whose id holds only
+    ///     words that every card of the catalog shares.
+    /// </summary>
+    [Fact]
+    public void Catalog_Search_SummaryCoverage_OutranksIdOfWordsOnEveryCard()
+    {
+        // Arrange
+        var catalog = CatalogBuilding.RequirementsLike();
+
+        // Act
+        var results = catalog.Search("split requirements across multiple files");
+
+        // Assert
+        Assert.Equal(("includes/hierarchy", false), (results[0].Id, results[0].IsWeak));
+        Assert.True(
+            results.ToList().FindIndex(result => result.Id == "includes/hierarchy")
+            < results.ToList().FindIndex(result => result.Id == "requirements-file/sections"));
     }
 
     /// <summary>

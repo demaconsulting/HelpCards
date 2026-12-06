@@ -118,6 +118,7 @@ belong to a card-format feature.
 | `tokens` (examples) | 0.1.0-beta.4 |
 | The escape `\{{` for a literal `{{` | 0.1.0-beta.4 |
 | `HelpValidationOptions.MaxFenceLineLength` (API) | 0.1.0-beta.4 |
+| `HelpCliOptions.TextError`, `HelpCliError.Width`, `HelpCliError.FormatHint` (API) | 0.1.0-beta.8 |
 
 ## JSON Compatibility
 
@@ -128,7 +129,14 @@ with the key `weak`), and `score` is relative: it only orders the results of one
 change in any release, so a reader compares results by their order and never stores or compares scores. In 0.1.0 the
 meaning of `weak` changed: it now means that no significant word of the query matched the metadata of the card (it no
 longer also means that a word of the query was missing). The results are still ordered by score, so a weak result can
-come before one that is not weak. With the default
+come before one that is not weak. In 0.1.0-beta.8 the words that most cards of a catalog share became common words: they
+count a quarter of their weight and only the other words of the query make a result not weak, so scores change and
+more results of a query that contains the main noun of a tool are weak; the text and Markdown lists keep the rank order
+and group under `Possibly related:` only the weak results that rank after the last strong one. A path whose later word
+is unknown now suggests a card below its valid part, or that valid part itself, instead of a close card anywhere.
+A tool that writes text errors itself sets `HelpCliOptions.TextError` and labels the unwrapped hint with
+`HelpCliError.FormatHint`, which keeps every line within `HelpCliError.Width`.
+With the default
 settings the documents of the command-line helper and of the catalog are the same contract. A tool that sets
 `HelpCliOptions.JsonEnvelope` or `JsonError` (0.1.0-beta.4) replaces the top-level object or the body of the errors of
 the helper with its own contract; the documents of such a helper follow the contract of the tool, not

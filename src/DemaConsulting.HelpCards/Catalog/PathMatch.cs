@@ -12,7 +12,8 @@ namespace DemaConsulting.HelpCards.Catalog;
 /// <param name="UnknownSegment">The segment that matched nothing, or <see langword="null"/>.</param>
 /// <param name="ValidNames">The names of the visible cards at the level that failed.</param>
 /// <param name="Suggestion">
-///     The global id of the closest visible card of the whole view, or <see langword="null"/> when none is close.
+///     The global id of the closest visible candidate (see <see cref="PathResolver"/>), the longest valid prefix when no
+///     candidate is close, or <see langword="null"/> when there is neither.
 /// </param>
 internal sealed record PathMatch(
     CardNode? Card,
@@ -26,4 +27,14 @@ internal sealed record PathMatch(
     ///     is <see cref="Suggestion"/>. Empty when the walk resolved or nothing is close.
     /// </summary>
     public IReadOnlyList<string> Suggestions { get; init; } = [];
+
+    /// <summary>
+    ///     Gets the segments of the path after the card that <see cref="ParentId"/> names, from the one that matched
+    ///     nothing to the end; all segments at the top level, empty when the walk resolved.
+    /// </summary>
+    /// <remarks>
+    ///     When <see cref="Suggestion"/> equals <see cref="ParentId"/>, the suggestion is the longest valid prefix of
+    ///     the path, and these are the words a caller tells the reader to leave out.
+    /// </remarks>
+    public IReadOnlyList<string> Remainder { get; init; } = [];
 }

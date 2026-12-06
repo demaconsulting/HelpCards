@@ -134,8 +134,9 @@ internal sealed partial class CliDispatcher
     /// </summary>
     /// <remarks>
     ///     In text and Markdown the results are listed as paths under the heading
-    ///     <c>Help cards matching '{query}' ({command}):</c>, like the topics of the index, with the weak results under
-    ///     <c>Possibly related:</c>; JSON keeps the full command of every result. A search that finds nothing is one
+    ///     <c>Help cards matching '{query}' ({command}):</c>, like the topics of the index, in rank order, with the weak
+    ///     results that rank after the last strong result under <c>Possibly related:</c>; JSON keeps the full command of
+    ///     every result. A search that finds nothing is one
     ///     sentence without a heading.
     /// </remarks>
     /// <param name="view">The catalog view, restricted to the sources of the request.</param>
@@ -161,8 +162,10 @@ internal sealed partial class CliDispatcher
         }
 
         var list = view.RenderSearch(request.Name!, results, CreatePathOptions(render));
-        var heading = Wrap(HelpStrings.SearchHeading(request.Name!, CommandFor(TopicPlaceholder)), render, HintIndent);
-        return CliOutcome.Success(heading + "\n" + list);
+        // The command in parentheses is one word, so the heading never breaks inside it
+        var heading = new StringBuilder();
+        TextWrapper.AppendWords(heading, HelpStrings.SearchHeadingWords(request.Name!, CommandFor(TopicPlaceholder)), WrapWidth(render), string.Empty, HintIndent);
+        return CliOutcome.Success(heading + list);
     }
 
     /// <summary>
@@ -194,7 +197,7 @@ internal sealed partial class CliDispatcher
     /// <returns>The document or the failure.</returns>
     private CliOutcome ShowCard(HelpCatalog view, CliRequest request, HelpRenderOptions render)
     {
-        var card = FindCard(view, request.Path, render, out var failure);
+        var card = FindCard(view, request.Path, out var failure);
         if (card is null)
         {
             return CliOutcome.Fail(failure!);

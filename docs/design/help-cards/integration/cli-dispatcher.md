@@ -38,27 +38,31 @@ examples. `CliOutcome` is the text or the `CliFailure` (code, message, hint, can
   while two or more cards anywhere have that word as their name or an alias (`HelpCatalog.FindByName`) is `ambiguous`:
   `The name '{name}' matches several help cards.` with the hint `Use one of: {ids}.` and the global ids as candidates.
   Otherwise an unknown card is `not-found` with a hint of one sentence per line: `Did you mean '{command}'?` with the
-  command that prints the suggested card (the closest visible card of the whole catalog) when one is close, the names at
-  that level, the first ten of them followed by `, and N more` when there are more (`Topics: ...` or
+  command that prints the suggested card (see `PathResolver`) when there is one, or, when the suggestion is the valid
+  prefix of the path, `Did you mean '{command}', without '{words}'?` with the words after the prefix; the names at that
+  level, the first ten of them followed by `, and N more` when two or more are left (all eleven when one is left)
+  (`Topics: ...` or
   `Subtopics of '{parent}': ...`), a line that names what it lists (`List the topics with '{command}'.` or
-  `List the subtopics of '{parent}' with '{command}'.`)
-  (built from the command template, also at the first level), or that the parent has no subtopics, and
+  `List the subtopics of '{parent}' with '{command}'.`, left out when the suggestion is the prefix, whose command is the
+  same) (built from the command template, also at the first level), or that the parent has no subtopics, and
   `Search with '{command} --search "<words>"'.`, where `{command}` is the command template with an empty path and its
   runs of spaces collapsed (`tool help` by default, `tool man` for `{tool} man {path}`), so the search hint runs with
   any template, and where the placeholder is replaced by the typed words when there were several words or one word with
-  no close name (and no word holds a double quote). In text the lines are wrapped at the width with a hanging indent of
-  two spaces; in JSON they are joined by line feeds and the candidates hold every name. An example name is searched in
-  the card and below it with `FindExamples`, which returns only the card's own example when it has one of the name; none
-  is `not-found` with the example names (the card's own by name and those of the cards below as `card#name`, each once,
-  the first ten followed by `, and N more`, and wrapped like the not-found hint) and
-  `List the examples of '{card}' with '{command} --examples'.`, several (in cards below a
-  card that has none) is `ambiguous` with the qualified names.
+  no close name other than its valid prefix (and no word holds a double quote). In text the lines are wrapped at the
+  width with a hanging indent of two spaces; in JSON they are joined by line feeds and the candidates hold every name.
+  An example name is searched in the card and below it with `FindExamples`, which returns only the card's own example
+  when it has one of the name; none is `not-found` with the example names (the card's own by name and those of the cards
+  below as `card#name`, each once, the first ten followed by `, and N more`, and wrapped like the not-found hint) and
+  `List the examples of '{card}' with '{command} --examples'.`, several (in cards below a card that has none) is
+  `ambiguous` with the qualified names.
 - **Search and tags** validate the sources and tags against the catalog (an unknown one is `not-found` with the known
   ones), then call `Search` or filter by tag; the sources restrict the view first. In text and Markdown the search
   results are written as paths (the command template `{path}`, as for the topics of the index) under the heading
-  `Help cards matching '{query}' ({command} <topic>):`, wrapped like a hint, with the weak results under
-  `Possibly related:`; at a width of 80 a path of 35 characters leaves 43 columns for the summaries instead of 36. JSON
-  keeps the full `command` of every result, and a search that finds nothing is one sentence without a heading.
+  `Help cards matching '{query}' ({command} <topic>):`, wrapped at the width with a hanging indent of two spaces from
+  `HelpStrings.SearchHeadingWords`, so the command in parentheses is never broken, in rank order with the weak results
+  that rank after the last strong one under `Possibly related:`; at a width of 80 a path of 35 characters leaves 43
+  columns for the summaries instead of 36. JSON keeps the full `command` of every result, and a search that finds
+  nothing is one sentence without a heading.
 - **Width** is the width of the command, else the default of the options; `auto` is the console width, from the provider
   of the options or from the console when the helper writes to it (no output writer and no output provider) and the
   output is not redirected, clamped to 40 to 120, and 78 without one.
@@ -70,17 +74,20 @@ code of the options (2 by default) and `catalog-error` with the internal error c
 the success code (0 by default), and the exit code of a fallback answer is never mapped. Text and Markdown errors go to
 the error writer as `Error: {message}` and the lines of the optional hint, where a line wider than the wrap width of the
 request (the default width of the options for a usage error) is wrapped with a hanging indent of two spaces, so every
-sentence starts at column 0 and its continuation lines are indented like those of the hints, and a line that fits is
-kept
-as it is; JSON errors are the error document on the output, written through the `JsonEnvelope` callback of the options
-when there is one and, when `JsonError` is set, with the members that the callback writes (given a `HelpCliError` with
-the code, message, hint, and candidates, which are empty for the codes that have none) in place of the default members.
-The same envelope is passed to every document of the modes through the render options, and to the usage errors that are
-reported before they exist. All writing uses a single line feed at the end and line feeds only inside. Null arguments
-throw `ArgumentNullException`. The dispatcher does not guard the callbacks of the tool: an exception from
-`JsonEnvelope`, `JsonError`, a writer provider, or the fallback resolver, and the `ArgumentException` for an envelope
-that returns null, propagate out of `Run`. The text of a fallback answer is written to the output as it is, also for
-JSON requests, so it bypasses the envelope and the error body.
+sentence starts at column 0 and its continuation lines are indented by two spaces, and a line that fits is kept as it
+is. The hints are built unwrapped, one sentence per line, and wrapped only here, so the text is the same as when they
+were wrapped as they were built. When `TextError` is set, the dispatcher instead writes the text that the callback
+returns (nothing for an empty or null text), giving it a `HelpCliError` with the code, message, unwrapped hint,
+candidates (empty for the codes that have none), and the wrap width (0 for Markdown); JSON errors are the error document
+on the output, written through the `JsonEnvelope` callback of the options when there is one and, when `JsonError` is
+set, with the members that the callback writes (given a `HelpCliError` with the code, message, hint, and candidates,
+which are empty for the codes that have none) in place of the default members. The same envelope is passed to every
+document of the modes through the render options, and to the usage errors that are reported before they exist. All
+writing uses a single line feed at the end and line feeds only inside. Null arguments throw `ArgumentNullException`. The
+dispatcher does not guard the callbacks of the tool: an exception from `JsonEnvelope`, `JsonError`, a writer provider,
+or the fallback resolver, and the `ArgumentException` for an envelope that returns null, propagate out of `Run`. The
+text of a fallback answer is written to the output as it is, also for JSON requests, so it bypasses the envelope and the
+error body.
 
 #### Dependencies
 

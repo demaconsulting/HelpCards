@@ -90,10 +90,9 @@ internal sealed partial class CliDispatcher
     /// </remarks>
     /// <param name="view">The catalog view.</param>
     /// <param name="words">The words of the path.</param>
-    /// <param name="render">The render options of the request, for the width of the hint.</param>
     /// <param name="failure">Receives the failure when no card was found.</param>
     /// <returns>The card, or <see langword="null"/>.</returns>
-    private HelpCard? FindCard(HelpCatalog view, IReadOnlyList<string> words, HelpRenderOptions render, out CliFailure? failure)
+    private HelpCard? FindCard(HelpCatalog view, IReadOnlyList<string> words, out CliFailure? failure)
     {
         var resolution = view.Resolve(string.Join(' ', words));
         if (resolution.Card is not null)
@@ -106,8 +105,8 @@ internal sealed partial class CliDispatcher
             && words[0].IndexOf('/') < 0;
         var named = bare ? view.FindByName(words[0]) : [];
         failure = named.Count >= 2
-            ? CreateAmbiguousName(words[0], named.Select(card => card.Id).ToList(), render)
-            : CreateNotFound(resolution, words, render);
+            ? CreateAmbiguousName(words[0], named.Select(card => card.Id).ToList())
+            : CreateNotFound(resolution, words);
         return null;
     }
 
@@ -116,14 +115,13 @@ internal sealed partial class CliDispatcher
     /// </summary>
     /// <param name="name">The name the user typed.</param>
     /// <param name="ids">The global ids of the cards that have the name or alias, shallowest first.</param>
-    /// <param name="render">The render options of the request, for the width of the hint.</param>
     /// <returns>The failure.</returns>
-    private static CliFailure CreateAmbiguousName(string name, IReadOnlyList<string> ids, HelpRenderOptions render)
+    private static CliFailure CreateAmbiguousName(string name, IReadOnlyList<string> ids)
     {
         return new CliFailure(
             JsonDocumentWriter.AmbiguousCode,
             $"The name '{name}' matches several help cards.",
-            Wrap($"Use one of: {string.Join(", ", ids)}.", render, HintIndent),
+            $"Use one of: {string.Join(", ", ids)}.",
             ids);
     }
 
@@ -132,18 +130,20 @@ internal sealed partial class CliDispatcher
     ///     list them or search instead.
     /// </summary>
     /// <remarks>
-    ///     The hint has one sentence per line, so that the suggestion stands out. The valid names are always listed, the
+    ///     The hint has one sentence per line, so that the suggestion stands out. When the suggestion is the longest valid
+    ///     prefix of the path, the first line names its command and the words to leave out, and the line that tells how
+    ///     to list the subtopics is left out, because its command is the same. The valid names are always listed, the
     ///     first ten of them followed by the count of the others, and the next line names what it lists and the command
     ///     that lists them all; the JSON candidates always hold every name. In the text format a sentence that is wider
     ///     than the width of the request continues on lines indented by two spaces. When the request looks like a question rather than a misspelled name
-    ///     (several words, or one word with no close name), the search command carries those words, quoted, so that it
+    ///     (several words, or one word with no close name other than its valid prefix), the search command carries those
+    ///     words, quoted, so that it
     ///     can be run as written; otherwise it shows a placeholder.
     /// </remarks>
     /// <param name="resolution">The resolution that failed.</param>
     /// <param name="words">The words of the path that the user typed.</param>
-    /// <param name="render">The render options of the request.</param>
     /// <returns>The failure.</returns>
-    private CliFailure CreateNotFound(HelpPathResolution resolution, IReadOnlyList<string> words, HelpRenderOptions render)
+    private CliFailure CreateNotFound(HelpPathResolution resolution, IReadOnlyList<string> words)
     {
         var parent = resolution.ParentId;
         var message = parent is null
@@ -152,13 +152,20 @@ internal sealed partial class CliDispatcher
         var candidates = resolution.ValidNames.Select(name => parent is null ? name : $"{parent}/{name}").ToList();
 
         var hint = new List<string>();
-        if (resolution.Suggestion is not null)
+        var prefix = parent is not null && string.Equals(resolution.Suggestion, parent, StringComparison.Ordinal);
+        if (prefix)
+        {
+            // The suggestion is the valid part of the path, so the hint names the words that took it astray
+            hint.Add(HelpStrings.DidYouMeanWithout(CommandFor(parent!), string.Join(' ', resolution.Remainder)));
+        }
+        else if (resolution.Suggestion is not null)
         {
             // The suggestion is a card anywhere in the catalog, so it is named by the command that prints it
             hint.Add(HelpStrings.DidYouMean(CommandFor(resolution.Suggestion)));
         }
 
-        var asQuestion = (words.Count >= 2 || (words.Count == 1 && resolution.Suggestion is null))
+        // The valid prefix is not a close name, so a request that only reaches it is searched as written too
+        var asQuestion = (words.Count >= 2 || (words.Count == 1 && (resolution.Suggestion is null || prefix)))
             && !words.Any(word => word.Contains('"', StringComparison.Ordinal));
         var search = HelpStrings.SearchCommand(
             HelpCommand,
@@ -166,8 +173,13 @@ internal sealed partial class CliDispatcher
         if (resolution.ValidNames.Count > 0)
         {
             hint.Add(HelpStrings.ValidNames(parent, resolution.ValidNames, MaxHintNames));
-            var where = parent is null ? HelpCommand : CommandFor(parent);
-            hint.Add(HelpStrings.ListHint(parent, where));
+
+            // The command that lists the subtopics is the suggestion itself when the prefix is suggested
+            if (!prefix)
+            {
+                var where = parent is null ? HelpCommand : CommandFor(parent);
+                hint.Add(HelpStrings.ListHint(parent, where));
+            }
         }
         else if (parent is not null)
         {
@@ -179,7 +191,7 @@ internal sealed partial class CliDispatcher
         return new CliFailure(
             JsonDocumentWriter.NotFoundCode,
             message,
-            string.Join("\n", hint.Select(line => Wrap(line, render, HintIndent))),
+            string.Join("\n", hint),
             candidates);
     }
 
@@ -206,7 +218,7 @@ internal sealed partial class CliDispatcher
         var matches = view.FindExamples(name, card.Id);
         if (matches.Count == 0)
         {
-            return CliOutcome.Fail(CreateNoExample(view, card, name, render));
+            return CliOutcome.Fail(CreateNoExample(view, card, name));
         }
 
         if (matches.Count > 1)
@@ -236,9 +248,8 @@ internal sealed partial class CliDispatcher
     /// <param name="view">The catalog view.</param>
     /// <param name="card">The card the search started at.</param>
     /// <param name="name">The name the user gave.</param>
-    /// <param name="render">The render options of the request, for the width of the hint.</param>
     /// <returns>The failure.</returns>
-    private CliFailure CreateNoExample(HelpCatalog view, HelpCard card, string name, HelpRenderOptions render)
+    private CliFailure CreateNoExample(HelpCatalog view, HelpCard card, string name)
     {
         var available = new List<HelpExampleReference>();
         Collect(view, card, available);
@@ -262,7 +273,7 @@ internal sealed partial class CliDispatcher
         return new CliFailure(
             JsonDocumentWriter.NotFoundCode,
             $"The help card '{card.Id}' has no example '{name}'.",
-            string.Join("\n", hint.Select(line => Wrap(line, render, HintIndent))),
+            string.Join("\n", hint),
             choices);
     }
 

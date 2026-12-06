@@ -18,8 +18,12 @@ public sealed partial class HelpCatalog
     ///     <c>suppress</c>). A card scores for each word that matches its aliases, ids, example names, title, tags,
     ///     summary, headings, or body text, in falling weights, more for a whole word than for the start of a word, plus
     ///     a coverage bonus in proportion to the share of the words that matched, and more when the whole query is its
-    ///     name. A result is marked <see cref="HelpSearchResult.IsWeak"/> when no word matched its metadata, so it was
-    ///     found only in its headings or text. Results are ordered by score, then by how near the card is to the top of
+    ///     name. A word that at least five cards of the catalog, and more than half of them, carry (such as the main
+    ///     noun of a tool) is common: it counts a quarter of its weight in the score and in the coverage bonus, unless
+    ///     every word of the query is common. The whole catalog counts, not the view, so a view never changes a ranking.
+    ///     A result is marked <see cref="HelpSearchResult.IsWeak"/> when no word that is not common matched its
+    ///     metadata, so it was found only in its headings, its text, or by words most cards share. Results are ordered by
+    ///     score, then by how near the card is to the top of
     ///     its source, then by id; <see cref="HelpSearchResult.IsWeak"/> does not change the order, so a weak card that
     ///     matches every word can come before cards that match only some words in their metadata, and
     ///     <see cref="HelpSearchOptions.MaxResults"/> keeps the best results whether or not they are weak. Scores only

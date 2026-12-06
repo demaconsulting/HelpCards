@@ -51,7 +51,9 @@ longer than the limit.
   providers route the writes of a command and a silent provider writes nothing.
 - **Tool contract**: an envelope, an error body, and exit codes of the tool apply to a usage error, a name that is not
   found, and a catalog that cannot be created, in JSON, and to the success document; a helper that sets none of them
-  keeps the default envelope, body, and exit codes.
+  keeps the default envelope, body, and exit codes; a text error callback of the tool writes a usage error and an
+  unknown card at width 40 in its layout, with the labeled hint within the width and the exit code of the tool
+  (`Integration_Cli_TextError_WritesTheLayoutOfTheToolWithinTheWidth`).
 - **Tool creation**: the default name and a name chosen by a host, the schema text, the generated description, and
   options that are checked at once (a bad name, a limit out of range, null catalog).
 - **Tool calls**: over a catalog of two sources, the index with one block for each source, a card, an example, and a

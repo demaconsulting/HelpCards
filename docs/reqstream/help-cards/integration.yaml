@@ -127,14 +127,19 @@ sections:
 
           - id: HelpCards-Integration-CliContractError
             title: >-
-              The subsystem shall let a tool choose the body of the JSON errors of the help command.
+              The subsystem shall let a tool choose the body of the JSON errors and the text of the errors of the help
+              command, and format the hint after a label of the tool within the width of the request.
             justification: |
-              A tool writes its errors in its own shape, inside the envelope that it chose or the default one.
+              A tool writes its errors in its own shape, inside the envelope that it chose or the default one, and in
+              its own text layout without running past the width of the terminal.
             children:
               - HelpCards-Integration-CliDispatcher-ErrorBody
               - HelpCards-Integration-CliDispatcher-ErrorData
+              - HelpCards-Integration-CliDispatcher-TextErrorBody
+              - HelpCards-Integration-HelpCli-HintFormat
             tests:
               - Integration_Cli_ToolContract_AppliesToEveryFailureOfTheHelper
+              - Integration_Cli_TextError_WritesTheLayoutOfTheToolWithinTheWidth
 
           - id: HelpCards-Integration-CliContractExitCodes
             title: >-

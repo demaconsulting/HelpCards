@@ -152,7 +152,8 @@ public class PathResolverTests
     }
 
     /// <summary>
-    ///     Proves that a failed walk suggests the global id of the closest visible card, and none when nothing is close.
+    ///     Proves that a failed walk suggests the global id of the closest visible card, the valid prefix when a later
+    ///     segment is far from every card, and none when the first segment is far from every card.
     /// </summary>
     [Fact]
     public void PathResolver_Resolve_UnknownSegment_SuggestsGlobalIdOfClosestCard()
@@ -162,13 +163,68 @@ public class PathResolverTests
 
         // Act
         var close = PathResolver.Resolve(scope, "a bx");
-        var far = PathResolver.Resolve(scope, "a qqqqqq");
+        var farBelow = PathResolver.Resolve(scope, "a qqqqqq");
+        var farTop = PathResolver.Resolve(scope, "qqqqqq");
         var empty = PathResolver.Resolve(scope, string.Empty);
 
         // Assert
         Assert.Equal("a/b", close.Suggestion);
-        Assert.Null(far.Suggestion);
+        Assert.Equal("a", farBelow.Suggestion);
+        Assert.Null(farTop.Suggestion);
         Assert.Null(empty.Suggestion);
+    }
+
+    /// <summary>
+    ///     Gets the scope of a diagram tree in which <c>diagram/chart/settings</c> and <c>diagram/class/settings</c>
+    ///     are cousins, with an <c>svg/arrows</c> card elsewhere.
+    /// </summary>
+    /// <returns>The scope.</returns>
+    private static CatalogScope DiagramScope()
+    {
+        return CatalogScope.All(CatalogBuilding.Compose(
+            ("diagram.md", SourceReading.Card()),
+            ("diagram/chart.md", SourceReading.Card()),
+            ("diagram/chart/settings.md", SourceReading.Card()),
+            ("diagram/class.md", SourceReading.Card()),
+            ("diagram/class/settings.md", SourceReading.Card()),
+            ("svg.md", SourceReading.Card()),
+            ("svg/arrows.md", SourceReading.Card())).Data!);
+    }
+
+    /// <summary>
+    ///     Proves that an unknown word after a valid path suggests the longest valid prefix, not a cousin of it whose id
+    ///     is close to the whole typed path, and reports the words after the prefix.
+    /// </summary>
+    [Fact]
+    public void PathResolver_Resolve_UnknownWordAfterValidPath_SuggestsTheLongestValidPrefix()
+    {
+        // Arrange
+        var scope = DiagramScope();
+
+        // Act
+        var match = PathResolver.Resolve(scope, "diagram chart settings more");
+
+        // Assert
+        Assert.Null(match.Card);
+        Assert.Equal(("diagram/chart/settings", "more"), (match.ParentId, match.UnknownSegment));
+        Assert.Equal(["diagram/chart/settings"], match.Suggestions);
+        Assert.Equal(["more"], match.Remainder);
+    }
+
+    /// <summary>
+    ///     Proves that a name typed below a valid path that names a card elsewhere exactly still suggests that card.
+    /// </summary>
+    [Fact]
+    public void PathResolver_Resolve_ExactNameElsewhereAfterValidPath_IsStillSuggested()
+    {
+        // Arrange
+        var scope = DiagramScope();
+
+        // Act
+        var match = PathResolver.Resolve(scope, "diagram arrows");
+
+        // Assert
+        Assert.Equal(["svg/arrows"], match.Suggestions);
     }
 
     /// <summary>
@@ -218,7 +274,8 @@ public class PathResolverTests
 
     /// <summary>
     ///     Proves that among cards at the same distance, a card at the level that failed wins, then the shallower card,
-    ///     then the card whose global id comes first in ordinal order.
+    ///     then the card whose global id comes first in ordinal order, at the top level and inside the subtree of a
+    ///     valid prefix, and that a close card outside that subtree is not a candidate.
     /// </summary>
     [Fact]
     public void PathResolver_Resolve_EqualDistance_PrefersSiblingThenShallowerThenId()
@@ -226,17 +283,18 @@ public class PathResolverTests
         // Arrange: bz, bw, by, and bv are each one change from bx
         static CatalogScope Scope(params string[] files) => CatalogScope.All(CatalogBuilding.Compose(
             files.Select(file => (file, SourceReading.Card())).ToArray()).Data!);
-        var withSibling = Scope("a.md", "a/long-name.md", "a/bz.md", "bw.md", "q.md", "q/by.md", "r.md", "r/bv.md");
-        var withRoot = Scope("a.md", "a/long-name.md", "bw.md", "q.md", "q/by.md", "r.md", "r/bv.md");
-        var deepOnly = Scope("a.md", "a/long-name.md", "q.md", "r.md", "r/bv.md", "q/by.md");
+        var sibling = Scope("a.md", "a/long-name.md", "a/bz.md", "a/c.md", "a/c/by.md", "bw.md");
+        var deeper = Scope("a.md", "a/long-name.md", "a/d.md", "a/d/bv.md", "a/c.md", "a/c/by.md", "bw.md");
+        var topRoot = Scope("a.md", "a/long-name.md", "a/bz.md", "bw.md");
+        var topDeep = Scope("a.md", "a/long-name.md", "r.md", "r/bv.md", "q.md", "q/by.md");
 
         // Act
-        var suggestions = new[] { withSibling, withRoot, deepOnly }
-            .Select(scope => PathResolver.Resolve(scope, "a bx").Suggestion)
-            .ToList();
+        var below = new[] { sibling, deeper }.Select(scope => PathResolver.Resolve(scope, "a bx").Suggestion);
+        var top = new[] { topRoot, topDeep }.Select(scope => PathResolver.Resolve(scope, "bx").Suggestion);
 
-        // Assert
-        Assert.Equal(["a/bz", "bw", "q/by"], suggestions);
+        // Assert: below a, the sibling a/bz wins, then a/c/by by id; the root bw is outside the subtree
+        Assert.Equal(["a/bz", "a/c/by"], below);
+        Assert.Equal(["bw", "q/by"], top);
     }
 
     /// <summary>

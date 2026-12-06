@@ -66,13 +66,17 @@ public sealed record HelpSearchResult
     ///     Gets a value indicating whether the card is only a weak match for the query.
     /// </summary>
     /// <remarks>
-    ///     <see cref="IsWeak"/> is <see langword="true"/> when none of the significant words of the query (the words left
-    ///     after the common English words are dropped) matched the id, aliases, title, summary, tags, or example names of
-    ///     the card, so that the card was found only through its headings or body text. The flag does not change the
-    ///     order of the results, which is by score; a weak result can rank above one that is not weak. A weak result
-    ///     may be related to the query without being about it, so a reader or an agent should treat it as a lead, not
-    ///     as the answer. A result that lacks some words of the query is not weak when its metadata matched one of
-    ///     them; it only scores less.
+    ///     <see cref="IsWeak"/> is <see langword="true"/> when none of the discriminating words of the query matched the
+    ///     id, aliases, title, summary, tags, or example names of the card, so that the card was found only through its
+    ///     headings, its body text, or words that most cards share. The discriminating words are the significant words
+    ///     of the query (the words left after the common English words are dropped) that are not common in the catalog:
+    ///     a word is common when at least five cards of the catalog, and more than half of them, carry it, unless every
+    ///     significant word of the query is common, in which case none is. A common word still matches and scores a
+    ///     quarter of its weight, but never makes a result strong. The flag does not change the order of the results,
+    ///     which is by score; a weak result can rank above one that is not weak. A weak result may be related to the
+    ///     query without being about it, so a reader or an agent should treat it as a lead, not as the answer. A result
+    ///     that lacks some words of the query is not weak when its metadata matched one discriminating word; it only
+    ///     scores less.
     /// </remarks>
     public bool IsWeak { get; internal init; }
 

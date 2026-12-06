@@ -38,6 +38,7 @@ The subsystem contains these units:
 | `HelpCliOptions.GetCatalogConfiguration` | Inbound (tools) | Give the same configuration to the tests |
 | `HelpCliOptions.OutputProvider`, `ErrorProvider` | Outbound (tools) | Choose the writers at command time |
 | `HelpCliOptions.JsonEnvelope`, `JsonError`, `ExitCodes` | Outbound (tools) | Use the JSON and exit codes of the tool |
+| `HelpCliOptions.TextError`, `HelpCliError.FormatHint` | Outbound (tools) | Write the text errors of the tool |
 | `HelpCatalogBuilder` members | Outbound (Composition) | Set name, version, and culture of the catalog |
 | `HelpCliOptions.FallbackResolver` | Outbound (tools) | Let a tool answer subjects of its own |
 | `HelpAgentTool.Create(catalog, options)` | Inbound (hosts) | Create the knowledge tool for a catalog |
@@ -79,10 +80,12 @@ with line feeds only.
 **A contract of the tool.** A tool with a JSON contract of its own sets `JsonEnvelope` (the callback of
 `HelpRenderOptions.JsonEnvelope`, passed to every document the helper writes, errors included) and `JsonError` (a
 callback that receives the writer and a `HelpCliError` and writes the error members inside whatever envelope is in
-effect), and `ExitCodes` (success, usage error, internal error, each from 0 to 255). The three are independent and all
-default to the contract of the helper, so a tool that sets none sees no change. The answer of a fallback resolver keeps
-the exit code the tool gave it, and its text is written as it is, also with `--json`, without the envelope. The agent
-tool does not read these options.
+effect), and `ExitCodes` (success, usage error, internal error, each from 0 to 255). A tool with a text layout of its
+own sets `TextError`, which returns the text of an error in text and Markdown from the same `HelpCliError`, whose
+unwrapped hint `FormatHint(label)` wraps after a label of the tool within the `Width` of the request. The settings are
+independent and all default to the contract of the helper, so a tool that sets none sees no change. The answer of a
+fallback resolver keeps the exit code the tool gave it, and its text is written as it is, also with `--json`, without
+the envelope. The agent tool does not read these options.
 
 **Links as commands.** The helper renders with the command link style and a command template made from the tool name and
 the verb, so every link in an answer is something the reader can type. The width is the width of the command, the

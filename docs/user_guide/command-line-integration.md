@@ -84,9 +84,10 @@ With `--width auto`, the console width is clamped to 40 to 120 columns, and 78 i
 
 With `--search`, the words that are not options are part of the query in the order they were typed, so
 `tool help --search suppress a rule` searches for `suppress a rule` without quotes. In text and Markdown the results
-are listed as paths under a heading that shows the command once, like the topics of the index, and the weak matches
-(cards found only through their headings or body text) among the best results follow under `Possibly related:`, so the
-best match can be in that group:
+are listed as paths under a heading that shows the command once, like the topics of the index, always in rank order.
+The weak matches (see `weak` under *JSON Output* below) that rank after the last strong match follow under
+`Possibly related:`; a weak match that outranks a strong one stays in its place in the main list, so a result is never
+printed after one that scores less, and when every match is weak the whole list is that group:
 
 ```text
 Help cards matching 'stale paragraph' (tool help <topic>):
@@ -158,9 +159,11 @@ the same with `IncludeTags = false` and `IncludeAliases = false`); the aliases s
 are searched, and the JSON card document keeps both. Examples are listed by name, with the file name in parentheses
 for an example that has one, such as `- settings (guide/settings.yaml): A settings file.`; the kind is in JSON.
 
-A path that does not exist gives a hint with one sentence per line: the command that prints the closest card anywhere in
-the help (also when you typed the name or an alias of a card at the wrong level, so `tool help matrix` suggests
-`tool help reports matrix`), the names at that level (the first ten, then `and N more`; the JSON `candidates` always
+A path that does not exist gives a hint with one sentence per line: the command that prints the closest card (anywhere
+in the help when the first word is unknown, also when you typed the name or an alias of a card at the wrong level, so
+`tool help matrix` suggests `tool help reports matrix`; below the valid part of the path when a later word is
+unknown), the names at that level (the first ten, then `and N more`, or all of them when only one more is left; the
+JSON `candidates` always
 hold all of them), a line that names what it lists (the topics, or the subtopics of a card) with the command that lists
 them, and how to search instead. When the path was several words, or one word with no close name, the search command
 carries those words, so `tool help how to suppress` suggests `tool help --search "how to suppress"`; otherwise it shows
@@ -173,6 +176,18 @@ Did you mean 'tool help guide usage'?
 Subtopics of 'guide': setup, usage.
 List the subtopics of 'guide' with 'tool help guide'.
 Search with 'tool help --search "guide usages"'.
+```
+
+When the words up to the unknown one form a valid path and no card below it is close to that word (only a card whose
+name or alias is exactly the word is still suggested from elsewhere), the suggestion is that valid path, and the hint
+names the words to leave out; the line that lists the subtopics is then left out, because its command is the
+suggestion:
+
+```text
+Error: Unknown help card 'more' under 'guide/usage'.
+Did you mean 'tool help guide usage', without 'more'?
+'guide/usage' has no subtopics.
+Search with 'tool help --search "guide usage more"'.
 ```
 
 A single word that is not a topic but is the name or an alias of two or more cards elsewhere is ambiguous: the command
@@ -190,9 +205,10 @@ several examples is ambiguous and exits with 2; use `card#name`.
 At a narrow `--width`, a list whose labels leave too little room for the summaries (the index with `--all`, search
 results, tag listings) puts each summary on the line below its label instead of squeezing it into a narrow column. Each
 sentence of an error and of its hint starts at column 0, and a sentence wider than the width continues on lines indented
-by two spaces, such as the `Valid options:` line of an unknown option. A tool that writes the hint itself (from
-`HelpCliError.Hint`, which has one unwrapped sentence per line) with a label such as `Hint: ` should indent the later
-lines by the width of that label. Every line of text output, including the lines of an error, fits the width; only a
+by two spaces, such as the `Valid options:` line of an unknown option. A tool that writes the errors in its own layout
+sets `TextError` (see *Writing Errors in the Layout of the Tool* below) and writes the hint with
+`HelpCliError.FormatHint("Hint: ")`, which keeps every line within the width. Every line of text output, including the
+lines of an error, fits the width; only a
 heading, code, a table, and one word, code span without a space, or command that is longer than the width can be
 wider (a code span with spaces that is longer than a line is broken at its spaces), because breaking
 them would change them.
@@ -215,6 +231,7 @@ them would change them.
 | `OutputProvider`, `ErrorProvider` | Return the writer when a command writes; `null` is the console |
 | `JsonEnvelope` | The top-level object of every JSON document, errors included |
 | `JsonError` | The members of a JSON error, from a `HelpCliError` |
+| `TextError` | The text of an error in text and Markdown, from a `HelpCliError`; empty or `null` writes nothing |
 | `ExitCodes` | `HelpCliExitCodes`: `Success`, `UsageError`, `InternalError`; 0, 2, 70 by default |
 | `CommandTemplate` | The template for command links, `{tool}` and `{path}`; the default is `{tool} help {path}` |
 | `DefaultWidth` | The wrapping width, 78 by default |
@@ -277,15 +294,21 @@ The entries of the lists have these keys:
 - `examples` of a card or an examples document, and `example` of an example document (which adds `card`): `name`,
   `kind`, `language`, `fileName`, `description`, `content`.
 - `cards` of an examples document: `id`, `summary`, `command`, and `examples`, the names of the examples.
-- `results` of a search: `id`, `title`, `summary`, `source`, `score`, `matchedOn`, `weak`, `command`. `matchedOn`
-  names the fields that matched, from `alias`, `id`, `example`, `title`, `tag`, `summary`, `heading`, and `body`;
-  the set is open, and a later release may add names, so ignore a name you do not know. `score` only orders the results
-  of one search and may change between releases; compare results by their order, not by their scores.
-  `weak` is `true` when none of the significant words of the query (the words left after the common English words
-  are dropped) matched the card's id, aliases, title, summary, tags, or example names, so the card was found only
-  through its headings or body text. The results are ordered by score; `weak` does not change the order. A weak result
-  may be related but is not about the query; a result missing some words of the query is not weak if its metadata
-  matched one of them, it only scores less.
+- `results` of a search: `id`, `title`, `summary`, `source`, `score`, `matchedOn`, `weak`, `command`. `matchedOn` names
+  the fields that matched, from `alias`, `id`, `example`, `title`, `tag`, `summary`, `heading`, and `body`; the set is
+  open, and a later release may add names, so ignore a name you do not know. `score` only orders the results of one
+  search and may change between releases; compare results by their order, not by their scores. `weak` is `true` when
+  none of the discriminating words of the query matched the card's id, aliases, title, summary, tags, or example names,
+  so the card was found only through its headings, its body text, or words that most cards share. The significant words
+  of a query are the words left after the common English words are dropped; a significant word is common when at least
+  five cards of the catalog, and more than half of all its cards, contain it in any field (as a whole word, or for a
+  word of three letters or more as the start of a word, except in the tags), and the discriminating words are the
+  significant words that are not common. When every significant word of the query is common, none is treated as common,
+  so a one-word query of the main noun of a tool behaves as without the rule. A common word still matches, is listed in
+  `matchedOn`, and counts a quarter of its weight in the score, but it never makes a result strong. The common words are
+  counted on the whole catalog, not on the cards a source or tag restriction keeps. The results are ordered by score;
+  `weak` does not change the order. A weak result may be related but is not about the query; a result missing some words
+  of the query is not weak if its metadata matched one discriminating word, it only scores less.
 - `cards` of a tag listing: `id`, `title`, `summary`, `tags`, `source`, `command`.
 - `links` of a card: `cardId`, and `text`, `exampleName`, and `exampleCardId` when they apply.
 
@@ -377,6 +400,47 @@ The helper makes the result ASCII, as it does for the default envelope. Text and
 propagates out of `Run` and `TryRun`, so the tool decides how it fails. To send everything through the writers or the
 logger of the host, give `OutputProvider` and `ErrorProvider` (see [Customizing the Helper](#customizing-the-helper)).
 The agent tool does not read any of these options.
+
+### Writing Errors in the Layout of the Tool
+
+A tool whose text errors have a layout of their own, such as `Error: {code}: {message}` followed by a hint after
+`Hint: `, sets `TextError` (on every target, netstandard2.0 included). When a command fails in text or Markdown, the
+helper calls it with the `HelpCliError` of the failure and writes the string it returns, followed by one line feed, to
+the error writer instead of its own lines; an empty or `null` string writes nothing, so a tool can also capture the
+error and report it later. The exit code and the JSON errors do not change.
+
+The error carries the same code, message, hint, and candidates as for `JsonError`, and `Width`: the width at which the
+helper wraps the text of this error, which is the width of the request (`--width`, the console width for
+`--width auto`, else `DefaultWidth`), `DefaultWidth` for a usage error whose request could not be read, and 0 for
+Markdown. `Hint` is never wrapped: one sentence per line. `FormatHint(label)` lays it out after a label: the first
+sentence after the label, each later sentence indented by the length of the label, and a sentence wider than `Width`
+continued on lines indented two spaces further. A label that leaves too little room, such as a long label at a narrow
+`--width`, stands on its own line and the hint follows below it, as in the default text; so does a label after which a
+word of the hint, such as a long address, would not fit although it fits without the label. No line is then wider than
+`Width` unless it holds a single word that does not fit even without the label:
+
+```csharp
+TextError = error =>
+{
+    var text = $"Error: {error.Code}: {error.Message}";
+    var hint = error.FormatHint("Hint: ");
+    return hint is null ? text : $"{text}\n{hint}";
+},
+```
+
+At `--width 80` an example that does not exist then reads:
+
+```text
+Error: not-found: The help card 'gallery' has no example 'missing'.
+Hint: Examples: render-a-diagram-with-a-long-example-name-1,
+        render-a-diagram-with-a-long-example-name-2,
+        ...
+      List the examples of 'gallery' with 'tool help gallery --examples'.
+```
+
+`FormatHint` returns `null` when there is no hint and throws `ArgumentNullException` for a `null` label; with an empty
+label it gives the layout of the default text. The callback runs on the calling thread and must be thread-safe, and the
+helper does not catch what it throws.
 
 ## Rendering Without the Helper
 

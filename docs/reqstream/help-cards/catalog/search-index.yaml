@@ -35,21 +35,48 @@ sections:
 
               - id: HelpCards-Catalog-SearchIndex-Bonuses
                 title: >-
-                  The index shall add to the score of a card 50 times the number of significant query words that
-                  matched divided by the number of significant query words, rounded down, and 100 when the whole
+                  The index shall add to the score of a card 50 times the summed weight of the significant query words
+                  that matched divided by the summed weight of all significant query words, rounded down, and 100 when
+                  the whole
                   query, with runs of spaces and slashes read as one slash, equals the global id, the local id, the
                   name, or an alias of the card, and shall report the matched fields in the fixed order alias, id,
                   example, title, tag, summary, heading, body, naming the heading and the body only for a word that
-                  matched no other field.
+                  matched no other field, and shall compute the score without overflow, saturating a score above the
+                  largest 32-bit signed integer at that value.
                 justification: |
                   Cards that answer the whole question, or are named by it, must rank above cards that share one word.
                   A card named by most words of a question must keep most of the bonus, so that a card that only
-                  happens to contain every word in its body does not outrank it.
+                  happens to contain every word in its body does not outrank it. A query of any length must never wrap
+                  a score into a negative or small value that reorders the results.
                 tests:
                   - SearchIndex_Search_BigFixtureQueries_MatchRankingGolden
                   - SearchIndex_Search_ExactMatchPerField_ScoresTheWeightOfTheField
                   - SearchIndex_Search_TitleMatch_IsNotWeak
                   - SearchIndex_Search_PartialCoverage_ScoresAFractionOfTheBonus
+                  - SearchIndex_Search_CommonWord_CountsAQuarterOfItsWeight
+                  - SearchIndex_CombineScore_HugeMatchedWeight_KeepsTheShareOfTheCoverageBonus
+                  - SearchIndex_CombineScore_SumBeyondTheIntRange_SaturatesAtMaxValue
+
+              - id: HelpCards-Catalog-SearchIndex-CommonWords
+                title: >-
+                  The index shall treat a significant query word as common when at least five cards of the catalog
+                  data, and more than half of them, have a field that the word matches by the exact or prefix rule of
+                  the scoring, counting every card of the catalog whatever the view, shall then count a common word
+                  with weight 1 and any other word with weight 4, scaling the field score of each word by its weight
+                  divided by 4, rounded down, and shall treat no word as common when every significant word of the
+                  query is common.
+                justification: |
+                  Words that most cards share, such as the main noun of a tool, say little about which card a question
+                  is about; counted in full they rank the cards that carry them in their ids above the card whose
+                  summary answers the question. A query of common words only must still rank by them, and a view must
+                  never change a ranking. Integer weights keep the scores the same on every target and machine.
+                tests:
+                  - SearchIndex_Search_CommonWord_CountsAQuarterOfItsWeight
+                  - SearchIndex_Search_QueryOfCommonWordsOnly_KeepsFullWeights
+                  - SearchIndex_Search_SmallCatalog_HasNoCommonWords
+                  - SearchIndex_Search_CommonWordsAcrossViews_AreCountedOnTheWholeCatalog
+                  - SearchIndex_Search_CoverageOfRareWords_OutranksIdMatchOfCommonWords
+                  - SearchIndex_Search_BigFixtureQueries_MatchRankingGolden
 
               - id: HelpCards-Catalog-SearchIndex-Ranking
                 title: >-
@@ -66,6 +93,7 @@ sections:
                   - SearchIndex_Search_WeakResult_RanksByScoreAmongStrongResults
                   - SearchIndex_Search_FullCoverageBodyMatch_RanksAbovePartialMetadataMatches
                   - SearchIndex_Search_EarlierWins_StillRankFirst
+                  - SearchIndex_Search_CoverageOfRareWords_OutranksIdMatchOfCommonWords
 
               - id: HelpCards-Catalog-SearchIndex-Stemming
                 title: >-
@@ -102,15 +130,18 @@ sections:
 
               - id: HelpCards-Catalog-SearchIndex-Weak
                 title: >-
-                  The index shall mark a result weak when no significant word of the query matched any of the alias,
-                  id, example, title, tag, or summary fields of the card, whichever field scored best, so that the
-                  card was found only through its headings or body, and shall not mark a result weak only because some
-                  words of the query did not match it.
+                  The index shall mark a result weak when no significant word of the query that is not common matched
+                  any of the alias, id, example, title, tag, or summary fields of the card, whichever field scored
+                  best, so that the card was found only through its headings, its body, or common words, and shall not
+                  mark a result weak only because some words of the query did not match it.
                 justification: |
                   A reader or an agent must be able to tell a card that is about the query from one that merely
                   mentions it. A card that names part of a question is about it; it only scores less than a card that
-                  names all of it.
+                  names all of it. A word on most cards of the catalog is in the metadata of many cards that are not
+                  about the question, so it must not make a card look like an answer.
                 tests:
+                  - SearchIndex_Search_WordOnMostCards_DoesNotMakeAResultStrong
+                  - SearchIndex_Search_SmallCatalog_HasNoCommonWords
                   - SearchIndex_Search_BodyOnlyMatch_IsWeak
                   - SearchIndex_Search_PartialWordsWithMetadataMatch_IsNotWeak
                   - SearchIndex_Search_TitleMatch_IsNotWeak

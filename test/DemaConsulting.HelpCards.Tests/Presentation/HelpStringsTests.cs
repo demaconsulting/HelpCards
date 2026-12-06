@@ -58,16 +58,53 @@ public class HelpStringsTests
         Assert.Equal("Options", HelpStrings.OptionsLabel);
         Assert.Equal("Help topics (tool help <topic>):", HelpStrings.TopicsHeading("tool help <topic>"));
         Assert.Equal("Did you mean 'tool help setup'?", HelpStrings.DidYouMean("tool help setup"));
+        Assert.Equal("Did you mean 'tool help a b', without 'c d'?", HelpStrings.DidYouMeanWithout("tool help a b", "c d"));
         Assert.Equal("Topics: a, b.", HelpStrings.ValidNames(null, ["a", "b"], 10));
         Assert.Equal("Subtopics of 'a': b, c.", HelpStrings.ValidNames("a", ["b", "c"], 10));
         Assert.Equal("Topics: a, b, and 2 more.", HelpStrings.ValidNames(null, ["a", "b", "c", "d"], 2));
-        Assert.Equal("Examples: a, and 1 more.", HelpStrings.ExampleNames(["a", "b"], 1));
+        Assert.Equal("Examples: a, and 2 more.", HelpStrings.ExampleNames(["a", "b", "c"], 1));
         Assert.Equal("tool help --search \"<words>\"", search);
         Assert.Equal("List the topics with 'tool help'.", HelpStrings.ListHint(null, "tool help"));
         Assert.Equal("List the subtopics of 'a' with 'tool help a'.", HelpStrings.ListHint("a", "tool help a"));
         Assert.Equal("List the examples of 'a' with 'tool help a --examples'.", HelpStrings.ExamplesListHint("a", "tool help a --examples"));
         Assert.Equal("'a/b' has no subtopics.", HelpStrings.NoSubtopics("a/b"));
         Assert.Equal("Search with 'tool help --search \"<words>\"'.", HelpStrings.SearchHint(search));
+    }
+
+    /// <summary>
+    ///     Proves that a list one name over the maximum lists every name instead of counting the last one, and that two
+    ///     names over the maximum are counted.
+    /// </summary>
+    [Fact]
+    public void HelpStrings_ValidNames_OneOverTheMaximum_ListsEveryName()
+    {
+        // Arrange
+        var eleven = Enumerable.Range(1, 11).Select(number => $"n{number}").ToList();
+        var twelve = Enumerable.Range(1, 12).Select(number => $"n{number}").ToList();
+
+        // Act
+        var all = HelpStrings.ValidNames(null, eleven, 10);
+        var counted = HelpStrings.ValidNames(null, twelve, 10);
+        var examples = HelpStrings.ExampleNames(eleven, 10);
+
+        // Assert
+        Assert.Equal($"Topics: {string.Join(", ", eleven)}.", all);
+        Assert.Equal($"Topics: {string.Join(", ", twelve.Take(10))}, and 2 more.", counted);
+        Assert.Equal($"Examples: {string.Join(", ", eleven)}.", examples);
+    }
+
+    /// <summary>
+    ///     Proves that the words of the search heading join to the heading line and keep the command in parentheses as
+    ///     one word.
+    /// </summary>
+    [Fact]
+    public void HelpStrings_SearchHeadingWords_KeepTheCommandAsOneWord()
+    {
+        // Act
+        var words = HelpStrings.SearchHeadingWords("two  words", "tool help <topic>");
+
+        // Assert
+        Assert.Equal(["Help", "cards", "matching", "'two", "words'", "(tool help <topic>):"], words);
     }
 
     /// <summary>

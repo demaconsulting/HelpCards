@@ -9,14 +9,14 @@
   test/integration 90 [id title]
   test/unit 90 [id title]
 ? program package
-  build/package 100 [id title summary]
-  deploy 64 [summary body]
-  build 35 [summary]
-  test 35 [summary]
-  deploy/production 35 [summary]
-  test/coverage 35 [summary]
-  test/unit 35 [summary]
-  build/clean 29 [body] weak
+  build/package 92 [id title summary]
+  deploy 56 [summary body] weak
+  build/clean 44 [body] weak
+  build 12 [summary] weak
+  test 12 [summary] weak
+  deploy/production 12 [summary] weak
+  test/coverage 12 [summary] weak
+  test/unit 12 [summary] weak
 ? ship
   deploy 190 [alias]
 ? build clean
@@ -39,11 +39,11 @@
   test/coverage 65 [id summary]
   test/integration 65 [id title]
 ? make the program
-  build 100 [alias summary]
-  test 64 [summary body]
-  deploy 35 [summary]
-  build/package 35 [summary]
-  deploy/production 35 [summary]
-  test/coverage 35 [summary]
-  test/unit 35 [summary]
+  build 92 [alias summary]
+  test 56 [summary body] weak
+  deploy 12 [summary] weak
+  build/package 12 [summary] weak
+  deploy/production 12 [summary] weak
+  test/coverage 12 [summary] weak
+  test/unit 12 [summary] weak
 ? zebra

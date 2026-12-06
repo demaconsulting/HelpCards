@@ -377,8 +377,8 @@ public partial class CliDispatcherTests
     }
 
     /// <summary>
-    ///     Proves that an unknown first word lists the topics, that no suggestion is written when nothing is close, and
-    ///     that a card without children says so.
+    ///     Proves that an unknown first word lists the topics, that no suggestion is written when nothing is close at the
+    ///     top level, and that a card without children says so and suggests itself without the unknown word.
     /// </summary>
     [Fact]
     public void CliDispatcher_Run_UnknownCard_TopLevelFarNameAndLeafParent()
@@ -399,10 +399,41 @@ public partial class CliDispatcherTests
             + "List the topics with 'tool help'.\nSearch with 'tool help --search \"qqqqqqqq\"'.\n",
             top.Error.ToString());
         Assert.Equal(
-            "Error: Unknown help card 'x' under 'guide/usage'.\n'guide/usage' has no subtopics.\n"
-            + "Search with 'tool help --search \"guide/usage/x\"'.\n",
+            "Error: Unknown help card 'x' under 'guide/usage'.\nDid you mean 'tool help guide usage', without 'x'?\n"
+            + "'guide/usage' has no subtopics.\nSearch with 'tool help --search \"guide/usage/x\"'.\n",
             leaf.Error.ToString());
         Assert.StartsWith("Error: Unknown help card 'guid'.\nDid you mean 'tool help guide'?\nTopics: guide, reference.\n", close.Error.ToString(), StringComparison.Ordinal);
+    }
+
+    /// <summary>
+    ///     Proves that an unknown word after a valid path suggests the command of that path and names the word to leave
+    ///     out, instead of a cousin of the path, and leaves out the list line, whose command would be the same.
+    /// </summary>
+    [Fact]
+    public void CliDispatcher_Run_UnknownWordAfterValidPath_SuggestsThePrefixWithoutTheWord()
+    {
+        // Arrange
+        var leaf = new CliHarness(CatalogBuilding.Diagrams());
+        var inner = new CliHarness(CatalogBuilding.Diagrams());
+
+        // Act
+        var code = leaf.Run("diagram", "chart", "settings", "more");
+        inner.Run("diagram", "chart", "more");
+
+        // Assert
+        Assert.Equal(2, code);
+        Assert.Equal(
+            "Error: Unknown help card 'more' under 'diagram/chart/settings'.\n"
+            + "Did you mean 'tool help diagram chart settings', without 'more'?\n"
+            + "'diagram/chart/settings' has no subtopics.\n"
+            + "Search with 'tool help --search \"diagram chart settings more\"'.\n",
+            leaf.Error.ToString());
+        Assert.Equal(
+            "Error: Unknown help card 'more' under 'diagram/chart'.\n"
+            + "Did you mean 'tool help diagram chart', without 'more'?\n"
+            + "Subtopics of 'diagram/chart': settings.\n"
+            + "Search with 'tool help --search \"diagram chart more\"'.\n",
+            inner.Error.ToString());
     }
 
     /// <summary>
@@ -433,6 +464,43 @@ public partial class CliDispatcherTests
         Assert.Contains("\"topic16\"]", manyJson.Output.ToString(), StringComparison.Ordinal);
         Assert.Contains("topic09, topic10.\n", ten.Error.ToString().Replace("\n  ", " "), StringComparison.Ordinal);
         Assert.DoesNotContain("more", ten.Error.ToString(), StringComparison.Ordinal);
+    }
+
+    /// <summary>
+    ///     Proves that eleven names, one over the limit of ten, are all listed instead of ten and "and 1 more".
+    /// </summary>
+    [Fact]
+    public void CliDispatcher_Run_UnknownCardUnderElevenChildren_ListsAllEleven()
+    {
+        // Arrange
+        var ids = Enumerable.Range(1, 11).Select(index => $"topic{index:00}").ToArray();
+        var harness = new CliHarness(CatalogBuilding.FromIds(ids));
+
+        // Act
+        harness.Run("zzzzzzzz");
+
+        // Assert
+        var text = harness.Error.ToString().Replace("\n  ", " ");
+        Assert.Contains($"Topics: {string.Join(", ", ids)}.\n", text, StringComparison.Ordinal);
+        Assert.DoesNotContain("more", text, StringComparison.Ordinal);
+    }
+
+    /// <summary>
+    ///     Proves that a search heading wider than the width wraps before the command in parentheses, never inside it.
+    /// </summary>
+    [Fact]
+    public void CliDispatcher_Run_SearchHeadingWiderThanTheWidth_KeepsTheCommandTogether()
+    {
+        // Arrange: the query and the command take 82 columns together
+        var harness = new CliHarness(CatalogBuilding.FromIds("guide"), verb: "help", template: "reqstream help {path}");
+
+        // Act
+        harness.Run("--search", "split", "requirements", "across", "multiple", "files", "guide", "--width", "80");
+
+        // Assert
+        var lines = harness.Output.ToString().Split('\n');
+        Assert.Equal("Help cards matching 'split requirements across multiple files guide'", lines[0]);
+        Assert.Equal("  (reqstream help <topic>):", lines[1]);
     }
 
     /// <summary>
@@ -596,14 +664,14 @@ public partial class CliDispatcherTests
 
     /// <summary>
     ///     Proves that a search lists the results by score with the weak flag as a label: in JSON the best card is
-    ///     first and marked weak, and in text the same eight results are shown with the weak card under
-    ///     <c>Possibly related:</c>.
+    ///     first and marked weak, and in text the same eight results are shown in rank order, the weak best card first
+    ///     and no <c>Possibly related:</c> group, because no weak result ranks after the last strong one.
     /// </summary>
     [Fact]
     public void CliDispatcher_Run_SearchBestCardIsWeak_KeepsItAndLabelsIt()
     {
-        // Arrange
-        var catalog = CatalogBuilding.GenericTitlesAndOneFullMatch();
+        // Arrange: render is on ten of twenty-two cards, so the title cards are strong
+        var catalog = CatalogBuilding.GenericTitlesAmongOthers();
         var json = new CliHarness(catalog);
         var text = new CliHarness(catalog);
 
@@ -618,7 +686,9 @@ public partial class CliDispatcherTests
         Assert.Equal(8, results.Count);
         Assert.Equal(("supported", true), (results[0].GetProperty("id").GetString(), results[0].GetProperty("weak").GetBoolean()));
         Assert.All(results.Skip(1), result => Assert.False(result.GetProperty("weak").GetBoolean()));
-        Assert.EndsWith("\n\nPossibly related:\nsupported  What is drawn and what is not.\n", text.Output.ToString(), StringComparison.Ordinal);
+        var lines = text.Output.ToString().Split('\n');
+        Assert.StartsWith("supported ", lines[1], StringComparison.Ordinal);
+        Assert.DoesNotContain("Possibly related:", text.Output.ToString(), StringComparison.Ordinal);
     }
 
     /// <summary>

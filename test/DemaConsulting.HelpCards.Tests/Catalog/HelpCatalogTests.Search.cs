@@ -47,8 +47,8 @@ public partial class HelpCatalogTests
     [Fact]
     public void HelpCatalog_Search_GenericWordInManyTitles_KeepsTheCardThatMatchesEveryWord()
     {
-        // Arrange
-        var catalog = CatalogBuilding.GenericTitlesAndOneFullMatch();
+        // Arrange: render is on ten of twenty-two cards, so the title cards are strong
+        var catalog = CatalogBuilding.GenericTitlesAmongOthers();
 
         // Act
         var results = catalog.Search("render turbulence");

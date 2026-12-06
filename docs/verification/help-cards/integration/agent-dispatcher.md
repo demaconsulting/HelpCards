@@ -20,12 +20,15 @@ All tests in `AgentDispatcherTests.cs` pass; every miss says what to send instea
   in a catalog without tags.
 - **Topic**: the Markdown card with the content of its examples, a path, an alias, any case, an unqualified local id, an
   ambiguous local id, a bare name that one card has anywhere (the card) and that two cards share (ambiguous with both
-  global ids), and an unknown topic with and without suggestions, whose suggestions are global ids that resolve.
+  global ids), and an unknown topic with and without suggestions, whose suggestions are global ids that resolve; an
+  unknown word after a valid topic names the word and suggests the topic
+  (`AgentDispatcher_Answer_UnknownWordAfterValidTopic_SuggestsThePrefix`).
 - **Example**: one example with its fence, a fence that is longer than the backticks in the content, the topic that
   limits the search, an unknown topic, a missing example with suggestions, and several matches.
 - **Query**: the best cards, the limits of the call and of the options, restriction by source and tag, no match, and
   the weak matches listed under `Possibly related:` after the strong ones, or alone when every match is weak, and a best
-  card that is weak listed under `Possibly related:` instead of being left out.
+  card that is weak listed first, in rank order, with no group because no weak card ranks after the last strong one
+  (`AgentDispatcher_Answer_QueryWhoseBestCardIsWeak_ListsItFirst`).
 - **Errors**: wrong arguments answered through the tool.
 - **Continuation**: an example keeps its topic and name, a topic keeps the topic, a search keeps the query, source,
   tag, and maximum, and the index keeps the source and tag; the offset is never kept.

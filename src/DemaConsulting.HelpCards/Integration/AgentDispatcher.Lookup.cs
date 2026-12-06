@@ -68,6 +68,15 @@ internal sealed partial class AgentDispatcher
         }
 
         var suggestions = _catalog.SuggestIds(topic, SuggestionCount);
+        var resolution = _catalog.Resolve(topic);
+        if (resolution.ParentId is not null && suggestions.Count == 1 && suggestions[0] == resolution.ParentId)
+        {
+            // The longest valid prefix is suggested: say which word is not below it
+            return NotFound(
+                $"No help card matches '{topic}': '{resolution.UnknownSegment}' is not below '{resolution.ParentId}'. "
+                    + $"Did you mean: {resolution.ParentId}? Call with no arguments for the index.");
+        }
+
         var didYouMean = suggestions.Count == 0 ? string.Empty : $" Did you mean: {string.Join(", ", suggestions)}?";
         return NotFound($"No help card matches '{topic}'.{didYouMean} Call with no arguments for the index.");
     }
@@ -183,8 +192,8 @@ internal sealed partial class AgentDispatcher
             return Found($"No cards match '{query}'. Call with no arguments for the index.");
         }
 
-        // Like the weak flag of JSON search results, the list puts the weak matches under "Possibly related", so an
-        // agent reads the cards that are about the query first and treats the others as leads
+        // The list keeps the rank order and puts the weak matches after the last strong one under "Possibly related",
+        // so an agent reads the best cards first and treats the trailing weak ones as leads
         var options = new HelpRenderOptions { Format = HelpFormat.Markdown, LinkStyle = HelpLinkStyle.Plain };
         var list = view.RenderSearch(query, results, options);
         return Found($"Cards matching '{query}':\n\n{list}\n\nRead one with the topic argument.");

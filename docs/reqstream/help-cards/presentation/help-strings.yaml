@@ -15,8 +15,10 @@ sections:
                   The unit shall provide every heading text, label, and hint or empty-list sentence that a rendering
                   writes around authored content in English, including the lines that state the expected exit code and
                   expected output of a command example, the heading and the options label of the help index, and the
-                  sentences of a path that names nothing (the closest card, the valid names capped at a given number
-                  with a count of the others, a line that names what it lists and how to list it, and how to search) and
+                  sentences of a path that names nothing (the closest card, the valid prefix with the words to leave
+                  out, the valid names capped at a given number with a count of the others, every name being listed when
+                  only one is over the number, a line that names what it lists and how to list it, and how to search),
+                  the words of the heading of search results with the command in parentheses as one word, and
                   of an example that does not exist (the example names with the same cap, and how to list the examples
                   of the card), with the Markdown labels in bold; the literal heading markers (number signs) are layout
                   and stay with the renderer.
@@ -27,6 +29,8 @@ sections:
                   - HelpStrings_Hints_NameTheCommand
                   - HelpStrings_ExpectedResult_Text
                   - HelpStrings_LookupHints_IndexAndNotFound_NameTheCommandsAndNames
+                  - HelpStrings_ValidNames_OneOverTheMaximum_ListsEveryName
+                  - HelpStrings_SearchHeadingWords_KeepTheCommandAsOneWord
 
               - id: HelpCards-Presentation-HelpStrings-CultureIndependence
                 title: >-

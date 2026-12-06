@@ -34,7 +34,8 @@ Presentation, Integration, and Testing build on that catalog.
 - 🌐 **Translations**: Culture-suffixed card files with a per-file fallback chain
 - 🖨️ **Output Formats**: Text, Markdown, and JSON, with three link styles and a versioned JSON contract
 - 💻 **Command-Line Helper**: `HelpCli` adds `tool help` with `--search`, `--examples`, `--tag`, and `--json`
-- 🔍 **Search**: Ranked search over titles, aliases, tags, headings, and body; weak matches are flagged
+- 🔍 **Search**: Ranked search over titles, aliases, tags, headings, and body; words most cards share count less, and
+  weak matches are flagged
 - 🤖 **Agent Tool**: `HelpAgentTool` serves the cards to AI agents with paging and structured results
 - ✅ **Testing Helpers**: Validate your cards and run every command example in your own tests
 - 📖 **API Reference Included**: Markdown API reference ships in the package's `api/` folder

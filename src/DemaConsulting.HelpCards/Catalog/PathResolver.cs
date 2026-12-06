@@ -17,10 +17,15 @@ namespace DemaConsulting.HelpCards.Catalog;
 ///         stateless and therefore safe for concurrent use.
 ///     </para>
 ///     <para>
-///         A failed walk suggests the global ids of the closest visible cards of the whole view, not only of the level
-///         that failed, because a reader often types the name or alias of a card at the wrong level (see
-///         <see cref="SearchIndex.SuggestCards"/>). A bare name that several cards share is found by
-///         <see cref="FindByName"/>, so that a caller can report it as ambiguous instead of as unknown.
+///         A walk that fails at the first segment suggests the global ids of the closest visible cards of the whole
+///         view, because a reader often types the name or alias of a card at the wrong level (see
+///         <see cref="SearchIndex.SuggestCards"/>). A walk that fails below a resolved prefix ranks only the visible
+///         descendants of that prefix and the visible cards whose name or alias is exactly the failing segment (a name
+///         at the wrong level, such as <c>mermaid arrows</c> for <c>svg/arrows</c>), so a cousin of the right card is
+///         never suggested for an extra word; when none of them is close, the suggestion is the longest valid prefix,
+///         the nearest visible card of the walk, and <see cref="PathMatch.Remainder"/> holds the words after it. A
+///         bare name that several cards share is found by <see cref="FindByName"/>, so that a caller can report it as
+///         ambiguous instead of as unknown.
 ///     </para>
 /// </remarks>
 internal static class PathResolver
@@ -53,9 +58,10 @@ internal static class PathResolver
     ///     Suggests the global ids of the visible cards closest to a path that names nothing.
     /// </summary>
     /// <remarks>
-    ///     The ranking is that of <see cref="SearchIndex.SuggestCards"/> over the whole view, for the segment where the
-    ///     walk failed; every suggestion is a global id that resolves as a path in the same view. A path that resolves
-    ///     to a visible card, or an empty path, has no suggestions.
+    ///     The ranking is that of <see cref="SearchIndex.SuggestCards"/> over the candidates of the segment where the
+    ///     walk failed (see the class remarks), else the longest valid prefix; every suggestion is a global id that
+    ///     resolves as a path in the same view. A path that resolves to a visible card, or an empty path, has no
+    ///     suggestions.
     /// </remarks>
     /// <param name="scope">The scope that decides what is visible. Must not be null.</param>
     /// <param name="path">The path. Must not be null.</param>
@@ -174,15 +180,69 @@ internal static class PathResolver
             return new PathMatch(null, visibleParentId?.Id, segment, names);
         }
 
-        // The closest visible cards of the whole view, so a name typed at the wrong level still finds its card
+        // At the top level every visible card is a candidate, so a name typed at the wrong level still finds its card;
+        // below a resolved prefix only its descendants are, and the cards named exactly by the failing segment
         var typed = string.Join("/", segments.Take(failed + 1).Select(Normalize));
-        var suggestions = SearchIndex.SuggestCards(scope.Cards, Normalize(segment), typed, parent?.Id, maxSuggestions)
+        var normalized = Normalize(segment);
+        var candidates = parent is null
+            ? scope.Cards
+            : scope.Cards.Where(node => IsBelow(scope.Data, node, parent) || IsNamed(node, normalized));
+        var suggestions = SearchIndex.SuggestCards(candidates, normalized, typed, parent?.Id, maxSuggestions)
             .Select(node => node.Id)
             .ToList();
+
+        // With no close card below the prefix, the longest valid prefix is the suggestion: the walk was right up to it
+        if (suggestions.Count == 0 && visibleParentId is not null)
+        {
+            suggestions.Add(visibleParentId.Id);
+        }
+
         return new PathMatch(null, visibleParentId?.Id, segment, names, suggestions.FirstOrDefault())
         {
             Suggestions = suggestions,
+            Remainder = segments.Skip(Depth(scope.Data, visibleParentId) + 1).ToList(),
         };
+    }
+
+    /// <summary>
+    ///     Determines whether a card is a descendant of another, by its chain of parents.
+    /// </summary>
+    /// <param name="data">The catalog data.</param>
+    /// <param name="node">The card.</param>
+    /// <param name="ancestor">The possible ancestor.</param>
+    /// <returns><see langword="true"/> when <paramref name="ancestor"/> is a parent, grandparent, and so on of the card.</returns>
+    private static bool IsBelow(CatalogData data, CardNode node, CardNode ancestor)
+    {
+        for (var id = node.ParentId; id is not null; id = data.Find(id)?.ParentId)
+        {
+            if (string.Equals(id, ancestor.Id, StringComparison.Ordinal))
+            {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    /// <summary>
+    ///     Gets the depth of a card in the tree: the number of its ancestors, or -1 for none.
+    /// </summary>
+    /// <remarks>
+    ///     A walk matches one segment per level from the roots, so the card that the first segments resolved to is at
+    ///     the depth of the last of them, and the segments after it are the part of the path that it does not cover.
+    /// </remarks>
+    /// <param name="data">The catalog data.</param>
+    /// <param name="node">The card, or <see langword="null"/>.</param>
+    /// <returns>The depth, zero for a root, -1 when <paramref name="node"/> is null.</returns>
+    private static int Depth(CatalogData data, CardNode? node)
+    {
+        var depth = -1;
+        for (var current = node; current is not null; current = current.ParentId is null ? null : data.Find(current.ParentId))
+        {
+            depth++;
+        }
+
+        return depth;
     }
 
     /// <summary>
