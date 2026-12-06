@@ -58,7 +58,10 @@ sections:
                   alias is closest to the failing segment or whose id is closest to the path typed up to it, the
                   candidates being every visible card when the first segment failed and otherwise the visible cards
                   below the resolved prefix and the visible cards whose name or alias is exactly the failing segment,
-                  preferring at the same distance a card at the level that failed, then the shallower card, then the
+                  ranking an exact name or alias first, then, when the candidates complete it to at most three different
+                  words, a candidate whose name or alias the failing segment starts or whose global or local id of as
+                  many segments the typed path starts segment by segment, then the others by distance, preferring at the
+                  same rank a card at the level that failed, then the shallower card, then the
                   global id in ordinal order, never the card whose children were searched or a hidden card; shall offer
                   the nearest visible card of the walk, the longest valid prefix, with the segments after it, when a
                   later segment failed and no candidate is close; and shall offer none when the path resolved, is
@@ -68,6 +71,8 @@ sections:
                   or alias of a card at the wrong level, such as the alias of a card two levels down. A global id is
                   always a path that resolves. An extra word after a valid path must not lead to a cousin of that path
                   whose id happens to be close to the whole typed text; the valid part of the path is the better lead.
+                  A reader who types the start of a name, such as mermaid flow for mermaid/flowchart or vega for
+                  vega-lite, means that card rather than a short name a few changes away or the valid prefix.
                 tests:
                   - PathResolver_Resolve_UnknownSegment_SuggestsGlobalIdOfClosestCard
                   - PathResolver_Resolve_UnknownWordAfterValidPath_SuggestsTheLongestValidPrefix
@@ -76,6 +81,9 @@ sections:
                   - PathResolver_Resolve_LeafNameOfDeeperCard_SuggestsItsGlobalId
                   - PathResolver_Resolve_EqualDistance_PrefersSiblingThenShallowerThenId
                   - PathResolver_Resolve_HiddenCard_IsNeverSuggested
+                  - PathResolver_Resolve_PrefixOfName_RanksAheadOfTypos
+                  - PathResolver_Resolve_PrefixOfNameOrIdOrAlias_SuggestsTheCard
+                  - PathResolver_Resolve_AmbiguousPrefix_RanksByDistance
 
               - id: HelpCards-Catalog-PathResolver-FindByName
                 title: >-

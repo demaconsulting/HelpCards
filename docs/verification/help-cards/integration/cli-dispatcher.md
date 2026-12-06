@@ -39,16 +39,18 @@ exit code of the contract.
   that path and names the word to leave out (`Did you mean 'tool help diagram chart settings', without 'more'?`), with
   no list line, for a leaf and for a card with subtopics, and so does the leaf `guide/usage/x`
   (`CliDispatcher_Run_UnknownWordAfterValidPath_SuggestsThePrefixWithoutTheWord`,
-  `CliDispatcher_Run_UnknownCard_TopLevelFarNameAndLeafParent`).
+  `CliDispatcher_Run_UnknownCard_TopLevelFarNameAndLeafParent`); `diagram chart sett`, the start of the subtopic
+  `settings`, suggests that subtopic instead (`CliDispatcher_Run_PrefixOfSubtopic_SuggestsTheSubtopic`).
 - **Ambiguous name**: a bare name that two cards share exits with 2 and lists their global ids, in text and in JSON.
 - **Error width**: a usage hint wider than the width continues on lines indented by two spaces; an unknown topic at a
   width of 30 wraps the error line with the same indent, at 80 keeps it on one line, and a usage
   error wraps at the default width of the options.
 - **Search and tags**: ranked results with and without matches, restriction by tag and source, an unknown tag, and a
   catalog without tags; a search of two words ranks the card with both first and keeps the card with one word strong in
-  JSON, a search whose results are all weak lists them only under `Possibly related:` in text, and a search whose best
-  card is weak keeps it first in JSON with `weak` true and lists it first in text, without a `Possibly related:` group
-  because no weak result ranks after the last strong one; a text search
+  JSON, a search whose results are all weak lists them after a blank line under
+  `No strong matches; possibly related:` in text, and a search whose best card is weak keeps it first, marks every
+  result weak in JSON, and lists all eight in rank order under that label in text
+  (`CliDispatcher_Run_SearchBestCardIsWeak_KeepsItFirstAndMarksTheRestWeak`); a text search
   lists paths under a heading that shows the command, leaving at least 40 columns for the summaries at a width of 80,
   and a heading wider than 80 wraps before `(reqstream help <topic>):`, never inside it
   (`CliDispatcher_Run_SearchHeadingWiderThanTheWidth_KeepsTheCommandTogether`).

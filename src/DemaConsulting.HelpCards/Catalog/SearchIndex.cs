@@ -44,8 +44,10 @@ namespace DemaConsulting.HelpCards.Catalog;
 ///         A card that matched only some tokens is not weak when a discriminating one matched its metadata; it only
 ///         scores less. A metadata match counts even when a heading or the body scored more for the same token, so an
 ///         exact heading word never hides a prefix of the summary. The weak flag is a label, not a rank: the results
-///         are ordered by score alone, so a weak card that matches every word of the query can rank above a strong
-///         card that matches one of them.
+///         are ordered by score alone, so a weak card that matches every word of the query can rank above a card
+///         whose metadata matched one of them. Such a card, and every result below the first weak one, is marked weak
+///         too, so the strong results are always the run at the top of the rank order and a list can show them first
+///         and the possibly related ones after them without reordering anything.
 ///     </para>
 /// </remarks>
 internal sealed partial class SearchIndex
@@ -157,7 +159,7 @@ internal sealed partial class SearchIndex
     /// <param name="query">The query. Must not be null.</param>
     /// <returns>
     ///     The cards with a score above zero by score descending, then local depth ascending, then global id in ordinal
-    ///     order, each marked weak or not; empty when the query has no token.
+    ///     order, each marked weak or not, every result after the first weak one weak; empty when the query has no token.
     /// </returns>
     /// <exception cref="ArgumentNullException">Thrown when an argument is null.</exception>
     public IReadOnlyList<HelpSearchResult> Search(IEnumerable<CardNode> cards, string query)
@@ -187,11 +189,34 @@ internal sealed partial class SearchIndex
         }
 
         // The score alone orders the results; the weak flag is a label and never moves a result
-        return CardNode.Freeze(scored
+        var ordered = scored
             .OrderByDescending(entry => entry.Result.Score)
             .ThenBy(entry => entry.Depth)
             .ThenBy(entry => entry.Result.Id, StringComparer.Ordinal)
-            .Select(entry => entry.Result));
+            .Select(entry => entry.Result);
+        return CardNode.Freeze(DemoteAfterFirstWeak(ordered));
+    }
+
+    /// <summary>
+    ///     Marks every result after the first weak one as weak, so the strong results are a run at the top of the list.
+    /// </summary>
+    /// <remarks>
+    ///     A result is strong only when a discriminating word of the query matched its metadata and no weak result ranks
+    ///     above it. A card that a weak card outranks matched the query worse than a card that was found only in its text
+    ///     (often through a generic word such as <c>find</c> or <c>draw</c>), so presenting it as a strong answer under a
+    ///     weak one would mislead. With this rule the results keep their rank order and still split cleanly into the
+    ///     strong answers followed by the possibly related leads, and the text, Markdown, and JSON forms agree.
+    /// </remarks>
+    /// <param name="ordered">The results in rank order.</param>
+    /// <returns>The same results in the same order, with every result after the first weak one marked weak.</returns>
+    private static IEnumerable<HelpSearchResult> DemoteAfterFirstWeak(IEnumerable<HelpSearchResult> ordered)
+    {
+        var weakSeen = false;
+        foreach (var result in ordered)
+        {
+            weakSeen |= result.IsWeak;
+            yield return weakSeen && !result.IsWeak ? result with { IsWeak = true } : result;
+        }
     }
 
     /// <summary>

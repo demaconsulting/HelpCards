@@ -19,7 +19,9 @@ namespace DemaConsulting.HelpCards.Catalog;
 ///     <para>
 ///         A walk that fails at the first segment suggests the global ids of the closest visible cards of the whole
 ///         view, because a reader often types the name or alias of a card at the wrong level (see
-///         <see cref="SearchIndex.SuggestCards"/>). A walk that fails below a resolved prefix ranks only the visible
+///         <see cref="SearchIndex.SuggestCards"/>, which also ranks a card whose name, alias, or id the typed words only
+///         start, such as <c>mermaid flow</c> for <c>mermaid/flowchart</c>, ahead of the typos). A walk that fails
+///         below a resolved prefix ranks only the visible
 ///         descendants of that prefix and the visible cards whose name or alias is exactly the failing segment (a name
 ///         at the wrong level, such as <c>mermaid arrows</c> for <c>svg/arrows</c>), so a cousin of the right card is
 ///         never suggested for an extra word; when none of them is close, the suggestion is the longest valid prefix,

@@ -49,13 +49,15 @@ feed; the last line feed is removed when the document is finished.
   always has two columns. An empty list writes one sentence. `RenderSearch` lists the results in the order given, which
   is the rank order of the search, and puts only the weak results that come after the last result that is not weak after
   a blank line under `Possibly related:` (bold in Markdown); a weak result that outranks a strong one stays in its place
-  in the main list. It decides the label column and whether to stack from the labels of both parts, so the summaries
-  line up; a list of weak results only is that group alone. The results arrive ranked and limited by the search; the
-  grouping never moves a result and drops none, so a higher-scoring result is never printed after a lower-scoring one.
-  Grouping every weak result after the strong ones was the earlier rule; with CanvasNet, `render turbulence` then
-  printed the best card, `svg/supported` (weak, 58), after seven options cards that scored 55. An inline marker on each
-  weak line was rejected: it would add a syntax to the two-column list of text and Markdown that every consumer parses,
-  while the trailing group keeps the existing layout and label.
+  in the main list (the search never gives such a list, because it marks every result below a weak one weak, but a
+  caller may pass results in another order). It decides the label column and whether to stack from the labels of both
+  parts, so the summaries line up; a list of weak results only is that group alone, under
+  `No strong matches; possibly related:`, so that it does not read as leads that follow answers that are missing. The
+  results arrive ranked and limited by the search; the grouping never moves a result and drops none, so a higher-scoring
+  result is never printed after a lower-scoring one. Grouping every weak result after the strong ones was the earlier
+  rule; with CanvasNet, `render turbulence` then printed the best card, `svg/supported` (weak, 58), after seven options
+  cards that scored 55. An inline marker on each weak line was rejected: it would add a syntax to the two-column list of
+  text and Markdown that every consumer parses, while the trailing group keeps the existing layout and label.
 - **`CreateFence`** returns a fence of at least three backticks and one more than the longest run in the content.
 
 #### Error Handling

@@ -95,10 +95,13 @@ that says what to send instead.
 | `{"topic":"build/compile"}` | The card in Markdown with its examples in full |
 | `{"example":"run"}` | The example, or the list of `card#name` choices when several cards have one |
 | `{"topic":"build","example":"run"}` | The example, searched in that card and the cards below it |
-| `{"query":"install"}` | The search results in rank order, trailing weak matches under **Possibly related:** |
+| `{"query":"install"}` | The search results in rank order, the weak matches last under **Possibly related:** |
 | `{"source":"plexus"}` or `{"tag":"tutorial"}` | The index restricted to the source or the tag |
 | `{"query":"graph","source":"plexus","maxResults":3}` | A search restricted and shortened |
 | `{"topic":"build/compile","offset":1873}` | The part of a long answer that starts at that offset |
+
+A search lists the strong matches first and the weak matches, the leads that only mention the query, after them under
+**Possibly related:**; when every match is weak, the list is headed **No strong matches; possibly related:**.
 
 These rules decide the answer when several arguments appear. When `example` is present the tool answers it, and a
 `topic` only limits where it looks. Otherwise a `topic` is answered, and otherwise a `query`. A `query` is never

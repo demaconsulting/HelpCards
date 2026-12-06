@@ -182,7 +182,8 @@ sections:
                   The renderer shall write a list of cards and search results as one line each with the label and
                   the summary, a sentence that names the query when a search found nothing, and the search results in
                   the given rank order, with the weak results that come after the last result that is not weak
-                  separated by a blank line under the label Possibly related, in the same label column.
+                  separated by a blank line under the label Possibly related, in the same label column, and a list of
+                  weak results only under the label No strong matches; possibly related.
                 justification: |
                   Tag listings and searches use the same layout as the index. A reader must see which cards are about
                   the query and which only mention it, and never see a result printed after one that ranks below it.
@@ -190,7 +191,7 @@ sections:
                   - TextRenderer_RenderCardList_Cards_WritesOneLineEach
                   - TextRenderer_RenderSearch_Results_WritesLabelsAndSummaries
                   - TextRenderer_RenderSearch_WeakResults_ListedUnderPossiblyRelated
-                  - TextRenderer_RenderSearch_AllWeak_OnlyPossiblyRelated
+                  - TextRenderer_RenderSearch_AllWeak_SaysNoStrongMatches
                   - TextRenderer_RenderSearch_WeakAboveStrong_StaysInRankOrder
 
               - id: HelpCards-Presentation-TextRenderer-NarrowColumns

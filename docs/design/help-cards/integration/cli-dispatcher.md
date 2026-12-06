@@ -60,8 +60,10 @@ examples. `CliOutcome` is the text or the `CliFailure` (code, message, hint, can
   results are written as paths (the command template `{path}`, as for the topics of the index) under the heading
   `Help cards matching '{query}' ({command} <topic>):`, wrapped at the width with a hanging indent of two spaces from
   `HelpStrings.SearchHeadingWords`, so the command in parentheses is never broken, in rank order with the weak results
-  that rank after the last strong one under `Possibly related:`; at a width of 80 a path of 35 characters leaves 43
-  columns for the summaries instead of 36. JSON keeps the full `command` of every result, and a search that finds
+  that rank after the last strong one under `Possibly related:`; when every result is weak, a blank line follows the
+  heading and the list is headed `No strong matches; possibly related:`, so the label does not sit directly under the
+  heading as if it were part of it. At a width of 80 a path of 35 characters leaves 43 columns for the summaries
+  instead of 36. JSON keeps the full `command` of every result, and a search that finds
   nothing is one sentence without a heading.
 - **Width** is the width of the command, else the default of the options; `auto` is the console width, from the provider
   of the options or from the console when the helper writes to it (no output writer and no output provider) and the

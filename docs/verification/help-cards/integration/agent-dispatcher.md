@@ -26,9 +26,9 @@ All tests in `AgentDispatcherTests.cs` pass; every miss says what to send instea
 - **Example**: one example with its fence, a fence that is longer than the backticks in the content, the topic that
   limits the search, an unknown topic, a missing example with suggestions, and several matches.
 - **Query**: the best cards, the limits of the call and of the options, restriction by source and tag, no match, and
-  the weak matches listed under `Possibly related:` after the strong ones, or alone when every match is weak, and a best
-  card that is weak listed first, in rank order, with no group because no weak card ranks after the last strong one
-  (`AgentDispatcher_Answer_QueryWhoseBestCardIsWeak_ListsItFirst`).
+  the weak matches listed under `Possibly related:` after the strong ones, or alone under
+  `No strong matches; possibly related:` when every match is weak, and a best card that is weak listed first, in rank
+  order, with every card below it in the same group (`AgentDispatcher_Answer_QueryWhoseBestCardIsWeak_ListsItFirst`).
 - **Errors**: wrong arguments answered through the tool.
 - **Continuation**: an example keeps its topic and name, a topic keeps the topic, a search keeps the query, source,
   tag, and maximum, and the index keeps the source and tag; the offset is never kept.

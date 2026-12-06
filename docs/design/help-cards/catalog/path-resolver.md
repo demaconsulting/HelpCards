@@ -25,7 +25,10 @@ first, and the remainder: the segments after the parent, from the failing one to
   none), and the names are those of the visible children of the hidden card, because the walk follows the real tree.
   The suggestion is the global id of the closest visible candidate, ranked by `SearchIndex.SuggestCards` from the
   failing segment (compared with names and aliases), the path typed up to it (compared with global and local ids), and
-  the parent of the level that failed (whose children win ties and which is itself left out). When the first segment
+  the parent of the level that failed (whose children win ties and which is itself left out); a candidate whose name,
+  alias, or id the typed words only start (`mermaid flow` for `mermaid/flowchart`, `svg arr` for `svg/arrows`)
+  ranks ahead of the misspellings, so it is suggested instead of a short name a few changes away or the valid
+  prefix. When the first segment
   failed, the candidates are every visible card of the view, because a reader often types a name or an alias at the
   wrong level, such as `trace-matrix` for `reports/matrix`. When a later segment failed, the prefix before it was valid,
   so the candidates are the visible descendants of the parent (found through the chain of parent ids, which holds for

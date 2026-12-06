@@ -72,8 +72,9 @@ public sealed record HelpSearchResult
     ///     of the query (the words left after the common English words are dropped) that are not common in the catalog:
     ///     a word is common when at least five cards of the catalog, and more than half of them, carry it, unless every
     ///     significant word of the query is common, in which case none is. A common word still matches and scores a
-    ///     quarter of its weight, but never makes a result strong. The flag does not change the order of the results,
-    ///     which is by score; a weak result can rank above one that is not weak. A weak result may be related to the
+    ///     quarter of its weight, but never makes a result strong. A result that ranks below a weak result of the same
+    ///     search is weak too, so the results that are not weak are always the first ones of the list. The flag does not
+    ///     change the order of the results, which is by score. A weak result may be related to the
     ///     query without being about it, so a reader or an agent should treat it as a lead, not as the answer. A result
     ///     that lacks some words of the query is not weak when its metadata matched one discriminating word; it only
     ///     scores less.

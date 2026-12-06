@@ -162,8 +162,8 @@ sections:
               for a query in any common English inflection, rank the cards named by the query above the cards that only
               mention it and the cards that match more words above those that match fewer, then by depth within the
               source, then by id, count the words that most cards of the catalog share a quarter of their weight, mark
-              as weak the matches in which no other word matched the metadata, without changing their rank, and limit
-              the results by count, source, and tag.
+              as weak the matches in which no other word matched the metadata and every match that ranks below a weak
+              one, without changing their rank, and limit the results by count, source, and tag.
             justification: |
               Readers and agents find a card by the words they know, and a view must never find what it hides. A word
               on most cards, such as the main noun of a tool, must neither outrank the words that tell the cards apart
@@ -191,7 +191,9 @@ sections:
           - id: HelpCards-Catalog-Suggestions
             title: >-
               The subsystem shall suggest the visible names, aliases, and ids that are close to a word that was not
-              found, closest first, and offer for a path that failed the global id of the closest visible card of the
+              found, closest first, ranking a name, alias, or id segment that the word only starts ahead of the
+              misspellings when the word completes to at most three names, and offer for a path that failed the global
+              id of the closest visible card of the
               whole view when its first segment failed, else of the closest visible card below its valid prefix or
               named exactly by the failing segment, else the longest valid prefix.
             justification: |

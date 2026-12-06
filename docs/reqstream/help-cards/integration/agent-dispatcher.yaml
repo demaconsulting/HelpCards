@@ -64,8 +64,8 @@ sections:
                 title: >-
                   The dispatcher shall answer a query with the best cards up to the limit of the call or of the options,
                   restricted by source and tag, in rank order with the weak matches that rank after the last strong
-                  match listed under Possibly related, and with a sentence that points to the index when nothing
-                  matches.
+                  match listed under Possibly related, or under No strong matches; possibly related when every match
+                  is weak, and with a sentence that points to the index when nothing matches.
                 justification: |
                   Search is how an agent finds a card it cannot name. Like the weak key of JSON search results, the
                   weak flag tells an agent which cards are leads rather than answers.

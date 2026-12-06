@@ -1487,10 +1487,40 @@ public class HelpCardsTests
         var results = catalog.Search("render turbulence");
         var answer = tool.Invoke("{\"query\":\"render turbulence\"}");
 
-        // Assert: every result is weak, so the reply is one Possibly related group with the full match first
+        // Assert: every result is weak, so the reply is one group that says so, with the full match first
         Assert.Equal("supported", results[0].Id);
         Assert.All(results, result => Assert.True(result.IsWeak));
-        Assert.StartsWith("Cards matching 'render turbulence':\n\n**Possibly related:**\nsupported", answer, StringComparison.Ordinal);
+        Assert.StartsWith(
+            "Cards matching 'render turbulence':\n\n**No strong matches; possibly related:**\nsupported",
+            answer,
+            StringComparison.Ordinal);
+    }
+
+    /// <summary>
+    ///     Proves that a result that ranks below a weak result is weak too, so that the text list keeps the rank order and
+    ///     splits cleanly into the strong results and the possibly related ones, and that the JSON weak flags agree.
+    /// </summary>
+    [Fact]
+    public void HelpCards_Search_ResultBelowAWeakResult_IsWeakInEveryFormat()
+    {
+        // Arrange: top names alpha in its title; body has every word in its body only; title names gamma in its title
+        var catalog = CatalogBuilding.FromFiles(
+            ("top.md", SourceReading.Card(title: "Alpha", summary: "The top card.", body: "Beta and gamma.")),
+            ("body.md", SourceReading.Card(title: "Plain", summary: "The body card.", body: "Alpha, beta, and gamma.")),
+            ("title.md", SourceReading.Card(title: "Gamma", summary: "The title card.")));
+
+        // Act
+        var results = catalog.Search("alpha beta gamma");
+        var text = catalog.RenderSearch("alpha beta gamma", results);
+        var json = catalog.RenderSearch("alpha beta gamma", results, new HelpRenderOptions { Format = HelpFormat.Json });
+
+        // Assert: the title card matched its metadata but ranks below the weak body card, so it is possibly related
+        Assert.Equal([("top", false), ("body", true), ("title", true)], results.Select(result => (result.Id, result.IsWeak)));
+        Assert.Equal("top    The top card.\n\nPossibly related:\nbody   The body card.\ntitle  The title card.", text);
+        using var document = System.Text.Json.JsonDocument.Parse(json);
+        Assert.Equal(
+            [false, true, true],
+            document.RootElement.GetProperty("results").EnumerateArray().Select(result => result.GetProperty("weak").GetBoolean()));
     }
 
     /// <summary>
@@ -1528,8 +1558,9 @@ public class HelpCardsTests
 
     /// <summary>
     ///     Proves that a word that was not found gets the closest names, aliases, and ids of visible cards, that a
-    ///     failed path suggests the global id of the closest card anywhere in the catalog, and that an unknown word after
-    ///     a valid path suggests the longest valid prefix rather than a cousin of it.
+    ///     failed path suggests the global id of the closest card anywhere in the catalog, that the start of a name is
+    ///     completed even when it is too far for a typo, and that an unknown word after a valid path suggests the longest
+    ///     valid prefix rather than a cousin of it.
     /// </summary>
     [Fact]
     public void HelpCards_Suggestions_UnknownNames_SuggestClosest()
@@ -1549,6 +1580,8 @@ public class HelpCardsTests
         Assert.Equal(["deploy/rollback"], id);
         Assert.Equal("deploy/staging", path.Suggestion);
         Assert.Equal("deploy/rollback", catalog.Resolve("rollback").Suggestion);
+        Assert.Equal("deploy/rollback", catalog.Resolve("deploy roll").Suggestion);
+        Assert.Equal(["rollback", "deploy/rollback"], catalog.Suggest("roll").Take(2));
         Assert.Empty(catalog.Suggest("qqqqqqqq"));
         Assert.Equal("diagram/chart/settings", CatalogBuilding.Diagrams().Resolve("diagram chart settings more").Suggestion);
     }

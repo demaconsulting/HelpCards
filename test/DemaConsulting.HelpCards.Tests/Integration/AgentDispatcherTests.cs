@@ -398,7 +398,8 @@ public class AgentDispatcherTests
 
     /// <summary>
     ///     Proves that a search answer flags weak matches like the <c>weak</c> key of JSON: the weak cards are listed
-    ///     under <c>Possibly related:</c> after the strong ones, and a list of weak cards only is that group alone.
+    ///     under <c>Possibly related:</c> after the strong ones, and a list of weak cards only is that group alone, under
+    ///     <c>No strong matches; possibly related:</c>.
     /// </summary>
     [Fact]
     public void AgentDispatcher_Answer_QueryWithWeakResults_NamesTheWeakCards()
@@ -418,27 +419,30 @@ public class AgentDispatcherTests
                 + "Read one with the topic argument.",
             mixed);
         Assert.Equal(
-            "Cards matching 'old':\n\n**Possibly related:**\nb  The evidence of reviews.\n\nRead one with the topic argument.",
+            "Cards matching 'old':\n\n**No strong matches; possibly related:**\nb  The evidence of reviews.\n\n"
+                + "Read one with the topic argument.",
             allWeak);
     }
 
     /// <summary>
-    ///     Proves that a search answer lists the best card first when it is weak: the list keeps the rank order, and no
-    ///     <c>Possibly related:</c> group is written because no weak card ranks after the last strong one.
+    ///     Proves that a search answer lists the best card first when it is weak: the list keeps the rank order, and the
+    ///     cards below the weak best card are weak too, so the whole list is one group under
+    ///     <c>No strong matches; possibly related:</c>.
     /// </summary>
     [Fact]
     public void AgentDispatcher_Answer_QueryWhoseBestCardIsWeak_ListsItFirst()
     {
-        // Arrange: render is on ten of twenty-two cards, so the title cards are strong
+        // Arrange: render is on ten of twenty-two cards, so the title cards match a discriminating word in their titles
         var tool = HelpAgentTool.Create(CatalogBuilding.GenericTitlesAmongOthers());
 
         // Act
         var answer = tool.Invoke("{\"query\":\"render turbulence\"}");
 
         // Assert: the default eight results are the body card and seven title cards, in rank order
-        var strong = string.Concat(Enumerable.Range(1, 7).Select(number => $"options{number}   Size and background of format {number}.\n"));
+        var options = string.Concat(Enumerable.Range(1, 7).Select(number => $"options{number}   Size and background of format {number}.\n"));
         Assert.Equal(
-            $"Cards matching 'render turbulence':\n\nsupported  What is drawn and what is not.\n{strong}\n"
+            "Cards matching 'render turbulence':\n\n**No strong matches; possibly related:**\n"
+                + $"supported  What is drawn and what is not.\n{options}\n"
                 + "Read one with the topic argument.",
             answer);
     }

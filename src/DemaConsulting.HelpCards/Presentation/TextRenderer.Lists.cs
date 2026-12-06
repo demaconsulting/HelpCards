@@ -79,11 +79,12 @@ internal static partial class TextRenderer
     ///     The results are listed in the order given, which is the rank order of the search, so a result is never
     ///     printed after one that ranks below it. The weak results (see <see cref="HelpSearchResult.IsWeak"/>) that
     ///     rank after the last result that is not weak follow after a blank line under the label
-    ///     <c>Possibly related:</c>, so that a reader sees which cards are about the query and which only mention it. A
-    ///     weak result that outranks a result that is not weak stays in its place in the main list: it matched more of
-    ///     the discriminating words of the query in its text than that result did in its metadata. When every result is
-    ///     weak the document is only that group. Both parts share one label column, so the summaries line up. The
-    ///     grouping never changes which results are shown.
+    ///     <c>Possibly related:</c>, so that a reader sees which cards are about the query and which only mention it. The
+    ///     search marks every result after the first weak one as weak, so for its results the weak ones are exactly
+    ///     that trailing group; for a list given in another order, a weak result that outranks a result that is not weak
+    ///     stays in its place in the main list. When every result is weak the document is only that group, under the
+    ///     label <c>No strong matches; possibly related:</c>, so that the leads are not read as answers. Both parts
+    ///     share one label column, so the summaries line up. The grouping never changes which results are shown.
     /// </remarks>
     /// <param name="context">The settings of the call. Must not be null.</param>
     /// <param name="query">The query the results answer. Must not be null.</param>
@@ -122,7 +123,9 @@ internal static partial class TextRenderer
                 builder.Append('\n');
             }
 
-            builder.Append(HelpStrings.Label(HelpStrings.PossiblyRelatedLabel, context.IsMarkdown)).Append('\n');
+            // With no strong result the label says so, rather than offering leads as if answers had come before them
+            var label = strong.Count > 0 ? HelpStrings.PossiblyRelatedLabel : HelpStrings.NoStrongMatchesLabel;
+            builder.Append(HelpStrings.Label(label, context.IsMarkdown)).Append('\n');
             AppendColumns(context, builder, weak, layout);
         }
 

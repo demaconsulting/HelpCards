@@ -273,6 +273,92 @@ public class PathResolverTests
     }
 
     /// <summary>
+    ///     Gets the scope of a diagram tree whose subtopics are close to short words by edit distance, with roots whose
+    ///     names a reader may type only the start of.
+    /// </summary>
+    /// <returns>The scope.</returns>
+    private static CatalogScope PrefixScope()
+    {
+        return CatalogScope.All(CatalogBuilding.Compose(
+            ("diagram.md", SourceReading.Card()),
+            ("diagram/class.md", SourceReading.Card()),
+            ("diagram/er.md", SourceReading.Card()),
+            ("diagram/flowchart.md", SourceReading.Card()),
+            ("diagram/pie.md", SourceReading.Card()),
+            ("diagram/sequence.md", SourceReading.Card(extraFrontMatter: "aliases:\n  - interactions\n")),
+            ("vega-lite.md", SourceReading.Card()),
+            ("vega-lite/data.md", SourceReading.Card()),
+            ("app.md", SourceReading.Card()),
+            ("app/deliverables.md", SourceReading.Card())).Data!);
+    }
+
+    /// <summary>
+    ///     Proves that a segment that is the start of the name of a card ranks that card ahead of the cards that are
+    ///     closer by edit distance, below a valid prefix, with the typos after it.
+    /// </summary>
+    [Fact]
+    public void PathResolver_Resolve_PrefixOfName_RanksAheadOfTypos()
+    {
+        // Arrange
+        var scope = PrefixScope();
+
+        // Act
+        var sequence = PathResolver.Suggest(scope, "diagram/seq", 3);
+        var flowchart = PathResolver.Suggest(scope, "diagram flow", 3);
+
+        // Assert: er is two changes from seq, and class four from flow within the typed path
+        Assert.Equal(["diagram/sequence", "diagram/er"], sequence.Take(2));
+        Assert.Equal("diagram/flowchart", flowchart[0]);
+        Assert.Contains("diagram/class", flowchart);
+    }
+
+    /// <summary>
+    ///     Proves that a single segment that starts the name of a card anywhere, or the id of a card at the same depth,
+    ///     and the start of an alias, suggest that card instead of nothing or the valid prefix.
+    /// </summary>
+    [Fact]
+    public void PathResolver_Resolve_PrefixOfNameOrIdOrAlias_SuggestsTheCard()
+    {
+        // Arrange
+        var scope = PrefixScope();
+
+        // Act
+        var leaf = PathResolver.Suggest(scope, "deliver", 3);
+        var root = PathResolver.Suggest(scope, "vega", 3);
+        var below = PathResolver.Suggest(scope, "app deliver", 3);
+        var alias = PathResolver.Suggest(scope, "diagram inter", 3);
+
+        // Assert: vega names the root at its own depth, not vega-lite/data
+        Assert.Equal(["app/deliverables"], leaf);
+        Assert.Equal(["vega-lite"], root);
+        Assert.Equal(["app/deliverables"], below);
+        Assert.Equal("diagram/sequence", alias[0]);
+    }
+
+    /// <summary>
+    ///     Proves that a segment that starts more than three different names below a valid prefix ranks the cards only by
+    ///     edit distance.
+    /// </summary>
+    [Fact]
+    public void PathResolver_Resolve_AmbiguousPrefix_RanksByDistance()
+    {
+        // Arrange: s starts five names below a, and is one change from sx
+        var scope = CatalogScope.All(CatalogBuilding.Compose(
+            ("a.md", SourceReading.Card()),
+            ("a/sequence.md", SourceReading.Card()),
+            ("a/settings.md", SourceReading.Card()),
+            ("a/state.md", SourceReading.Card()),
+            ("a/style.md", SourceReading.Card()),
+            ("a/sx.md", SourceReading.Card())).Data!);
+
+        // Act
+        var suggestions = PathResolver.Suggest(scope, "a s", 3);
+
+        // Assert
+        Assert.Equal(["a/sx"], suggestions);
+    }
+
+    /// <summary>
     ///     Proves that among cards at the same distance, a card at the level that failed wins, then the shallower card,
     ///     then the card whose global id comes first in ordinal order, at the top level and inside the subtree of a
     ///     valid prefix, and that a close card outside that subtree is not a candidate.

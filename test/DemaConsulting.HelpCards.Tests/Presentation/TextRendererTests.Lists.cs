@@ -222,21 +222,25 @@ public partial class TextRendererTests
     }
 
     /// <summary>
-    ///     Proves that a search whose results are all weak lists them only under <c>Possibly related:</c>, so that a
-    ///     reader does not take the first card for the answer.
+    ///     Proves that a search whose results are all weak lists them only under a label that says that no result is a
+    ///     strong match, in text and with a bold label in Markdown, so that a reader does not take the first card for
+    ///     the answer.
     /// </summary>
     [Fact]
-    public void TextRenderer_RenderSearch_AllWeak_OnlyPossiblyRelated()
+    public void TextRenderer_RenderSearch_AllWeak_SaysNoStrongMatches()
     {
         // Arrange
-        var context = RenderContext.Create(Tree(), null);
+        var text = RenderContext.Create(Tree(), null);
+        var markdown = RenderContext.Create(Tree(), new HelpRenderOptions { Format = HelpFormat.Markdown });
         var weak = new HelpSearchResult("c", "C", "Related.", "test", 54, ["body"]) { IsWeak = true };
 
         // Act
-        var allWeak = TextRenderer.RenderSearch(context, "stale", [weak]);
+        var plain = TextRenderer.RenderSearch(text, "stale", [weak]);
+        var bold = TextRenderer.RenderSearch(markdown, "stale", [weak]);
 
         // Assert
-        Assert.Equal("Possibly related:\nc  Related.", allWeak);
+        Assert.Equal("No strong matches; possibly related:\nc  Related.", plain);
+        Assert.Equal("**No strong matches; possibly related:**\nc  Related.", bold);
     }
 
     /// <summary>
