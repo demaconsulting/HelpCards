@@ -110,15 +110,15 @@ fast.
   `camera angle for 3d model` weak, and an extra term for the share of metadata matches added constants without
   improving any target query.
 
-  **Why the weak flag does not order the results.** A first version listed the strong results before the weak ones.
-  With the combined help of the CanvasNet viewer and tool (119 cards), `render turbulence` then put the nine cards with
+  **Why the weak flag does not order the results.** A first version listed the strong results before the weak ones. With
+  the combined help of the CanvasNet viewer and tool (119 cards), `render turbulence` then put the nine cards with
   `Render` in their title (30 + 25 = 55) before the one card that names both words in its body (4 + 4 + 50 = 58), and
-  the default limit of eight results dropped that card, so neither a reader nor an agent saw it. The score already
-  ranks metadata above body for each word and more words of the query above fewer, so the score alone orders the
-  results, the flag only labels them, and the text renderers group the weak results under `Possibly related:` only
-  after the search has taken the best results. Coverage weights of 100 and of the square of the share, an extra 25 when
-  every word matched, and half the weight below a majority of the words were measured on the same three catalogs and
-  rejected: each moved `transparent background png`, `junit test name with namespace`, or
+  the default limit of eight results dropped that card, so neither a reader nor an agent saw it. The score already ranks
+  metadata above body for each word and more words of the query above fewer, so the score alone orders the results, the
+  flag only labels them, and the text renderers group under `Possibly related:` only the weak results that rank after
+  the last strong one, so the printed order is the rank order. Coverage weights of 100 and of the square of the share,
+  an extra 25 when every word matched, and half the weight below a majority of the words were measured on the same three
+  catalogs and rejected: each moved `transparent background png`, `junit test name with namespace`, or
   `user drew circles on the picture` below its previous place. The margin is known and small: a card with both words of
   a two-word query in its body (at least 58) always outranks a card with one of them in its title, tag, summary, or an
   example name (at most 55), but not a card whose id or alias is one of the words (40 + 25 = 65); such a card is named

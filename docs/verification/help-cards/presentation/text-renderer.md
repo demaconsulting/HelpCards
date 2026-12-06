@@ -42,5 +42,6 @@ All tests in the three files pass; every golden comparison is exact.
 - **Lists**: a card list and search results in the plain and command styles, and no results; search results with a
   command label too long for two columns at a width of 40 are stacked; mixed search results list the weak ones after a
   blank line under `Possibly related:` in one label column (bold in Markdown), and results that are all weak are only
-  that group.
+  that group; a weak result that outranks two strong ones stays first in the main list and only the weak result after
+  the last strong one is grouped, in text and Markdown (`TextRenderer_RenderSearch_WeakAboveStrong_StaysInRankOrder`).
 - **Arguments**: null arguments throw.

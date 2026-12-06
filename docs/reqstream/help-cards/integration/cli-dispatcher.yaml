@@ -118,7 +118,8 @@ sections:
                 title: >-
                   The dispatcher shall answer a search with the ranked cards, restricted by tags and sources, in text
                   and Markdown as paths with summaries under a heading that names the query and shows the command
-                  once, with the weak matches among the best cards under Possibly related, and in JSON with the command
+                  once, in rank order with the weak matches that rank after the last strong match under Possibly
+                  related, and in JSON with the command
                   and the weak flag of each card, and with a sentence and exit code 0 when nothing matches.
                 justification: |
                   Search is how a reader finds a card without knowing its path. Writing the command on every line

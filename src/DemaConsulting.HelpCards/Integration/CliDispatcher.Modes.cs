@@ -134,8 +134,9 @@ internal sealed partial class CliDispatcher
     /// </summary>
     /// <remarks>
     ///     In text and Markdown the results are listed as paths under the heading
-    ///     <c>Help cards matching '{query}' ({command}):</c>, like the topics of the index, with the weak results under
-    ///     <c>Possibly related:</c>; JSON keeps the full command of every result. A search that finds nothing is one
+    ///     <c>Help cards matching '{query}' ({command}):</c>, like the topics of the index, in rank order, with the weak
+    ///     results that rank after the last strong result under <c>Possibly related:</c>; JSON keeps the full command of
+    ///     every result. A search that finds nothing is one
     ///     sentence without a heading.
     /// </remarks>
     /// <param name="view">The catalog view, restricted to the sources of the request.</param>

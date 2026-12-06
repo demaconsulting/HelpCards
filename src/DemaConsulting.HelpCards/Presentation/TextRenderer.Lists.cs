@@ -76,12 +76,14 @@ internal static partial class TextRenderer
     ///     Renders search results, one line each, with the label of the card and its summary.
     /// </summary>
     /// <remarks>
-    ///     The results that are not weak are the list; the weak results (see <see cref="HelpSearchResult.IsWeak"/>)
-    ///     follow after a blank line under the label <c>Possibly related:</c>, so that a reader sees which cards are
-    ///     about the query and which only mention it, and never takes a weak card for the answer. When every result is
-    ///     weak the document is only that group. Both groups share one label column, so the summaries line up. The
-    ///     results are grouped as given: the search has already chosen and ordered the best results by score, so the
-    ///     grouping keeps that order within each group and never changes which results are shown.
+    ///     The results are listed in the order given, which is the rank order of the search, so a result is never
+    ///     printed after one that ranks below it. The weak results (see <see cref="HelpSearchResult.IsWeak"/>) that
+    ///     rank after the last result that is not weak follow after a blank line under the label
+    ///     <c>Possibly related:</c>, so that a reader sees which cards are about the query and which only mention it. A
+    ///     weak result that outranks a result that is not weak stays in its place in the main list: it matched more of
+    ///     the discriminating words of the query in its text than that result did in its metadata. When every result is
+    ///     weak the document is only that group. Both parts share one label column, so the summaries line up. The
+    ///     grouping never changes which results are shown.
     /// </remarks>
     /// <param name="context">The settings of the call. Must not be null.</param>
     /// <param name="query">The query the results answer. Must not be null.</param>
@@ -108,8 +110,10 @@ internal static partial class TextRenderer
         // One label width for both groups, so the summaries of the strong and the weak results line up
         var layout = Layout(context, entries.Select(entry => entry.Label));
         var builder = new StringBuilder();
-        var strong = entries.Where(entry => !entry.IsWeak).Select(entry => (entry.Label, entry.Summary)).ToList();
-        var weak = entries.Where(entry => entry.IsWeak).Select(entry => (entry.Label, entry.Summary)).ToList();
+        // Only the trailing run of weak results is grouped, so the printed order is always the rank order
+        var split = entries.FindLastIndex(entry => !entry.IsWeak) + 1;
+        var strong = entries.Take(split).Select(entry => (entry.Label, entry.Summary)).ToList();
+        var weak = entries.Skip(split).Select(entry => (entry.Label, entry.Summary)).ToList();
         AppendColumns(context, builder, strong, layout);
         if (weak.Count > 0)
         {

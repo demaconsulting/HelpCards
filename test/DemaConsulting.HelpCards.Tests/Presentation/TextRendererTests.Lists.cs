@@ -194,6 +194,34 @@ public partial class TextRendererTests
     }
 
     /// <summary>
+    ///     Proves that a weak result that outranks a strong result stays in its rank place in the main list, and that
+    ///     only the weak results after the last strong result are grouped under <c>Possibly related:</c>, in text and
+    ///     in Markdown.
+    /// </summary>
+    [Fact]
+    public void TextRenderer_RenderSearch_WeakAboveStrong_StaysInRankOrder()
+    {
+        // Arrange: weak 58, strong 55, strong 50, weak 30, in rank order
+        var text = RenderContext.Create(Tree(), null);
+        var markdown = RenderContext.Create(Tree(), new HelpRenderOptions { Format = HelpFormat.Markdown });
+        HelpSearchResult[] results =
+        [
+            new("a", "A", "The first card.", "test", 58, ["body"]) { IsWeak = true },
+            new("a/b", "B", "The child.", "test", 55, ["title"]),
+            new("c", "C", "Related.", "test", 50, ["title"]),
+            new("a", "A", "The first card.", "test", 30, ["body"]) { IsWeak = true },
+        ];
+
+        // Act
+        var plain = TextRenderer.RenderSearch(text, "query", results);
+        var bold = TextRenderer.RenderSearch(markdown, "query", results);
+
+        // Assert: the best result is first although it is weak; only the last one is grouped
+        Assert.Equal("a    The first card.\na/b  The child.\nc    Related.\n\nPossibly related:\na    The first card.", plain);
+        Assert.Equal("a    The first card.\na/b  The child.\nc    Related.\n\n**Possibly related:**\na    The first card.", bold);
+    }
+
+    /// <summary>
     ///     Proves that a search whose results are all weak lists them only under <c>Possibly related:</c>, so that a
     ///     reader does not take the first card for the answer.
     /// </summary>

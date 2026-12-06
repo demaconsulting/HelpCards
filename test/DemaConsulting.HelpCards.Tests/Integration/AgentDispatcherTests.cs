@@ -403,11 +403,11 @@ public class AgentDispatcherTests
     }
 
     /// <summary>
-    ///     Proves that a search answer keeps the best card when it is weak: the best cards are chosen first and only
-    ///     then grouped, so the weak card is listed under <c>Possibly related:</c> instead of being left out.
+    ///     Proves that a search answer lists the best card first when it is weak: the list keeps the rank order, and no
+    ///     <c>Possibly related:</c> group is written because no weak card ranks after the last strong one.
     /// </summary>
     [Fact]
-    public void AgentDispatcher_Answer_QueryWhoseBestCardIsWeak_ListsItUnderPossiblyRelated()
+    public void AgentDispatcher_Answer_QueryWhoseBestCardIsWeak_ListsItFirst()
     {
         // Arrange: render is on ten of twenty-two cards, so the title cards are strong
         var tool = HelpAgentTool.Create(CatalogBuilding.GenericTitlesAmongOthers());
@@ -415,10 +415,10 @@ public class AgentDispatcherTests
         // Act
         var answer = tool.Invoke("{\"query\":\"render turbulence\"}");
 
-        // Assert: the default eight results are seven title cards and the body card
+        // Assert: the default eight results are the body card and seven title cards, in rank order
         var strong = string.Concat(Enumerable.Range(1, 7).Select(number => $"options{number}   Size and background of format {number}.\n"));
         Assert.Equal(
-            $"Cards matching 'render turbulence':\n\n{strong}\n**Possibly related:**\nsupported  What is drawn and what is not.\n\n"
+            $"Cards matching 'render turbulence':\n\nsupported  What is drawn and what is not.\n{strong}\n"
                 + "Read one with the topic argument.",
             answer);
     }

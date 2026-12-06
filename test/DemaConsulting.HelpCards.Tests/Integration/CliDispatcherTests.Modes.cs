@@ -596,8 +596,8 @@ public partial class CliDispatcherTests
 
     /// <summary>
     ///     Proves that a search lists the results by score with the weak flag as a label: in JSON the best card is
-    ///     first and marked weak, and in text the same eight results are shown with the weak card under
-    ///     <c>Possibly related:</c>.
+    ///     first and marked weak, and in text the same eight results are shown in rank order, the weak best card first
+    ///     and no <c>Possibly related:</c> group, because no weak result ranks after the last strong one.
     /// </summary>
     [Fact]
     public void CliDispatcher_Run_SearchBestCardIsWeak_KeepsItAndLabelsIt()
@@ -618,7 +618,9 @@ public partial class CliDispatcherTests
         Assert.Equal(8, results.Count);
         Assert.Equal(("supported", true), (results[0].GetProperty("id").GetString(), results[0].GetProperty("weak").GetBoolean()));
         Assert.All(results.Skip(1), result => Assert.False(result.GetProperty("weak").GetBoolean()));
-        Assert.EndsWith("\n\nPossibly related:\nsupported  What is drawn and what is not.\n", text.Output.ToString(), StringComparison.Ordinal);
+        var lines = text.Output.ToString().Split('\n');
+        Assert.StartsWith("supported ", lines[1], StringComparison.Ordinal);
+        Assert.DoesNotContain("Possibly related:", text.Output.ToString(), StringComparison.Ordinal);
     }
 
     /// <summary>
