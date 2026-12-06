@@ -179,12 +179,13 @@ public sealed class HelpCliOptions
     ///     <para>
     ///         For example, a tool whose errors read <c>Error: {code}: {message}</c> followed by <c>Hint: ...</c> sets
     ///         <c>TextError = error => $"Error: {error.Code}: {error.Message}\n{error.FormatHint("Hint: ")}"</c>
-    ///         (leaving out the second line when <see cref="HelpCliError.Hint"/> is null). The callback runs on the
-    ///         calling thread, may be called concurrently, and must be thread-safe. The helper does not catch what it
-    ///         throws: an exception propagates out of <see cref="HelpCli.Run"/> and <see cref="HelpCli.TryRun"/>.
+    ///         (leaving out the second line when <see cref="HelpCliError.Hint"/> is null); a tool that reports the
+    ///         error itself captures it and returns <see langword="null"/>. The callback runs on the calling thread,
+    ///         may be called concurrently, and must be thread-safe. The helper does not catch what it throws: an
+    ///         exception propagates out of <see cref="HelpCli.Run"/> and <see cref="HelpCli.TryRun"/>.
     ///     </para>
     /// </remarks>
-    public Func<HelpCliError, string>? TextError { get; init; }
+    public Func<HelpCliError, string?>? TextError { get; init; }
 
 #if NET
     /// <summary>

@@ -184,9 +184,9 @@ internal sealed partial class CliDispatcher
         }
         else if (_options.TextError is { } textError)
         {
-            // The tool writes the error in its own layout; an empty text writes nothing
+            // The tool writes the error in its own layout; an empty or null text writes nothing
             var text = textError(CreateError(failure, width));
-            if (!string.IsNullOrEmpty(text))
+            if (text is { Length: > 0 })
             {
                 Write(Error, text);
             }

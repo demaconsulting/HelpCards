@@ -18,17 +18,17 @@ heading and lines), `HelpCliAnswer` (text and exit code), `HelpCliError` (the co
 candidates of a failure and the `Width` at which the helper wraps its text, handed to `TextError` and `JsonError`;
 created only by the helper, its constructor is internal), and `HelpCliExitCodes` (the exit codes of success, usage
 errors, and internal errors, each from 0 to 255, default 0, 2, and 70). `HelpCliOptions` also holds the contract
-settings of a tool with a contract of its own: `TextError` (returns the text of an error in text and Markdown, on every
-target), `JsonEnvelope` (the callback of `HelpRenderOptions.JsonEnvelope`), `JsonError` (writes the members of a JSON
-error inside the envelope), and `ExitCodes`. `HelpCliError.FormatHint(label)` writes the hint after a label of the tool:
-each sentence on its own line, the first after the label, the later ones indented by the length of the label, and the
-continuations of a sentence wider than `Width` two spaces deeper, with `TextWrapper.Append`, so no line exceeds `Width`
-unless it holds one longer word; a `Width` of 0 wraps nothing, and an empty label gives the layout of the default text.
-The hint is unwrapped because a host that prefixed `Hint: ` to a hint that the helper had already wrapped at the full
-width ran 6 columns past it (CanvasNet, 82 columns at `--width 80`); giving the host the width and a label-aware wrap is
-additive and keeps the default text byte-identical. The helper keeps the options object by reference; the checks are
-made at `Create`, and the writers, usage lines, sections, fallback, and other settings are read from the object each
-time a command runs.
+settings of a tool with a contract of its own: `TextError` (returns the text of an error in text and Markdown, or null
+for nothing, on every target), `JsonEnvelope` (the callback of `HelpRenderOptions.JsonEnvelope`), `JsonError` (writes
+the members of a JSON error inside the envelope), and `ExitCodes`. `HelpCliError.FormatHint(label)` writes the hint
+after a label of the tool: each sentence on its own line, the first after the label, the later ones indented by the
+length of the label, and the continuations of a sentence wider than `Width` two spaces deeper, with
+`TextWrapper.Append`, so no line exceeds `Width` unless it holds one longer word; a `Width` of 0 wraps nothing, and an
+empty label gives the layout of the default text. The hint is unwrapped because a host that prefixed `Hint: ` to a hint
+that the helper had already wrapped at the full width ran 6 columns past it (CanvasNet, 82 columns at `--width 80`);
+giving the host the width and a label-aware wrap is additive and keeps the default text byte-identical. The helper keeps
+the options object by reference; the checks are made at `Create`, and the writers, usage lines, sections, fallback, and
+other settings are read from the object each time a command runs.
 
 `HelpCliOptions.ConfigureCatalog` is the single place where a tool describes how its catalog is built. The helper sets
 `ToolName`, `ToolVersion` (when `Version` is set), and `Culture` (when the `--lang` option gave one) on the builder and

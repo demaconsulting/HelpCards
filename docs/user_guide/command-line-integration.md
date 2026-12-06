@@ -231,7 +231,7 @@ them would change them.
 | `OutputProvider`, `ErrorProvider` | Return the writer when a command writes; `null` is the console |
 | `JsonEnvelope` | The top-level object of every JSON document, errors included |
 | `JsonError` | The members of a JSON error, from a `HelpCliError` |
-| `TextError` | The text of an error in text and Markdown, from a `HelpCliError`; empty writes nothing |
+| `TextError` | The text of an error in text and Markdown, from a `HelpCliError`; empty or `null` writes nothing |
 | `ExitCodes` | `HelpCliExitCodes`: `Success`, `UsageError`, `InternalError`; 0, 2, 70 by default |
 | `CommandTemplate` | The template for command links, `{tool}` and `{path}`; the default is `{tool} help {path}` |
 | `DefaultWidth` | The wrapping width, 78 by default |
@@ -406,8 +406,8 @@ The agent tool does not read any of these options.
 A tool whose text errors have a layout of their own, such as `Error: {code}: {message}` followed by a hint after
 `Hint: `, sets `TextError` (on every target, netstandard2.0 included). When a command fails in text or Markdown, the
 helper calls it with the `HelpCliError` of the failure and writes the string it returns, followed by one line feed, to
-the error writer instead of its own lines; an empty string writes nothing, so a tool can also capture the error and
-report it later. The exit code and the JSON errors do not change.
+the error writer instead of its own lines; an empty or `null` string writes nothing, so a tool can also capture the
+error and report it later. The exit code and the JSON errors do not change.
 
 The error carries the same code, message, hint, and candidates as for `JsonError`, and `Width`: the width at which the
 helper wraps the text of this error, which is the width of the request (`--width`, the console width for

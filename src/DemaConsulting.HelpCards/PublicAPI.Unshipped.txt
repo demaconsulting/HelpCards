@@ -216,7 +216,7 @@ DemaConsulting.HelpCards.Integration.HelpCliOptions.Output.get -> System.IO.Text
 DemaConsulting.HelpCards.Integration.HelpCliOptions.Output.init -> void
 DemaConsulting.HelpCards.Integration.HelpCliOptions.OutputProvider.get -> System.Func<System.IO.TextWriter?>?
 DemaConsulting.HelpCards.Integration.HelpCliOptions.OutputProvider.init -> void
-DemaConsulting.HelpCards.Integration.HelpCliOptions.TextError.get -> System.Func<DemaConsulting.HelpCards.Integration.HelpCliError!, string!>?
+DemaConsulting.HelpCards.Integration.HelpCliOptions.TextError.get -> System.Func<DemaConsulting.HelpCards.Integration.HelpCliError!, string?>?
 DemaConsulting.HelpCards.Integration.HelpCliOptions.TextError.init -> void
 DemaConsulting.HelpCards.Integration.HelpCliOptions.ToolName.get -> string!
 DemaConsulting.HelpCards.Integration.HelpCliOptions.ToolName.init -> void

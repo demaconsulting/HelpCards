@@ -151,6 +151,27 @@ public partial class HelpCliTests
     }
 #endif
 
+#if NET
+    /// <summary>
+    ///     Proves that the public signature of the text error callback lets it return null: the callback and its result
+    ///     are both annotated nullable, so a tool that captures the error and returns null compiles without a warning.
+    /// </summary>
+    [Fact]
+    public void HelpCliOptions_TextError_AllowsANullResult()
+    {
+        // Arrange
+        var context = new System.Reflection.NullabilityInfoContext();
+        var property = typeof(HelpCliOptions).GetProperty(nameof(HelpCliOptions.TextError))!;
+
+        // Act
+        var info = context.Create(property);
+
+        // Assert: the callback may be null, and so may the text it returns
+        Assert.Equal(System.Reflection.NullabilityState.Nullable, info.ReadState);
+        Assert.Equal(System.Reflection.NullabilityState.Nullable, info.GenericTypeArguments[1].ReadState);
+    }
+#endif
+
     /// <summary>
     ///     Proves that the exit codes default to 0, 2, and 70 and that the options default to no envelope and no error
     ///     body.

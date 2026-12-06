@@ -89,11 +89,15 @@ sections:
               - id: HelpCards-Integration-HelpCli-Contract
                 title: >-
                   The options shall offer the envelope callback, the error body callback, and the exit codes of success,
-                  usage errors, and internal errors for a tool with a contract of its own, and return what is set.
+                  usage errors, and internal errors for a tool with a contract of its own, and return what is set, and
+                  shall declare the result of the text error callback as nullable.
                 justification: |
-                  A tool with a JSON contract and exit codes of its own adopts the helper without changing them.
+                  A tool with a JSON contract and exit codes of its own adopts the helper without changing them. A tool
+                  that captures the error and reports it itself returns null from the text error callback, which its
+                  compiler must accept without a nullable warning.
                 tests:
                   - HelpCliOptions_ContractSettings_AreReturnedAsSet
+                  - HelpCliOptions_TextError_AllowsANullResult
 
               - id: HelpCards-Integration-HelpCli-HintFormat
                 title: >-

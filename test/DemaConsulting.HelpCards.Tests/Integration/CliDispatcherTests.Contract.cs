@@ -453,6 +453,26 @@ public partial class CliDispatcherTests
     }
 
     /// <summary>
+    ///     Proves that a text error callback that returns null writes nothing, in text and in Markdown, and keeps the
+    ///     exit code, so a tool can capture the error and report it itself.
+    /// </summary>
+    [Fact]
+    public void CliDispatcher_Run_TextErrorReturningNull_WritesNothingAndKeepsTheExitCode()
+    {
+        // Arrange
+        var harness = new CliHarness(CatalogBuilding.LongExampleNames(), textError: _ => null);
+
+        // Act
+        var textCode = harness.Run("qqqqqqqq");
+        var markdownCode = harness.Run("qqqqqqqq", "--format", "markdown");
+
+        // Assert
+        Assert.Equal((2, 2), (textCode, markdownCode));
+        Assert.Empty(harness.Error.ToString());
+        Assert.Empty(harness.Output.ToString());
+    }
+
+    /// <summary>
     ///     Proves that without a text error callback the default text wraps each long hint sentence at the width with a
     ///     hanging indent of two spaces, as the hint did before it was left unwrapped for the callback.
     /// </summary>

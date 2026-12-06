@@ -47,7 +47,7 @@ internal sealed class CliHarness
         Func<string, Action<Utf8JsonWriter>, string>? jsonEnvelope = null,
         Action<Utf8JsonWriter, HelpCliError>? jsonError = null,
         HelpCliExitCodes? exitCodes = null,
-        Func<HelpCliError, string>? textError = null)
+        Func<HelpCliError, string?>? textError = null)
     {
         Func<CultureInfo?, HelpCatalog> inner = factory ?? (_ => catalog!);
         var options = new HelpCliOptions

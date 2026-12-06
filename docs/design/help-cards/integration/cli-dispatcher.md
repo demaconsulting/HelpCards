@@ -77,17 +77,17 @@ request (the default width of the options for a usage error) is wrapped with a h
 sentence starts at column 0 and its continuation lines are indented by two spaces, and a line that fits is kept as it
 is. The hints are built unwrapped, one sentence per line, and wrapped only here, so the text is the same as when they
 were wrapped as they were built. When `TextError` is set, the dispatcher instead writes the text that the callback
-returns (nothing for an empty text), giving it a `HelpCliError` with the code, message, unwrapped hint, candidates
-(empty for the codes that have none), and the wrap width (0 for Markdown); JSON errors are the error document on the
-output, written through the `JsonEnvelope` callback of the options when there is one and, when `JsonError` is set, with
-the members that the callback writes (given a `HelpCliError` with the code, message, hint, and candidates, which are
-empty for the codes that have none) in place of the default members. The same envelope is passed to every document of
-the modes through the render options, and to the usage errors that are reported before they exist. All writing uses a
-single line feed at the end and line feeds only inside. Null arguments throw `ArgumentNullException`. The dispatcher
-does not guard the callbacks of the tool: an exception from `JsonEnvelope`, `JsonError`, a writer provider, or the
-fallback resolver, and the `ArgumentException` for an envelope that returns null, propagate out of `Run`. The text of a
-fallback answer is written to the output as it is, also for JSON requests, so it bypasses the envelope and the error
-body.
+returns (nothing for an empty or null text), giving it a `HelpCliError` with the code, message, unwrapped hint,
+candidates (empty for the codes that have none), and the wrap width (0 for Markdown); JSON errors are the error document
+on the output, written through the `JsonEnvelope` callback of the options when there is one and, when `JsonError` is
+set, with the members that the callback writes (given a `HelpCliError` with the code, message, hint, and candidates,
+which are empty for the codes that have none) in place of the default members. The same envelope is passed to every
+document of the modes through the render options, and to the usage errors that are reported before they exist. All
+writing uses a single line feed at the end and line feeds only inside. Null arguments throw `ArgumentNullException`. The
+dispatcher does not guard the callbacks of the tool: an exception from `JsonEnvelope`, `JsonError`, a writer provider,
+or the fallback resolver, and the `ArgumentException` for an envelope that returns null, propagate out of `Run`. The
+text of a fallback answer is written to the output as it is, also for JSON requests, so it bypasses the envelope and the
+error body.
 
 #### Dependencies
 
