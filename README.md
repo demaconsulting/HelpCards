@@ -50,7 +50,7 @@ Install the library using the .NET CLI:
 dotnet add package DemaConsulting.HelpCards
 ```
 
-Requires .NET 8 or later, or a .NET Standard 2.0 runtime such as .NET Framework 4.6.2+. The package's build files
+Requires .NET 8 or later, or .NET Framework 4.8.1 or later (via the .NET Standard 2.0 build). The package's build files
 embed your cards automatically. The `System.Text.Json` callbacks (`JsonEnvelope`, `JsonError`) exist on .NET 8 and
 later only.
 
