@@ -561,10 +561,33 @@ public class SearchIndexTests
     }
 
     /// <summary>
-    ///     Proves that the weak flag is only a label: a weak result that scores more ranks above a strong result.
+    ///     Proves that the results above the first weak result keep their strong flag and every result below it is marked
+    ///     weak, so the strong results are the run at the top of the rank order.
     /// </summary>
     [Fact]
-    public void SearchIndex_Search_WeakResult_RanksByScoreAmongStrongResults()
+    public void SearchIndex_Search_StrongResultsAboveFirstWeak_StayStrong()
+    {
+        // Arrange: the top card names alpha in its title, the body card has every word in its body only
+        var catalog = CatalogBuilding.FromFiles(
+            ("top.md", SourceReading.Card(title: "Alpha", summary: "Plain words.", body: "Beta and gamma.")),
+            ("body.md", SourceReading.Card(title: "Plain", summary: "Plain words.", body: "Alpha, beta, and gamma.")),
+            ("title.md", SourceReading.Card(title: "Gamma", summary: "Other words.")));
+
+        // Act
+        var results = SearchAll(catalog, "alpha beta gamma");
+
+        // Assert: top 30 + 4 + 4 + 50 = 88 strong, body 62 weak, title 46 below the weak card and so weak
+        Assert.Equal(
+            [("top", 88, false), ("body", 62, true), ("title", 46, true)],
+            results.Select(result => (result.Id, result.Score, result.IsWeak)));
+    }
+
+    /// <summary>
+    ///     Proves that the weak flag does not move a result: a weak result that scores more ranks above a result whose
+    ///     metadata matched, and that result is then marked weak too, so the strong results are a run at the top.
+    /// </summary>
+    [Fact]
+    public void SearchIndex_Search_WeakResultAboveStrongResult_KeepsRankAndDemotesTheLowerResult()
     {
         // Arrange: the body card has all three words in its body; the title card has one word in its title
         var catalog = CatalogBuilding.FromFiles(
@@ -574,9 +597,10 @@ public class SearchIndexTests
         // Act
         var results = SearchAll(catalog, "alpha beta gamma");
 
-        // Assert: the body card scores 4 * 3 + 50 = 62 and the title card 30 + 16 = 46, so the weak card is first
+        // Assert: the body card scores 4 * 3 + 50 = 62 and the title card 30 + 16 = 46, so the weak card is first and
+        // the title card below it is weak as well
         Assert.Equal(
-            [("body", 62, true), ("title", 46, false)],
+            [("body", 62, true), ("title", 46, true)],
             results.Select(result => (result.Id, result.Score, result.IsWeak)));
     }
 
@@ -593,10 +617,11 @@ public class SearchIndexTests
         // Act
         var results = SearchAll(catalog, "render turbulence");
 
-        // Assert: the body card scores 4 + 4 + 50 = 58, each title card 30 + 25 = 55
+        // Assert: the body card scores 4 + 4 + 50 = 58, each title card 30 + 25 = 55; the title cards rank below a
+        // weak card, so they are weak too
         Assert.Equal(("supported", 58, true), (results[0].Id, results[0].Score, results[0].IsWeak));
         Assert.Equal(
-            Enumerable.Range(1, 9).Select(number => ($"options{number}", 55, false)),
+            Enumerable.Range(1, 9).Select(number => ($"options{number}", 55, true)),
             results.Skip(1).Select(result => (result.Id, result.Score, result.IsWeak)));
     }
 
@@ -668,9 +693,9 @@ public class SearchIndexTests
         var four = CatalogBuilding.GenericTitlesAndOneFullMatch(titleCards: 3);
         var five = CatalogBuilding.GenericTitlesAndOneFullMatch(titleCards: 4);
 
-        // Act
-        var fourTitle = SearchAll(four, "render turbulence").Single(result => result.Id == "options1");
-        var fiveTitle = SearchAll(five, "render turbulence").Single(result => result.Id == "options1");
+        // Act: a view of the title card alone, so that the weak body card does not rank above it
+        var fourTitle = SearchAll(four.Where(card => card.Id == "options1"), "render turbulence").Single();
+        var fiveTitle = SearchAll(five.Where(card => card.Id == "options1"), "render turbulence").Single();
 
         // Assert: four cards keep the full weight (30 + 25), five cards make render common (7 + 10)
         Assert.Equal((55, false), (fourTitle.Score, fourTitle.IsWeak));
@@ -847,6 +872,64 @@ public class SearchIndexTests
         Assert.Empty(five);
         Assert.Equal(["tags"], shortWord);
         Assert.Empty(tooFar);
+    }
+
+    /// <summary>
+    ///     Proves that a word that is the start of one segment of the candidates ranks those candidates ahead of the
+    ///     candidates that are closer by edit distance, the shortest first, with the typos after them.
+    /// </summary>
+    [Fact]
+    public void SearchIndex_Suggest_UniquePrefix_RanksAheadOfTypos()
+    {
+        // Arrange: "seq" is two changes from "er" and the start of "sequence"
+        string[] candidates = ["er", "pie", "mermaid/sequence", "sequence"];
+
+        // Act
+        var suggestions = SearchIndex.Suggest("seq", candidates, 3);
+
+        // Assert
+        Assert.Equal(["sequence", "mermaid/sequence", "er"], suggestions);
+    }
+
+    /// <summary>
+    ///     Proves that a prefix match counts for any segment of an id, including the first and the last, and that a word
+    ///     of several segments completes a candidate of as many segments one segment at a time.
+    /// </summary>
+    [Fact]
+    public void SearchIndex_Suggest_PrefixOfAnySegment_FindsTheCandidate()
+    {
+        // Arrange
+        string[] candidates = ["app", "app/deliverables", "vega-lite", "vega-lite/data", "diagram/er", "diagram/sequence"];
+
+        // Act
+        var last = SearchIndex.Suggest("deliver", candidates, 3);
+        var first = SearchIndex.Suggest("VEGA", candidates, 3);
+        var path = SearchIndex.Suggest("diag/seq", candidates, 3);
+
+        // Assert
+        Assert.Equal(["app/deliverables"], last);
+        Assert.Equal(["vega-lite", "vega-lite/data"], first);
+        Assert.Equal(["diagram/sequence"], path);
+    }
+
+    /// <summary>
+    ///     Proves that a prefix that completes to more than three different words does not rank its completions ahead,
+    ///     so they count only by their edit distance, while a prefix that completes to three words does.
+    /// </summary>
+    [Fact]
+    public void SearchIndex_Suggest_AmbiguousPrefix_CountsOnlyByDistance()
+    {
+        // Arrange: "con" starts four words in the first list and three in the second; each is more than two changes away
+        string[] four = ["configuration", "console", "connect", "contour"];
+        string[] three = ["configuration", "console", "connect"];
+
+        // Act
+        var ambiguous = SearchIndex.Suggest("con", four, 3);
+        var nearUnique = SearchIndex.Suggest("con", three, 3);
+
+        // Assert
+        Assert.Empty(ambiguous);
+        Assert.Equal(["configuration", "connect", "console"], nearUnique);
     }
 
     /// <summary>

@@ -41,15 +41,17 @@ All tests in `SearchIndexTests.cs` pass, and the ranking report equals the golde
 - **Weak**: a body-only match is weak; a card whose metadata matches some of the words (`camera angle for 3d model`
   without `angle`) is not; a title match is not, and its body is not reported; a summary prefix below an exact heading
   word is not weak.
-- **Score order**: a weak card that scores 62 is listed before a strong card that scores 46, and, with twelve more
-  cards so that `render` is not common, a card with both words of `render turbulence` in its body (58, weak) before
-  nine cards with `Render` in their title (55, strong).
+- **Score order and demotion**: a weak card that scores 62 is listed before a card whose title matched (46), which is
+  then weak too; with twelve more cards so that `render` is not common, a card with both words of
+  `render turbulence` in its body (58, weak) is listed before nine cards with `Render` in their title (55), which are
+  weak because they rank below it; a card whose title matched (88) above the first weak card stays strong while the
+  title card below that weak card is weak (`SearchIndex_Search_StrongResultsAboveFirstWeak_StayStrong`).
 - **Common words**: with `render` on ten of ten cards, `render turbulence` scores the body card 55 and each title card
   17 (`title` still reported) and every result is weak (`SearchIndex_Search_WordOnMostCards_DoesNotMakeAResultStrong`,
   `SearchIndex_Search_CommonWord_CountsAQuarterOfItsWeight`); `render` alone keeps full weights
-  (`SearchIndex_Search_QueryOfCommonWordsOnly_KeepsFullWeights`); four cards have no common word and five cards do
-  (`SearchIndex_Search_SmallCatalog_HasNoCommonWords`); a view of two of the ten cards gives the same scores
-  (`SearchIndex_Search_CommonWordsAcrossViews_AreCountedOnTheWholeCatalog`).
+  (`SearchIndex_Search_QueryOfCommonWordsOnly_KeepsFullWeights`); in a view of the title card alone, four cards have no
+  common word and five cards do (`SearchIndex_Search_SmallCatalog_HasNoCommonWords`); a view of two of the ten cards
+  gives the same scores (`SearchIndex_Search_CommonWordsAcrossViews_AreCountedOnTheWholeCatalog`).
 - **Coverage of rare words**: in ten requirement-tool cards that all carry `requirement` and `file`,
   `split requirements across multiple files` ranks `includes/hierarchy` (64, summary) above
   `requirements-file/sections` (51, id) (`SearchIndex_Search_CoverageOfRareWords_OutranksIdMatchOfCommonWords`).
@@ -62,7 +64,13 @@ All tests in `SearchIndexTests.cs` pass, and the ranking report equals the golde
   `SearchIndex_CombineScore_SumBeyondTheIntRange_SaturatesAtMaxValue`, through the internal seam `CombineScore`): a
   matched weight of 100 million of 100 million earns the full coverage bonus of 50 and 200 million of 300 million earns
   33, without wrapping; a sum beyond `int.MaxValue` saturates at it, and a sum 200 below it gains both bonuses in full.
-- **Suggestions**: distance, order, the count limit, case, the third of the length for long words, and the arguments.
+- **Suggestions**: distance, order, the count limit, case, the third of the length for long words, and the arguments;
+  `seq` ranks `sequence` and `mermaid/sequence` ahead of `er`, two changes away
+  (`SearchIndex_Suggest_UniquePrefix_RanksAheadOfTypos`); `deliver` finds `app/deliverables` by its last segment,
+  `VEGA` finds `vega-lite` and `vega-lite/data` by their first, and `diag/seq` finds `diagram/sequence` segment by
+  segment (`SearchIndex_Suggest_PrefixOfAnySegment_FindsTheCandidate`); `con`, which starts four far names, suggests
+  none of them, while it suggests all three of a list of three
+  (`SearchIndex_Suggest_AmbiguousPrefix_CountsOnlyByDistance`).
 - **Same on every target**: a ligature, mathematical letters, digits of another script, a combining tilde, and a lone
   surrogate give the same results and scores on .NET 8 and later and on .NET Framework 4.8.1, which runs the
   netstandard2.0 build and its scalar reading without `Rune`.

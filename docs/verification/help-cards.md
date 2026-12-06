@@ -354,7 +354,7 @@ are reported, in path order, with the rule `resources-mismatch`.
 `HelpCards_Search_InflectedAndBodyWords_FindCardsAndFlagWeakMatches`,
 `HelpCards_Search_NaturalLanguageQuestion_FindsTheNamedCardFirstAndStrong`,
 `HelpCards_Search_GenericWordQuery_KeepsTheCardThatMatchesEveryWord`,
-`HelpCards_Suggestions_UnknownNames_SuggestClosest`
+`HelpCards_Search_ResultBelowAWeakResult_IsWeakInEveryFormat`, `HelpCards_Suggestions_UnknownNames_SuggestClosest`
 
 Ranks ten queries over the twelve-card `big` fixture under the Turkish culture and compares the scores and matched
 fields with the golden report. A second test limits a search by count, tag, and source and asserts that a card hidden
@@ -364,9 +364,12 @@ asks two questions in natural language, with connective words and a word that th
 the named card is first and strong. A fifth test searches a catalog in which nine cards have, in their title, one word
 of a two-word query that every card carries, and one card has both words in its body, and asserts that the catalog and
 the knowledge tool keep that card first, that every result is weak, and that the knowledge tool lists them under
-`Possibly related:`. Asks for
-suggestions for a misspelled name, alias, and id, and for the global id of the closest card of a failed path, also for a
-leaf name typed at the top level, and for the longest valid prefix of `diagram chart settings more`.
+`No strong matches; possibly related:`. A sixth test searches three cards where a card found only in its body ranks
+between two cards whose titles matched, and asserts that the card below it is weak in the results, in the text
+grouping under `Possibly related:`, and in the JSON `weak` keys. Asks for
+suggestions for a misspelled name, alias, and id, for the start of a name too far for a typo (`deploy roll`, `roll`),
+and for the global id of the closest card of a failed path, also for a leaf name typed at the top level, and for the
+longest valid prefix of `diagram chart settings more`.
 
 ### Command Line: Help Verb and Options
 

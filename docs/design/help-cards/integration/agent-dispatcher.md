@@ -45,7 +45,8 @@ names nothing, and `Ambiguous` for a local id, a name or an alias, or an example
 - **Query** searches the view that the source and tag arguments make, with the limit of the call or of the options, and
   lists the cards; no match points to the index. Weak results are flagged like the `weak` key of the JSON of the
   command-line helper: the rendered list keeps the rank order and puts the weak results that rank after the last strong
-  one under `**Possibly related:**`, and a list of weak results only is that group alone.
+  one under `**Possibly related:**`, and a list of weak results only is that group alone, under
+  `**No strong matches; possibly related:**`.
 
 #### Error Handling
 

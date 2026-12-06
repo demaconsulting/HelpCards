@@ -134,6 +134,11 @@ count a quarter of their weight and only the other words of the query make a res
 more results of a query that contains the main noun of a tool are weak; the text and Markdown lists keep the rank order
 and group under `Possibly related:` only the weak results that rank after the last strong one. A path whose later word
 is unknown now suggests a card below its valid part, or that valid part itself, instead of a close card anywhere.
+In 0.1.0-beta.9 a result that ranks below a weak result is weak too, so `weak` is `true` for every result after the
+first weak one and the text and Markdown lists always show the strong results first; the order and the scores do not
+change. A list of weak results only is headed `No strong matches; possibly related:`, after a blank line under the
+heading of the command-line helper. A suggestion ranks a card whose name, alias, or id the typed word starts ahead of
+a card a few letters away.
 A tool that writes text errors itself sets `HelpCliOptions.TextError` and labels the unwrapped hint with
 `HelpCliError.FormatHint`, which keeps every line within `HelpCliError.Width`.
 With the default

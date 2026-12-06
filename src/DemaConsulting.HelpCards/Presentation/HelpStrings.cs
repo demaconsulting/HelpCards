@@ -66,6 +66,11 @@ internal static class HelpStrings
     public const string PossiblyRelatedLabel = "Possibly related";
 
     /// <summary>
+    ///     The label before the results of a search that are all weak, which says that no result is about the query.
+    /// </summary>
+    public const string NoStrongMatchesLabel = "No strong matches; possibly related";
+
+    /// <summary>
     ///     The placeholder for the words of a search in a hint.
     /// </summary>
     public const string SearchWordsPlaceholder = "<words>";

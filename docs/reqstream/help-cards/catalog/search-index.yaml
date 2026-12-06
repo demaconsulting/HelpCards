@@ -90,7 +90,7 @@ sections:
                   - SearchIndex_Search_EqualScores_OrderByDepthThenId
                   - SearchIndex_Search_BigFixtureQueries_MatchRankingGolden
                   - SearchIndex_Search_TitleMatch_RanksAboveBodyMatch
-                  - SearchIndex_Search_WeakResult_RanksByScoreAmongStrongResults
+                  - SearchIndex_Search_WeakResultAboveStrongResult_KeepsRankAndDemotesTheLowerResult
                   - SearchIndex_Search_FullCoverageBodyMatch_RanksAbovePartialMetadataMatches
                   - SearchIndex_Search_EarlierWins_StillRankFirst
                   - SearchIndex_Search_CoverageOfRareWords_OutranksIdMatchOfCommonWords
@@ -132,13 +132,17 @@ sections:
                 title: >-
                   The index shall mark a result weak when no significant word of the query that is not common matched
                   any of the alias, id, example, title, tag, or summary fields of the card, whichever field scored
-                  best, so that the card was found only through its headings, its body, or common words, and shall not
-                  mark a result weak only because some words of the query did not match it.
+                  best, so that the card was found only through its headings, its body, or common words, shall also
+                  mark weak every result that ranks below a weak result, and shall not mark a result weak only because
+                  some words of the query did not match it.
                 justification: |
                   A reader or an agent must be able to tell a card that is about the query from one that merely
                   mentions it. A card that names part of a question is about it; it only scores less than a card that
                   names all of it. A word on most cards of the catalog is in the metadata of many cards that are not
-                  about the question, so it must not make a card look like an answer.
+                  about the question, so it must not make a card look like an answer. A card that ranks below a card
+                  found only in its text matched the query worse than that card, often through a generic word such as
+                  find or draw, so it must not be presented as an answer under a lead; with the results that are not
+                  weak always first, a list keeps the rank order and still splits cleanly into answers and leads.
                 tests:
                   - SearchIndex_Search_WordOnMostCards_DoesNotMakeAResultStrong
                   - SearchIndex_Search_SmallCatalog_HasNoCommonWords
@@ -146,6 +150,9 @@ sections:
                   - SearchIndex_Search_PartialWordsWithMetadataMatch_IsNotWeak
                   - SearchIndex_Search_TitleMatch_IsNotWeak
                   - SearchIndex_Search_MetadataPrefixBelowExactHeading_IsNotWeak
+                  - SearchIndex_Search_StrongResultsAboveFirstWeak_StayStrong
+                  - SearchIndex_Search_WeakResultAboveStrongResult_KeepsRankAndDemotesTheLowerResult
+                  - SearchIndex_Search_FullCoverageBodyMatch_RanksAbovePartialMetadataMatches
 
               - id: HelpCards-Catalog-SearchIndex-Normalization
                 title: >-
@@ -159,14 +166,23 @@ sections:
 
               - id: HelpCards-Catalog-SearchIndex-Suggest
                 title: >-
-                  The index shall suggest the candidates whose case-insensitive Levenshtein distance from a word is at
-                  most the larger of two and a third of the length of the word, ordered by distance and then in ordinal
-                  order, without repeats, up to the requested count.
+                  The index shall suggest the candidates that equal a word ignoring case first, then, when the word
+                  completes to at most three different segments, the candidates of which the word is the start of a
+                  slash-separated segment (a word of several segments completing a candidate of as many segments one
+                  segment at a time), by number of segments, and then the candidates whose case-insensitive Levenshtein
+                  distance from the word is at most the larger of two and a third of the length of the word, by
+                  distance, each group in ordinal order, without repeats, up to the requested count.
                 justification: |
-                  Suggestions must be few, close, and in a stable order.
+                  Suggestions must be few, close, and in a stable order. A reader who types the start of a name, such
+                  as seq for sequence or deliver for deliverables, means that name far more often than a short name
+                  that happens to be a few changes away, such as er; a start that completes to many names says nothing
+                  about which one was meant.
                 tests:
                   - SearchIndex_Suggest_Candidates_AreFilteredByDistanceAndOrdered
                   - SearchIndex_Suggest_LongWords_AcceptAThirdOfTheLength
+                  - SearchIndex_Suggest_UniquePrefix_RanksAheadOfTypos
+                  - SearchIndex_Suggest_PrefixOfAnySegment_FindsTheCandidate
+                  - SearchIndex_Suggest_AmbiguousPrefix_CountsOnlyByDistance
 
               - id: HelpCards-Catalog-SearchIndex-Arguments
                 title: >-

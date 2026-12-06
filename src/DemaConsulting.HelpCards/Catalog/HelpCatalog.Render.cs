@@ -91,9 +91,11 @@ public sealed partial class HelpCatalog
     ///     In text and Markdown the results are listed in the given order, so a result is never printed after one that
     ///     ranks below it; the weak results that come after the last result that is not weak follow after a blank line
     ///     under the label <c>Possibly related:</c> (bold in Markdown), in the same label column, and a list of weak
-    ///     results only is that group alone. A weak result that comes before a result that is not weak stays in the main
-    ///     list. JSON writes every result with its <c>weak</c> flag, in the given order. The results are only grouped,
-    ///     never re-ranked or dropped.
+    ///     results only is that group alone, under the label <c>No strong matches; possibly related:</c>. The results of
+    ///     <see cref="Search"/> are weak from the first weak one on, so they split cleanly into the two groups; in a list
+    ///     given in another order, a weak result that comes before a result that is not weak stays in the main list.
+    ///     JSON writes every result with its <c>weak</c> flag, in the given order. The results are only grouped, never
+    ///     re-ranked or dropped.
     /// </remarks>
     /// <param name="query">The query the results answer. Must not be null.</param>
     /// <param name="results">The results in the order to show. Must not be null.</param>

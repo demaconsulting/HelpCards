@@ -406,6 +406,27 @@ public partial class CliDispatcherTests
     }
 
     /// <summary>
+    ///     Proves that a word after a valid path that is the start of a subtopic suggests the command of that subtopic,
+    ///     not the valid prefix without the word.
+    /// </summary>
+    [Fact]
+    public void CliDispatcher_Run_PrefixOfSubtopic_SuggestsTheSubtopic()
+    {
+        // Arrange
+        var harness = new CliHarness(CatalogBuilding.Diagrams());
+
+        // Act
+        var code = harness.Run("diagram", "chart", "sett");
+
+        // Assert: sett is four changes from settings, too far for a typo, but the start of its name
+        Assert.Equal(2, code);
+        Assert.StartsWith(
+            "Error: Unknown help card 'sett' under 'diagram/chart'.\nDid you mean 'tool help diagram chart settings'?\n",
+            harness.Error.ToString(),
+            StringComparison.Ordinal);
+    }
+
+    /// <summary>
     ///     Proves that an unknown word after a valid path suggests the command of that path and names the word to leave
     ///     out, instead of a cousin of the path, and leaves out the list line, whose command would be the same.
     /// </summary>
@@ -636,8 +657,8 @@ public partial class CliDispatcherTests
 
     /// <summary>
     ///     Proves that a search of several words ranks the card that matches every word first, keeps the card that
-    ///     matches only some of them in its metadata strong in JSON, and lists the cards only under
-    ///     <c>Possibly related:</c> in text when no card is a strong match.
+    ///     matches only some of them in its metadata strong in JSON, and, when no card is a strong match, lists the cards
+    ///     in text after a blank line under <c>No strong matches; possibly related:</c>.
     /// </summary>
     [Fact]
     public void CliDispatcher_Run_SearchMultiWord_RanksAndMarksWeak()
@@ -659,18 +680,22 @@ public partial class CliDispatcherTests
         Assert.False(results[0].GetProperty("weak").GetBoolean());
         Assert.Equal("suppression", results[1].GetProperty("id").GetString());
         Assert.False(results[1].GetProperty("weak").GetBoolean());
-        Assert.StartsWith("Help cards matching 'stale' (tool help <topic>):\nPossibly related:\n", text.Output.ToString(), StringComparison.Ordinal);
+        Assert.StartsWith(
+            "Help cards matching 'stale' (tool help <topic>):\n\nNo strong matches; possibly related:\n",
+            text.Output.ToString(),
+            StringComparison.Ordinal);
     }
 
     /// <summary>
-    ///     Proves that a search lists the results by score with the weak flag as a label: in JSON the best card is
-    ///     first and marked weak, and in text the same eight results are shown in rank order, the weak best card first
-    ///     and no <c>Possibly related:</c> group, because no weak result ranks after the last strong one.
+    ///     Proves that a search lists the results by score and that a weak best card makes every result weak: in JSON the
+    ///     best card is first and every result is marked weak, and in text the same eight results are shown in rank
+    ///     order, the weak best card first, under <c>No strong matches; possibly related:</c> after a blank line, so no
+    ///     result below a weak one is presented as an answer.
     /// </summary>
     [Fact]
-    public void CliDispatcher_Run_SearchBestCardIsWeak_KeepsItAndLabelsIt()
+    public void CliDispatcher_Run_SearchBestCardIsWeak_KeepsItFirstAndMarksTheRestWeak()
     {
-        // Arrange: render is on ten of twenty-two cards, so the title cards are strong
+        // Arrange: render is on ten of twenty-two cards, so the title cards match a discriminating word in their titles
         var catalog = CatalogBuilding.GenericTitlesAmongOthers();
         var json = new CliHarness(catalog);
         var text = new CliHarness(catalog);
@@ -684,11 +709,14 @@ public partial class CliDispatcherTests
         using var document = System.Text.Json.JsonDocument.Parse(json.Output.ToString());
         var results = document.RootElement.GetProperty("results").EnumerateArray().ToList();
         Assert.Equal(8, results.Count);
-        Assert.Equal(("supported", true), (results[0].GetProperty("id").GetString(), results[0].GetProperty("weak").GetBoolean()));
-        Assert.All(results.Skip(1), result => Assert.False(result.GetProperty("weak").GetBoolean()));
+        Assert.Equal("supported", results[0].GetProperty("id").GetString());
+        Assert.All(results, result => Assert.True(result.GetProperty("weak").GetBoolean()));
         var lines = text.Output.ToString().Split('\n');
-        Assert.StartsWith("supported ", lines[1], StringComparison.Ordinal);
-        Assert.DoesNotContain("Possibly related:", text.Output.ToString(), StringComparison.Ordinal);
+        Assert.Equal(
+            ("Help cards matching 'render turbulence' (tool help <topic>):", string.Empty, "No strong matches; possibly related:"),
+            (lines[0], lines[1], lines[2]));
+        Assert.StartsWith("supported ", lines[3], StringComparison.Ordinal);
+        Assert.Equal(8, lines.Skip(3).Count(line => line.Length > 0 && line[0] != ' '));
     }
 
     /// <summary>

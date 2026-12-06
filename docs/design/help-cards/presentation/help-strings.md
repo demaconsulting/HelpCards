@@ -30,7 +30,9 @@ here.
 - **`ExpectedExitCode(exitCode)`** and **`ExpectedOutputContains(fragment)`** write the lines that follow a command
   example with an expected result.
 - **`NoResults(query)`** writes the sentence for a search without results.
-- **`PossiblyRelatedLabel`** is the label before the weak search results, and **`SearchHeadingWords(query, command)`**
+- **`PossiblyRelatedLabel`** is the label before the weak search results that follow the strong ones,
+  **`NoStrongMatchesLabel`** (`No strong matches; possibly related`) the label of a list of weak results only, and
+  **`SearchHeadingWords(query, command)`**
   gives the words of the heading of the search results of the help command, which joined read
   `Help cards matching 'x' (tool help <topic>):`; the command in parentheses is one word, so a heading wrapped at the
   width never breaks inside it (ReqStream broke `(reqstream help` / `<topic>):` at width 80).

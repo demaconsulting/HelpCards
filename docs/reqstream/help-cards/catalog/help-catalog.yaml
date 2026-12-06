@@ -290,9 +290,9 @@ sections:
 
               - id: HelpCards-Catalog-HelpCatalog-Suggest
                 title: >-
-                  The catalog shall suggest the names, aliases, and ids of its visible cards that are close to a word,
-                  never a hidden card, limit them to the requested count, and reject a null word and a count below
-                  one.
+                  The catalog shall suggest the names, aliases, and ids of its visible cards that are close to a word
+                  or that the word starts, never a hidden card, limit them to the requested count, and reject a null
+                  word and a count below one.
                 justification: |
                   Suggestions must not reveal a card that a view hides.
                 tests:

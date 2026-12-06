@@ -85,9 +85,9 @@ With `--width auto`, the console width is clamped to 40 to 120 columns, and 78 i
 With `--search`, the words that are not options are part of the query in the order they were typed, so
 `tool help --search suppress a rule` searches for `suppress a rule` without quotes. In text and Markdown the results
 are listed as paths under a heading that shows the command once, like the topics of the index, always in rank order.
-The weak matches (see `weak` under *JSON Output* below) that rank after the last strong match follow under
-`Possibly related:`; a weak match that outranks a strong one stays in its place in the main list, so a result is never
-printed after one that scores less, and when every match is weak the whole list is that group:
+The weak matches (see `weak` under *JSON Output* below) follow the strong ones under `Possibly related:`. A result that
+ranks below a weak match is weak too, so the list is always the strong matches first and the possibly related ones
+after them, and a result is never printed after one that scores less:
 
 ```text
 Help cards matching 'stale paragraph' (tool help <topic>):
@@ -95,6 +95,18 @@ wrapping         The line-length and wrap settings, and the line-length and
                  paragraph-wrap rules.
 
 Possibly related:
+evidence         Record a review as a PDF, index the records, and say where
+                 the index is.
+plan-and-report  What the review plan and the review report show, and how to
+                 write them.
+```
+
+When every match is weak, a blank line follows the heading and the list says so:
+
+```text
+Help cards matching 'stale' (tool help <topic>):
+
+No strong matches; possibly related:
 evidence         Record a review as a PDF, index the records, and say where
                  the index is.
 plan-and-report  What the review plan and the review report show, and how to
@@ -161,14 +173,15 @@ for an example that has one, such as `- settings (guide/settings.yaml): A settin
 
 A path that does not exist gives a hint with one sentence per line: the command that prints the closest card (anywhere
 in the help when the first word is unknown, also when you typed the name or an alias of a card at the wrong level, so
-`tool help matrix` suggests `tool help reports matrix`; below the valid part of the path when a later word is
-unknown), the names at that level (the first ten, then `and N more`, or all of them when only one more is left; the
-JSON `candidates` always
-hold all of them), a line that names what it lists (the topics, or the subtopics of a card) with the command that lists
-them, and how to search instead. When the path was several words, or one word with no close name, the search command
-carries those words, so `tool help how to suppress` suggests `tool help --search "how to suppress"`; otherwise it shows
-`<words>`. Both commands follow `CommandTemplate`, so with `{tool} man {path}` the hint says `tool man --search ...`.
-For example:
+`tool help matrix` suggests `tool help reports matrix`; below the valid part of the path when a later word is unknown; a
+card whose name, alias, or id starts with the word you typed comes before a name a few letters away, so
+`tool help mermaid seq` suggests `tool help mermaid sequence` and `tool help vega` suggests `tool help vega-lite`,
+unless the word starts more than three names), the names at that level (the first ten, then `and N more`, or all of them
+when only one more is left; the JSON `candidates` always hold all of them), a line that names what it lists (the topics,
+or the subtopics of a card) with the command that lists them, and how to search instead. When the path was several
+words, or one word with no close name, the search command carries those words, so `tool help how to suppress` suggests
+`tool help --search "how to suppress"`; otherwise it shows `<words>`. Both commands follow `CommandTemplate`, so with
+`{tool} man {path}` the hint says `tool man --search ...`. For example:
 
 ```text
 Error: Unknown help card 'usages' under 'guide'.
@@ -178,10 +191,10 @@ List the subtopics of 'guide' with 'tool help guide'.
 Search with 'tool help --search "guide usages"'.
 ```
 
-When the words up to the unknown one form a valid path and no card below it is close to that word (only a card whose
-name or alias is exactly the word is still suggested from elsewhere), the suggestion is that valid path, and the hint
-names the words to leave out; the line that lists the subtopics is then left out, because its command is the
-suggestion:
+When the words up to the unknown one form a valid path and no card below it is close to that word or starts with it
+(only a card whose name or alias is exactly the word is still suggested from elsewhere), the suggestion is that valid
+path, and the hint names the words to leave out; the line that lists the subtopics is then left out, because its command
+is the suggestion:
 
 ```text
 Error: Unknown help card 'more' under 'guide/usage'.
@@ -306,9 +319,11 @@ The entries of the lists have these keys:
   significant words that are not common. When every significant word of the query is common, none is treated as common,
   so a one-word query of the main noun of a tool behaves as without the rule. A common word still matches, is listed in
   `matchedOn`, and counts a quarter of its weight in the score, but it never makes a result strong. The common words are
-  counted on the whole catalog, not on the cards a source or tag restriction keeps. The results are ordered by score;
-  `weak` does not change the order. A weak result may be related but is not about the query; a result missing some words
-  of the query is not weak if its metadata matched one discriminating word, it only scores less.
+  counted on the whole catalog, not on the cards a source or tag restriction keeps. A result that ranks below a weak
+  result is weak too, so the results that are not weak always come first. The results are ordered by score; `weak` does
+  not change the order. A weak result may be related but is not about the query; a result missing some words of the
+  query is not weak if its metadata matched one discriminating word and no weak result ranks above it, it only scores
+  less.
 - `cards` of a tag listing: `id`, `title`, `summary`, `tags`, `source`, `command`.
 - `links` of a card: `cardId`, and `text`, `exampleName`, and `exampleCardId` when they apply.
 

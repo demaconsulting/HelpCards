@@ -136,7 +136,10 @@ slashes and white space, and the first segment matches a root name or alias. Whe
 segment that failed and by id with the path typed so far. When the first segment failed, every visible card is a
 candidate, so `Resolve("trace-matrix")` suggests `reports/matrix` when that card has the alias. When a later segment
 failed, the candidates are the visible cards below the valid prefix and the cards whose name or alias is exactly the
-failing segment; when none of them is close, the suggestion is the valid prefix itself (`ParentId`), so
+failing segment. A card whose name, alias, or id the typed words only start ranks ahead of a card a few letters away,
+so `Resolve("mermaid seq")` suggests `mermaid/sequence` rather than `mermaid/er`, and `Resolve("vega")` suggests
+`vega-lite`, as long as the word starts at most three different names. When none of them is close, the suggestion is
+the valid prefix itself (`ParentId`), so
 `Resolve("diagram chart settings more")` suggests `diagram/chart/settings`, not a cousin such as
 `diagram/class/settings`. The suggestion is always a path that resolves.
 
@@ -176,11 +179,12 @@ after the common English words are dropped) that are not common matched the id, 
 example names of the card, so the card was found only through its headings, its body text, or common words. The common
 words are counted on the whole catalog, so a view or a restriction never changes a ranking. The results are ordered by
 score alone: `IsWeak` does not move a result, so a weak card that matches every word of the query can rank above cards
-that match one word in their metadata. A weak result may be related but is not about the query, so treat it as a lead,
-not an answer; a result missing some words of the query is not weak if its metadata matched one word that is not
-common, it only scores less. `HelpSearchOptions` limits the number of
-results, the sources, and the tags. `catalog.Suggest("instal")` returns up to three names, aliases, or ids that are
-within a small edit distance of the word.
+that match one word in their metadata, and those cards are then weak too: every result below the first weak one is weak,
+so the results that are not weak are always the first ones. A weak result may be related but is not about the query, so
+treat it as a lead, not an answer; a result missing some words of the query is not weak if its metadata matched one word
+that is not common and no weak result ranks above it, it only scores less. `HelpSearchOptions` limits the number of
+results, the sources, and the tags. `catalog.Suggest("instal")` returns up to three names, aliases, or ids that the word
+starts (`deliver` for `deliverables`) or that are within a small edit distance of it, the ones it starts first.
 
 ## Problems and Exceptions
 

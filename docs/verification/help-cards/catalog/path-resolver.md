@@ -28,6 +28,12 @@ All tests in `PathResolverTests.cs` pass.
   (`PathResolver_Resolve_UnknownWordAfterValidPath_SuggestsTheLongestValidPrefix`), while `diagram arrows` still
   suggests `svg/arrows`, whose name is exactly the failing word
   (`PathResolver_Resolve_ExactNameElsewhereAfterValidPath_IsStillSuggested`).
+- **Prefixes**: `diagram/seq` suggests `diagram/sequence` before `diagram/er`, and `diagram flow` suggests
+  `diagram/flowchart` before `diagram/class` (`PathResolver_Resolve_PrefixOfName_RanksAheadOfTypos`); `deliver` and
+  `app deliver` suggest `app/deliverables`, `vega` suggests the root `vega-lite` only, and `diagram inter` suggests the
+  card with the alias `interactions` (`PathResolver_Resolve_PrefixOfNameOrIdOrAlias_SuggestsTheCard`); `a s`, which
+  starts five names below `a`, suggests only `a/sx`, one change away
+  (`PathResolver_Resolve_AmbiguousPrefix_RanksByDistance`).
 - **Names anywhere**: the cards named by a word or having it as an alias are found in any case, visible ones only, by
   depth and then by id.
 - **Hidden cards**: a hidden target is reported like an unknown segment with the visible names at its level; a hidden

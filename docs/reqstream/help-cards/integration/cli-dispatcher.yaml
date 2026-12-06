@@ -105,6 +105,7 @@ sections:
                   - CliDispatcher_Run_UnknownPathOfSeveralWords_SuggestsSearchWithTheWords
                   - CliDispatcher_Run_AliasOfDeeperCard_SuggestsItsCommand
                   - CliDispatcher_Run_UnknownWordAfterValidPath_SuggestsThePrefixWithoutTheWord
+                  - CliDispatcher_Run_PrefixOfSubtopic_SuggestsTheSubtopic
                   - CliDispatcher_Run_UnknownCardUnderElevenChildren_ListsAllEleven
 
               - id: HelpCards-Integration-CliDispatcher-AmbiguousName
@@ -123,8 +124,9 @@ sections:
                   The dispatcher shall answer a search with the ranked cards, restricted by tags and sources, in text
                   and Markdown as paths with summaries under a heading that names the query and shows the command once,
                   wrapped at the width without breaking inside the command, in rank order with the weak matches that
-                  rank after the last strong match under Possibly related, and in JSON with the command and the weak
-                  flag of each card, and with a sentence and exit code 0 when nothing matches.
+                  rank after the last strong match under Possibly related, or, when every match is weak, after a blank
+                  line under No strong matches; possibly related, and in JSON with the command and the weak flag of
+                  each card, and with a sentence and exit code 0 when nothing matches.
                 justification: |
                   Search is how a reader finds a card without knowing its path. Writing the command on every line
                   squeezed the summaries into a narrow column at a width of 80.
@@ -133,7 +135,7 @@ sections:
                   - CliDispatcher_Run_SearchWithTagsAndSources_RestrictsTheCards
                   - CliDispatcher_Run_SearchMultiWord_RanksAndMarksWeak
                   - CliDispatcher_Run_SearchText_ListsPathsUnderHeading
-                  - CliDispatcher_Run_SearchBestCardIsWeak_KeepsItAndLabelsIt
+                  - CliDispatcher_Run_SearchBestCardIsWeak_KeepsItFirstAndMarksTheRestWeak
                   - CliDispatcher_Run_SearchHeadingWiderThanTheWidth_KeepsTheCommandTogether
 
               - id: HelpCards-Integration-CliDispatcher-Tags

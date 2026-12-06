@@ -98,7 +98,8 @@ fast.
   matched only some tokens is not weak when a discriminating one matched its metadata. A metadata match is tracked
   apart from the best score, so a prefix of a summary word keeps a card strong even when an exact heading word scored
   more for the same token. The order is score descending, depth ascending, global id ordinal; `IsWeak` is a label and
-  never changes the order.
+  never changes the order. After ordering, `DemoteAfterFirstWeak` marks every result below the first weak one weak too,
+  so the results that are not weak are always the run at the top of the list.
 
   **Why this ranking.** An earlier rule added a bonus of 50 only when every token matched and marked a card weak when
   any token was missing. A connective such as `between` in `arrow between boxes` was a token that the card about arrows
@@ -127,6 +128,23 @@ fast.
   example name (at most 55), but not a card whose id or alias is one of the words (40 + 25 = 65); such a card is named
   by that word, so it is a fair lead, and the full match still outranks every card that matched only title or summary.
 
+  **Why a result below a weak one is weak.** With the label alone, the 0.1.0-beta.8 trials printed weak cards inside the
+  strong list: ReqStream's `find tests not linked to any requirement` showed three weak cards above `troubleshooting`
+  (47, strong only through the generic word `find`), and CanvasPilot's `draw an arrow between two boxes` showed the weak
+  `svg/style` (73) second, above three strong cards. A card that a weak card outranks matched the query worse than a
+  card found only in its text, so presenting it as an answer under a lead misleads. Demoting every result below the
+  first weak one keeps the rank order, splits every list cleanly into the strong answers and the possibly related leads,
+  keeps the JSON `weak` key equal to the text grouping, and needs no constant. Measured on every search query of the
+  three trial capture folders (33 queries), no card moved and no score changed; 8 queries that showed a strong card
+  below a weak one in the top eight now show none, and every expected card that was strong and above every weak card
+  stays strong. Alternatives considered and rejected: listing the strong results first (rejected above: it drops the
+  best card of `render turbulence`); demoting a result whose score is under a share of the top strong score (a share of
+  a half made `vega-lite/style` weak for `how do I make my chart colors look good`, at 74 of 149, and no share separated
+  the two trial complaints from the targets); and requiring a share of the score from metadata matches (the coverage
+  bonus is most of the score of a one-word match in a summary, so a correct strong match fell below any useful share). A
+  weak label now depends on the cards a view shows, because a hidden weak card no longer ranks above the others; the
+  scores and the order still do not.
+
   **Why common words count a quarter.** In the help of the three adopting tools the main noun of each tool is on
   nearly every card: `requirement` and `file` on 22 of the 22 ReqStream cards, `render` on 72 of the 119 CanvasNet
   cards, `draw` on 113 of the 120 CanvasPilot cards. Counted in full, such a word in an id outranked the summary that
@@ -147,13 +165,32 @@ fast.
 - **`Suggest(word, candidates, maxCount)`** compares the lower-cased word with each distinct candidate by Levenshtein
   distance and accepts a distance up to the larger of two and a third of the length of the word. A candidate whose
   length differs by more than that is skipped without computing, and the computation stops early once a whole row is
-  over the limit, so a long hostile word costs little. The order is distance, then ordinal.
+  over the limit, so a long hostile word costs little. A candidate is also a prefix match when the word is the start
+  of one of its slash-separated segments and shorter than it (`deliver` for `app/deliverables`, `vega` for
+  `vega-lite`), or, for a word of several segments, when each segment of the word starts the segment of a candidate
+  of as many segments at the same place (`mermaid/seq` for `mermaid/sequence`). The prefix matches count only when the
+  word completes to at most three different segments (`PrefixCompletionLimit`, the default number of suggestions); a
+  prefix that completes to more says nothing about which one was meant. The rank is exact match, then prefix match,
+  then accepted distance (`Tier`), then distance, then, among the prefix matches, the number of segments, then ordinal.
 - **`SuggestCards(cards, segment, path, levelParentId, maxCount)`** ranks whole cards for a path that failed, for the
   path resolver. Each given card (the visible candidates the resolver chose, except the parent of the level that failed)
   is compared by its name and aliases with the failing segment and by its global and local ids with the path typed up to
   that segment, each key with the acceptance rule of `Suggest` for the compared text; the card's distance is its
-  smallest accepted key distance. The order is distance, then the cards of the level that failed, then global depth,
-  then global id in ordinal order, so an exact name or alias of a card anywhere wins and ties are deterministic.
+  smallest accepted key distance. A card is a prefix match when the failing segment starts its name or an alias, or
+  when the typed path has as many segments as its global or local id and starts each of them (`IdCompletion`), so
+  `vega` finds the root `vega-lite` and not `vega-lite/data`; the prefix matches count under the same limit of three
+  different completions. The order is the rank (exact, prefix, distance), then distance, then the cards of the level
+  that failed, then global depth, then global id in ordinal order, so an exact name or alias of a card anywhere wins and
+  ties are deterministic.
+
+  **Why a prefix ranks ahead of a typo.** The 0.1.0-beta.8 trials typed the start of a name far more often than a
+  misspelling: `mermaid/seq` suggested `mermaid/er` and `mermaid/pie` (two and three changes away) and not
+  `mermaid/sequence`; `mermaid flow` suggested `class`; `svg arr` fell back to the valid prefix `svg`; and `deliver` and
+  `vega` found nothing, because `deliverables` and `vega-lite` are five changes away. Edit distance alone favors short
+  names, so a prefix rank is added before it rather than a larger accepted distance, which would have suggested more
+  unrelated short names. The typos keep their place after the prefix matches, so the misspelled names of the trial
+  captures (an alias without a letter, a root without its last letter, and `mermaid giant`) suggest what they did
+  before.
 
 #### Error Handling
 

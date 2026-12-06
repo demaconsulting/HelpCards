@@ -22,10 +22,11 @@ public sealed partial class HelpCatalog
     ///     noun of a tool) is common: it counts a quarter of its weight in the score and in the coverage bonus, unless
     ///     every word of the query is common. The whole catalog counts, not the view, so a view never changes a ranking.
     ///     A result is marked <see cref="HelpSearchResult.IsWeak"/> when no word that is not common matched its
-    ///     metadata, so it was found only in its headings, its text, or by words most cards share. Results are ordered by
-    ///     score, then by how near the card is to the top of
-    ///     its source, then by id; <see cref="HelpSearchResult.IsWeak"/> does not change the order, so a weak card that
-    ///     matches every word can come before cards that match only some words in their metadata, and
+    ///     metadata, so it was found only in its headings, its text, or by words most cards share, and also when it ranks
+    ///     below a weak result, so the strong results are always the run at the top of the list. Results are ordered by
+    ///     score, then by how near the card is to the top of its source, then by id;
+    ///     <see cref="HelpSearchResult.IsWeak"/> does not change the order, so a weak card that matches every word can
+    ///     come before cards that match only some words in their metadata (and those cards are then weak too), and
     ///     <see cref="HelpSearchOptions.MaxResults"/> keeps the best results whether or not they are weak. Scores only
     ///     compare the results of one search and may change between releases. The index is built once, on the first
     ///     search of the catalog or any of its views.
@@ -64,9 +65,11 @@ public sealed partial class HelpCatalog
     ///     Suggests the names of visible cards that are close to a word that was not found.
     /// </summary>
     /// <remarks>
-    ///     The candidates are the names, aliases, and ids of the visible cards. A candidate is close when its
-    ///     case-insensitive Levenshtein distance from the word is at most the larger of two and a third of the length of
-    ///     the word; the closest come first and ties are in ordinal order.
+    ///     The candidates are the names, aliases, and ids of the visible cards. A candidate whose name or id segment the
+    ///     word starts (<c>deliver</c> for <c>deliverables</c>, <c>vega</c> for <c>vega-lite</c>) comes first when the
+    ///     word completes to at most three different names; then come the candidates whose case-insensitive Levenshtein
+    ///     distance from the word is at most the larger of two and a third of the length of the word, the closest first.
+    ///     Ties are in ordinal order.
     /// </remarks>
     /// <param name="word">The word that was not found. Must not be null.</param>
     /// <param name="maxCount">The most suggestions to return; 3 unless given. Must be at least one.</param>
