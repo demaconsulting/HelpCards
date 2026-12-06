@@ -49,3 +49,11 @@ All tests in `HelpCliTests.cs` and `HelpCliTests.Contract.cs` pass.
   (`HelpCliError_FormatHint_LabelLeavingTooLittleRoom_StacksFromTheThreshold`); at width 0 the long label keeps the
   aligned layout, and an empty hint gives an empty string
   (`HelpCliError_FormatHint_LongLabelAtWidthZeroOrEmptyHint_KeepsItsLayout`).
+- **Long words**: at width 20 an 18-character first word after `Hint: ` puts the label on its own line, so the word
+  starts at column 0 (`HelpCliError_FormatHint_FirstWordTooWideAfterTheLabel_StacksTheLabel`); an 18-character first
+  word of a later sentence and a 17-character later word of a sentence do the same, so the word starts at column 0 or
+  continues at column 2 (`HelpCliError_FormatHint_LaterWordTooWideAfterTheIndent_StacksTheLabel`); a 75-character
+  address after `Hint: ` at width 80 stands below the label within 80 columns
+  (`HelpCliError_FormatHint_LongAddressAtWidth80_StacksTheLabel`); and a 21-character word at width 20, which no layout
+  can fit, keeps the label inline (`HelpCliError_FormatHint_WordLongerThanTheWidth_KeepsTheLabelInline`). Each line of
+  every case is within the width except that one word.

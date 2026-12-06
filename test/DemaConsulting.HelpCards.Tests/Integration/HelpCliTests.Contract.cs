@@ -216,6 +216,87 @@ public partial class HelpCliTests
     }
 
     /// <summary>
+    ///     Proves that a first word that is not longer than the width, but does not fit after the label, puts the label
+    ///     on a line of its own, so the word starts at column 0 and no line is wider than the width.
+    /// </summary>
+    [Fact]
+    public void HelpCliError_FormatHint_FirstWordTooWideAfterTheLabel_StacksTheLabel()
+    {
+        // Arrange: at width 20, "Hint: " leaves 14 columns for an 18-character word
+        var word = new string('w', 18);
+        var error = CreateHintError(20, word + " fits.");
+
+        // Act
+        var hint = error.FormatHint("Hint: ");
+
+        // Assert
+        Assert.Equal("Hint:\n" + word + "\n  fits.", hint);
+        Assert.All(hint!.Split('\n'), line => Assert.True(line.Length <= 20, line));
+    }
+
+    /// <summary>
+    ///     Proves that the first word of a later sentence that does not fit after the indent of the label, and a later
+    ///     word of a sentence that does not fit after the continuation indent, put the label on a line of its own, so
+    ///     that no line is wider than the width.
+    /// </summary>
+    [Fact]
+    public void HelpCliError_FormatHint_LaterWordTooWideAfterTheIndent_StacksTheLabel()
+    {
+        // Arrange: at width 20, "Hint: " leaves 14 columns for a later sentence and 12 for a continuation, and the default layout 18
+        var sentenceWord = new string('s', 18);
+        var continuationWord = new string('c', 17);
+        var laterSentence = CreateHintError(20, "Try this.\n" + sentenceWord);
+        var laterWord = CreateHintError(20, "See " + continuationWord);
+
+        // Act
+        var sentenceHint = laterSentence.FormatHint("Hint: ");
+        var wordHint = laterWord.FormatHint("Hint: ");
+
+        // Assert
+        Assert.Equal("Hint:\nTry this.\n" + sentenceWord, sentenceHint);
+        Assert.Equal("Hint:\nSee\n  " + continuationWord, wordHint);
+        Assert.All(sentenceHint!.Split('\n'), line => Assert.True(line.Length <= 20, line));
+        Assert.All(wordHint!.Split('\n'), line => Assert.True(line.Length <= 20, line));
+    }
+
+    /// <summary>
+    ///     Proves that a 75-character address after <c>Hint: </c> at width 80, which would end at column 81, puts the
+    ///     label on a line of its own, so the address fits the width.
+    /// </summary>
+    [Fact]
+    public void HelpCliError_FormatHint_LongAddressAtWidth80_StacksTheLabel()
+    {
+        // Arrange
+        var address = "https://example.com/" + new string('a', 55);
+        var error = CreateHintError(80, address + "\nList the examples.");
+
+        // Act
+        var hint = error.FormatHint("Hint: ");
+
+        // Assert
+        Assert.Equal(75, address.Length);
+        Assert.Equal("Hint:\n" + address + "\nList the examples.", hint);
+    }
+
+    /// <summary>
+    ///     Proves that a word longer than the width, which no layout can fit, keeps the label and the hint on one line,
+    ///     as the single word that does not fit.
+    /// </summary>
+    [Fact]
+    public void HelpCliError_FormatHint_WordLongerThanTheWidth_KeepsTheLabelInline()
+    {
+        // Arrange
+        var word = new string('w', 21);
+        var error = CreateHintError(20, word);
+
+        // Act
+        var hint = error.FormatHint("Hint: ");
+
+        // Assert
+        Assert.Equal("Hint: " + word, hint);
+    }
+
+    /// <summary>
     ///     Proves that the exit codes are checked when they are set: from 0 to 255, and the mapping is never null.
     /// </summary>
     [Fact]

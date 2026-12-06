@@ -57,8 +57,8 @@ public sealed record HelpCliError
     ///     The hint has one sentence per line, joined by line feeds, and is never wrapped: the helper wraps it only when
     ///     it writes the default text, writing each sentence at column 0 and continuing a sentence that is wider than
     ///     the width on lines indented by two spaces. A host that writes the hint after a label such as <c>Hint: </c>
-    ///     uses <see cref="FormatHint"/>, which keeps every line within <see cref="Width"/>, except a single word that
-    ///     does not fit.
+    ///     uses <see cref="FormatHint"/>, which keeps every line within <see cref="Width"/>, except a line that holds a
+    ///     single word that no layout can fit.
     /// </remarks>
     public string? Hint { get; }
 
@@ -94,11 +94,14 @@ public sealed record HelpCliError
     ///         indent, as a long label does at a narrow <c>--width</c>, the label stands on a line of its own, without
     ///         its trailing spaces and wrapped at the width when it is wider, and the hint follows below it in the
     ///         layout of the default text. This is the rule by which two-column lists put a summary below its name.
+    ///         The label is stacked in the same way when a word of the hint, such as a long address, would fit the
+    ///         width in the layout of the default text but not after the label or its indent.
     ///     </para>
     ///     <para>
-    ///         No line is wider than <see cref="Width"/> unless it holds a single word, of the label or of the hint,
-    ///         that does not fit after its indent; a width of 0 wraps nothing and never stacks the label. An empty hint
-    ///         gives an empty string, without the label.
+    ///         So no line is wider than <see cref="Width"/> unless it holds a single word that no layout can fit: a
+    ///         word of the hint longer than the width at the start of a sentence, or than the width less two
+    ///         elsewhere, after its label or indent, or a word of a stacked label longer than the width. A width of 0
+    ///         wraps nothing and never stacks the label. An empty hint gives an empty string, without the label.
     ///     </para>
     /// </remarks>
     /// <param name="label">The text before the first line, such as <c>Hint: </c>; may be empty. Must not be null.</param>
@@ -112,8 +115,11 @@ public sealed record HelpCliError
             return null;
         }
 
-        // The continuation lines are the narrowest column, so they decide whether the label leaves enough room
-        if (Width > 0 && Width - (label.Length + 2) < Math.Min(MinimumHintColumn, Width / 2))
+        // The continuation lines are the narrowest column, so they decide whether the label leaves enough room; a word
+        // that fits only without the label also stacks, so the label never pushes a word past the width
+        if (Width > 0 &&
+            (Width - (label.Length + 2) < Math.Min(MinimumHintColumn, Width / 2) ||
+             HasWordThatFitsOnlyWithoutLabel(Hint, label.Length)))
         {
             return FormatStackedHint(Hint, label);
         }
@@ -122,6 +128,40 @@ public sealed record HelpCliError
         var builder = new StringBuilder();
         AppendSentences(builder, Hint, label, new string(' ', label.Length), new string(' ', label.Length + 2));
         return builder.ToString().TrimEnd('\n');
+    }
+
+    /// <summary>
+    ///     Tells whether a word of the hint is too long for its place after the label but fits in the layout of the
+    ///     default text.
+    /// </summary>
+    /// <remarks>
+    ///     In both layouts the first word of a sentence follows the label or an indent as long as the label, and
+    ///     a later word that does not fit after the word before it starts a continuation line two columns deeper. A
+    ///     later word too long for that continuation line cannot fit after another word either, since every line before
+    ///     the word holds at least the indent, one character, and a space. So a word fits after the label exactly when
+    ///     it is no longer than the room of its place less the length of the label, and stacking helps exactly when it
+    ///     is longer than that but no longer than the room of its place.
+    /// </remarks>
+    /// <param name="hint">The hint, one sentence per line.</param>
+    /// <param name="labelLength">The length of the label.</param>
+    /// <returns><see langword="true"/> when stacking the label lets a word fit the width.</returns>
+    private bool HasWordThatFitsOnlyWithoutLabel(string hint, int labelLength)
+    {
+        foreach (var sentence in hint.Split('\n'))
+        {
+            var words = sentence.Split(' ', StringSplitOptions.RemoveEmptyEntries);
+            for (var i = 0; i < words.Length; i++)
+            {
+                // The first word of a sentence starts its line; any later word may start a continuation line
+                var room = i == 0 ? Width : Width - 2;
+                if (words[i].Length > room - labelLength && words[i].Length <= room)
+                {
+                    return true;
+                }
+            }
+        }
+
+        return false;
     }
 
     /// <summary>

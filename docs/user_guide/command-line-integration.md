@@ -414,9 +414,10 @@ helper wraps the text of this error, which is the width of the request (`--width
 `--width auto`, else `DefaultWidth`), `DefaultWidth` for a usage error whose request could not be read, and 0 for
 Markdown. `Hint` is never wrapped: one sentence per line. `FormatHint(label)` lays it out after a label: the first
 sentence after the label, each later sentence indented by the length of the label, and a sentence wider than `Width`
-continued on lines indented two spaces further, so no line is wider than `Width` unless it holds one longer word. A
-label that leaves too little room, such as a long label at a narrow `--width`, stands on its own line and the hint
-follows below it, as in the default text:
+continued on lines indented two spaces further. A label that leaves too little room, such as a long label at a narrow
+`--width`, stands on its own line and the hint follows below it, as in the default text; so does a label after which a
+word of the hint, such as a long address, would not fit although it fits without the label. No line is then wider than
+`Width` unless it holds a single word that does not fit even without the label:
 
 ```csharp
 TextError = error =>

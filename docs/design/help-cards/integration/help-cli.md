@@ -23,12 +23,21 @@ for nothing, on every target), `JsonEnvelope` (the callback of `HelpRenderOption
 the members of a JSON error inside the envelope), and `ExitCodes`. `HelpCliError.FormatHint(label)` writes the hint
 after a label of the tool: each sentence on its own line, the first after the label, the later ones indented by the
 length of the label, and the continuations of a sentence wider than `Width` two spaces deeper, with
-`TextWrapper.Append`, so no line exceeds `Width` unless it holds one longer word; a `Width` of 0 wraps nothing, and an
-empty label gives the layout of the default text. When the label leaves fewer than 20 columns, or fewer than half of
-`Width`, after the continuation indent (`Width - (label length + 2) < Math.Min(20, Width / 2)`), the label stands on a
-line of its own, without its trailing spaces and wrapped at `Width` when it is wider, and the hint follows below it in
-the layout of the default text; an empty hint gives an empty string, never the label alone. This is the stacking rule of
-two-column lists (`TextRenderer.Lists`), so a long label at a narrow `--width` cannot push every line past `Width`. The
+`TextWrapper.Append`, so no line exceeds `Width` unless it holds one word that no layout can fit; a `Width` of 0 wraps
+nothing, and an empty label gives the layout of the default text. When the label leaves fewer than 20 columns, or fewer
+than half of `Width`, after the continuation indent (`Width - (label length + 2) < Math.Min(20, Width / 2)`), the label
+stands on a line of its own, without its trailing spaces and wrapped at `Width` when it is wider, and the hint follows
+below it in the layout of the default text; an empty hint gives an empty string, never the label alone. This is the
+stacking rule of two-column lists (`TextRenderer.Lists`), so a long label at a narrow `--width` cannot push every line
+past `Width`. The label is stacked in the same way when a word of the hint fits in the layout of the default text but
+not after the label (`HasWordThatFitsOnlyWithoutLabel`): the first word of a sentence has `Width` columns there and any
+later word `Width - 2`, since it may start a continuation line, and after the label each has the length of the label
+less. A later word longer than its continuation room cannot fit after another word either, because the line before it
+holds at least the indent, one character, and a space, so the inline layout overflows exactly when a word is longer than
+its room less the label. So no line exceeds `Width` unless it holds a single word that no layout can fit: a hint word
+longer than its room in the default layout (as in the default text itself), after its label or indent, or a word of a
+stacked label longer than `Width`. A 75-character address after `Hint: ` at `Width` 80 is the case this covers; a word
+that does not fit even without the label keeps the label inline, since stacking would not bring it within `Width`. The
 rule lives in `FormatHint` and `TextWrapper` is unchanged: the wrapper always keeps the first word with its prefix, and
 every rendering and the default error text share it, so they stay byte-identical. The hint is unwrapped because a host
 that prefixed `Hint: ` to a hint that the helper had already wrapped at the full width ran 6 columns past it (CanvasNet,
