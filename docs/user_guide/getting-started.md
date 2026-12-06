@@ -9,8 +9,13 @@ dotnet add package DemaConsulting.HelpCards
 ```
 
 The package targets .NET Standard 2.0 (for .NET Framework and other .NET Standard consumers) and .NET 8, 9, 10, and 11,
-and has no dependencies beyond the .NET Base Class Library. Besides the
+and has no dependencies beyond the .NET Base Class Library on any of them. Besides the
 assembly it contains two MSBuild files that embed your cards; the chapter *Packaging and Embedding* describes them.
+
+The netstandard2.0 build serves .NET Framework (tested on 4.8.1), MSBuild tasks, and other .NET Standard 2.0 libraries,
+and behaves like the others with one exception: `HelpRenderOptions.JsonEnvelope`, `HelpCliOptions.JsonEnvelope`, and
+`HelpCliOptions.JsonError` hand the caller a `System.Text.Json` writer, which .NET Standard 2.0 does not have, so they
+exist on .NET 8 and later only, and the netstandard2.0 build always writes the default JSON envelope and error.
 
 ## A First Card
 
@@ -109,6 +114,19 @@ JSON documents.
 If any card is defective, `HelpCatalog.Create` throws a `HelpCatalogException` that lists the problems with their file
 and line. The checks run in stages, so fixing the listed errors can reveal more; see the chapter *Composing Sources*
 for the problem model.
+
+## Namespaces
+
+The public types are in six namespaces below `DemaConsulting.HelpCards`:
+
+| Namespace | Main types |
+| --- | --- |
+| `DemaConsulting.HelpCards.Loading` | `HelpSource` |
+| `DemaConsulting.HelpCards.Composition` | `HelpCatalogBuilder` |
+| `DemaConsulting.HelpCards.Catalog` | `HelpCatalog`, `HelpCard`, and the result types |
+| `DemaConsulting.HelpCards.Presentation` | `HelpRenderOptions` |
+| `DemaConsulting.HelpCards.Integration` | `HelpCli`, `HelpAgentTool` |
+| `DemaConsulting.HelpCards.Testing` | `HelpCardValidator`, `HelpExampleRunner`, and the example and Markdown helpers |
 
 ## Where to Go Next
 

@@ -124,7 +124,8 @@
   <text class="cmd" x="78" y="503">catalog.Find(</text>
   <text class="cmd file" x="273" y="503">"build"</text>
   <text class="cmd" x="378" y="503">);</text>
-  <text class="note" x="58" y="568">.NET 8 to 11 &#183; No dependencies</text>
+  <text class="note" x="58" y="568">.NET Standard 2.0 &#183; .NET 8 to 11</text>
+  <text class="note" x="58" y="602">No dependencies</text>
 
   <!-- Input cards -->
   <g>

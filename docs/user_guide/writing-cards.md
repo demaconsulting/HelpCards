@@ -416,3 +416,103 @@ the body, and for a neutral file it is the `language` of the source, `en` by def
 
 The headings and labels that HelpCards generates, such as *Cards* and *See also*, are English in this release, and the
 keys of the JSON documents are never translated.
+
+## Front-Matter Syntax Reference
+
+The front matter of a card is a restricted subset of YAML. HelpCards reads it with its own small parser instead of a
+YAML library, and every other construct is an error that names the file, the line, and a rule id. This section lists
+exactly what is accepted and what is rejected.
+
+### Why a Restricted Parser
+
+- **Adopters stay dependency-free.** HelpCards is embedded in command-line tools and libraries. A YAML library would
+  become a dependency of every one of them, with its own transitive packages and version conflicts.
+- **Errors are exact.** The parser reports every defect with the file, the line, and a rule id. A syntax error ends
+  only the file that has it, so one run lists the broken cards of every file.
+- **No dialect drift.** YAML parsers disagree about unquoted values such as `no`, `on`, `1.0`, or `0x1F`. Here a
+  value is read as written, the key decides whether it is text, a number, or a flag, and the few constructs that
+  could be read in two ways are errors that ask you to quote the value.
+- **Small and checkable.** The accepted subset is small enough to document in two tables, and each construct in the
+  tables has a test.
+
+### Accepted Constructs
+
+A card is a `---` line, the front matter, a `---` line, and the Markdown body. In the tests, a test name in the table
+below is the part after `FrontMatterDecoder_TryDecode_`.
+
+| Construct | Example | Test |
+| --- | --- | --- |
+| Plain scalar | `title: Flow charts` | `PlainScalar_Accepted` |
+| Single-quoted scalar (`''` is a quote) | `title: 'It''s: fine'` | `SingleQuotedScalar_Accepted` |
+| Double-quoted scalar (`\\` and `\"` only) | `title: "Say \"hi\""` | `DoubleQuotedScalar_Accepted` |
+| Full-line comment between entries | `# a note` | `FullLineComments_Accepted` |
+| List of scalars, indented | `tags:` then `  - authoring` | `IndentedListOfScalars_Accepted` |
+| List of scalars at the first column | `tags:` then `- authoring` | `ListAtFirstColumn_Accepted` |
+| List of maps (examples) | `examples:` then `  - name: run` | `ListOfMaps_Accepted` |
+| Colon without a space inside a value | `title: a:b` | `ColonWithoutSpaceInValue_Accepted` |
+| Empty value | `x-note:` | `EmptyValue_Accepted` |
+| Extension key | `x-audience: agent` | `ExtensionKey_Accepted` |
+| Literal block `\|` for example `content` | `content: \|` then indented lines | `ExampleBlockScalarPipe_Accepted` |
+| Literal block `\|-` for example `content` | `content: \|-` | `ExampleBlockScalarPipeMinus_Accepted` |
+| Literal block `\|` for example `expect` | `expect: \|` then lines | `ExampleExpectBlockScalar_Accepted` |
+| Blank, `#`, and nested lines in a block | lines kept as content | `BlockScalarKeepsBlankHashAndNestedLines_Accepted` |
+| Trailing blank lines in a block | removed | `BlockScalarTrailingBlankLines_Accepted` |
+| LF or CRLF line endings | | `CrLfLineEndings_Accepted` |
+| Byte order mark | stripped | `ByteOrderMark_Accepted` |
+| Blank line before the body | | `BlankLineBeforeBody_Accepted` |
+| No body | | `NoBody_Accepted` |
+| `---` line inside the body | a thematic break | `ThematicBreakInBody_Accepted` |
+| The full example of the specification | | `SpecificationExample_Accepted` |
+
+### Rejected Constructs
+
+Every rejected construct is reported with the rule id `syntax` unless the table says otherwise. The test names carry the
+same prefix as above, and each ends in `_Rejected`.
+
+| Construct | Example | Test |
+| --- | --- | --- |
+| Missing opening `---` | the file starts with `title: A` | `MissingOpeningDelimiter` |
+| Missing closing `---` | the front matter never ends | `MissingClosingDelimiter` |
+| Flow sequence | `tags: [a, b]` | `FlowSequence` |
+| Flow sequence as a list item | `- [a]` | `FlowSequenceAsListItem` |
+| Flow mapping | `x-a: {b: c}` | `FlowMapping` |
+| Anchor | `title: &anchor value` | `Anchor` |
+| Alias | `summary: *anchor` | `Alias` |
+| Tag | `title: !!str value` | `Tag` |
+| Trailing comment | `summary: text # comment` | `TrailingComment` |
+| Comment after a quoted value | `title: 'text' # comment` | `CommentAfterQuotedValue` |
+| Plain value starting with `#` | `title: #tag` | `ValueStartingWithHash` |
+| Plain value starting with `%` | `x-note: %y` | `ValueStartingWithPercent` |
+| Plain value starting with `@` | `title: @user` | `ValueStartingWithAt` |
+| Plain value starting with a backtick | ``title: `code` `` | `ValueStartingWithBacktick` |
+| Plain value containing a colon and a space | `title: Note: this` | `PlainValueWithColonSpace` |
+| Plain value ending with a colon | `title: Setup:` | `PlainValueEndingWithColon` |
+| Tab in the indentation | a tab before `- a` | `TabInIndentation` |
+| Duplicate key | `title` twice | `DuplicateKey` |
+| Duplicate key in a list item | `name` twice in one example | `DuplicateKeyInListItem` |
+| Nested mapping below a key | `meta:` then `  author: me` | `NestedMappingBelowKey` |
+| List inside a list item | `kind:` then `- x` in an example | `ListInsideListItem` |
+| Document marker | `--- !tag` | `DocumentMarker` |
+| Document end marker | `...` | `DocumentEndMarker` |
+| Unterminated single quote | `title: 'open` | `UnterminatedSingleQuote` |
+| Unterminated double quote | `title: "open` | `UnterminatedDoubleQuote` |
+| Unsupported escape | `title: "a\nb"` | `UnsupportedEscape` |
+| Text after a closing quote | `title: "a" b` | `TextAfterClosingQuote` |
+| Block scalar for an ordinary key (`block-scalar-not-allowed`) | `summary: \|` | `BlockScalarForOrdinaryKey` |
+| Block scalar as a list item (`block-scalar-not-allowed`) | `- \|` | `BlockScalarAsListItem` |
+| `content` block outside examples (`block-scalar-not-allowed`) | `content: \|` | `BlockScalarContentOutsideExamples` |
+| `expect` block outside examples (`block-scalar-not-allowed`) | `expect: \|` | `BlockScalarExpectOutsideExamples` |
+| Other example key (`block-scalar-not-allowed`) | `description: \|` | `BlockScalarForOtherExampleKey` |
+| Keep indicator | `content: \|+` | `BlockScalarKeepIndicator` |
+| Indentation indicator | `content: \|2` | `BlockScalarIndentationIndicator` |
+| Folded block scalar | `content: >` | `FoldedBlockScalar` |
+| List item without a key | `- a` | `ListItemWithoutKey` |
+| Unexpected indentation | `  stray: b` | `UnexpectedIndentation` |
+| Space before the colon of a key | `title : A` | `KeyWithSpaceBeforeColon` |
+| Empty list item | `-` | `EmptyListItem` |
+| Misaligned keys in a list item | keys of one item at two columns | `MisalignedKeysInListItem` |
+
+A file that is syntactically valid is then checked against the key matrix (see *Keys* above): an unknown key is
+`key-unknown`, a missing required key is `key-missing`, and a value of the wrong shape is `value-invalid`. Keys that
+start with `x-` are always allowed and are kept in `HelpCard.Extensions`. The chapter *Versioning, Compatibility, and
+Security* lists the release that introduced each key.

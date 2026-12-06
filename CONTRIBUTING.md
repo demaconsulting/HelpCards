@@ -196,6 +196,9 @@ Before submitting a pull request, ensure all quality checks pass:
 
 ### 1. Build and Test
 
+Every project script requires an explicit scope: run with no arguments it prints its usage text and exits 1. Run
+`pwsh ./build.ps1 -Help` (likewise `lint.ps1` and `fix.ps1`) for the switches.
+
 ```bash
 # Full local build and all unit tests
 pwsh ./build.ps1 -All
