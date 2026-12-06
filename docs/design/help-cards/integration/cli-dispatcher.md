@@ -40,7 +40,8 @@ examples. `CliOutcome` is the text or the `CliFailure` (code, message, hint, can
   Otherwise an unknown card is `not-found` with a hint of one sentence per line: `Did you mean '{command}'?` with the
   command that prints the suggested card (see `PathResolver`) when there is one, or, when the suggestion is the valid
   prefix of the path, `Did you mean '{command}', without '{words}'?` with the words after the prefix; the names at that
-  level, the first ten of them followed by `, and N more` when there are more (`Topics: ...` or
+  level, the first ten of them followed by `, and N more` when two or more are left (all eleven when one is left)
+  (`Topics: ...` or
   `Subtopics of '{parent}': ...`), a line that names what it lists (`List the topics with '{command}'.` or
   `List the subtopics of '{parent}' with '{command}'.`, left out when the suggestion is the prefix, whose command is the
   same) (built from the command template, also at the first level), or that the parent has no subtopics, and
@@ -57,11 +58,11 @@ examples. `CliOutcome` is the text or the `CliFailure` (code, message, hint, can
 - **Search and tags** validate the sources and tags against the catalog (an unknown one is `not-found` with the known
   ones), then call `Search` or filter by tag; the sources restrict the view first. In text and Markdown the search
   results are written as paths (the command template `{path}`, as for the topics of the index) under the heading
-  `Help cards matching '{query}' ({command} <topic>):`, wrapped at the width with a hanging indent of two spaces, in
-  rank order with the weak results that
-  rank after the last strong one under `Possibly related:`; at a width of 80 a path of 35 characters leaves 43 columns
-  for the summaries instead of 36. JSON keeps the full `command` of every result, and a search that finds nothing is one
-  sentence without a heading.
+  `Help cards matching '{query}' ({command} <topic>):`, wrapped at the width with a hanging indent of two spaces from
+  `HelpStrings.SearchHeadingWords`, so the command in parentheses is never broken, in rank order with the weak results
+  that rank after the last strong one under `Possibly related:`; at a width of 80 a path of 35 characters leaves 43
+  columns for the summaries instead of 36. JSON keeps the full `command` of every result, and a search that finds
+  nothing is one sentence without a heading.
 - **Width** is the width of the command, else the default of the options; `auto` is the console width, from the provider
   of the options or from the console when the helper writes to it (no output writer and no output provider) and the
   output is not redirected, clamped to 40 to 120, and 78 without one.

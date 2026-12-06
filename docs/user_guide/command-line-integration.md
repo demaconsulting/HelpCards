@@ -162,7 +162,8 @@ for an example that has one, such as `- settings (guide/settings.yaml): A settin
 A path that does not exist gives a hint with one sentence per line: the command that prints the closest card (anywhere
 in the help when the first word is unknown, also when you typed the name or an alias of a card at the wrong level, so
 `tool help matrix` suggests `tool help reports matrix`; below the valid part of the path when a later word is
-unknown), the names at that level (the first ten, then `and N more`; the JSON `candidates` always
+unknown), the names at that level (the first ten, then `and N more`, or all of them when only one more is left; the
+JSON `candidates` always
 hold all of them), a line that names what it lists (the topics, or the subtopics of a card) with the command that lists
 them, and how to search instead. When the path was several words, or one word with no close name, the search command
 carries those words, so `tool help how to suppress` suggests `tool help --search "how to suppress"`; otherwise it shows

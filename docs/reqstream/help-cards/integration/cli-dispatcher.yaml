@@ -67,7 +67,8 @@ sections:
                   The dispatcher shall print the examples of a card in full and only list the cards below it that have
                   examples, print one example as exactly its content, also by the qualified name, report an example
                   that does not exist with the examples that do (those of the card by name and those of the cards
-                  below by qualified name, each once, the first ten followed by the count of the others) and the
+                  below by qualified name, each once, the first ten followed by the count of the others, or all eleven
+                  when only one is over ten) and the
                   command that lists the examples of the card, report a name that matches several
                   examples below a card that has none of that name with the qualified names to choose from, and print
                   the card's own example when it has one.
@@ -87,11 +88,11 @@ sections:
                   The dispatcher shall report a card that does not exist by name, with a hint of one sentence per line:
                   the command that prints the suggested card on its own line, followed by the words to leave out when
                   the suggestion is the valid prefix of the path, the names at the level that failed (the first ten
-                  followed by the count of the others), a line that names what it lists (the topics, or the subtopics of
-                  the parent) with the command that lists them unless that command is the suggestion, and the command
-                  that searches instead,
-                  both built from the command template, with the words that were typed when there were several words or
-                  one word with no close name, wrapped at the width in text, with every name in the JSON candidates.
+                  followed by the count of the others, or all eleven when only one is over ten), a line that names what
+                  it lists (the topics, or the subtopics of the parent) with the command that lists them unless that
+                  command is the suggestion, and the command that searches instead, both built from the command
+                  template, with the words that were typed when there were several words or one word with no close name,
+                  wrapped at the width in text, with every name in the JSON candidates.
                 justification: |
                   A misspelled word must lead to the right card, and a reader who does not know the name must be led to
                   search. A long list of names buries the sentences that help.
@@ -104,6 +105,7 @@ sections:
                   - CliDispatcher_Run_UnknownPathOfSeveralWords_SuggestsSearchWithTheWords
                   - CliDispatcher_Run_AliasOfDeeperCard_SuggestsItsCommand
                   - CliDispatcher_Run_UnknownWordAfterValidPath_SuggestsThePrefixWithoutTheWord
+                  - CliDispatcher_Run_UnknownCardUnderElevenChildren_ListsAllEleven
 
               - id: HelpCards-Integration-CliDispatcher-AmbiguousName
                 title: >-
@@ -119,10 +121,10 @@ sections:
               - id: HelpCards-Integration-CliDispatcher-Search
                 title: >-
                   The dispatcher shall answer a search with the ranked cards, restricted by tags and sources, in text
-                  and Markdown as paths with summaries under a heading that names the query and shows the command
-                  once, in rank order with the weak matches that rank after the last strong match under Possibly
-                  related, and in JSON with the command
-                  and the weak flag of each card, and with a sentence and exit code 0 when nothing matches.
+                  and Markdown as paths with summaries under a heading that names the query and shows the command once,
+                  wrapped at the width without breaking inside the command, in rank order with the weak matches that
+                  rank after the last strong match under Possibly related, and in JSON with the command and the weak
+                  flag of each card, and with a sentence and exit code 0 when nothing matches.
                 justification: |
                   Search is how a reader finds a card without knowing its path. Writing the command on every line
                   squeezed the summaries into a narrow column at a width of 80.
@@ -132,6 +134,7 @@ sections:
                   - CliDispatcher_Run_SearchMultiWord_RanksAndMarksWeak
                   - CliDispatcher_Run_SearchText_ListsPathsUnderHeading
                   - CliDispatcher_Run_SearchBestCardIsWeak_KeepsItAndLabelsIt
+                  - CliDispatcher_Run_SearchHeadingWiderThanTheWidth_KeepsTheCommandTogether
 
               - id: HelpCards-Integration-CliDispatcher-Tags
                 title: >-

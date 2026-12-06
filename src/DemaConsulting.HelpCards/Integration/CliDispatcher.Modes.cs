@@ -162,8 +162,10 @@ internal sealed partial class CliDispatcher
         }
 
         var list = view.RenderSearch(request.Name!, results, CreatePathOptions(render));
-        var heading = Wrap(HelpStrings.SearchHeading(request.Name!, CommandFor(TopicPlaceholder)), render, HintIndent);
-        return CliOutcome.Success(heading + "\n" + list);
+        // The command in parentheses is one word, so the heading never breaks inside it
+        var heading = new StringBuilder();
+        TextWrapper.AppendWords(heading, HelpStrings.SearchHeadingWords(request.Name!, CommandFor(TopicPlaceholder)), WrapWidth(render), string.Empty, HintIndent);
+        return CliOutcome.Success(heading + list);
     }
 
     /// <summary>

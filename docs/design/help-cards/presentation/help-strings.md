@@ -30,9 +30,10 @@ here.
 - **`ExpectedExitCode(exitCode)`** and **`ExpectedOutputContains(fragment)`** write the lines that follow a command
   example with an expected result.
 - **`NoResults(query)`** writes the sentence for a search without results.
-- **`PossiblyRelatedLabel`** is the label before the weak search results, and **`SearchHeading(query, command)`**
-  writes the heading of the search results of the help command, such as
-  `Help cards matching 'x' (tool help <topic>):`.
+- **`PossiblyRelatedLabel`** is the label before the weak search results, and **`SearchHeadingWords(query, command)`**
+  gives the words of the heading of the search results of the help command, which joined read
+  `Help cards matching 'x' (tool help <topic>):`; the command in parentheses is one word, so a heading wrapped at the
+  width never breaks inside it (ReqStream broke `(reqstream help` / `<topic>):` at width 80).
 - **`TopicsHeading(command)`** writes the heading of the topics of the help index, such as
   `Help topics (tool help <topic>):`.
 - **`DidYouMean(suggestion)`**, **`DidYouMeanWithout(suggestion, dropped)`**, **`ValidNames(parent, names, max)`**,
@@ -40,7 +41,8 @@ here.
   **`SearchCommand(helpCommand, words)`** write the lines of the hint of a path that names nothing: the command of the
   closest card, or of the valid prefix with the words to leave out (`Did you mean 'tool help a b', without 'c'?`),
   `Topics: a, b.` or
-  `Subtopics of 'p': a, b.` (at most `max` names, then `, and N more`), a line that names what it lists
+  `Subtopics of 'p': a, b.` (at most `max` names, then `, and N more`; when only one name is over `max` it is listed,
+  because `and 1 more` takes as much room as the name), a line that names what it lists
   (`List the topics with '...'.` or `List the subtopics of 'p' with '...'.`, so that it reads clearly after a
   "Did you mean" line that names another card), that a card has no subtopics, and how to search with the words quoted.
 - **`ExampleNames(names, max)`** and **`ExamplesListHint(cardId, command)`** write the lines of the hint of an example

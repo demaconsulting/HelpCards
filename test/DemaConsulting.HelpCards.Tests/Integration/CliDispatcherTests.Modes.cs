@@ -467,6 +467,43 @@ public partial class CliDispatcherTests
     }
 
     /// <summary>
+    ///     Proves that eleven names, one over the limit of ten, are all listed instead of ten and "and 1 more".
+    /// </summary>
+    [Fact]
+    public void CliDispatcher_Run_UnknownCardUnderElevenChildren_ListsAllEleven()
+    {
+        // Arrange
+        var ids = Enumerable.Range(1, 11).Select(index => $"topic{index:00}").ToArray();
+        var harness = new CliHarness(CatalogBuilding.FromIds(ids));
+
+        // Act
+        harness.Run("zzzzzzzz");
+
+        // Assert
+        var text = harness.Error.ToString().Replace("\n  ", " ");
+        Assert.Contains($"Topics: {string.Join(", ", ids)}.\n", text, StringComparison.Ordinal);
+        Assert.DoesNotContain("more", text, StringComparison.Ordinal);
+    }
+
+    /// <summary>
+    ///     Proves that a search heading wider than the width wraps before the command in parentheses, never inside it.
+    /// </summary>
+    [Fact]
+    public void CliDispatcher_Run_SearchHeadingWiderThanTheWidth_KeepsTheCommandTogether()
+    {
+        // Arrange: the query and the command take 82 columns together
+        var harness = new CliHarness(CatalogBuilding.FromIds("guide"), verb: "help", template: "reqstream help {path}");
+
+        // Act
+        harness.Run("--search", "split", "requirements", "across", "multiple", "files", "guide", "--width", "80");
+
+        // Assert
+        var lines = harness.Output.ToString().Split('\n');
+        Assert.Equal("Help cards matching 'split requirements across multiple files guide'", lines[0]);
+        Assert.Equal("  (reqstream help <topic>):", lines[1]);
+    }
+
+    /// <summary>
     ///     Proves that the line that tells how to list the names says what it lists: the topics, or the subtopics of
     ///     the card that was searched.
     /// </summary>

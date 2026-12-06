@@ -159,14 +159,16 @@ internal static class HelpStrings
     }
 
     /// <summary>
-    ///     Joins names with commas, listing at most a number of them and counting the others.
+    ///     Joins names with commas, listing at most a number of them and counting the others, but listing every name
+    ///     when only one is over the number.
     /// </summary>
     /// <param name="names">The names, in order.</param>
     /// <param name="max">The most names to list.</param>
     /// <returns>The names, such as <c>a, b, c</c> or <c>a, b, and 3 more</c>.</returns>
     private static string CappedList(IReadOnlyList<string> names, int max)
     {
-        return names.Count <= max
+        // Counting one name as "and 1 more" takes as much room as the name, so one over the limit is listed
+        return names.Count <= max + 1
             ? string.Join(", ", names)
             : $"{string.Join(", ", names.Take(max))}, and {names.Count - max} more";
     }
@@ -277,14 +279,22 @@ internal static class HelpStrings
     }
 
     /// <summary>
-    ///     Gets the heading line of the search results of a help command, which shows how a result is typed.
+    ///     Gets the words of the heading of the search results of a help command, which shows how a result is typed.
     /// </summary>
+    /// <remarks>
+    ///     The words joined by single spaces are the heading line, such as
+    ///     <c>Help cards matching 'x' (tool help &lt;topic&gt;):</c>. The command in parentheses is one word, so a
+    ///     heading wrapped at a width never breaks inside it: <c>(tool help</c> at the end of one line and
+    ///     <c>&lt;topic&gt;):</c> on the next would not read as a command.
+    /// </remarks>
     /// <param name="query">The query that was searched for.</param>
     /// <param name="command">The command that prints a card, with a placeholder for its path.</param>
-    /// <returns>The line without a line break, such as <c>Help cards matching 'x' (tool help &lt;topic&gt;):</c>.</returns>
-    public static string SearchHeading(string query, string command)
+    /// <returns>The words of the heading, the last of which is the command in parentheses with the colon.</returns>
+    public static IReadOnlyList<string> SearchHeadingWords(string query, string command)
     {
-        return $"Help cards matching '{query}' ({command}):";
+        var words = $"Help cards matching '{query}'".Split(' ', StringSplitOptions.RemoveEmptyEntries).ToList();
+        words.Add($"({command}):");
+        return words;
     }
 
     /// <summary>

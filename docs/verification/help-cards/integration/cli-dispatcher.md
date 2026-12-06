@@ -31,7 +31,8 @@ exit code of the contract.
   same names listed once each by qualified name, and an ambiguous name below a mount.
 - **Not found**: the command of the closest card on its own line, also for an alias of a card below another card typed
   at the top level, the names at the level, a card without subtopics, and a far name at the top whose hint uses the
-  command template; more than ten names list the first ten and count the others while the JSON candidates keep every
+  command template; eleven names are all listed (`CliDispatcher_Run_UnknownCardUnderElevenChildren_ListsAllEleven`);
+  more than eleven names list the first ten and count the others while the JSON candidates keep every
   name, and ten are listed without a count; the line after the names says what it lists (the topics, or the subtopics of
   the parent); the hint tells how to search, in text and in the JSON hint, with the typed words for several words or one
   far word and with the placeholder for a misspelled name. An unknown word after a valid path suggests the command of
@@ -48,7 +49,9 @@ exit code of the contract.
   JSON, a search whose results are all weak lists them only under `Possibly related:` in text, and a search whose best
   card is weak keeps it first in JSON with `weak` true and lists it first in text, without a `Possibly related:` group
   because no weak result ranks after the last strong one; a text search
-  lists paths under a heading that shows the command, leaving at least 40 columns for the summaries at a width of 80.
+  lists paths under a heading that shows the command, leaving at least 40 columns for the summaries at a width of 80,
+  and a heading wider than 80 wraps before `(reqstream help <topic>):`, never inside it
+  (`CliDispatcher_Run_SearchHeadingWiderThanTheWidth_KeepsTheCommandTogether`).
 - **Sources**: the index restricted by source, an unknown source, and the filter of the JSON tag listing.
 - **Failures and channels**: usage errors in text and JSON, a defective catalog, a factory that returns nothing, and
   line feeds only.
