@@ -50,7 +50,10 @@
     <PackageReference Include="Microsoft.Testing.Extensions.TrxReport" Version="2.5.2" />
     <PackageReference Include="xunit.v3" Version="4.0.3" />
     <!-- .NET Framework has no System.Text.Json; the tests read the JSON documents with the package (the library does not) -->
-    <PackageReference Include="System.Text.Json" Version="10.0.14" Condition="'$(TargetFrameworkIdentifier)' == '.NETFramework'" />
+    <!-- Pinned for CVE-2026-128145 (GHSA-jhxf-6qff-p2jg): coverlet.MTP brings in a vulnerable
+         System.Text.Json 10.0.12 on net9.0. Remove the pin on the other target frameworks once it depends
+         on a patched version; keep it for .NET Framework. -->
+    <PackageReference Include="System.Text.Json" Version="10.0.16" />
     <PackageReference Include="xunit.runner.visualstudio" Version="4.0.1">
       <PrivateAssets>all</PrivateAssets>
       <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
