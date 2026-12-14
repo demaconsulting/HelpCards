@@ -17,7 +17,7 @@ these tools are linked into, or shipped with, the compiled NuGet package.
 OTS items fall into two categories:
 
 - **Runtime OTS items** are linked into the library and ship with it. HelpCards has none: its package
-  references (analyzers, SourceLink, SBOM generation, and ApiMark) are private build-time assets that do not
+  references (analyzers, SourceLink, SbomMark, and ApiMark) are private build-time assets that do not
   flow to consumers.
 - **OTS tools** build, test, document, and check the library but never ship. They are the parts of the
   `Toolchain` in `docs/sysml2/model/tools.sysml`, rendered by SysML2Tools as the view below, and their
@@ -36,6 +36,7 @@ OTS items fall into two categories:
 | ReqStream | Enforces requirements-to-test traceability |
 | ReviewMark | Enforces file review coverage and currency |
 | SarifMark | Converts CodeQL SARIF results into a markdown report |
+| SbomMark | Generates the CycloneDX and SPDX SBOMs embedded in the NuGet package, then verifies and checks them |
 | SonarMark | Generates a SonarCloud quality report |
 | SonarScanner | Submits the static analysis and coverage of the build to SonarCloud |
 | SysML2Tools | Validates the SysML2 architecture model and renders its views to SVG |

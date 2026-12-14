@@ -11,6 +11,9 @@ dotnet add package DemaConsulting.HelpCards
 The package targets .NET Standard 2.0 (for .NET Framework and other .NET Standard consumers) and .NET 8, 9, 10, and 11,
 and has no dependencies beyond the .NET Base Class Library on any of them. Besides the
 assembly it contains two MSBuild files that embed your cards; the chapter *Packaging and Embedding* describes them.
+It also embeds its software bills of materials (CycloneDX and SPDX) under `_manifest/`. Building and packing the
+library from source needs the .NET 10 SDK or later: the SbomMark generator that embeds the SBOMs runs on .NET 10 or
+later, even though the library itself supports the targets above.
 
 The netstandard2.0 build serves .NET Framework (tested on 4.8.1), MSBuild tasks, and other .NET Standard 2.0 libraries,
 and behaves like the others with one exception: `HelpRenderOptions.JsonEnvelope`, `HelpCliOptions.JsonEnvelope`, and

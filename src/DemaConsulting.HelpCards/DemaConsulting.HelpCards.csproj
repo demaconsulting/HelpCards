@@ -49,10 +49,16 @@
     <PolyArgumentExceptions>true</PolyArgumentExceptions>
 
     <!-- SBOM Configuration -->
-    <GenerateSBOM>true</GenerateSBOM>
-    <SBOMPackageName>$(PackageId)</SBOMPackageName>
-    <SBOMPackageVersion>$(Version)</SBOMPackageVersion>
-    <SBOMPackageSupplier>Organization: $(Company)</SBOMPackageSupplier>
+    <!-- SbomMark embeds a CycloneDX 1.6 and an SPDX 2.3 SBOM under _manifest/ in the package during
+         `dotnet pack`. The package id and version come from the nuspec and the supplier defaults to
+         the authors, so no SBOM property is needed here.
+         - SbomMarkConformance selects the conformance profile evaluated while packing; it matches the
+           NTIA 2021 profile that the build workflow gates on, which keeps the pack free of the noisier
+           default BSI TR-03183-2 findings (the workflow still reports that status, informationally). -->
+    <SbomMarkConformance>ntia-2021</SbomMarkConformance>
+
+    <!-- A stale license review (SBM3046, SBM3049) is a visible warning, not a failed build or dependency bump. -->
+    <WarningsNotAsErrors>$(WarningsNotAsErrors);SBM3046;SBM3049</WarningsNotAsErrors>
 
     <!-- API Documentation Configuration -->
     <!-- ApiMark turns this project's XML doc comments into gradually-disclosed Markdown API
@@ -96,11 +102,23 @@ Where to start: write cards and embed them (card format, MSBuild properties): [L
   <!-- Build Tool Dependencies -->
   <ItemGroup>
     <PackageReference Include="DemaConsulting.ApiMark.MSBuild" Version="0.5.12" PrivateAssets="All" />
-    <PackageReference Include="Microsoft.Sbom.Targets" Version="4.1.13" PrivateAssets="All" />
+    <PackageReference Include="DemaConsulting.SbomMark.MSBuild" Version="0.1.0-beta.4" PrivateAssets="All" />
     <!-- Source-only polyfills for .NET Standard 2.0, compiled into the assembly (no package dependency); the .NET 8+
          builds need none, so they stay exactly as they were -->
     <PackageReference Include="Polyfill" Version="11.4.5" PrivateAssets="All" Condition="'$(TargetFramework)' == 'netstandard2.0'" />
     <PackageReference Include="Microsoft.SourceLink.GitHub" Version="10.0.403" PrivateAssets="All" IncludeAssets="build; buildMultitargeting; buildTransitive" />
+  </ItemGroup>
+
+  <!-- Reviewed license conclusions (license register 2026-12-13) -->
+  <!-- A package that ships in the SBOM needs a concluded license (BSI TR-03183-2); SbomMark never invents one, so
+       each third-party package that this project ships has an SbomMarkConclude item with the result of its review.
+       Version is the reviewed major range, and Declared is the license that the package declared at review: the item
+       is applied only while the package still declares it. Polyfill is the only third-party package that HelpCards
+       ships (it is source only, compiled into the netstandard2.0 assembly; no package dependency reaches consumers).
+       Remove the item if the package is removed. -->
+  <ItemGroup Label="Reviewed license conclusions (license register 2026-12-13)">
+    <SbomMarkConclude Include="Polyfill" Version="[11.0.0, 12.0.0)" Declared="MIT"
+                      License="MIT" Reason="nuspec MIT expression; upstream license.txt at 11.4.5 (MIT text); source-only reviewed 2026-12-13" />
   </ItemGroup>
 
   <!-- Code Analysis Dependencies -->

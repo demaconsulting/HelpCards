@@ -45,6 +45,7 @@ files:
 
 # Project-specific technical terms and tool names
 words:
+  - cyclonedx
   - DEMA
   - demaconsulting
   - HELPCARDS
@@ -57,6 +58,7 @@ words:
   - netstandard
   - precomposed
   - SARIF
+  - sbommark
   - Sensmetry
   - Setext
   - shopt
