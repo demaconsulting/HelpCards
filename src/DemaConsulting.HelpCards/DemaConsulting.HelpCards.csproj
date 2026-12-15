@@ -102,7 +102,7 @@ Where to start: write cards and embed them (card format, MSBuild properties): [L
   <!-- Build Tool Dependencies -->
   <ItemGroup>
     <PackageReference Include="DemaConsulting.ApiMark.MSBuild" Version="0.5.12" PrivateAssets="All" />
-    <PackageReference Include="DemaConsulting.SbomMark.MSBuild" Version="0.1.0-beta.4" PrivateAssets="All" />
+    <PackageReference Include="DemaConsulting.SbomMark.MSBuild" Version="0.1.0" PrivateAssets="All" />
     <!-- Source-only polyfills for .NET Standard 2.0, compiled into the assembly (no package dependency); the .NET 8+
          builds need none, so they stay exactly as they were -->
     <PackageReference Include="Polyfill" Version="11.4.5" PrivateAssets="All" Condition="'$(TargetFramework)' == 'netstandard2.0'" />
