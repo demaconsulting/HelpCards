@@ -26,7 +26,10 @@ tool.
 SbomMark is integrated through the `DemaConsulting.SbomMark.MSBuild` NuGet package reference in
 `DemaConsulting.HelpCards.csproj`, a private build-time asset that adds no dependency to the package. It runs
 during `dotnet pack` after the package is assembled and embeds the SBOMs in it; the package id, version, and
-supplier come from the nuspec, so the project sets no SBOM property other than the conformance profile. Because
+supplier come from the nuspec, so the project sets no SBOM identity property; it sets the conformance profile and
+`SbomMarkDecorationFile`, which names `sbom-decoration.yaml`. That file credits Simon Cropp as the supplier and
+manufacturer of the source-only Polyfill package, whose nuspec names only the package as its author, and records
+the upstream source repository and a description of the package. Because
 the project builds with `TreatWarningsAsErrors`, a generation or packaging warning fails the pack, and a failed
 pack deletes its package so that no package without SBOMs can be published. The only
 third-party package that the project ships, the source-only Polyfill of the netstandard2.0 build, carries a
