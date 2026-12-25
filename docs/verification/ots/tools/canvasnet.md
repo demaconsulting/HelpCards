@@ -5,41 +5,18 @@ for this OTS item are defined in the CanvasNet OTS Software Requirements documen
 
 ### Required Functionality
 
-DemaConsulting.CanvasNet.Tool renders the diagram blocks of every Markdown document through its Pandoc filter,
-draws the README hero image, and compares the committed hero image with a fresh drawing.
+DemaConsulting.CanvasNet.Tool renders the README hero image from its SVG source and compares images, which
+`docs/images/render-hero.ps1` uses to draw the hero image and to check that the committed image is current.
 
 ### Verification Approach
 
 CanvasNet is verified by its self-validation. The CI build-docs job runs
 `dotnet canvasnet --validate --results artifacts/canvasnet-self-validation.trx` before the first document is
-compiled, which exercises the built-in test suite and records the results for ReqStream. Every Pandoc step of
-the job then runs the CanvasNet filter, and FileAssert checks each generated document.
+compiled, which exercises the built-in test suite and records the results for ReqStream. The quality-checks job
+runs `lint.ps1 -All`, whose hero banner check (`docs/images/render-hero.ps1 -Check`) draws `docs/images/hero.svg`
+again and compares it with the committed `hero.png`, failing the job when they differ.
 
 ### Test Scenarios
-
-#### CanvasNetTool_PandocFilter
-
-**Scenario**: CanvasNet self-validation runs the Pandoc filter on a document with a diagram block.
-
-**Expected**: The diagram block is replaced by the rendered drawing.
-
-**Requirement coverage**: `HelpCards-OTS-CanvasNet-PandocFilter`.
-
-#### CanvasNetTool_RenderMermaid
-
-**Scenario**: CanvasNet self-validation renders a Mermaid diagram.
-
-**Expected**: A drawing of the diagram is written.
-
-**Requirement coverage**: `HelpCards-OTS-CanvasNet-PandocFilter`.
-
-#### CanvasNetTool_RenderSvg
-
-**Scenario**: CanvasNet self-validation renders a drawing to SVG.
-
-**Expected**: A well-formed SVG file is written.
-
-**Requirement coverage**: `HelpCards-OTS-CanvasNet-PandocFilter`.
 
 #### CanvasNetTool_RenderPng
 
@@ -59,6 +36,4 @@ the job then runs the CanvasNet filter, and FileAssert checks each generated doc
 
 ### Requirements Coverage
 
-- **`HelpCards-OTS-CanvasNet-PandocFilter`**: CanvasNetTool_PandocFilter, CanvasNetTool_RenderMermaid,
-  CanvasNetTool_RenderSvg
 - **`HelpCards-OTS-CanvasNet-Render`**: CanvasNetTool_RenderPng, CanvasNetTool_Compare

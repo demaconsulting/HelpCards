@@ -14,7 +14,7 @@ sections:
               - id: HelpCards-Loading-BodyParser-LinkForms
                 title: >-
                   The parser shall recognize the link forms "[[id]]", "[[id#example]]", "[[#example]]",
-                  "[[source:id|text]]", and "[[source:id#example|text]]", record the line of each link, keep
+                  "[[source:id\|text]]", and "[[source:id#example\|text]]", record the line of each link, keep
                   the text between links, and split an external link at the first bar.
                 justification: |
                   Cards link to each other, to examples, and to cards of other libraries; the parts let each

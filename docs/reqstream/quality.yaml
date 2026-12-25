@@ -70,20 +70,19 @@ sections:
 
       - id: Quality-DocumentationGeneration
         title: >-
-          The repository shall generate its documentation as HTML and PDF and
+          The repository shall generate its documentation as PDF, draw its pictures, and
           ship an API reference with its package.
         tags: [quality]
         justification: |
-          Documentation generation depends on format conversion from Markdown to
-          HTML and from HTML to PDF, and on generating the Markdown API reference
+          Documentation generation depends on PrintMark's compilation of Markdown to PDF,
+          which draws the diagrams of the design document itself, on the CanvasNet tool's
+          rendering of the README banner, and on generating the Markdown API reference
           packed into the NuGet package. This grouping requirement links those OTS
           requirements to the quality root so they participate in orphan detection
           without being falsely reported as disconnected from library functionality.
         children:
-          - HelpCards-OTS-Pandoc
-          - HelpCards-OTS-WeasyPrint
+          - HelpCards-OTS-PrintMark
           - HelpCards-OTS-ApiMark
-          - HelpCards-OTS-CanvasNet-PandocFilter
           - HelpCards-OTS-CanvasNet-Render
 
       - id: Quality-SupplyChainTransparency

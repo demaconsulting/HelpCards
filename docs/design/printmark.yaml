@@ -1,0 +1,81 @@
+---
+# HelpCards Software Design Document, built by PrintMark
+printmark: 1
+language: en-US
+theme: [../theme/dema.theme.yaml]
+resource-path: [generated, ../images]
+heading-numbers: {enabled: true, depth: 3}
+pdfa: a3u
+parts:
+  - {id: cover, kind: cover, template: cover}
+  - {id: contents, kind: toc, title: Contents, depth: 3, start: next}
+  - id: design
+    start: next
+    files:
+      - title.txt
+      - introduction.md
+      - help-cards.md
+      - help-cards/loading.md
+      - help-cards/loading/help-source.md
+      - help-cards/loading/help-file-provider.md
+      - help-cards/loading/front-matter-decoder.md
+      - help-cards/loading/card-reader.md
+      - help-cards/loading/token-resolver.md
+      - help-cards/loading/culture-selector.md
+      - help-cards/loading/body-parser.md
+      - help-cards/composition.md
+      - help-cards/composition/help-catalog-builder.md
+      - help-cards/composition/source-registry.md
+      - help-cards/composition/mounter.md
+      - help-cards/composition/overlay-merger.md
+      - help-cards/composition/reference-validator.md
+      - help-cards/composition/sibling-order.md
+      - help-cards/composition/problem-collector.md
+      - help-cards/catalog.md
+      - help-cards/catalog/help-catalog.md
+      - help-cards/catalog/help-card.md
+      - help-cards/catalog/help-problem.md
+      - help-cards/catalog/catalog-data.md
+      - help-cards/catalog/catalog-scope.md
+      - help-cards/catalog/path-resolver.md
+      - help-cards/catalog/example-resolver.md
+      - help-cards/catalog/search-index.md
+      - help-cards/presentation.md
+      - help-cards/presentation/help-render-options.md
+      - help-cards/presentation/link-formatter.md
+      - help-cards/presentation/text-renderer.md
+      - help-cards/presentation/json-document-writer.md
+      - help-cards/presentation/text-wrapper.md
+      - help-cards/presentation/body-reflower.md
+      - help-cards/presentation/help-strings.md
+      - help-cards/integration.md
+      - help-cards/integration/help-cli.md
+      - help-cards/integration/cli-argument-parser.md
+      - help-cards/integration/cli-dispatcher.md
+      - help-cards/integration/help-agent-tool.md
+      - help-cards/integration/agent-argument-reader.md
+      - help-cards/integration/agent-dispatcher.md
+      - help-cards/testing.md
+      - help-cards/testing/help-card-validator.md
+      - help-cards/testing/help-examples.md
+      - help-cards/testing/example-command-line.md
+      - help-cards/testing/help-example-runner.md
+      - help-cards/testing/help-card-markdown.md
+      - ots.md
+      - ots/tools/apimark.md
+      - ots/tools/buildmark.md
+      - ots/tools/fileassert.md
+      - ots/tools/printmark.md
+      - ots/tools/reqstream.md
+      - ots/tools/reviewmark.md
+      - ots/tools/sarifmark.md
+      - ots/tools/sbommark.md
+      - ots/tools/sonarmark.md
+      - ots/tools/sysml2tools.md
+      - ots/tools/versionmark.md
+      - ots/tools/xunit.md
+      - ots/tools/canvasnet.md
+      - ots/tools/lintmark.md
+      - ots/tools/sonarscanner.md
+      - ots/tools/textlint.md
+      - ots/tools/yamllint.md

@@ -90,9 +90,9 @@ sections:
 
               - id: HelpCards-Loading-FrontMatterDecoder-LiteralBlocks
                 title: >-
-                  The decoder shall accept a literal block scalar ("|" or "|-") only as the content or the expected
+                  The decoder shall accept a literal block scalar ("\|" or "\|-") only as the content or the expected
                   output (expect) of an example, remove its indent, keep inner blank lines, hash lines, and deeper
-                  indentation, drop trailing blank lines, and reject block scalars elsewhere and the forms "|+", an
+                  indentation, drop trailing blank lines, and reject block scalars elsewhere and the forms "\|+", an
                   indentation indicator, and ">".
                 justification: |
                   Example files and expected output must be embeddable in a card without escaping, but allowing
