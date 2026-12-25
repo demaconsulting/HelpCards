@@ -49,10 +49,10 @@ HelpCards has no runtime OTS items. The following OTS tools, which never ship, a
 
 - **ApiMark** — API reference generation tool
 - **BuildMark** — build-notes documentation tool
-- **CanvasNet** — diagram and image rendering tool
+- **CanvasNet** — README banner drawing and image comparison tool
 - **FileAssert** — document assertion tool
 - **LintMark** — Markdown lint and auto-fix tool
-- **Pandoc** — Markdown-to-HTML conversion tool
+- **PrintMark** — Markdown-to-PDF document compilation tool
 - **ReqStream** — requirements traceability tool
 - **ReviewMark** — file review enforcement tool
 - **SarifMark** — SARIF report conversion tool
@@ -62,7 +62,6 @@ HelpCards has no runtime OTS items. The following OTS tools, which never ship, a
 - **SysML2Tools** — architecture model lint and diagram rendering tool
 - **TextLint** — spell-checking tool
 - **VersionMark** — tool-version documentation tool
-- **WeasyPrint** — HTML-to-PDF conversion tool
 - **xUnit** — unit-testing framework
 - **YamlLint** — YAML lint and auto-fix tool
 

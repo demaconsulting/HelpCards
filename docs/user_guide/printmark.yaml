@@ -1,0 +1,25 @@
+---
+# HelpCards User Guide, built by PrintMark
+printmark: 1
+language: en-US
+theme: [../theme/dema.theme.yaml]
+resource-path: [../images]
+heading-numbers: {enabled: true, depth: 3}
+pdfa: a3u
+parts:
+  - {id: cover, kind: cover, template: cover}
+  - {id: contents, kind: toc, title: Contents, depth: 3, start: next}
+  - id: guide
+    start: next
+    files:
+      - title.txt
+      - introduction.md
+      - getting-started.md
+      - writing-cards.md
+      - packaging-and-embedding.md
+      - composing-sources.md
+      - command-line-integration.md
+      - agent-knowledge-tool.md
+      - testing-your-help.md
+      - versioning-and-security.md
+      - continuous-compliance.md
