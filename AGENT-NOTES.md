@@ -8,6 +8,9 @@
 
 ## Build, Test, and Tooling
 
+- [2026-12-24] A | in a requirement title splits the ReqStream-generated Markdown table (PM0011); backticks don't help,
+  so escape it as \| (two titles, template sync #33; demaconsulting/ReqStream#285)
+
 ## False Positives and Analyzer Exceptions
 
 ## Standards and Agent Gaps
